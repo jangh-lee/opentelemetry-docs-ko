@@ -159,7 +159,11 @@ function expand(text, page) {
     const pub = published.get(page.rel)
     const out = (() => {
       switch (name) {
-        case 'param': case '_param': return param(p, pos[0])
+        case 'param': case '_param': {
+          const v = param(p, pos[0])
+          // 문장 안에 들어가는 값은 한 줄로 잇는다
+          return /^[ \t]*$/.test(whole.slice(whole.lastIndexOf('\n', off) + 1, off) + (ind ?? '')) && /^\s*(\n|$)/.test(whole.slice(off + m.length)) ? v : v.replace(/\s*\n\s*/g, ' ')
+        }
         case 'version-from-registry': {
           const v = String(yamlFile(`data/registry/${pos[0]}.yml`).package.version)
           return pos[1] ? v.replace(/^v+/, '') : v

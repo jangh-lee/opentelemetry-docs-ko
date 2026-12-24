@@ -232,6 +232,17 @@ def check(work, names):
     return bad
 
 
+def emphasis(t):
+    """한글 조사가 바로 붙어 닫히지 않는 강조를 고친다."""
+    keep = []
+    t = CODE.sub(lambda m: keep.append(m[0]) or f"\0{len(keep) - 1}\0", t)
+    t = re.sub(r"(?<![\w*])__(?=\S)([^\n]+?)(?<=\S)__(?=[가-힣])", r"**\1**", t)
+    t = re.sub(r"(?<![\w_/])_(?=[^\s_])([^_\n]+?)(?<=\S)_(?=[가-힣])", r"*\1*", t)
+    t = re.sub(r"\*\*(?=\S)((?:(?!\*\*)[^\n]|\n(?!\s*\n))+?[^\w\s*])\*\*(?=[가-힣])", r"<strong>\1</strong>", t)
+    t = re.sub(r"(?<!\*)\*(?=[^\s*])([^*\n]+?[^\w\s*])\*(?=[가-힣])", r"<em>\1</em>", t)
+    return re.sub(r"\0(\d+)\0", lambda m: keep[int(m[1])], t)
+
+
 def apply(src, work, out):
     ko = {}
     for p in sorted((Path(work) / "ko").glob("*.txt")):
@@ -248,7 +259,7 @@ def apply(src, work, out):
             if not v:
                 miss += 1
                 continue
-            lines[a:b] = [(" " * ind + x) if x.strip() else "" for x in v[1].split("\n")]
+            lines[a:b] = [(" " * ind + x) if x.strip() else "" for x in (v[1] if kind in ("meta", "comment") else emphasis(v[1])).split("\n")]
         p = Path(out) / rel
         p.parent.mkdir(parents=True, exist_ok=True)
         p.write_text("\n".join(lines))
