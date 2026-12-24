@@ -154,6 +154,8 @@ function expand(text, page) {
     return ind + rest.trim()
   })
   text = text.replace(/(<div class="otel-tabs">)\s*\n+(\s*<input)/g, '$1\n$2').replace(/(<\/section>)\s*\n+(\s*(?:<input|<\/div>))/g, '$1\n$2')
+  // 목록 안의 탭인데 내용이 들여쓰기되지 않은 경우
+  text = text.replace(/^([ \t]+)<section>\n([\s\S]*?)\n\1<\/section>/gm, (m, ind, c) => c.split('\n').some((l) => l.trim() && !l.startsWith(ind)) ? `${ind}<section>\n${c.replace(/^(?=.*\S)/gm, ind)}\n${ind}</section>` : m)
   return text.replace(/^([ \t]*)?\{\{([%<])\s*([\w/.-]+)([\s\S]*?)\/?[%>]\}\}|\{\{([%<])\s*([\w/.-]+)([\s\S]*?)\/?[%>]\}\}/gm, (m, ind, _t, n1, a1, _t2, n2, a2, off, whole) => {
     const name = n1 ?? n2, { named, pos } = parseArgs(a1 ?? a2 ?? '')
     const pub = published.get(page.rel)
@@ -188,7 +190,7 @@ function expand(text, page) {
           const t = pub.text.match(/<table>[\s\S]*?<\/table>/g)[pub.table++]
           return componentTable(t)
         }
-        case 'youtube': return `[YouTube video](https://www.youtube.com/watch?v=${pos[0]})`
+        case 'youtube': return `\n[YouTube video](https://www.youtube.com/watch?v=${pos[0]})\n`
         case 'benchmarks': return `[View the benchmark charts on the OpenTelemetry website](${ORIGIN}${page.url})`
         case 'config-types-accordion': return `[Browse the configuration types on the OpenTelemetry website](${ORIGIN}${page.url})`
         case 'dc-converter': return `[Open the configuration converter on the OpenTelemetry website](${ORIGIN}${page.url})`
@@ -289,6 +291,7 @@ function headings(page, text) {
   page.ids = new Map()
   // 제목과 떨어진 {#id}를 제목에 붙인다
   text = text.replace(/^(#{1,6} [^\n]*)\n(?:([^\n#]+)\n)?\{#([\w-]+)\}[ \t]*$/gm, (_, h, more, id) => `${h}${more ? ' ' + more : ''} {#${id}}`)
+  text = text.replace(/^\{#([\w-]+)\}[ \t]*\n+(#{1,6} [^\n]*)$/gm, '$2 {#$1}')
   const seen = {}
   return eachHeading(text, (_, h, t) => {
     const id = t.match(/\{#([\w.-]+)[^}]*\}\s*$/)?.[1]
@@ -339,9 +342,10 @@ function body(page) {
   t = inlineRefs(t)
   t = alerts(t)
   t = headings(page, t)
-  t = t.replace(/^(\s*(?:[-*]\s+|\d+\.\s+)?`{3,})([\w+.-]*)[ \t]*(\{.*\})?[ \t]*$/gm, (_, f, l, a) => {
+  t = t.replace(/^(\s*(?:[-*]\s+|\d+\.\s+)?`{3,})([\w+.-]*)[ \t]*([^`\n]*)$/gm, (_, f, l, a) => {
     const hl = a?.match(/hl_lines=(\[[^\]]*\]|"[^"]*"|\S+?)(?=[\s,}])/)?.[1].match(/\d+(?:-\d+)?/g)
-    return f + (LANG_ALIAS[l] ?? l) + (hl ? ` {${hl.join(',')}}` : '')
+    const title = a && !/[{=]/.test(a) ? ` title="${a.trim()}"` : ''
+    return f + (LANG_ALIAS[l] ?? l) + title + (hl ? ` {${hl.join(',')}}` : '')
   })
   return outsideCode(t, (s) => {
     s = s.replace(/[ \t]*<!--[\s\S]*?-->[ \t]*\n?/g, '').replace(/^\{\.[^}]*\}[ \t]*$/gm, '').replaceAll(':warning:', '⚠️')

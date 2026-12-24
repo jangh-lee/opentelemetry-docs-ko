@@ -237,8 +237,14 @@ def emphasis(t):
     keep = []
     t = CODE.sub(lambda m: keep.append(m[0]) or f"\0{len(keep) - 1}\0", t)
     t = re.sub(r"(?<![\w*])__(?=\S)([^\n]+?)(?<=\S)__(?=[가-힣])", r"**\1**", t)
-    t = re.sub(r"(?<![\w_/])_(?=[^\s_])([^_\n]+?)(?<=\S)_(?=[가-힣])", r"*\1*", t)
-    t = re.sub(r"\*\*(?=\S)((?:(?!\*\*)[^\n]|\n(?!\s*\n))+?[^\w\s*])\*\*(?=[가-힣])", r"<strong>\1</strong>", t)
+    t = re.sub(r"(?<![\w_/])_(?=[^\s_])((?:[^_\n]|\n(?!\s*\n))+?)(?<=\S)_(?=[가-힣])", r"*\1*", t)
+    # ** 짝을 순서대로 맞춘 뒤, 닫는 쪽 앞이 문장부호이고 뒤가 한글인 것만 바꾼다
+    parts = t.split("**")
+    if len(parts) % 2:
+        t = parts[0]
+        for i in range(1, len(parts), 2):
+            broken = re.search(r"[^\w\s]$|\0$", parts[i]) and re.match(r"[가-힣]", parts[i + 1])
+            t += (f"<strong>{parts[i]}</strong>" if broken else f"**{parts[i]}**") + parts[i + 1]
     t = re.sub(r"(?<!\*)\*(?=[^\s*])([^*\n]+?[^\w\s*])\*(?=[가-힣])", r"<em>\1</em>", t)
     return re.sub(r"\0(\d+)\0", lambda m: keep[int(m[1])], t)
 
