@@ -1,18 +1,15 @@
 ---
-title: Exporters
-description: List of available OpenTelemetry Collector exporters
+title: 익스포터
+description: 사용할 수 있는 OpenTelemetry 컬렉터 익스포터 목록
 ---
 
-Exporters send telemetry data to observability backends and destinations. For
-more information on how to configure exporters, see the
-[Collector configuration documentation](/docs/collector/configuration/#exporters).
+익스포터는 텔레메트리 데이터를 옵저버빌리티 백엔드와 목적지로 보낸다. 익스포터를 구성하는 방법은 [컬렉터 구성 문서](/docs/collector/configuration/#exporters)를 참고한다.
 
 :::note
-Components marked with ⚠️ are unmaintained and have no active
-codeowners. They may not receive regular updates or bug fixes.
+⚠️ 표시가 있는 컴포넌트는 유지 관리되지 않으며 활동 중인 코드 소유자가 없다. 정기적인 업데이트나 버그 수정이 제공되지 않을 수 있다.
 :::
 
-| Name | Distributions | Traces | Metrics | Logs |
+| 이름 | 배포판 | 트레이스 | 메트릭 | 로그 |
 | --- | --- | --- | --- | --- |
 | [Alertmanager Exporter](https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/v0.167.0/exporter/alertmanagerexporter) | contrib | development | - | development |
 | [AlibabaCloud LogService Exporter](https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/v0.167.0/exporter/alibabacloudlogserviceexporter) | contrib | beta | beta | beta |

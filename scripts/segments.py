@@ -268,7 +268,9 @@ def apply(src, work, out):
             lines[a:b] = [(" " * ind + x) if x.strip() else "" for x in (v[1] if kind in ("meta", "comment") else emphasis(v[1])).split("\n")]
         p = Path(out) / rel
         p.parent.mkdir(parents=True, exist_ok=True)
-        p.write_text("\n".join(lines))
+        # 이름만 있어 번역 대상에서 빠진 표 행
+        text = re.sub(r"(?m)^(\|.*)\bProvides (`[^`]+`)", r"\1\2 제공", "\n".join(lines))
+        p.write_text(text)
     print(f"번역 없는 문장 묶음 {miss}개")
     return miss
 

@@ -1,117 +1,102 @@
 ---
-title: Network metrics
-description: Configuring OBI to observe point-to-point network metrics.
+title: 네트워크 메트릭
+description: 지점 간 네트워크 메트릭을 관찰하도록 OBI를 구성한다.
 sidebar:
-  label: Network
+  label: 네트워크
 ---
 
-OpenTelemetry eBPF Instrumentation can be configured to provide network metrics
-between different endpoints. For example, between physical nodes, containers,
-Kubernetes pods, services, etc.
+OpenTelemetry eBPF 계측은 서로 다른 엔드포인트 사이의 네트워크 메트릭을 제공하도록 구성할 수 있다. 예를 들면 물리 노드, 컨테이너, Kubernetes 파드, 서비스 사이 등이다.
 
-## Get started
+## 시작하기
 
-To get started using OBI networking metrics, consult the
-[quickstart setup documentation](/docs/zero-code/obi/network/quickstart/), and for advanced configuration,
-consult the [configuration documentation](/docs/zero-code/obi/network/config/).
+OBI 네트워크 메트릭을 시작하려면 [빠른 시작 설정 문서](/docs/zero-code/obi/network/quickstart/)를, 고급 구성은 [구성 문서](/docs/zero-code/obi/network/config/)를 참고한다.
 
-## Network metrics
+## 네트워크 메트릭
 
-OBI provides byte and packet flow metrics, plus an inter-zone byte metric:
+OBI는 바이트 및 패킷 플로우 메트릭과 영역 간 바이트 메트릭을 제공한다.
 
-**Flow metrics**: capture the bytes sent and received between different
-endpoints, from the application point of view.
+**플로우 메트릭**: 애플리케이션 관점에서 서로 다른 엔드포인트 사이에 송수신한 바이트를 캡처한다.
 
-- `obi.network.flow.bytes`, if it is exported via OpenTelemetry.
-- `obi_network_flow_bytes_total`, if it is exported by a Prometheus endpoint.
-- To enable it, add the `network` option to the
-  [OTEL_EBPF_METRICS_FEATURES](/docs/zero-code/obi/configure/export-data/) configuration option.
+- OpenTelemetry로 내보내면 `obi.network.flow.bytes`.
+- Prometheus 엔드포인트로 내보내면 `obi_network_flow_bytes_total`.
+- 활성화하려면
+  [OTEL_EBPF_METRICS_FEATURES](/docs/zero-code/obi/configure/export-data/) 구성 옵션에 `network` 옵션을
+  추가한다.
 
-**Flow packet metrics**: count the packets sent and received between endpoints.
+**플로우 패킷 메트릭**: 엔드포인트 사이에 송수신한 패킷 수를 센다.
 
-- `obi.network.flow.packets`, if exported via OpenTelemetry.
-- `obi_network_flow_packets_total`, if exported by a Prometheus endpoint.
-- To enable it, add the `network_flow_packets` option to
-  [OTEL_EBPF_METRICS_FEATURES](/docs/zero-code/obi/configure/export-data/).
+- OpenTelemetry로 내보내면 `obi.network.flow.packets`.
+- Prometheus 엔드포인트로 내보내면 `obi_network_flow_packets_total`.
+- 활성화하려면
+  [OTEL_EBPF_METRICS_FEATURES](/docs/zero-code/obi/configure/export-data/)에 `network_flow_packets` 옵션을
+  추가한다.
 
-**Inter-zone metrics**: capture the bytes sent and received between different
-availability zones, from the application point of view.
+**영역 간 메트릭**: 애플리케이션 관점에서 서로 다른 가용 영역 사이에 송수신한 바이트를 캡처한다.
 
-- `obi.network.inter.zone.bytes`, if it is exported via OpenTelemetry.
-- `obi_network_inter_zone_bytes_total`, if it is exported by a Prometheus
-  endpoint.
-- To enable it, add the `network_inter_zone` option to the
-  [OTEL_EBPF_METRICS_FEATURES](/docs/zero-code/obi/configure/export-data/) configuration option.
+- OpenTelemetry로 내보내면 `obi.network.inter.zone.bytes`.
+- Prometheus 엔드포인트로 내보내면 `obi_network_inter_zone_bytes_total`.
+- 활성화하려면
+  [OTEL_EBPF_METRICS_FEATURES](/docs/zero-code/obi/configure/export-data/) 구성 옵션에
+  `network_inter_zone` 옵션을 추가한다.
 
 :::note
-The metrics are captured from the host perspective, so they include the
-overhead of the network stack (protocol headers, etc.).
+메트릭은 호스트 관점에서 캡처하므로 네트워크 스택의 오버헤드(프로토콜 헤더 등)를 포함한다.
 :::
 
-By default, network flow bytes include `direction`. When Kubernetes metadata is
-enabled, they also include `k8s.src.owner.name`, `k8s.src.owner.type`,
-`k8s.src.namespace`, `k8s.dst.owner.name`, `k8s.dst.owner.type`,
-`k8s.dst.namespace`, and `k8s.cluster.name`.
+기본적으로 네트워크 플로우 바이트에는 `direction`이 포함된다. Kubernetes 메타데이터가 활성화되면 `k8s.src.owner.name`, `k8s.src.owner.type`, `k8s.src.namespace`, `k8s.dst.owner.name`, `k8s.dst.owner.type`, `k8s.dst.namespace`, `k8s.cluster.name`도 포함된다.
 
-For the inter-zone bytes metric, the default attributes are `k8s.cluster.name`,
-`src.zone`, and `dst.zone`.
+영역 간 바이트 메트릭의 기본 속성은 `k8s.cluster.name`, `src.zone`, `dst.zone`이다.
 
-## Metric attributes
+## 메트릭 속성
 
-Network metrics are labeled with the following attributes:
+네트워크 메트릭에는 다음 속성이 레이블로 붙는다.
 
-| Attribute                                         | Description                                                                                                                                                                                                  |
+| 속성 | 설명 |
 | ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `direction`                                       | Flow direction relative to the connection: `request`, `response`, or `unknown`                                                                                                                               |
-| `iface.direction`                                 | `ingress` or `egress` relative to the observed network interface                                                                                                                                             |
-| `dst.address`                                     | Destination IP address (remote for egress, local for ingress)                                                                                                                                                |
-| `dst.cidr`                                        | Destination CIDR (if configured)                                                                                                                                                                             |
-| `dst.name`                                        | Destination service name (resolved from service discovery)                                                                                                                                                   |
-| `dst.port`                                        | Destination port (remote for egress, local for ingress)                                                                                                                                                      |
-| `dst.zone` / `dst_zone`                           | Name of the destination cloud availability zone                                                                                                                                                              |
-| `iface`                                           | Network interface name                                                                                                                                                                                       |
-| `k8s.cluster.name` / `k8s_cluster_name`           | Name of the Kubernetes cluster. OBI checks node labels, OpenShift infrastructure metadata, Google Cloud, Microsoft Azure, and Amazon Web Services. To override detection, set `OTEL_EBPF_KUBE_CLUSTER_NAME`. |
-| `k8s.dst.name` / `k8s_dst_name`                   | Destination pod name                                                                                                                                                                                         |
-| `k8s.dst.namespace` / `k8s_dst_namespace`         | Destination namespace name                                                                                                                                                                                   |
-| `k8s.dst.node.ip` / `k8s_dst_node_ip`             | Destination node IP address                                                                                                                                                                                  |
-| `k8s.dst.node.name` / `k8s_dst_node_name`         | Destination node name                                                                                                                                                                                        |
-| `k8s.dst.owner.name` / `k8s_dst_owner_name`       | Destination workload owner name                                                                                                                                                                              |
-| `k8s.dst.owner.type` / `k8s_dst_owner_type`       | Destination workload owner type: `replicaset`, `deployment`, `statefulset`, `daemonset`, `job`, `cronjob`, `node`                                                                                            |
-| `k8s.dst.type` / `k8s_dst_type`                   | Destination workload type: `pod`, `replicaset`, `deployment`, `statefulset`, `daemonset`, `job`, `cronjob`, `node`                                                                                           |
-| `k8s.src.name` / `k8s_src_name`                   | Source pod name                                                                                                                                                                                              |
-| `k8s.src.namespace` / `k8s_src_namespace`         | Source namespace name                                                                                                                                                                                        |
-| `k8s.src.node.ip` / `k8s_src_node_ip`             | Source node IP address                                                                                                                                                                                       |
-| `k8s.src.node.name` / `k8s_src_node_name`         | Source node name                                                                                                                                                                                             |
-| `k8s.src.owner.name` / `k8s_src_owner_name`       | Source workload owner name                                                                                                                                                                                   |
-| `k8s.src.owner.type` / `k8s_src_owner_type`       | Source workload owner type: `replicaset`, `deployment`, `statefulset`, `daemonset`, `job`, `cronjob`, `node`                                                                                                 |
-| `k8s.src.type` / `k8s_src_type`                   | Source workload type: `pod`, `replicaset`, `deployment`, `statefulset`, `daemonset`, `job`, `cronjob`, `node`                                                                                                |
-| `network.protocol.name` / `network_protocol_name` | Network protocol name (for example, `http` or `https`)                                                                                                                                                       |
-| `network.type` / `network_type`                   | Network type (for example, `ipv4` or `ipv6`)                                                                                                                                                                 |
-| `obi.ip` / `obi_ip`                               | Local IP address of the OBI instance that emitted the metric                                                                                                                                                 |
-| `service.name`                                    | Local service name associated with the instrumented endpoint                                                                                                                                                 |
-| `service.namespace`                               | Local service namespace associated with the instrumented endpoint                                                                                                                                            |
-| `service.peer.name`                               | Remote peer service name associated with the destination endpoint                                                                                                                                            |
-| `service.peer.namespace`                          | Remote peer service namespace associated with the destination endpoint                                                                                                                                       |
-| `src.address`                                     | Source IP address (local for egress, remote for ingress)                                                                                                                                                     |
-| `src.cidr`                                        | Source CIDR (if configured)                                                                                                                                                                                  |
-| `src.name`                                        | Source service name (resolved from service discovery)                                                                                                                                                        |
-| `src.port`                                        | Source port (local for egress, remote for ingress)                                                                                                                                                           |
-| `src.zone` / `src_zone`                           | Name of the source cloud availability zone                                                                                                                                                                   |
+| `direction` | 연결 기준 플로우 방향: `request`, `response`, `unknown` |
+| `iface.direction` | 관찰한 네트워크 인터페이스 기준 `ingress` 또는 `egress` |
+| `dst.address` | 수신지 IP 주소(egress는 원격, ingress는 로컬) |
+| `dst.cidr` | 수신지 CIDR(구성한 경우) |
+| `dst.name` | 수신지 서비스 이름(서비스 탐색에서 해석) |
+| `dst.port` | 수신지 포트(egress는 원격, ingress는 로컬) |
+| `dst.zone` / `dst_zone` | 수신지 클라우드 가용 영역 이름 |
+| `iface` | 네트워크 인터페이스 이름 |
+| `k8s.cluster.name` / `k8s_cluster_name` | Kubernetes 클러스터 이름. OBI는 노드 레이블, OpenShift 인프라 메타데이터, Google Cloud, Microsoft Azure, Amazon Web Services를 확인한다. 감지를 재정의하려면 `OTEL_EBPF_KUBE_CLUSTER_NAME`을 설정한다. |
+| `k8s.dst.name` / `k8s_dst_name` | 수신지 파드 이름 |
+| `k8s.dst.namespace` / `k8s_dst_namespace` | 수신지 네임스페이스 이름 |
+| `k8s.dst.node.ip` / `k8s_dst_node_ip` | 수신지 노드 IP 주소 |
+| `k8s.dst.node.name` / `k8s_dst_node_name` | 수신지 노드 이름 |
+| `k8s.dst.owner.name` / `k8s_dst_owner_name` | 수신지 워크로드 소유자 이름 |
+| `k8s.dst.owner.type` / `k8s_dst_owner_type` | 수신지 워크로드 소유자 타입: `replicaset`, `deployment`, `statefulset`, `daemonset`, `job`, `cronjob`, `node` |
+| `k8s.dst.type` / `k8s_dst_type` | 수신지 워크로드 타입: `pod`, `replicaset`, `deployment`, `statefulset`, `daemonset`, `job`, `cronjob`, `node` |
+| `k8s.src.name` / `k8s_src_name` | 송신지 파드 이름 |
+| `k8s.src.namespace` / `k8s_src_namespace` | 송신지 네임스페이스 이름 |
+| `k8s.src.node.ip` / `k8s_src_node_ip` | 송신지 노드 IP 주소 |
+| `k8s.src.node.name` / `k8s_src_node_name` | 송신지 노드 이름 |
+| `k8s.src.owner.name` / `k8s_src_owner_name` | 송신지 워크로드 소유자 이름 |
+| `k8s.src.owner.type` / `k8s_src_owner_type` | 송신지 워크로드 소유자 타입: `replicaset`, `deployment`, `statefulset`, `daemonset`, `job`, `cronjob`, `node` |
+| `k8s.src.type` / `k8s_src_type` | 송신지 워크로드 타입: `pod`, `replicaset`, `deployment`, `statefulset`, `daemonset`, `job`, `cronjob`, `node` |
+| `network.protocol.name` / `network_protocol_name` | 네트워크 프로토콜 이름(예: `http`, `https`) |
+| `network.type` / `network_type` | 네트워크 타입(예: `ipv4`, `ipv6`) |
+| `obi.ip` / `obi_ip` | 메트릭을 생성한 OBI 인스턴스의 로컬 IP 주소 |
+| `service.name` | 계측한 엔드포인트와 연결된 로컬 서비스 이름 |
+| `service.namespace` | 계측한 엔드포인트와 연결된 로컬 서비스 네임스페이스 |
+| `service.peer.name` | 수신지 엔드포인트와 연결된 원격 피어 서비스 이름 |
+| `service.peer.namespace` | 수신지 엔드포인트와 연결된 원격 피어 서비스 네임스페이스 |
+| `src.address` | 송신지 IP 주소(egress는 로컬, ingress는 원격) |
+| `src.cidr` | 송신지 CIDR(구성한 경우) |
+| `src.name` | 송신지 서비스 이름(서비스 탐색에서 해석) |
+| `src.port` | 송신지 포트(egress는 로컬, ingress는 원격) |
+| `src.zone` / `src_zone` | 송신지 클라우드 가용 영역 이름 |
 | `transport`                                       | Transport protocol: `tcp`, `udp`                                                                                                                                                                             |
 
-## Metric reduction
+## 메트릭 축소
 
-For high-cardinality reductions, the network metrics are pre-aggregated at the
-process level to reduce the number of metrics sent to the metrics backend.
+높은 카디널리티를 줄이려고 네트워크 메트릭은 프로세스 수준에서 사전 집계되어 메트릭 백엔드로 보내는 메트릭 수를 줄인다.
 
-The metric's selected attributes determine the aggregation keys. OBI leaves many
-high-cardinality attributes, including endpoint addresses and ports, out by
-default. See the [exported metrics](/docs/zero-code/obi/metrics/) page for the default selection.
-Configure additional keys under `attributes.select`.
+메트릭의 선택된 속성이 집계 키를 결정한다. OBI는 엔드포인트 주소와 포트를 비롯한 많은 고카디널리티 속성을 기본적으로 제외한다. 기본 선택은 [내보내는 메트릭](/docs/zero-code/obi/metrics/) 페이지를 참고한다. 추가 키는 `attributes.select`에서 구성한다.
 
-For example, to aggregate network metrics only by source and destination
-Kubernetes owner name and type, you can use the following configuration. It
-replaces the default attribute selection, including `direction`:
+예를 들어 네트워크 메트릭을 송신지와 수신지의 Kubernetes 소유자 이름 및 타입으로만 집계하려면 다음 구성을 사용한다. 이 구성은 `direction`을 포함한 기본 속성 선택을 대체한다.
 
 ```yaml
 attributes:
@@ -124,7 +109,7 @@ attributes:
         - k8s.dst.owner.type
 ```
 
-Then, the equivalent Prometheus metric would be:
+그러면 대응하는 Prometheus 메트릭은 다음과 같다.
 
 ```text
 obi_network_flow_bytes_total:
@@ -134,19 +119,13 @@ obi_network_flow_bytes_total:
   k8s_dst_owner_type="deployment"
 ```
 
-This example aggregates `obi.network.flow.bytes` by source and destination
-Kubernetes owner name and type. It omits the default direction, namespace, and
-cluster labels.
+이 예시는 `obi.network.flow.bytes`를 송신지와 수신지의 Kubernetes 소유자 이름 및 타입으로 집계한다. 기본 direction, namespace, cluster 레이블은 생략된다.
 
-## CIDR-based metrics
+## CIDR 기반 메트릭
 
-You can configure OBI to also break down metrics by CIDR ranges. This is useful
-for tracking traffic to specific network ranges, such as cloud provider IP
-ranges, or internal/external traffic.
+OBI가 메트릭을 CIDR 범위별로도 나누도록 구성할 수 있다. 클라우드 프로바이더 IP 범위 같은 특정 네트워크 범위의 트래픽이나 내부/외부 트래픽을 추적할 때 유용하다.
 
-The `cidrs` YAML subsection in `network` (or the `OTEL_EBPF_NETWORK_CIDRS`
-environment variable) accepts a list of CIDR ranges, and the corresponding name.
-For example:
+`network`의 `cidrs` YAML 하위 섹션(또는 `OTEL_EBPF_NETWORK_CIDRS` 환경 변수)은 CIDR 범위 목록과 대응하는 이름을 받는다. 예:
 
 ```yaml
 network:
@@ -159,7 +138,7 @@ network:
       name: 'container-internal'
 ```
 
-Then, the equivalent Prometheus metric would be:
+그러면 대응하는 Prometheus 메트릭은 다음과 같다.
 
 ```text
 obi_network_flow_bytes_total:

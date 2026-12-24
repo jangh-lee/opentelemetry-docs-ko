@@ -1,18 +1,15 @@
 ---
-title: Receivers
-description: List of available OpenTelemetry Collector receivers
+title: 리시버
+description: 사용할 수 있는 OpenTelemetry 컬렉터 리시버 목록
 ---
 
-Receivers collect telemetry data from various sources and formats. For more
-information on how to configure receivers, see the
-[Collector configuration documentation](/docs/collector/configuration/#receivers).
+리시버는 다양한 소스와 형식의 텔레메트리 데이터를 수집한다. 리시버를 구성하는 방법은 [컬렉터 구성 문서](/docs/collector/configuration/#receivers)를 참고한다.
 
 :::note
-Components marked with ⚠️ are unmaintained and have no active
-codeowners. They may not receive regular updates or bug fixes.
+⚠️ 표시가 있는 컴포넌트는 유지 관리되지 않으며 활동 중인 코드 소유자가 없다. 정기적인 업데이트나 버그 수정이 제공되지 않을 수 있다.
 :::
 
-| Name | Distributions | Traces | Metrics | Logs |
+| 이름 | 배포판 | 트레이스 | 메트릭 | 로그 |
 | --- | --- | --- | --- | --- |
 | [Active Directory Domain Services Receiver](https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/v0.167.0/receiver/activedirectorydsreceiver) | contrib | - | beta | - |
 | [Windows Active Directory Inventory Receiver](https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/v0.167.0/receiver/activedirectoryinvreceiver) | contrib | - | - | alpha |

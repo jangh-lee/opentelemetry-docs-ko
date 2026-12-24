@@ -1,6 +1,6 @@
 ---
 title: iOS
-description: Use OpenTelemetry in apps running on iOS and iPadOS
+description: iOS와 iPadOS에서 실행되는 앱에서 OpenTelemetry 사용
 ---
 
-Content coming soon!
+콘텐츠가 곧 제공될 예정이다!

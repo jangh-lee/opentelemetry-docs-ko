@@ -1,37 +1,28 @@
 ---
-title: Instrumentation
-description: Instrumentation for OpenTelemetry Swift
+title: 계측
+description: OpenTelemetry Swift의 계측
 ---
 
-[Instrumentation](/docs/concepts/instrumentation/) is the act of adding
-observability code to an app yourself.
+[계측](/docs/concepts/instrumentation/)은 앱에 옵저버빌리티 코드를 직접 추가하는
+작업이다.
 
-If you're instrumenting an app, you need to use the OpenTelemetry SDK for your
-language. You'll then use the SDK to initialize OpenTelemetry and the API to
-instrument your code. This will emit telemetry from your app, and any library
-you installed that also comes with instrumentation.
+앱을 계측한다면 해당 언어의 OpenTelemetry SDK를 사용해야 한다. SDK로
+OpenTelemetry를 초기화하고 API로 코드를 계측한다. 그러면 앱과, 설치한 라이브러리 중
+계측이 함께 제공되는 것에서 텔레메트리가 내보내진다.
 
-If you're instrumenting a library, only install the OpenTelemetry API package
-for your language. Your library will not emit telemetry on its own. It will only
-emit telemetry when it is part of an app that uses the OpenTelemetry SDK. For
-more on instrumenting libraries, see
-[Libraries](/docs/concepts/instrumentation/libraries/).
+라이브러리를 계측한다면 해당 언어의 OpenTelemetry API 패키지만 설치한다.
+라이브러리는 스스로 텔레메트리를 내보내지 않으며, OpenTelemetry SDK를 사용하는
+앱의 일부일 때만 내보낸다. 라이브러리 계측에 대한 자세한 내용은
+[라이브러리](/docs/concepts/instrumentation/libraries/)를 참고한다.
 
-For more information about the OpenTelemetry API and SDK, see the
-[specification](/docs/specs/otel/).
+OpenTelemetry API와 SDK에 대한 자세한 내용은
+[명세](/docs/specs/otel/)를 참고한다.
 
-## Setup
+## 준비
 
-[OpenTelemetry Swift](https://github.com/open-telemetry/opentelemetry-swift/blob/cc8fff2d3e72171d559f1d9a4a13d87b0f55427f/Sources/OpenTelemetryApi/OpenTelemetry.swift)
-provides limited functionality in its default configuration. For more useful
-functionality, some configuration is required.
+[OpenTelemetry Swift](https://github.com/open-telemetry/opentelemetry-swift/blob/cc8fff2d3e72171d559f1d9a4a13d87b0f55427f/Sources/OpenTelemetryApi/OpenTelemetry.swift)는 기본 구성에서는 제한된 기능만 제공한다. 더 유용하게 사용하려면 몇 가지 구성이 필요하다.
 
-The default registered `TracerProvider` and `MetricProvider` are not configured
-with an exporter. There are several
-[exporters](https://github.com/open-telemetry/opentelemetry-swift/tree/main/Sources/Exporters)
-available depending on your needs. Below we will explore configuring the OTLP
-exporter, which can be used for sending data to the
-[collector](/docs/collector/).
+기본으로 등록된 `TracerProvider`와 `MetricProvider`에는 익스포터가 구성되어 있지 않다. 필요에 따라 사용할 수 있는 [익스포터](https://github.com/open-telemetry/opentelemetry-swift/tree/main/Sources/Exporters)가 여러 개 있다. 아래에서는 [컬렉터](/docs/collector/)로 데이터를 보낼 때 사용할 수 있는 OTLP 익스포터의 구성을 살펴본다.
 
 ```swift
 import GRPC
@@ -40,7 +31,7 @@ import OpenTelemetrySdk
 import OpenTelemetryProtocolExporter
 
 
-// initialize the OtlpTraceExporter
+// OtlpTraceExporter를 초기화한다
 let otlpConfiguration = OtlpConfiguration(timeout: OtlpConfiguration.DefaultTimeoutInterval)
 
 let grpcChannel = ClientConnection.usingPlatformAppropriateTLS(for: MultiThreadedEventLoopGroup(numberOfThreads:1))
@@ -49,17 +40,17 @@ let grpcChannel = ClientConnection.usingPlatformAppropriateTLS(for: MultiThreade
 let traceExporter = OtlpTraceExporter(channel: grpcChannel,
                                       config: otlpConfiguration)
 
-// build & register the Tracer Provider using the built otlp trace exporter
+// 만든 otlp 트레이스 익스포터로 Tracer Provider를 만들어 등록한다
 OpenTelemetry.registerTracerProvider(tracerProvider: TracerProviderBuilder()
                                                       .add(spanProcessor:SimpleSpanProcessor(spanExporter: traceExporter))
                                                       .with(resource: Resource())
                                                       .build())
 ```
 
-A similar pattern is used for the OtlpMetricExporter:
+OtlpMetricExporter도 비슷한 패턴을 사용한다.
 
 ```swift
-// otlpConfiguration & grpcChannel can be reused
+// otlpConfiguration과 grpcChannel은 재사용할 수 있다
 OpenTelemetry.registerMeterProvider(meterProvider: MeterProviderBuilder()
             .with(processor: MetricProcessorSdk())
             .with(exporter: OtlpMetricExporter(channel: channel, config: otlpConfiguration))
@@ -67,27 +58,21 @@ OpenTelemetry.registerMeterProvider(meterProvider: MeterProviderBuilder()
             .build())
 ```
 
-After configuring the MeterProvider & TracerProvider all subsequently
-initialized instrumentation will be exporting using this OTLP exporter.
+MeterProvider와 TracerProvider를 구성한 뒤에 초기화하는 모든 계측은 이 OTLP 익스포터로 내보낸다.
 
-## Traces
+## 트레이스
 
-### Acquiring a Tracer
+### 트레이서 얻기
 
-To do tracing, you will need a tracer. A tracer is acquired through the tracer
-provider and is responsible for creating spans. The OpenTelemetry manages the
-tracer provider as we defined and registered above. A tracer requires an
-instrumentation name, and an optional version to be created:
+트레이싱을 하려면 트레이서가 필요하다. 트레이서는 트레이서 프로바이더에서 가져오며 스팬 생성을 담당한다. 트레이서 프로바이더는 위에서 정의하고 등록한 대로 OpenTelemetry가 관리한다. 트레이서를 만들려면 계측 이름이 필요하고, 버전은 선택 사항이다.
 
 ```swift
 let  tracer = OpenTelemetry.instance.tracerProvider.get(instrumentationName: "instrumentation-library-name", instrumentationVersion: "1.0.0")
 ```
 
-### Creating Spans
+### 스팬 만들기
 
-A [span](/docs/concepts/signals/traces/#spans) represents a unit of work or
-operation. Spans are the building blocks of Traces. To create a span use the
-span builder associated with the tracer:
+[스팬](/docs/concepts/signals/traces/#spans)은 작업 또는 연산의 단위를 나타낸다. 스팬은 트레이스를 구성하는 기본 요소다. 스팬을 만들려면 트레이서에 연결된 스팬 빌더를 사용한다.
 
 ```swift
 let span = tracer.spanBuilder(spanName: "\(name)").startSpan()
@@ -95,15 +80,13 @@ let span = tracer.spanBuilder(spanName: "\(name)").startSpan()
 span.end()
 ```
 
-It is required to call `end()` to end the span.
+스팬을 끝내려면 반드시 `end()`를 호출해야 한다.
 
-### Creating Nested Spans
+### 중첩 스팬 만들기
 
-Spans are used to build relationship between operations. Below is an example of
-how we can manually build relationship between spans.
+스팬은 작업 간의 관계를 구성하는 데 사용한다. 아래는 스팬 간의 관계를 직접 구성하는 예시다.
 
-Below we have `parent()` calling `child()` and how to manually link spans of
-each of these methods.
+아래에서는 `parent()`가 `child()`를 호출하며, 두 메서드의 스팬을 직접 연결하는 방법을 보여준다.
 
 ```swift
 func parent() {
@@ -121,8 +104,7 @@ let childSpan = someTracer.spanBuilder(spanName: "child span")
 }
 ```
 
-The parent-child relationship will be automatically linked if `activeSpan` is
-used:
+`activeSpan`을 사용하면 부모-자식 관계가 자동으로 연결된다.
 
 ```swift
 func parent() {
@@ -141,23 +123,17 @@ func child() {
 }
 ```
 
-### Getting the Current Span
+### 현재 스팬 가져오기
 
-Sometimes it's useful to do something with the current/active span. Here's how
-to access the current span from an arbitrary point in your code.
+현재(활성) 스팬으로 무언가를 하면 유용할 때가 있다. 코드의 임의 지점에서 현재 스팬에 접근하는 방법은 다음과 같다.
 
 ```swift
 let currentSpan = OpenTelemetry.instance.contextProvider.activeSpan
 ```
 
-### Span Attributes
+### 스팬 속성
 
-Spans can also be annotated with additional attributes. All spans will be
-automatically annotated with the `Resource` attributes attached to the tracer
-provider. The Opentelemetry-swift SDK already provides instrumentation of common
-attributes in the `SDKResourceExtension` instrumentation. In this example a span
-for a network request capturing details about that request using existing
-[semantic conventions](/docs/specs/semconv/general/trace/).
+스팬에 추가 속성을 붙일 수도 있다. 모든 스팬에는 트레이서 프로바이더에 연결된 `Resource` 속성이 자동으로 붙는다. Opentelemetry-swift SDK는 `SDKResourceExtension` 계측에서 이미 공통 속성의 계측을 제공한다. 이 예시에서는 네트워크 요청에 대한 스팬이 기존 [시맨틱 컨벤션](/docs/specs/semconv/general/trace/)을 사용해 요청의 세부 정보를 담는다.
 
 ```swift
 let span = tracer.spanBuilder("/resource/path").startSpan()
@@ -165,11 +141,9 @@ span.setAttribute("http.method", "GET");
 span.setAttribute("http.url", url.toString());
 ```
 
-### Creating Span Events
+### 스팬 이벤트 만들기
 
-A Span Event can be thought of as a structured log message (or annotation) on a
-Span, typically used to denote a meaningful, singular point in time during the
-Span’s duration.
+스팬 이벤트는 스팬에 있는 구조화된 로그 메시지(또는 어노테이션)라고 생각할 수 있으며, 보통 스팬이 지속되는 동안의 의미 있는 특정 시점을 나타내는 데 사용한다.
 
 ```swift
 let attributes = [
@@ -179,16 +153,16 @@ let attributes = [
 span.addEvent(name: "computation complete", attributes: attributes)
 ```
 
-### Setting Span Status
+### 스팬 상태 설정
 
-A [Status](/docs/concepts/signals/traces/#span-status) can be set on a
-[Span](/docs/concepts/signals/traces/#spans), typically used to specify that a
-Span has not completed successfully - `Error`. By default, all spans are
-`Unset`, which means a span completed without error. The `Ok` status is reserved
-for when you need to explicitly mark a span as successful rather than stick with
-the default of `Unset` (i.e., "without error").
+[스팬](/docs/concepts/signals/traces/#spans)에는
+[상태(Status)](/docs/concepts/signals/traces/#span-status)를 설정할 수 있으며, 보통
+스팬이 성공적으로 완료되지 않았음을 나타내는 `Error`를 지정하는 데 사용한다.
+기본적으로 모든 스팬은 `Unset`이며, 이는 스팬이 오류 없이 완료되었음을 뜻한다.
+`Ok` 상태는 기본값 `Unset`("오류 없음")에 맡기지 않고 스팬을 성공으로 명시해야 할
+때를 위한 것이다.
 
-The status can be set at any time before the span is finished.
+상태는 스팬이 끝나기 전 언제든지 설정할 수 있다.
 
 ```swift
 func myFunction() {
@@ -204,10 +178,9 @@ func myFunction() {
 }
 ```
 
-### Recording exceptions in Spans
+### 스팬에 예외 기록
 
-Semantic conventions provide special demarcation for events that record
-exceptions:
+시맨틱 컨벤션은 예외를 기록하는 이벤트를 위한 특별한 구분을 제공한다.
 
 ```swift
 let span = someTracer.spanBuilder(spanName: "my span").startSpan()
@@ -224,27 +197,19 @@ do {
 span.end()
 ```
 
-## Metrics
+## 메트릭
 
-The documentation for the metrics API & SDK is missing, you can help make it
-available by
-[editing this page](https://github.com/open-telemetry/opentelemetry.io/edit/main/content/en/docs/languages/swift/instrumentation.md).
+메트릭 API와 SDK 문서는 아직 없다. [이 페이지를 편집](https://github.com/open-telemetry/opentelemetry.io/edit/main/content/en/docs/languages/swift/instrumentation.md)해 문서를 채우는 데 도움을 줄 수 있다.
 
-## Logs
+## 로그
 
-The logs API & SDK are currently under development.
+로그 API와 SDK는 현재 개발 중이다.
 
-## SDK Configuration
+## SDK 구성
 
-### Processors
+### 프로세서
 
-Different Span processors are offered by OpenTelemetry-swift. The
-`SimpleSpanProcessor` immediately forwards ended spans to the exporter, while
-the `BatchSpanProcessor` batches them and sends them in bulk. Multiple Span
-processors can be configured to be active at the same time using the
-`MultiSpanProcessor`. For example, you may create a `SimpleSpanProcessor` that
-exports to a logger, and a `BatchSpanProcessor` that exports to a OpenTelemetry
-Collector:
+OpenTelemetry-swift는 여러 가지 스팬 프로세서를 제공한다. `SimpleSpanProcessor`는 종료된 스팬을 즉시 익스포터로 전달하고, `BatchSpanProcessor`는 스팬을 배치로 묶어 한꺼번에 보낸다. `MultiSpanProcessor`를 사용하면 여러 스팬 프로세서를 동시에 활성화하도록 구성할 수 있다. 예를 들어 로거로 내보내는 `SimpleSpanProcessor`와 OpenTelemetry 컬렉터로 내보내는 `BatchSpanProcessor`를 만들 수 있다.
 
 ```swift
 let otlpConfiguration = OtlpConfiguration(timeout: OtlpConfiguration.DefaultTimeoutInterval)
@@ -255,7 +220,7 @@ let grpcChannel = ClientConnection.usingPlatformAppropriateTLS(for: MultiThreade
 let traceExporter = OtlpTraceExporter(channel: grpcChannel
                                       config: otlpConfiguration)
 
-// build & register the Tracer Provider using the built otlp trace exporter
+// 만든 otlp 트레이스 익스포터로 Tracer Provider를 만들어 등록한다
 OpenTelemetry.registerTracerProvider(tracerProvider: TracerProviderBuilder()
                                                       .add(spanProcessor:BatchSpanProcessor(spanExporter: traceExporter))
                                                       .add(spanProcessor:SimpleSpanProcessor(spanExporter: StdoutExporter))
@@ -263,23 +228,22 @@ OpenTelemetry.registerTracerProvider(tracerProvider: TracerProviderBuilder()
                                                       .build())
 ```
 
-The batch span processor allows for a variety of parameters for customization
-including.
+배치 스팬 프로세서는 다음을 비롯한 다양한 파라미터로 맞춤 설정할 수 있다.
 
-### Exporters
+### 익스포터
 
-OpenTelemetry-Swift provides the following exporters:
+OpenTelemetry-Swift는 다음 익스포터를 제공한다.
 
-- `InMemoryExporter`: Keeps the span data in memory. This is useful for testing
-  and debugging.
-- `DatadogExporter`: Converts OpenTelemetry span data to Datadog traces & span
-  Events to Datadog logs.
-- `JaegerExporter`: Converts OpenTelemetry span data to Jaeger format and
-  exports to a Jaeger endpoint.
-- Persistence exporter: An exporter decorator that provides data persistence to
-  existing metric and trace exporters.
-- `PrometheusExporter`: Converts metric data to Prometheus format and exports to
-  a Prometheus endpoint.
-- `StdoutExporter`: Exports span data to Stdout. Useful for debugging.
-- `ZipkinTraceExporter`: Exports span data to Zipkin format to a Zipkin
-  endpoint.
+- `InMemoryExporter`: 스팬 데이터를 메모리에 보관한다. 테스트와 디버깅에
+  유용하다.
+- `DatadogExporter`: OpenTelemetry 스팬 데이터를 Datadog 트레이스로, 스팬
+  이벤트를 Datadog 로그로 변환한다.
+- `JaegerExporter`: OpenTelemetry 스팬 데이터를 Jaeger 형식으로 변환해
+  Jaeger 엔드포인트로 내보낸다.
+- Persistence 익스포터: 기존 메트릭·트레이스 익스포터에 데이터 영속성을
+  더하는 익스포터 데코레이터다.
+- `PrometheusExporter`: 메트릭 데이터를 Prometheus 형식으로 변환해 Prometheus
+  엔드포인트로 내보낸다.
+- `StdoutExporter`: 스팬 데이터를 Stdout으로 내보낸다. 디버깅에 유용하다.
+- `ZipkinTraceExporter`: 스팬 데이터를 Zipkin 형식으로 Zipkin 엔드포인트에
+  내보낸다.

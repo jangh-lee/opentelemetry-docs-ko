@@ -1,76 +1,51 @@
 ---
-title: OTLP metrics export to Prometheus
+title: OTLP 메트릭을 Prometheus로 내보내기
 sidebar:
-  label: OTLP metrics export
+  label: OTLP 메트릭 내보내기
 ---
 
-## Introduction
+## 소개
 
-Prometheus was designed and optimized for pull-based monitoring, where it
-discovers targets and scrapes metrics endpoints at regular intervals. This model
-is central to its architecture, supporting features like service discovery and
-consistent target-based collection.
+Prometheus는 대상을 발견하고 일정한 간격으로 메트릭 엔드포인트를 스크레이프하는 풀(pull) 기반 모니터링에 맞춰 설계되고 최적화되었다. 이 모델은 아키텍처의 핵심이며, 서비스 디스커버리와 대상 기반의 일관된 수집 같은 기능을 뒷받침한다.
 
-With the growing adoption of OpenTelemetry, newer versions of Prometheus have
-introduced support for receiving push-based metrics via OTLP. In this setup,
-OpenTelemetry SDKs export metrics using OTLP over HTTP, and Prometheus acts as
-an OTLP receiver instead of scraping metrics. This approach can be used in
-simpler setups, experiments, or local development environments. However, for
-production deployments using OpenTelemetry, it is strongly recommended to use an
-[OpenTelemetry Collector](/docs/collector/#when-to-use-a-collector) as an
-intermediary.
+OpenTelemetry 채택이 늘면서 최신 버전의 Prometheus는 OTLP를 통한 푸시 기반 메트릭 수신을 지원하게 되었다. 이 구성에서 OpenTelemetry SDK는 OTLP over HTTP로 메트릭을 내보내고, Prometheus는 메트릭을 스크레이프하는 대신 OTLP 리시버로 동작한다. 이 방식은 단순한 구성, 실험, 로컬 개발 환경에서 사용할 수 있다. 그러나 OpenTelemetry를 사용하는 프로덕션 배포에서는 중간에 [OpenTelemetry 컬렉터](/docs/collector/#when-to-use-a-collector)를 둘 것을 강력히 권장한다.
 
-This guide explains how to configure direct OTLP metric export from
-OpenTelemetry SDKs to a Prometheus OTLP endpoint. It covers required environment
-variables, exporter configuration, and key considerations such as service
-identification, export intervals, and operational trade-offs.
+이 가이드는 OpenTelemetry SDK에서 Prometheus OTLP 엔드포인트로 OTLP 메트릭을 직접 내보내도록 구성하는 방법을 설명한다. 필요한 환경 변수, 익스포터 구성, 그리고 서비스 식별, 내보내기 간격, 운영상의 트레이드오프 같은 주요 고려 사항을 다룬다.
 
-## Prerequisite
+## 사전 요구 사항
 
-Before you begin, make sure the following requirements are met:
+시작하기 전에 다음 요구 사항을 충족하는지 확인한다.
 
-- Set up Prometheus. Follow the
-  [example prometheus.yml configuration in this Prometheus guide](https://prometheus.io/docs/guides/opentelemetry/#configuring-prometheus).
-- [Enable the OTLP receiver](https://prometheus.io/docs/guides/opentelemetry/#enable-the-otlp-receiver)
+- Prometheus를 설정한다. [이 Prometheus 가이드의 prometheus.yml 구성
+  예시](https://prometheus.io/docs/guides/opentelemetry/#configuring-prometheus)를
+  따른다.
+- [OTLP 리시버를 활성화한다](https://prometheus.io/docs/guides/opentelemetry/#enable-the-otlp-receiver)
 
-Once you have Prometheus set up, you can move on to configure your application
-to send metrics directly to an OTLP ingestion endpoint.
+Prometheus를 설정했다면 애플리케이션이 OTLP 수집 엔드포인트로 메트릭을 직접 보내도록 구성한다.
 
-### Use environment variables
+### 환경 변수 사용
 
-You can configure OpenTelemetry SDKs and instrumentation libraries with
-[standard environment variables](/docs/languages/sdk-configuration/). Set the
-environment variables before starting your application. The following
-OpenTelemetry variables are needed to send OpenTelemetry metrics to a Prometheus
-server on localhost:
+OpenTelemetry SDK와 계측 라이브러리는 [표준 환경 변수](/docs/languages/sdk-configuration/)로 구성할 수 있다. 애플리케이션을 시작하기 전에 환경 변수를 설정한다. OpenTelemetry 메트릭을 localhost의 Prometheus 서버로 보내려면 다음 OpenTelemetry 변수가 필요하다.
 
 ```bash
 export OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf
 export OTEL_EXPORTER_OTLP_METRICS_ENDPOINT=http://localhost:9090/api/v1/otlp
 ```
 
-Turn off traces and logs when using Prometheus if you only need metrics:
+메트릭만 필요하다면 Prometheus를 사용할 때 트레이스와 로그를 끈다.
 
 ```bash
 export OTEL_TRACES_EXPORTER=none
 export OTEL_LOGS_EXPORTER=none
 ```
 
-The default push interval for OpenTelemetry metrics is 60 seconds. This can be
-adjusted depending on monitoring requirements. For example, a 15-second interval
-provides more responsive metrics and faster alerting at the cost of higher
-network and processing overhead.
+OpenTelemetry 메트릭의 기본 푸시 간격은 60초다. 모니터링 요구 사항에 따라 조정할 수 있다. 예를 들어 15초 간격은 네트워크와 처리 오버헤드가 늘어나는 대신 메트릭 반응이 더 빠르고 알림도 빨라진다.
 
 ```bash
 export OTEL_METRIC_EXPORT_INTERVAL=15000
 ```
 
-If your instrumentation library does not provide `service.name` and
-`service.instance.id` out-of-the-box, it is highly recommended to set them.
-Without these attributes, it becomes difficult to reliably identify services or
-distinguish between instances, making debugging and aggregation significantly
-harder. The example below assumes that the `uuidgen` command is available on
-your system.
+계측 라이브러리가 `service.name`과 `service.instance.id`를 기본으로 제공하지 않는다면 설정할 것을 강력히 권장한다. 이 속성이 없으면 서비스를 안정적으로 식별하거나 인스턴스를 구분하기 어려워지고, 디버깅과 집계가 훨씬 힘들어진다. 아래 예제는 시스템에 `uuidgen` 명령이 있다고 가정한다.
 
 ```bash
 export OTEL_SERVICE_NAME="my-example-service"
@@ -78,16 +53,9 @@ export OTEL_RESOURCE_ATTRIBUTES="service.instance.id=$(uuidgen)"
 ```
 
 :::note
-Make sure that `service.instance.id` is unique for each instance, and that a
-new `service.instance.id` is generated whenever a resource attribute changes.
-The [recommended way](/docs/specs/semconv/resource/service/#service-instance)
-is to generate a new UUID on each startup of an instance.
+`service.instance.id`는 인스턴스마다 고유해야 하며, 리소스 속성이 바뀔 때마다 새 `service.instance.id`를 생성해야 한다. [권장 방법](/docs/specs/semconv/resource/service/#service-instance)은 인스턴스가 시작할 때마다 새 UUID를 생성하는 것이다.
 :::
 
-### Configure telemetry
+### 텔레메트리 구성
 
-Update your OpenTelemetry configuration to use the same `exporter` and `reader`
-from the OTLP setup in your
-[language SDK documentation](/docs/languages/). If the environment
-variables are set up and loaded correctly, the OpenTelemetry SDK reads them
-automatically.
+[언어 SDK 문서](/docs/languages/)의 OTLP 설정과 같은 `exporter`와 `reader`를 사용하도록 OpenTelemetry 구성을 갱신한다. 환경 변수를 설정하고 올바르게 로드했다면 OpenTelemetry SDK가 자동으로 읽는다.

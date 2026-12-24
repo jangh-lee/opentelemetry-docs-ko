@@ -1,27 +1,20 @@
 ---
-title: Development
+title: 개발
 ---
 
-[OpenTelemetry Demo GitHub repository](https://github.com/open-telemetry/opentelemetry-demo)
+[OpenTelemetry Demo GitHub 리포지터리](https://github.com/open-telemetry/opentelemetry-demo)
 
-Development for this demo requires tooling in several programming languages.
-Minimum required versions will be noted where possible, but it is recommended to
-update to the latest version for all tooling. The OpenTelemetry demo team will
-attempt to keep the services in this repository up to date with the latest
-version for dependencies and tooling when possible.
+이 데모를 개발하려면 여러 프로그래밍 언어의 도구가 필요하다. 가능한 경우 필요한 최소 버전을 표기하지만, 모든 도구를 최신 버전으로 갱신하기를 권장한다. OpenTelemetry demo 팀은 가능하면 이 리포지터리의 서비스를 의존성과 도구의 최신 버전으로 유지하려고 노력한다.
 
-## Generate protobuf files
+## protobuf 파일 생성
 
-The `make generate-protobuf` command is provided to generate protobuf files for
-all services. This can be used to compile code locally (without Docker) and
-receive hints from IDEs such as IntelliJ or VS Code. It may be necessary to run
-`npm install` within the frontend source folder before generating the files.
+모든 서비스의 protobuf 파일은 `make generate-protobuf` 명령으로 생성한다. 이를 사용하면 (도커 없이) 코드를 로컬에서 컴파일하고 IntelliJ나 VS Code 같은 IDE의 힌트를 받을 수 있다. 파일을 생성하기 전에 frontend 소스 폴더에서 `npm install`을 실행해야 할 수 있다.
 
-## Development tooling requirements
+## 개발 도구 요건
 
 ### .NET
 
-- .NET 11 SDK or later
+- .NET 11 SDK 이상
 
 ### C++
 

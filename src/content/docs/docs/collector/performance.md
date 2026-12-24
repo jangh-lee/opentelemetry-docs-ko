@@ -1,84 +1,67 @@
 ---
-title: Performance
-description: Measure and evaluate the performance of the OpenTelemetry Collector.
+title: 성능
+description: OpenTelemetry 컬렉터의 성능을 측정하고 평가한다.
 ---
 
-The performance of the OpenTelemetry Collector depends on its configuration, the
-characteristics and volume of the telemetry it processes, and the resources
-available in its deployment environment.
+OpenTelemetry 컬렉터의 성능은 구성, 처리하는 텔레메트리의 특성과 양, 배포 환경에서 사용할 수 있는 리소스에 따라 달라진다.
 
-Understanding how these factors affect resource consumption and telemetry
-delivery helps you make informed configuration and deployment decisions.
+이러한 요소가 리소스 소비와 텔레메트리 전달에 어떤 영향을 주는지 이해하면 구성과 배포를 근거 있게 결정할 수 있다.
 
-## Establish a performance baseline
+## 성능 기준선 수립
 
-Before optimizing a Collector configuration, establish a baseline against which
-subsequent measurements can be compared.
+컬렉터 구성을 최적화하기 전에 이후 측정값과 비교할 수 있는 기준선을 수립한다.
 
-A performance baseline should capture resource consumption and telemetry
-delivery under a known workload.
+성능 기준선에는 알려진 워크로드에서의 리소스 소비와 텔레메트리 전달 상태가 담겨야 한다.
 
-### What to measure
+### 측정 항목
 
-When evaluating Collector performance, consider the following:
+컬렉터 성능을 평가할 때는 다음을 고려한다.
 
-- **CPU usage**: The computational resources consumed by the Collector.
-- **Memory usage**: The memory required to receive, process, and export
-  telemetry.
-- **Throughput**: The number of telemetry items received and exported per unit
-  of time.
-- **Telemetry delivery**: Whether telemetry is successfully exported, refused,
-  or fails to be exported.
-- **Queue utilization**: Where applicable, the extent to which exporter queues
-  are occupied.
+- **CPU 사용량**: 컬렉터가 소비하는 연산 리소스.
+- **메모리 사용량**: 텔레메트리를 수신, 처리, 내보내는 데 필요한 메모리.
+- **처리량**: 단위 시간당 수신하고 내보낸 텔레메트리 항목 수.
+- **텔레메트리 전달**: 텔레메트리가 성공적으로 내보내지는지, 거부되는지,
+  내보내기에 실패하는지 여부.
+- **큐 사용률**: 해당하는 경우, 익스포터 큐가 차 있는 정도.
 
-Use the Collector's [internal telemetry](/docs/collector/internal-telemetry/) to observe
-these indicators.
+컬렉터의 [내부 텔레메트리](/docs/collector/internal-telemetry/)를 사용해 이 지표를 관찰한다.
 
-### Define your test conditions
+### 테스트 조건 정의
 
-To make performance measurements comparable and reproducible, document the
-following:
+성능 측정 결과를 비교하고 재현할 수 있도록 다음을 기록한다.
 
-- Collector version and distribution.
-- Collector configuration.
-- Available CPU and memory resources.
-- Telemetry signal, data volume, and workload characteristics.
-- Test duration and warm-up period.
-- Export destination and its configuration.
+- 컬렉터 버전과 배포판.
+- 컬렉터 구성.
+- 사용 가능한 CPU와 메모리 리소스.
+- 텔레메트리 시그널, 데이터양, 워크로드 특성.
+- 테스트 시간과 워밍업 기간.
+- 내보내기 대상과 그 구성.
 
-When comparing Collector configurations, keep the test conditions consistent and
-change one configuration variable at a time.
+컬렉터 구성을 비교할 때는 테스트 조건을 일정하게 유지하고 구성 변수를 한 번에 하나만 바꾼다.
 
-A reduction in CPU or memory usage does not necessarily indicate improved
-performance if the Collector also exports less telemetry than intended.
+CPU나 메모리 사용량이 줄었더라도 컬렉터가 의도보다 적은 텔레메트리를 내보낸다면 성능이 개선되었다고 볼 수 없다.
 
-## Measure performance using Telemetrygen
+## Telemetrygen으로 성능 측정
 
-[Telemetrygen](https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/cmd/telemetrygen)
-is a utility that generates synthetic traces, metrics, and logs. You can use it
-to create controlled workloads for evaluating Collector performance.
+[Telemetrygen](https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/cmd/telemetrygen)은 합성 트레이스, 메트릭, 로그를 생성하는 유틸리티다. 컬렉터 성능 평가용 통제된 워크로드를 만드는 데 사용할 수 있다.
 
-The following example establishes a baseline for processing traces using a
-minimal Collector configuration. It measures resource consumption and throughput
-without introducing processors or an external telemetry backend.
+다음 예제는 최소 컬렉터 구성으로 트레이스 처리의 기준선을 수립한다. 프로세서나 외부 텔레메트리 백엔드 없이 리소스 소비와 처리량을 측정한다.
 
-### Prerequisites
+### 사전 준비
 
-- An [OpenTelemetry Collector distribution](/docs/collector/distributions/) that includes the
-  [OTLP receiver](https://github.com/open-telemetry/opentelemetry-collector/tree/main/receiver/otlpreceiver)
-  and the
-  [nop exporter](https://github.com/open-telemetry/opentelemetry-collector/tree/main/exporter/nopexporter).
+- [OTLP 리시버](https://github.com/open-telemetry/opentelemetry-collector/tree/main/receiver/otlpreceiver)와
+  [nop 익스포터](https://github.com/open-telemetry/opentelemetry-collector/tree/main/exporter/nopexporter)가
+  포함된
+  [OpenTelemetry 컬렉터 배포판](/docs/collector/distributions/).
 - Telemetrygen.
-- Docker.
-- A tool such as `curl` to retrieve the Collector's internal metrics.
+- 도커.
+- 컬렉터의 내부 메트릭을 가져올 `curl` 같은 도구.
 
-Use fixed versions of the Collector and Telemetrygen throughout your
-experiments. Record these versions alongside your measurements.
+실험 전반에서 컬렉터와 Telemetrygen의 버전을 고정해 사용한다. 이 버전을 측정값과 함께 기록한다.
 
-### Configure the Collector
+### 컬렉터 구성
 
-Create a file named `collector-config.yaml` with the following configuration:
+다음 구성으로 `collector-config.yaml` 파일을 만든다.
 
 ```yaml
 receivers:
@@ -106,20 +89,17 @@ service:
       exporters: [nop]
 ```
 
-This configuration uses the following components:
+이 구성은 다음 컴포넌트를 사용한다.
 
-- The OTLP receiver accepts traces over gRPC.
-- The nop exporter discards received telemetry without forwarding it to an
-  external destination.
-- The Collector exposes its internal metrics in Prometheus format on port 8888.
+- OTLP 리시버는 gRPC로 트레이스를 받는다.
+- nop 익스포터는 받은 텔레메트리를 외부 대상으로 전달하지 않고 버린다.
+- 컬렉터는 8888 포트에서 내부 메트릭을 프로메테우스 형식으로 노출한다.
 
-Using the nop exporter isolates the experiment from the additional network and
-processing overhead associated with exporting telemetry to an external backend.
+nop 익스포터를 사용하면 텔레메트리를 외부 백엔드로 내보낼 때 생기는 추가 네트워크 및 처리 오버헤드를 실험에서 배제할 수 있다.
 
-### Start the Collector
+### 컬렉터 시작
 
-Run the Collector using Docker, replacing `<version>` with the Collector version
-you want to evaluate:
+`<version>`을 평가하려는 컬렉터 버전으로 바꾸고 도커로 컬렉터를 실행한다.
 
 ```sh
 docker run --rm -d \
@@ -130,26 +110,23 @@ docker run --rm -d \
   otel/opentelemetry-collector-contrib:<version>
 ```
 
-Verify that the Collector is running and that its internal metrics are
-accessible:
+컬렉터가 실행 중이고 내부 메트릭에 접근할 수 있는지 확인한다.
 
 ```sh
 curl http://localhost:8888/metrics
 ```
 
-Before generating telemetry, observe the Collector's resource consumption while
-it is idle:
+텔레메트리를 생성하기 전에 유휴 상태에서 컬렉터의 리소스 소비를 관찰한다.
 
 ```sh
 docker stats otel-collector
 ```
 
-### Generate a controlled workload
+### 통제된 워크로드 생성
 
-Use Telemetrygen to generate traces and send them to the Collector's OTLP
-receiver.
+Telemetrygen으로 트레이스를 생성해 컬렉터의 OTLP 리시버로 보낸다.
 
-First, generate a short workload to warm up the Collector:
+먼저 짧은 워크로드를 생성해 컬렉터를 워밍업한다.
 
 ```sh
 telemetrygen traces \
@@ -159,8 +136,7 @@ telemetrygen traces \
   --duration 30s
 ```
 
-After the warm-up period, generate a workload using the same rate for a longer
-duration:
+워밍업 기간이 끝나면 같은 속도로 더 오래 워크로드를 생성한다.
 
 ```sh
 telemetrygen traces \
@@ -170,31 +146,23 @@ telemetrygen traces \
   --duration 2m
 ```
 
-The `--rate` parameter controls the configured trace generation rate. The actual
-throughput depends on the workload characteristics and the resources available
-to Telemetrygen and the Collector.
+`--rate` 파라미터는 설정한 트레이스 생성 속도를 제어한다. 실제 처리량은 워크로드 특성과 Telemetrygen 및 컬렉터가 사용할 수 있는 리소스에 따라 달라진다.
 
-A trace can contain multiple spans. Do not assume that the configured trace
-generation rate is equivalent to the number of spans received by the Collector.
+트레이스 하나에는 스팬이 여러 개 있을 수 있다. 설정한 트레이스 생성 속도가 컬렉터가 수신하는 스팬 수와 같다고 가정하지 않는다.
 
-The `--otlp-insecure` option disables transport security for this local
-experiment. Use appropriate transport security when sending telemetry across
-untrusted networks.
+`--otlp-insecure` 옵션은 이 로컬 실험을 위해 전송 보안을 비활성화한다. 신뢰할 수 없는 네트워크를 거쳐 텔레메트리를 보낼 때는 적절한 전송 보안을 사용한다.
 
-### Collect performance measurements
+### 성능 측정값 수집
 
-While the workload is running, monitor the Collector's resource consumption
-using:
+워크로드가 실행되는 동안 다음 방법으로 컬렉터의 리소스 소비를 모니터링한다.
 
 ```sh
 docker stats otel-collector
 ```
 
-Record CPU and memory usage at regular intervals throughout the test. A single
-observation might not capture variations or peaks in resource consumption.
+테스트 전반에 걸쳐 일정한 간격으로 CPU와 메모리 사용량을 기록한다. 한 번의 관측으로는 리소스 소비의 변동이나 최고치를 포착하지 못할 수 있다.
 
-Retrieve the Collector's internal metrics before and after the measured
-workload:
+측정 대상 워크로드 전후에 컬렉터의 내부 메트릭을 가져온다.
 
 ```sh
 curl -s http://localhost:8888/metrics > metrics-before.txt
@@ -204,219 +172,169 @@ curl -s http://localhost:8888/metrics > metrics-before.txt
 curl -s http://localhost:8888/metrics > metrics-after.txt
 ```
 
-Collect the first snapshot after the warm-up period and before starting the
-measured workload. Collect the second snapshot after the workload has completed
-and telemetry processing has settled.
+첫 번째 스냅샷은 워밍업 기간 이후, 측정 대상 워크로드를 시작하기 전에 수집한다. 두 번째 스냅샷은 워크로드가 끝나고 텔레메트리 처리가 안정된 뒤에 수집한다.
 
-The following internal metric families are useful for evaluating the baseline:
+다음 내부 메트릭 계열은 기준선을 평가하는 데 유용하다.
 
-| Metric                               | Description                                           |
+| Metric | 설명 |
 | ------------------------------------ | ----------------------------------------------------- |
-| `otelcol_process_cpu_seconds`        | Cumulative CPU time consumed by the Collector.        |
-| `otelcol_process_memory_rss`         | Resident memory usage of the Collector process.       |
-| `otelcol_receiver_accepted_spans`    | Number of spans accepted by the receiver.             |
-| `otelcol_receiver_refused_spans`     | Number of spans refused by the receiver.              |
-| `otelcol_exporter_sent_spans`        | Number of spans successfully handled by the exporter. |
-| `otelcol_exporter_send_failed_spans` | Number of spans the exporter failed to send.          |
+| `otelcol_process_cpu_seconds` | 컬렉터가 소비한 누적 CPU 시간. |
+| `otelcol_process_memory_rss` | 컬렉터 프로세스의 상주 메모리 사용량. |
+| `otelcol_receiver_accepted_spans` | 리시버가 수락한 스팬 수. |
+| `otelcol_receiver_refused_spans` | 리시버가 거부한 스팬 수. |
+| `otelcol_exporter_sent_spans` | 익스포터가 성공적으로 처리한 스팬 수. |
+| `otelcol_exporter_send_failed_spans` | 익스포터가 보내지 못한 스팬 수. |
 
-The exposed metric names might include additional suffixes depending on the
-Collector version and Prometheus exposition settings.
+노출되는 메트릭 이름에는 컬렉터 버전과 프로메테우스 노출 설정에 따라 추가 접미사가 붙을 수 있다.
 
-For more information about available metrics and their configuration, see
-[Collector internal telemetry](/docs/collector/internal-telemetry/).
+사용 가능한 메트릭과 구성에 대한 자세한 내용은 [컬렉터 내부 텔레메트리](/docs/collector/internal-telemetry/)를 참고한다.
 
-### Interpret the results
+### 결과 해석
 
-For cumulative metrics, calculate the difference between the measurements taken
-before and after the workload.
+누적 메트릭은 워크로드 전후 측정값의 차이를 계산한다.
 
-For example, calculate the average span ingestion throughput by dividing the
-increase in accepted spans by the measurement duration in seconds.
+예를 들어 평균 스팬 수집 처리량은 수락된 스팬의 증가분을 측정 시간(초)으로 나누어 계산한다.
 
-Evaluate the following:
+다음을 평가한다.
 
-- Average and peak CPU usage during the workload.
-- Average and peak memory usage during the workload.
-- The number of spans accepted and refused by the receiver.
-- The number of spans successfully handled by the exporter.
-- The number of failed exports.
-- Average span throughput during the measurement period.
+- 워크로드 중 평균 및 최고 CPU 사용량.
+- 워크로드 중 평균 및 최고 메모리 사용량.
+- 리시버가 수락하고 거부한 스팬 수.
+- 익스포터가 성공적으로 처리한 스팬 수.
+- 실패한 내보내기 수.
+- 측정 기간의 평균 스팬 처리량.
 
-Under this configuration, the Collector does not intentionally filter or sample
-spans. Once processing has settled, investigate any unexpected difference
-between accepted spans and spans successfully handled by the exporter.
+이 구성에서 컬렉터는 의도적으로 스팬을 필터링하거나 샘플링하지 않는다. 처리가 안정된 뒤 수락된 스팬과 익스포터가 성공적으로 처리한 스팬 사이에 예상 밖의 차이가 있으면 원인을 조사한다.
 
-Record the results alongside the test conditions. Repeat the experiment multiple
-times to account for variability in resource consumption and throughput.
+결과를 테스트 조건과 함께 기록한다. 리소스 소비와 처리량의 변동성을 고려해 실험을 여러 번 반복한다.
 
-Use these measurements as a reference when evaluating subsequent configuration
-changes.
+이후 구성 변경을 평가할 때 이 측정값을 기준으로 사용한다.
 
-### Limitations
+### 한계
 
-This example establishes a baseline for a minimal Collector pipeline. It does
-not represent the performance of a production deployment.
+이 예제는 최소 컬렉터 파이프라인의 기준선을 수립한다. 프로덕션 배포의 성능을 나타내지는 않는다.
 
-Consider the following limitations:
+다음 한계를 고려한다.
 
-- The nop exporter does not reproduce the network overhead, latency, or
-  backpressure associated with an external telemetry backend.
-- Synthetic telemetry might not reflect the characteristics of production
-  workloads.
-- Running Telemetrygen and the Collector on the same host can introduce resource
-  contention.
-- The absence of processors means the baseline does not account for
-  transformations, filtering, sampling, or other processing operations.
+- nop 익스포터는 외부 텔레메트리 백엔드에서 발생하는 네트워크 오버헤드,
+  지연, 백프레셔를 재현하지 않는다.
+- 합성 텔레메트리는 프로덕션 워크로드의 특성을 반영하지 않을 수 있다.
+- Telemetrygen과 컬렉터를 같은 호스트에서 실행하면 리소스 경합이 생길 수 있다.
+- 프로세서가 없으므로 기준선에는 변환, 필터링, 샘플링 등 처리 작업이
+  반영되지 않는다.
 
-Performance measurements are specific to the configuration, workload, Collector
-version, and deployment environment used during the experiment.
+성능 측정값은 실험에 사용한 구성, 워크로드, 컬렉터 버전, 배포 환경에 한정된다.
 
-### Clean up
+### 정리
 
-After completing the experiment, stop the Collector:
+실험을 마치면 컬렉터를 중지한다.
 
 ```sh
 docker stop otel-collector
 ```
 
-## Understand configuration overhead
+## 구성 오버헤드 이해
 
-Once you have established a performance baseline, you can evaluate how
-individual configuration choices affect the Collector's resource consumption,
-throughput, and telemetry delivery.
+성능 기준선을 수립하면 개별 구성 선택이 컬렉터의 리소스 소비, 처리량, 텔레메트리 전달에 어떤 영향을 주는지 평가할 수 있다.
 
-The following sections describe common sources of configuration overhead and the
-performance indicators to consider when evaluating changes.
+다음 절에서는 구성 오버헤드의 흔한 원인과 변경을 평가할 때 고려할 성능 지표를 설명한다.
 
-### Exporter queuing and batching
+### 익스포터 큐잉과 배치 처리
 
-Batching combines telemetry into larger export requests, reducing the frequency
-of network requests and associated processing overhead. However, batching can
-also increase memory consumption and telemetry delivery latency.
+배치 처리는 텔레메트리를 더 큰 내보내기 요청으로 묶어 네트워크 요청 빈도와 관련 처리 오버헤드를 줄인다. 하지만 메모리 소비와 텔레메트리 전달 지연이 늘어날 수도 있다.
 
-For exporters that support a sending queue, batching can be configured directly
-within the exporter. This integrates queuing and batching behavior, allowing you
-to control queue capacity, batch size, export concurrency, and backpressure.
+전송 큐를 지원하는 익스포터는 익스포터 안에서 직접 배치 처리를 구성할 수 있다. 이 방식은 큐잉과 배치 처리 동작을 통합하므로 큐 용량, 배치 크기, 내보내기 동시성, 백프레셔를 제어할 수 있다.
 
-When evaluating exporter queuing and batching, consider the following:
+익스포터 큐잉과 배치 처리를 평가할 때는 다음을 고려한다.
 
-- Queue capacity and sizing units affect the amount of telemetry that can be
-  buffered.
-- Batch size and flush timeout affect export request frequency and telemetry
-  delivery latency.
-- Export concurrency affects resource consumption and throughput.
-- Measuring queue and batch sizes in items or bytes introduces additional
-  processing overhead compared to counting requests.
+- 큐 용량과 크기 단위는 버퍼링할 수 있는 텔레메트리 양에 영향을 준다.
+- 배치 크기와 플러시 타임아웃은 내보내기 요청 빈도와 텔레메트리 전달 지연에
+  영향을 준다.
+- 내보내기 동시성은 리소스 소비와 처리량에 영향을 준다.
+- 큐와 배치 크기를 항목이나 바이트 단위로 측정하면 요청 수를 세는 방식보다
+  처리 오버헤드가 추가로 생긴다.
 
-When modifying these settings, monitor CPU usage, memory consumption, telemetry
-throughput, queue utilization, and export failures.
+이 설정을 수정할 때는 CPU 사용량, 메모리 소비, 텔레메트리 처리량, 큐 사용률, 내보내기 실패를 모니터링한다.
 
-The `batch` processor is deprecated. Prefer exporter-level batching where
-supported. If batching is required within a processing pipeline, consider the
-`queue_batch` processor.
+`batch` 프로세서는 사용 중단(deprecated)되었다. 지원되는 경우 익스포터 수준의 배치 처리를 우선 사용한다. 처리 파이프라인 안에서 배치 처리가 필요하다면 `queue_batch` 프로세서를 고려한다.
 
-For migration guidance and additional configuration considerations, see
-[Deprecating the Collector Batch Processor](/blog/2026/collector-batching-migration/).
+마이그레이션 안내와 추가 구성 고려 사항은 [컬렉터 배치 프로세서 사용 중단](/blog/2026/collector-batching-migration/)을 참고한다.
 
-### Resource detection and attribute processing
+### 리소스 감지와 속성 처리
 
-Resource detection and metadata enrichment add infrastructure context to
-telemetry, such as host, cloud, Kubernetes, and workload information. The
-performance impact depends on how this information is discovered, cached, and
-attached to incoming telemetry.
+리소스 감지와 메타데이터 보강은 호스트, 클라우드, 쿠버네티스, 워크로드 정보 같은 인프라 컨텍스트를 텔레메트리에 추가한다. 성능 영향은 이 정보를 어떻게 발견하고 캐시하며 수신 텔레메트리에 붙이는지에 따라 달라진다.
 
-Several Collector components can perform this enrichment, including the
-[resource detection processor](https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/processor/resourcedetectionprocessor)
-and the
-[Kubernetes attributes processor](https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/processor/k8sattributesprocessor).
+[리소스 감지 프로세서](https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/processor/resourcedetectionprocessor)와
+[쿠버네티스 속성 프로세서](https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/processor/k8sattributesprocessor)를
+비롯한 여러 컬렉터 컴포넌트가 이 보강을 수행할 수 있다.
 
-Consider the following performance characteristics:
+다음 성능 특성을 고려한다.
 
-- **Resource detection:** Detectors can query host or cloud metadata sources.
-  External lookups introduce initialization overhead and may require additional
-  network requests. When periodic detection is configured using
-  `refresh_interval`, these operations can also occur during runtime.
-- **Kubernetes metadata caching:** The Kubernetes attributes processor maintains
-  an in-memory cache of Kubernetes resources to associate incoming telemetry
-  with pod metadata. Memory consumption depends on the number of monitored
-  resources and the metadata being retained.
-- **Metadata extraction:** Extracting additional Kubernetes labels, annotations,
-  and workload metadata increases the amount of information maintained and
-  attached to telemetry. Extract only the attributes needed by downstream
-  consumers.
-- **Pod association:** The processor evaluates association rules to match
-  incoming telemetry with Kubernetes resources. The configured association
-  sources and the availability of matching resource attributes influence this
-  processing.
+- **리소스 감지:** 감지기는 호스트나 클라우드 메타데이터 소스를 조회할 수
+  있다. 외부 조회는 초기화 오버헤드를 일으키며 추가 네트워크 요청이 필요할 수
+  있다. `refresh_interval`로 주기적 감지를 구성하면 런타임에도 이 작업이
+  수행될 수 있다.
+- **쿠버네티스 메타데이터 캐싱:** 쿠버네티스 속성 프로세서는 수신 텔레메트리를
+  파드 메타데이터와 연결하기 위해 쿠버네티스 리소스의 인메모리 캐시를
+  유지한다. 메모리 소비는 모니터링하는 리소스 수와 보관하는 메타데이터에 따라
+  달라진다.
+- **메타데이터 추출:** 쿠버네티스 레이블, 어노테이션, 워크로드 메타데이터를
+  추가로 추출하면 유지하고 텔레메트리에 붙이는 정보의 양이 늘어난다. 다운스트림
+  소비자에게 필요한 속성만 추출한다.
+- **파드 연결:** 프로세서는 연결 규칙을 평가해 수신 텔레메트리를 쿠버네티스
+  리소스와 매칭한다. 구성한 연결 소스와 일치하는 리소스 속성의 유무가 이 처리에
+  영향을 준다.
 
-For Kubernetes deployments, consider filtering monitored pods by node or
-namespace where appropriate. For example, an agent deployed as a DaemonSet can
-use node filtering to limit the Kubernetes resources it monitors.
+쿠버네티스 배포에서는 적절한 경우 노드나 네임스페이스 기준으로 모니터링 대상 파드를 필터링하는 것을 고려한다. 예를 들어 데몬셋(DaemonSet)으로 배포한 에이전트는 노드 필터링으로 모니터링하는 쿠버네티스 리소스를 제한할 수 있다.
 
-Monitor Collector memory consumption, CPU usage, and telemetry throughput when
-changing resource detection or metadata extraction settings. For Kubernetes
-deployments, also consider the size of the metadata cache and the volume of
-Kubernetes resource updates.
+리소스 감지나 메타데이터 추출 설정을 바꿀 때는 컬렉터의 메모리 소비, CPU 사용량, 텔레메트리 처리량을 모니터링한다. 쿠버네티스 배포에서는 메타데이터 캐시 크기와 쿠버네티스 리소스 업데이트 양도 함께 고려한다.
 
-### Transforming telemetry attributes
+### 텔레메트리 속성 변환
 
-The
-[transform processor](https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/processor/transformprocessor)
-uses the OpenTelemetry Transformation Language (OTTL) to modify telemetry
-through configured statements.
+[transform 프로세서](https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/processor/transformprocessor)는
+OpenTelemetry Transformation Language(OTTL)를 사용해 구성한 구문에 따라 텔레메트리를 수정한다.
 
-Transformations can introduce processing overhead depending on the volume of
-telemetry and the complexity of the operations being performed.
+변환은 텔레메트리 양과 수행하는 작업의 복잡도에 따라 처리 오버헤드를 일으킬 수 있다.
 
-Consider the following:
+다음을 고려한다.
 
-- The number of transformation statements executed for each telemetry item.
-- The complexity of conditions and expressions used to select telemetry.
-- Operations that parse, convert, or manipulate attribute values.
-- The number of attributes added, modified, or removed.
+- 텔레메트리 항목마다 실행하는 변환 구문 수.
+- 텔레메트리를 선택하는 데 사용하는 조건과 표현식의 복잡도.
+- 속성값을 파싱, 변환, 조작하는 작업.
+- 추가, 수정, 제거하는 속성 수.
 
-For example, applying a transformation to every incoming span has a different
-processing cost from applying it only to spans matching a specific condition.
+예를 들어 들어오는 모든 스팬에 변환을 적용하는 것과 특정 조건에 맞는 스팬에만 적용하는 것은 처리 비용이 다르다.
 
-When evaluating transformations, monitor CPU usage, memory consumption,
-telemetry throughput, and changes in telemetry payload size.
+변환을 평가할 때는 CPU 사용량, 메모리 소비, 텔레메트리 처리량, 텔레메트리 페이로드 크기 변화를 모니터링한다.
 
-For additional guidance, see the
-[Transform processor documentation](https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/processor/transformprocessor)
-and the
-[OTTL documentation](https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/pkg/ottl).
+추가 안내는
+[Transform 프로세서 문서](https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/processor/transformprocessor)와
+[OTTL 문서](https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/pkg/ottl)를 참고한다.
 
-### Receiver collection intervals
+### 리시버 수집 간격
 
-Receivers that collect telemetry periodically can introduce different levels of
-resource consumption depending on their collection intervals and the amount of
-data collected.
+텔레메트리를 주기적으로 수집하는 리시버는 수집 간격과 수집하는 데이터양에 따라 리소스 소비 수준이 달라질 수 있다.
 
-Shorter collection intervals can provide higher temporal resolution but can also
-increase collection overhead and the volume of telemetry processed by subsequent
-pipeline components.
+수집 간격이 짧으면 시간 해상도가 높아지지만, 수집 오버헤드와 이후 파이프라인 컴포넌트가 처리하는 텔레메트리 양도 늘어날 수 있다.
 
-Longer collection intervals can reduce resource consumption and telemetry volume
-but might reduce visibility into short-lived changes.
+수집 간격이 길면 리소스 소비와 텔레메트리 양을 줄일 수 있지만 짧게 지속되는 변화를 파악하기 어려워질 수 있다.
 
-When evaluating receiver collection intervals, consider the following:
+리시버 수집 간격을 평가할 때는 다음을 고려한다.
 
-- The frequency and cost of collecting telemetry.
-- The number of monitored resources and collected metrics.
-- The impact of telemetry volume on subsequent pipeline components.
-- The temporal resolution required by the monitoring use case.
+- 텔레메트리 수집 빈도와 비용.
+- 모니터링하는 리소스 수와 수집하는 메트릭 수.
+- 텔레메트리 양이 이후 파이프라인 컴포넌트에 미치는 영향.
+- 모니터링 유스케이스에 필요한 시간 해상도.
 
-When modifying collection intervals, monitor CPU usage, memory consumption, the
-volume of collected telemetry, and telemetry throughput.
+수집 간격을 수정할 때는 CPU 사용량, 메모리 소비, 수집한 텔레메트리 양, 텔레메트리 처리량을 모니터링한다.
 
-Collection interval settings are receiver-specific. For configuration examples,
-see the
-[host metrics receiver](https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/receiver/hostmetricsreceiver)
-and the
-[Prometheus receiver](https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/receiver/prometheusreceiver).
+수집 간격 설정은 리시버마다 다르다. 구성 예시는
+[호스트 메트릭 리시버](https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/receiver/hostmetricsreceiver)와
+[프로메테우스 리시버](https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/receiver/prometheusreceiver)를
+참고한다.
 
-## Related resources
+## 관련 자료
 
-- [Collector internal telemetry](/docs/collector/internal-telemetry/)
-- [Collector benchmarks](/docs/collector/benchmarks/)
-- [Collector troubleshooting](/docs/collector/troubleshooting/)
+- [컬렉터 내부 텔레메트리](/docs/collector/internal-telemetry/)
+- [컬렉터 벤치마크](/docs/collector/benchmarks/)
+- [컬렉터 문제 해결](/docs/collector/troubleshooting/)

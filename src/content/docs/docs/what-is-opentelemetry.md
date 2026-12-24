@@ -1,136 +1,95 @@
 ---
-title: What is OpenTelemetry?
-description: A brief explanation of what OpenTelemetry is and isn't.
+title: OpenTelemetry란 무엇인가?
+description: OpenTelemetry가 무엇이고 무엇이 아닌지 간략히 설명한다.
 ---
 
-OpenTelemetry is:
+OpenTelemetry는 다음과 같다.
 
-- An **[observability](/docs/concepts/observability-primer/#what-is-observability) framework and toolkit** designed to facilitate the
-  - [Generation](/docs/concepts/instrumentation/)
-  - [Export](/docs/concepts/components/#exporters)
-  - [Collection](/docs/concepts/components/#collector)
+- 다음을 돕도록 설계된 **[옵저버빌리티](/docs/concepts/observability-primer/#what-is-observability) 프레임워크이자 툴킷**
+  - [생성](/docs/concepts/instrumentation/)
+  - [내보내기](/docs/concepts/components/#exporters)
+  - [수집](/docs/concepts/components/#collector)
 
-  of [telemetry data](/docs/concepts/signals/) such as [traces](/docs/concepts/signals/traces/), [metrics](/docs/concepts/signals/metrics/), and [logs](/docs/concepts/signals/logs/).
+  대상은 [트레이스](/docs/concepts/signals/traces/), [메트릭](/docs/concepts/signals/metrics/), [로그](/docs/concepts/signals/logs/) 같은 [텔레메트리 데이터](/docs/concepts/signals/)다.
 
-- **Open source**, as well as **vendor- and tool-agnostic**, meaning that it can
-  be used with a broad variety of observability backends, including open source
-  tools like [Jaeger](https://www.jaegertracing.io/) and [Prometheus](https://prometheus.io/), as well as commercial offerings.
-  OpenTelemetry is **not** an observability backend itself.
+- **오픈 소스**이며 **벤더와 도구에 중립적**이다. 즉 [Jaeger](https://www.jaegertracing.io/), [Prometheus](https://prometheus.io/) 같은 오픈 소스 도구와 상용 제품을 포함해 폭넓은 옵저버빌리티 백엔드와 함께 사용할 수 있다. OpenTelemetry 자체는 옵저버빌리티 백엔드가 **아니다**.
 
-A major goal of OpenTelemetry is to enable easy instrumentation of your
-applications and systems, regardless of the programming language,
-infrastructure, and runtime environments used.
+OpenTelemetry의 주요 목표는 사용하는 프로그래밍 언어, 인프라, 런타임 환경에 관계없이 애플리케이션과 시스템을 쉽게 계측할 수 있게 하는 것이다.
 
-The backend (storage) and the frontend (visualization) of telemetry data are
-intentionally left to other tools.
+텔레메트리 데이터의 백엔드(저장)와 프런트엔드(시각화)는 의도적으로 다른 도구에 맡긴다.
 
 <div class="td-max-width-on-larger-screens">
-[YouTube video](https://www.youtube.com/watch?v=iEEIabOha8U)
+
+[YouTube 동영상](https://www.youtube.com/watch?v=iEEIabOha8U)
+
 </div>
 
-For more videos in this series and additional resources, see
-[What next?](#what-next)
+이 시리즈의 다른 동영상과 추가 자료는 [다음 단계](#what-next)를 참고한다.
 
-## What is observability?
+## 옵저버빌리티란 무엇인가?
 
-[Observability](/docs/concepts/observability-primer/#what-is-observability) is the ability to understand the internal state of a system by
-examining its outputs.
+[옵저버빌리티](/docs/concepts/observability-primer/#what-is-observability)는 시스템의 출력을 살펴 내부 상태를 이해하는 능력이다.
 
-In software, this is typically achieved by analyzing telemetry data such as
-traces, metrics, and logs.
+소프트웨어에서는 보통 트레이스, 메트릭, 로그 같은 텔레메트리 데이터를 분석해 이를 달성한다.
 
-To make a system observable, it must be [instrumented](/docs/concepts/instrumentation/). That is, the code
-must emit [traces](/docs/concepts/signals/traces/), [metrics](/docs/concepts/signals/metrics/), or [logs](/docs/concepts/signals/logs/). The instrumented data must then
-be sent to an observability backend.
+시스템을 관측 가능하게 만들려면 [계측](/docs/concepts/instrumentation/)해야 한다. 즉 코드가 [트레이스](/docs/concepts/signals/traces/), [메트릭](/docs/concepts/signals/metrics/), [로그](/docs/concepts/signals/logs/)를 내보내야 한다. 그런 다음 계측한 데이터를 옵저버빌리티 백엔드로 보내야 한다.
 
-## Why OpenTelemetry?
+## 왜 OpenTelemetry인가?
 
-With the rise of cloud computing, microservices architectures, and increasingly
-complex business requirements, the need for software and infrastructure
-[observability](/docs/concepts/observability-primer/#what-is-observability) is greater than ever.
+클라우드 컴퓨팅과 마이크로서비스 아키텍처가 확산되고 비즈니스 요구 사항이 갈수록 복잡해지면서, 소프트웨어와 인프라의 [옵저버빌리티](/docs/concepts/observability-primer/#what-is-observability)가 그 어느 때보다 필요해졌다.
 
-OpenTelemetry satisfies the need for observability while following two key
-principles:
+OpenTelemetry는 두 가지 핵심 원칙을 따르면서 옵저버빌리티의 필요를 충족한다.
 
-1. You own the data that you generate. There's no vendor lock-in.
-2. You only have to learn a single set of APIs and conventions.
+1. 생성한 데이터는 사용자의 것이다. 벤더 종속이 없다.
+2. 한 벌의 API와 컨벤션만 배우면 된다.
 
-Both principles combined grant teams and organizations the flexibility they need
-in today's modern computing world.
+두 원칙이 결합되어 팀과 조직은 오늘날의 컴퓨팅 환경에 필요한 유연성을 얻는다.
 
-If you want to learn more, take a look at OpenTelemetry's
-[mission, vision, and values](/community/mission/).
+더 알아보려면 OpenTelemetry의 [미션, 비전, 가치](/community/mission/)를 살펴본다.
 
-## Main OpenTelemetry components
+## OpenTelemetry의 주요 컴포넌트
 
-OpenTelemetry consists of the following major components:
+OpenTelemetry는 다음 주요 컴포넌트로 구성된다.
 
-- A [specification](/docs/specs/otel/) for all components
-- A standard [protocol](/docs/specs/otlp/) that defines the shape of telemetry
-  data
-- [Semantic conventions](/docs/specs/semconv/) that define a standard naming
-  scheme for common telemetry data types
-- APIs that define how to generate telemetry data
-- [Language SDKs](/docs/languages/) that implement the specification, APIs, and
-  export of telemetry data
-- A [library ecosystem](/ecosystem/registry) that implements instrumentation for
-  common libraries and frameworks
-- Automatic instrumentation components that generate telemetry data without
-  requiring code changes
-- The [OpenTelemetry Collector](/docs/collector/), a proxy that receives, processes,
-  and exports telemetry data
-- Various other tools, such as the
-  [OpenTelemetry Operator for Kubernetes](/docs/platforms/kubernetes/operator/),
-  [OpenTelemetry Helm Charts](/docs/platforms/kubernetes/helm/), and
-  [community assets for FaaS](/docs/platforms/faas/)
+- 모든 컴포넌트를 위한 [명세](/docs/specs/otel/)
+- 텔레메트리 데이터의 형태를 정의하는 표준 [프로토콜](/docs/specs/otlp/)
+- 일반적인 텔레메트리 데이터 타입의 표준 명명 체계를 정의하는 [시맨틱 컨벤션](/docs/specs/semconv/)
+- 텔레메트리 데이터 생성 방법을 정의하는 API
+- 명세, API, 텔레메트리 데이터 내보내기를 구현하는 [언어 SDK](/docs/languages/)
+- 일반적인 라이브러리와 프레임워크의 계측을 구현하는 [라이브러리 생태계](/ecosystem/registry)
+- 코드 변경 없이 텔레메트리 데이터를 생성하는 자동 계측 컴포넌트
+- 텔레메트리 데이터를 수신하고 처리하고 내보내는 프록시인 [OpenTelemetry 컬렉터(Collector)](/docs/collector/)
+- [쿠버네티스용 OpenTelemetry Operator](/docs/platforms/kubernetes/operator/), [OpenTelemetry Helm 차트](/docs/platforms/kubernetes/helm/), [FaaS용 커뮤니티 자산](/docs/platforms/faas/) 등 그 밖의 다양한 도구
 
-OpenTelemetry is used by a wide variety of
-[libraries, services and apps](/ecosystem/integrations/) that have OpenTelemetry
-integrated to provide observability by default.
+OpenTelemetry는 기본으로 옵저버빌리티를 제공하도록 OpenTelemetry를 통합한 다양한 [라이브러리, 서비스, 앱](/ecosystem/integrations/)에서 사용된다.
 
-OpenTelemetry is supported by numerous [vendors](/ecosystem/vendors/), many of
-whom provide commercial support for OpenTelemetry and contribute to the project
-directly.
+여러 [벤더](/ecosystem/vendors/)가 OpenTelemetry를 지원한다. 그중 상당수는 OpenTelemetry의 상용 지원을 제공하고 프로젝트에 직접 기여한다.
 
-## Extensibility
+## 확장성
 
-OpenTelemetry is designed to be extensible. Some examples of how it can be
-extended include:
+OpenTelemetry는 확장할 수 있도록 설계되었다. 확장 방법의 예는 다음과 같다.
 
-- Adding a receiver to the OpenTelemetry Collector to support telemetry data
-  from a custom source
-- Loading custom instrumentation libraries into an SDK
-- Creating a [distribution](/docs/concepts/distributions/) of an SDK or the
-  Collector tailored to a specific use case
-- Creating a new exporter for a custom backend that doesn't yet support the
-  OpenTelemetry protocol (OTLP)
-- Creating a custom propagator for a nonstandard context propagation format
+- 사용자 정의 소스의 텔레메트리 데이터를 지원하도록 OpenTelemetry 컬렉터에 리시버 추가
+- SDK에 사용자 정의 계측 라이브러리 로드
+- 특정 유스케이스에 맞춘 SDK나 컬렉터의 [배포판](/docs/concepts/distributions/) 제작
+- OpenTelemetry 프로토콜(OTLP)을 아직 지원하지 않는 사용자 정의 백엔드용 새 익스포터 제작
+- 비표준 컨텍스트 전파 형식용 사용자 정의 전파자(propagator) 제작
 
-Although most users might not need to extend OpenTelemetry, the project is
-designed to make it possible at nearly every level.
+대부분의 사용자는 OpenTelemetry를 확장할 필요가 없겠지만, 프로젝트는 거의 모든 수준에서 확장할 수 있도록 설계되었다.
 
 <a id="history"></a>
 
-## History
+## 역사
 
-OpenTelemetry is a [Cloud Native Computing Foundation](https://www.cncf.io) (CNCF) project that is
-the result of a [merger](https://www.cncf.io/blog/2019/05/21/a-brief-history-of-opentelemetry-so-far/) between two prior projects,
-[OpenTracing](https://opentracing.io) and [OpenCensus](https://opencensus.io).
-Both of these projects were created to solve the same problem: the lack of a
-standard for how to instrument code and send telemetry data to an Observability
-backend. As neither project was fully able to solve the problem independently,
-they merged to form OpenTelemetry and combine their strengths while offering a
-single solution.
+OpenTelemetry는 [Cloud Native Computing Foundation](https://www.cncf.io)(CNCF) 프로젝트로, 이전의 두 프로젝트인 [OpenTracing](https://opentracing.io)과 [OpenCensus](https://opencensus.io)가 [합쳐져](https://www.cncf.io/blog/2019/05/21/a-brief-history-of-opentelemetry-so-far/) 탄생했다. 두 프로젝트 모두 코드를 계측하고 텔레메트리 데이터를 옵저버빌리티 백엔드로 보내는 표준이 없다는 같은 문제를 해결하려고 만들어졌다. 어느 쪽도 이 문제를 단독으로 완전히 해결할 수 없었기 때문에, 두 프로젝트는 OpenTelemetry로 합쳐 각자의 강점을 결합하고 하나의 해법을 제공하게 되었다.
 
-If you are currently using OpenTracing or OpenCensus, you can learn how to
-migrate to OpenTelemetry in the [Migration guide](/docs/compatibility/migration/).
+현재 OpenTracing이나 OpenCensus를 사용하고 있다면 [마이그레이션 가이드](/docs/compatibility/migration/)에서 OpenTelemetry로 옮기는 방법을 알아볼 수 있다.
 
 <a id="what-next"></a>
 
-## What next?
+## 다음 단계
 
-- [Getting started](/docs/getting-started/) &mdash; jump right in!
-- Learn about [OpenTelemetry concepts](/docs/concepts/).
-- [Watch videos](https://www.youtube.com/@otel-official) from the [OTel for beginners](https://www.youtube.com/playlist?list=PLVYDBkQ1TdyyWjeWJSjXYUaJFVhplRtvN) or other [playlists](https://www.youtube.com/@otel-official/playlists).
-- Sign up for [training](/training/), including the **free course**
-  [Getting started with OpenTelemetry](/training/#courses).
+- [시작하기](/docs/getting-started/) &mdash; 바로 시작한다!
+- [OpenTelemetry 개념](/docs/concepts/)을 알아본다.
+- [OTel for beginners](https://www.youtube.com/playlist?list=PLVYDBkQ1TdyyWjeWJSjXYUaJFVhplRtvN)나 다른 [재생목록](https://www.youtube.com/@otel-official/playlists)의 [동영상을 시청](https://www.youtube.com/@otel-official)한다.
+- **무료 과정**인 [Getting started with OpenTelemetry](/training/#courses)를 포함한 [교육](/training/)에 등록한다.

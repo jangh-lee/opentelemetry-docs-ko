@@ -1,20 +1,16 @@
 ---
-title: Install the Collector
+title: 컬렉터 설치하기
 sidebar:
-  label: Install
+  label: 설치
 ---
 
-You can deploy the OpenTelemetry Collector on a variety of operating systems and
-architectures. The following instructions show you how to download and install
-the latest stable version of the Collector for your environment.
+OpenTelemetry 컬렉터는 다양한 운영 체제와 아키텍처에 배포할 수 있다. 다음 안내는 환경에 맞는 최신 안정 버전의 컬렉터를 내려받아 설치하는 방법을 보여준다.
 
-Before you begin, make sure you understand Collector fundamentals, including
-[deployment patterns](/docs/collector/deploy/), [components](/docs/collector/components/), and [configuration](/docs/collector/configuration/).
+시작하기 전에 [배포 패턴](/docs/collector/deploy/), [컴포넌트](/docs/collector/components/), [구성](/docs/collector/configuration/)을 포함한 컬렉터의 기본 개념을 이해해야 한다.
 
-## Build from source
+## 소스에서 빌드하기
 
-You can build the latest version of the Collector based on the local operating
-system using the following commands:
+다음 명령을 사용하면 로컬 운영 체제에 맞춰 최신 버전의 컬렉터를 빌드할 수 있다.
 
 ```sh
 git clone https://github.com/open-telemetry/opentelemetry-collector.git

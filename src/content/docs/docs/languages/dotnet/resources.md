@@ -1,65 +1,45 @@
 ---
-title: Resources in OpenTelemetry .NET
-description: Learn about resources and how to use them in OpenTelemetry .NET
+title: OpenTelemetry .NET의 리소스
+description: 리소스와 OpenTelemetry .NET에서의 사용법을 알아본다
 sidebar:
-  label: Resources
+  label: 리소스
 ---
 
-A [resource](/docs/concepts/resources/) represents the entity producing telemetry as
-resource attributes. For example, a process producing telemetry that is
-running in a container on Kubernetes has a process name, a pod name, a
-namespace, and possibly a deployment name. All four of these attributes can be
-included in the resource.
+[리소스](/docs/concepts/resources/)는 텔레메트리를 생성하는 엔티티를 리소스 속성으로 나타낸다. 예를 들어 쿠버네티스의 컨테이너에서 실행되며 텔레메트리를 생성하는 프로세스에는 프로세스 이름, 파드 이름, 네임스페이스, 그리고 디플로이먼트(Deployment) 이름이 있을 수 있다. 이 네 속성은 모두 리소스에 포함할 수 있다.
 
-In your observability backend, you can use resource information to better
-investigate interesting behavior. For example, if your trace or metrics data
-indicate latency in your system, you can narrow it down to a specific container,
-pod, or Kubernetes deployment.
+옵저버빌리티 백엔드에서 리소스 정보를 사용하면 흥미로운 동작을 더 잘 조사할 수 있다. 예를 들어 트레이스나 메트릭 데이터가 시스템의 지연을 나타내면 특정 컨테이너, 파드, 쿠버네티스 디플로이먼트로 범위를 좁힐 수 있다.
 
-## What are resources?
+## 리소스란?
 
-In OpenTelemetry, a resource is an immutable representation of the entity
-producing telemetry. For example, a resource could represent a Kubernetes
-container, a Linux or Windows process, or an application running within a
-process.
+OpenTelemetry에서 리소스는 텔레메트리를 생성하는 엔티티의 변경 불가능한 표현이다. 예를 들어 리소스는 쿠버네티스 컨테이너, Linux나 Windows 프로세스, 또는 프로세스 안에서 실행되는 애플리케이션을 나타낼 수 있다.
 
-Resources are a fundamental concept in OpenTelemetry, and they are used to
-describe the source of telemetry data. This information is valuable for
-debugging and analyzing telemetry data.
+리소스는 OpenTelemetry의 기본 개념으로, 텔레메트리 데이터의 출처를 설명하는 데 사용한다. 이 정보는 텔레메트리 데이터를 디버깅하고 분석하는 데 유용하다.
 
-## Resource attributes
+## 리소스 속성
 
-Resource attributes are key-value pairs that provide metadata about the
-resource. OpenTelemetry defines a set of
-[semantic conventions](/docs/specs/semconv/resource/) for resource attributes,
-which should be used when applicable.
+리소스 속성은 리소스에 관한 메타데이터를 제공하는 키-값 쌍이다. OpenTelemetry는 리소스 속성에 대한 [시맨틱 컨벤션](/docs/specs/semconv/resource/)을 정의하며, 해당하는 경우 이를 사용해야 한다.
 
-Common resource attributes include:
+흔한 리소스 속성은 다음과 같다.
 
-- `service.name`: The name of the service generating telemetry
-- `service.version`: The version of the service
-- `service.namespace`: A namespace for the service
-- `service.instance.id`: A unique identifier for the service instance
-- `host.name`: The name of the host
-- `deployment.environment`: The deployment environment (e.g., production,
+- `service.name`: 텔레메트리를 생성하는 서비스의 이름
+- `service.version`: 서비스의 버전
+- `service.namespace`: 서비스의 네임스페이스
+- `service.instance.id`: 서비스 인스턴스의 고유 식별자
+- `host.name`: 호스트 이름
+- `deployment.environment`: 배포 환경(예: production,
   staging)
 
-## Setup
+## 준비
 
-Follow the instructions in the [Getting Started](/docs/languages/dotnet/getting-started/), so that you have a running
-.NET app exporting data to the console.
+[시작하기](/docs/languages/dotnet/getting-started/)의 안내를 따라 콘솔로 데이터를 내보내는 .NET 앱을 실행해 둔다.
 
 <a id="adding-resources-with-environment-variables"></a>
 
-## Adding resources with environment variables
+## 환경 변수로 리소스 추가하기
 
-You can use the `OTEL_RESOURCE_ATTRIBUTES` environment variable to inject
-resources into your application. The .NET SDK will automatically detect these
-resources.
+`OTEL_RESOURCE_ATTRIBUTES` 환경 변수를 사용해 애플리케이션에 리소스를 주입할 수 있다. .NET SDK는 이 리소스를 자동으로 감지한다.
 
-The following example adds [Service](/docs/specs/semconv/resource/#service), [Host](/docs/specs/semconv/resource/host/) and [OS](/docs/specs/semconv/resource/os/) resource attributes
-via environment variables, running unix programs like `uname` to generate the
-resource data.
+다음 예시는 `uname` 같은 unix 프로그램을 실행해 리소스 데이터를 생성하고, 환경 변수로 [Service](/docs/specs/semconv/resource/#service), [Host](/docs/specs/semconv/resource/host/), [OS](/docs/specs/semconv/resource/os/) 리소스 속성을 추가한다.
 
 ```console
 $ env OTEL_RESOURCE_ATTRIBUTES="service.name=resource-tutorial-dotnet,service.namespace=tutorial,service.version=1.0,service.instance.id=`uuidgen`,host.name=`HOSTNAME`,host.type=`uname -m`,os.name=`uname -s`,os.version=`uname -r`" dotnet run
@@ -87,13 +67,11 @@ Resource associated with Activity:
     os.version: 21.6.0
 ```
 
-## Adding resources in code
+## 코드에서 리소스 추가하기
 
-You can also add custom resources in code by attaching them to a
-`ResourceBuilder`.
+`ResourceBuilder`에 연결해 코드에서 사용자 정의 리소스를 추가할 수도 있다.
 
-The following example builds on the [getting started](/docs/languages/dotnet/getting-started/) sample and adds two
-custom resources, `environment.name` and `team.name` in code:
+다음 예시는 [시작하기](/docs/languages/dotnet/getting-started/) 샘플을 바탕으로 코드에서 `environment.name`과 `team.name` 두 사용자 정의 리소스를 추가한다.
 
 ```csharp
 using System.Diagnostics;
@@ -132,14 +110,9 @@ activity?.SetTag("bar", "Hello, World!");
 activity?.SetTag("baz", new int[] { 1, 2, 3 });
 ```
 
-In this example, the `service.name` and `service.version` values are set in code
-as well. Additionally, `service.instance.id` gets a default value.
+이 예시에서는 `service.name`과 `service.version` 값도 코드에서 설정한다. 또한 `service.instance.id`에는 기본값이 지정된다.
 
-If you run the same command as in
-[Adding resources with environment variables](#adding-resources-with-environment-variables),
-but this time without `service.name` `service.version`, and
-`service.instance.id`, you'll see the `environment.name` and `team.name`
-resources in the resource list:
+[환경 변수로 리소스 추가하기](#adding-resources-with-environment-variables)와 같은 명령을 실행하되 이번에는 `service.name` `service.version`, `service.instance.id`를 빼면, 리소스 목록에서 `environment.name`과 `team.name` 리소스를 볼 수 있다.
 
 ```console
 $ env OTEL_RESOURCE_ATTRIBUTES="service.namespace=tutorial,host.name=`HOSTNAME`,host.type=`uname -m`,os.name=`uname -s`,os.version=`uname -r`" dotnet run
@@ -169,15 +142,12 @@ Resource associated with Activity:
     os.version: 21.6.0
 ```
 
-**Note**: If you set resource attributes with both environment variables and
-code, the values in code take precedence.
+**참고**: 환경 변수와 코드 양쪽에서 리소스 속성을 설정하면 코드의 값이 우선한다.
 
-## Next steps
+## 다음 단계
 
-There are more resource detectors you can add to your configuration, for example
-to get details about your [Cloud](/docs/specs/semconv/resource/cloud/) environment or [Deployment](/docs/specs/semconv/resource/deployment-environment/).
+구성에 추가할 수 있는 리소스 감지기가 더 있다. 예를 들어 [Cloud](/docs/specs/semconv/resource/cloud/) 환경이나 [Deployment](/docs/specs/semconv/resource/deployment-environment/)에 관한 세부 정보를 가져올 수 있다.
 
-## Learn more
+## 더 알아보기
 
-For more information about resources in OpenTelemetry, see the
-[Resources SDK specification](/docs/specs/otel/resource/sdk/).
+OpenTelemetry의 리소스에 관한 자세한 내용은 [리소스 SDK 명세](/docs/specs/otel/resource/sdk/)를 참고한다.

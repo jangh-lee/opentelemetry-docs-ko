@@ -1,16 +1,16 @@
 ---
-title: Out of the box instrumentation
+title: 기본 제공 계측
 ---
 
 <?code-excerpt path-base="content-modules/opentelemetry-java-examples/doc-snippets/spring-starter"?>
 
-Out of the box instrumentation is available for several frameworks:
+여러 프레임워크에 기본 제공 계측을 사용할 수 있다.
 
 <div class="otel-tabs">
 <input type="radio" name="tabs-141" id="tab-141-1" checked /><label for="tab-141-1">Properties</label>
 <section>
 
-| Feature               | Property                                        | Default |
+| 기능 | 속성 | 기본값 |
 | --------------------- | ----------------------------------------------- | ------- |
 | JDBC                  | `otel.instrumentation.jdbc.enabled`             | true    |
 | Logback               | `otel.instrumentation.logback-appender.enabled` | true    |
@@ -23,7 +23,7 @@ Out of the box instrumentation is available for several frameworks:
 | Micrometer            | `otel.instrumentation.micrometer.enabled`       | false   |
 | R2DBC (reactive JDBC) | `otel.instrumentation.r2dbc.enabled`            | true    |
 
-To disable a specific instrumentation:
+특정 계측을 비활성화하려면 다음과 같이 한다.
 
 ```yaml
 otel:
@@ -36,12 +36,9 @@ otel:
 <input type="radio" name="tabs-141" id="tab-141-2" /><label for="tab-141-2">Declarative Configuration</label>
 <section>
 
-In [declarative configuration](/docs/zero-code/java/spring-boot-starter/declarative-configuration/), instrumentation
-enable/disable uses centralized lists under
-`otel.distribution.spring_starter.instrumentation`. The instrumentation name
-uses `_` (snake_case), not `-` (kebab-case).
+[선언적 구성](/docs/zero-code/java/spring-boot-starter/declarative-configuration/)에서는 계측의 활성화/비활성화에 `otel.distribution.spring_starter.instrumentation` 아래의 중앙 집중식 목록을 사용한다. 계측 이름에는 `-`(kebab-case)가 아니라 `_`(snake_case)를 사용한다.
 
-| Feature               | Name               | Default  |
+| 기능 | 이름 | 기본값 |
 | --------------------- | ------------------ | -------- |
 | JDBC                  | `jdbc`             | enabled  |
 | Logback               | `logback_appender` | enabled  |
@@ -54,7 +51,7 @@ uses `_` (snake_case), not `-` (kebab-case).
 | Micrometer            | `micrometer`       | disabled |
 | R2DBC (reactive JDBC) | `r2dbc`            | enabled  |
 
-To disable a specific instrumentation:
+특정 계측을 비활성화하려면 다음과 같이 한다.
 
 ```yaml
 otel:
@@ -68,14 +65,13 @@ otel:
 </section>
 </div>
 
-## Turn on instrumentations selectively
+## 계측 선택적으로 켜기
 
 <div class="otel-tabs">
 <input type="radio" name="tabs-142" id="tab-142-1" checked /><label for="tab-142-1">Properties</label>
 <section>
 
-To use only specific instrumentations, turn off all the instrumentations first
-and then turn on instrumentations one by one:
+특정 계측만 사용하려면 먼저 모든 계측을 끈 다음 하나씩 켠다.
 
 ```yaml
 otel:
@@ -90,9 +86,7 @@ otel:
 <input type="radio" name="tabs-142" id="tab-142-2" /><label for="tab-142-2">Declarative Configuration</label>
 <section>
 
-In [declarative configuration](/docs/zero-code/java/spring-boot-starter/declarative-configuration/), set
-`default_enabled` to `false` and list the instrumentations you want in
-`enabled`:
+[선언적 구성](/docs/zero-code/java/spring-boot-starter/declarative-configuration/)에서는 `default_enabled`를 `false`로 설정하고 원하는 계측을 `enabled`에 나열한다.
 
 ```yaml
 otel:
@@ -107,15 +101,15 @@ otel:
 </section>
 </div>
 
-## Common instrumentation configuration
+## 공통 계측 구성
 
-Common properties for all database instrumentations:
+모든 데이터베이스 계측에 공통인 속성은 다음과 같다.
 
 <div class="otel-tabs">
 <input type="radio" name="tabs-143" id="tab-143-1" checked /><label for="tab-143-1">Properties</label>
 <section>
 
-Enables the DB statement sanitization for all database instrumentations:
+모든 데이터베이스 계측의 DB 문장 정제를 활성화한다.
 
 ```yaml
 otel:
@@ -129,7 +123,7 @@ otel:
 <input type="radio" name="tabs-143" id="tab-143-2" /><label for="tab-143-2">Declarative Configuration</label>
 <section>
 
-Enables the DB statement sanitization for all database instrumentations:
+모든 데이터베이스 계측의 DB 문장 정제를 활성화한다.
 
 ```yaml
 otel:
@@ -144,13 +138,13 @@ otel:
 </section>
 </div>
 
-## JDBC Instrumentation
+## JDBC 계측
 
 <div class="otel-tabs">
 <input type="radio" name="tabs-144" id="tab-144-1" checked /><label for="tab-144-1">Properties</label>
 <section>
 
-Enables the DB statement sanitization for JDBC:
+JDBC의 DB 문장 정제를 활성화한다.
 
 ```yaml
 otel:
@@ -164,7 +158,7 @@ otel:
 <input type="radio" name="tabs-144" id="tab-144-2" /><label for="tab-144-2">Declarative Configuration</label>
 <section>
 
-Enables the DB statement sanitization for JDBC:
+JDBC의 DB 문장 정제를 활성화한다.
 
 ```yaml
 otel:
@@ -180,21 +174,20 @@ otel:
 
 ## Logback
 
-You can enable experimental features with system properties to capture
-attributes :
+시스템 속성으로 실험적 기능을 활성화해 속성을 수집할 수 있다.
 
 <div class="otel-tabs">
 <input type="radio" name="tabs-145" id="tab-145-1" checked /><label for="tab-145-1">Properties</label>
 <section>
 
-| Property                                         | Type    | Default | Description                                                                                                                                     |
+| 속성 | 타입 | 기본값 | 설명 |
 | ------------------------------------------------ | ------- | ------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| `experimental-log-attributes`                    | Boolean | false   | Enable the capture of experimental log attributes `thread.name` and `thread.id`.                                                                |
-| `experimental.capture-code-attributes`           | Boolean | false   | Enable the capture of [source code attributes](/docs/specs/semconv/general/attributes/#source-code-attributes). Note that capturing source code attributes at logging sites might add a performance overhead. |
-| `experimental.capture-marker-attribute`          | Boolean | false   | Enable the capture of Logback markers as attributes.                                                                                            |
-| `experimental.capture-key-value-pair-attributes` | Boolean | false   | Enable the capture of Logback key value pairs as attributes.                                                                                    |
-| `experimental.capture-logger-context-attributes` | Boolean | false   | Enable the capture of Logback logger context properties as attributes.                                                                          |
-| `experimental.capture-mdc-attributes`            | String  |         | Comma separated list of MDC attributes to capture. Use the wildcard character `*` to capture all attributes.                                    |
+| `experimental-log-attributes` | Boolean | false | 실험적 로그 속성 `thread.name`과 `thread.id` 수집을 활성화한다. |
+| `experimental.capture-code-attributes` | Boolean | false | [소스 코드 속성](/docs/specs/semconv/general/attributes/#source-code-attributes) 수집을 활성화한다. 로깅 지점에서 소스 코드 속성을 수집하면 성능 오버헤드가 늘 수 있다는 점에 유의한다. |
+| `experimental.capture-marker-attribute` | Boolean | false | Logback 마커를 속성으로 수집하는 기능을 활성화한다. |
+| `experimental.capture-key-value-pair-attributes` | Boolean | false | Logback 키-값 쌍을 속성으로 수집하는 기능을 활성화한다. |
+| `experimental.capture-logger-context-attributes` | Boolean | false | Logback 로거 컨텍스트 속성(property)을 속성으로 수집하는 기능을 활성화한다. |
+| `experimental.capture-mdc-attributes` | String | | 수집할 MDC 속성의 쉼표 구분 목록이다. 모든 속성을 수집하려면 와일드카드 문자 `*`를 사용한다. |
 
 ```yaml
 otel:
@@ -213,14 +206,14 @@ otel:
 <input type="radio" name="tabs-145" id="tab-145-2" /><label for="tab-145-2">Declarative Configuration</label>
 <section>
 
-| Property                                        | Type    | Default | Description                                                                                                                                     |
+| 속성 | 타입 | 기본값 | 설명 |
 | ----------------------------------------------- | ------- | ------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| `experimental_log_attributes/development`       | Boolean | false   | Enable the capture of experimental log attributes `thread.name` and `thread.id`.                                                                |
-| `capture_code_attributes/development`           | Boolean | false   | Enable the capture of [source code attributes](/docs/specs/semconv/general/attributes/#source-code-attributes). Note that capturing source code attributes at logging sites might add a performance overhead. |
-| `capture_marker_attribute/development`          | Boolean | false   | Enable the capture of Logback markers as attributes.                                                                                            |
-| `capture_key_value_pair_attributes/development` | Boolean | false   | Enable the capture of Logback key value pairs as attributes.                                                                                    |
-| `capture_logger_context_attributes/development` | Boolean | false   | Enable the capture of Logback logger context properties as attributes.                                                                          |
-| `capture_mdc_attributes/development`            | String  |         | Comma separated list of MDC attributes to capture. Use the wildcard character `*` to capture all attributes.                                    |
+| `experimental_log_attributes/development` | Boolean | false | 실험적 로그 속성 `thread.name`과 `thread.id` 수집을 활성화한다. |
+| `capture_code_attributes/development` | Boolean | false | [소스 코드 속성](/docs/specs/semconv/general/attributes/#source-code-attributes) 수집을 활성화한다. 로깅 지점에서 소스 코드 속성을 수집하면 성능 오버헤드가 늘 수 있다는 점에 유의한다. |
+| `capture_marker_attribute/development` | Boolean | false | Logback 마커를 속성으로 수집하는 기능을 활성화한다. |
+| `capture_key_value_pair_attributes/development` | Boolean | false | Logback 키-값 쌍을 속성으로 수집하는 기능을 활성화한다. |
+| `capture_logger_context_attributes/development` | Boolean | false | Logback 로거 컨텍스트 속성(property)을 속성으로 수집하는 기능을 활성화한다. |
+| `capture_mdc_attributes/development` | String | | 수집할 MDC 속성의 쉼표 구분 목록이다. 모든 속성을 수집하려면 와일드카드 문자 `*`를 사용한다. |
 
 ```yaml
 otel:
@@ -238,8 +231,7 @@ otel:
 </section>
 </div>
 
-Alternatively, you can enable these features by adding the OpenTelemetry Logback
-appender in your `logback.xml` or `logback-spring.xml` file:
+또는 `logback.xml`이나 `logback-spring.xml` 파일에 OpenTelemetry Logback appender를 추가해 이 기능을 활성화할 수 있다.
 
 ```xml
 <?xml version="1.0" encoding="UTF-8"?>
@@ -267,17 +259,11 @@ appender in your `logback.xml` or `logback-spring.xml` file:
 </configuration>
 ```
 
-## Spring Web Autoconfiguration
+## Spring Web 자동 구성
 
-Provides autoconfiguration for the `RestTemplate` trace interceptor defined in
-[opentelemetry-spring-web-3.1](https://github.com/open-telemetry/opentelemetry-java-instrumentation/tree/main/instrumentation/spring/spring-web/spring-web-3.1/library).
-This autoconfiguration instruments all requests sent using Spring `RestTemplate`
-beans by applying a `RestTemplate` bean post processor. This feature is
-supported for spring web versions 3.1+. To learn more about the OpenTelemetry
-`RestTemplate` interceptor, see
-[opentelemetry-spring-web-3.1](https://github.com/open-telemetry/opentelemetry-java-instrumentation/tree/main/instrumentation/spring/spring-web/spring-web-3.1/library).
+[opentelemetry-spring-web-3.1](https://github.com/open-telemetry/opentelemetry-java-instrumentation/tree/main/instrumentation/spring/spring-web/spring-web-3.1/library)에 정의된 `RestTemplate` 트레이스 인터셉터의 자동 구성을 제공한다. 이 자동 구성은 `RestTemplate` 빈 후처리기를 적용해 Spring `RestTemplate` 빈으로 보내는 모든 요청을 계측한다. 이 기능은 spring web 3.1 이상에서 지원한다. OpenTelemetry `RestTemplate` 인터셉터에 대해 더 알아보려면 [opentelemetry-spring-web-3.1](https://github.com/open-telemetry/opentelemetry-java-instrumentation/tree/main/instrumentation/spring/spring-web/spring-web-3.1/library)을 참고한다.
 
-The following ways of creating a `RestTemplate` are supported:
+`RestTemplate`을 생성하는 방법 중 다음을 지원한다.
 
 <?code-excerpt "src/main/java/otel/RestTemplateConfig.java"?>
 ```java
@@ -316,7 +302,7 @@ public class RestTemplateController {
 }
 ```
 
-The following ways of creating a `RestClient` are supported:
+`RestClient`를 생성하는 방법 중 다음을 지원한다.
 
 <?code-excerpt "src/main/java/otel/RestClientConfig.java"?>
 ```java
@@ -354,43 +340,27 @@ public class RestClientController {
 }
 ```
 
-As it's possible with the Java agent, you can configure the capture of the
-following entities:
+Java 에이전트와 마찬가지로 다음 항목의 수집을 구성할 수 있다.
 
-- [HTTP request and response headers](/docs/zero-code/java/agent/instrumentation/http/#capturing-http-request-and-response-headers)
-- [Known HTTP methods](/docs/zero-code/java/agent/instrumentation/http/#configuring-known-http-methods)
-- [Experimental HTTP telemetry](/docs/zero-code/java/agent/instrumentation/http/#enabling-experimental-http-telemetry)
+- [HTTP 요청 및 응답 헤더](/docs/zero-code/java/agent/instrumentation/http/#capturing-http-request-and-response-headers)
+- [알려진 HTTP 메서드](/docs/zero-code/java/agent/instrumentation/http/#configuring-known-http-methods)
+- [실험적 HTTP 텔레메트리](/docs/zero-code/java/agent/instrumentation/http/#enabling-experimental-http-telemetry)
 
-## Spring Web MVC Autoconfiguration
+## Spring Web MVC 자동 구성
 
-This feature autoconfigures instrumentation for Spring WebMVC controllers by
-adding a
-[telemetry producing servlet `Filter`](https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/main/instrumentation/spring/spring-webmvc/spring-webmvc-5.3/library/src/main/java/io/opentelemetry/instrumentation/spring/webmvc/v5_3/WebMvcTelemetryProducingFilter.java)
-bean to the application context. The filter decorates the request execution with
-a server span, propagating the incoming tracing context if received in the HTTP
-request. To learn more about the OpenTelemetry Spring WebMVC instrumentation,
-see the
-[opentelemetry-spring-webmvc-5.3 instrumentation library](https://github.com/open-telemetry/opentelemetry-java-instrumentation/tree/main/instrumentation/spring/spring-webmvc/spring-webmvc-5.3/library).
+이 기능은 [텔레메트리를 생성하는 서블릿 `Filter`](https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/main/instrumentation/spring/spring-webmvc/spring-webmvc-5.3/library/src/main/java/io/opentelemetry/instrumentation/spring/webmvc/v5_3/WebMvcTelemetryProducingFilter.java) 빈을 애플리케이션 컨텍스트에 추가해 Spring WebMVC 컨트롤러의 계측을 자동 구성한다. 이 필터는 요청 실행을 서버 스팬으로 감싸고, HTTP 요청에서 트레이싱 컨텍스트를 받았다면 전파한다. OpenTelemetry Spring WebMVC 계측에 대해 더 알아보려면 [opentelemetry-spring-webmvc-5.3 계측 라이브러리](https://github.com/open-telemetry/opentelemetry-java-instrumentation/tree/main/instrumentation/spring/spring-webmvc/spring-webmvc-5.3/library)를 참고한다.
 
-As it's possible with the Java agent, you can configure the capture of the
-following entities:
+Java 에이전트와 마찬가지로 다음 항목의 수집을 구성할 수 있다.
 
-- [HTTP request and response headers](/docs/zero-code/java/agent/instrumentation/http/#capturing-http-request-and-response-headers)
-- [Known HTTP methods](/docs/zero-code/java/agent/instrumentation/http/#configuring-known-http-methods)
-- [Experimental HTTP telemetry](/docs/zero-code/java/agent/instrumentation/http/#enabling-experimental-http-telemetry)
+- [HTTP 요청 및 응답 헤더](/docs/zero-code/java/agent/instrumentation/http/#capturing-http-request-and-response-headers)
+- [알려진 HTTP 메서드](/docs/zero-code/java/agent/instrumentation/http/#configuring-known-http-methods)
+- [실험적 HTTP 텔레메트리](/docs/zero-code/java/agent/instrumentation/http/#enabling-experimental-http-telemetry)
 
-## Spring WebFlux Autoconfiguration
+## Spring WebFlux 자동 구성
 
-Provides autoconfigurations for the OpenTelemetry WebClient ExchangeFilter
-defined in
-[opentelemetry-spring-webflux-5.3](https://github.com/open-telemetry/opentelemetry-java-instrumentation/tree/main/instrumentation/spring/spring-webflux/spring-webflux-5.3/library).
-This autoconfiguration instruments all outgoing HTTP requests sent using
-Spring's WebClient and WebClient Builder beans by applying a bean post
-processor. This feature is supported for spring webflux versions 5.0+. For
-details, see
-[opentelemetry-spring-webflux-5.3](https://github.com/open-telemetry/opentelemetry-java-instrumentation/tree/main/instrumentation/spring/spring-webflux/spring-webflux-5.3/library).
+[opentelemetry-spring-webflux-5.3](https://github.com/open-telemetry/opentelemetry-java-instrumentation/tree/main/instrumentation/spring/spring-webflux/spring-webflux-5.3/library)에 정의된 OpenTelemetry WebClient ExchangeFilter의 자동 구성을 제공한다. 이 자동 구성은 빈 후처리기를 적용해 Spring의 WebClient 빈과 WebClient Builder 빈으로 보내는 모든 아웃바운드 HTTP 요청을 계측한다. 이 기능은 spring webflux 5.0 이상에서 지원한다. 자세한 내용은 [opentelemetry-spring-webflux-5.3](https://github.com/open-telemetry/opentelemetry-java-instrumentation/tree/main/instrumentation/spring/spring-webflux/spring-webflux-5.3/library)을 참고한다.
 
-The following ways of creating a `WebClient` are supported:
+`WebClient`를 생성하는 방법 중 다음을 지원한다.
 
 <?code-excerpt "src/main/java/otel/WebClientConfig.java"?>
 ```java
@@ -428,15 +398,15 @@ public class WebClientController {
 }
 ```
 
-## Kafka Instrumentation
+## Kafka 계측
 
-Provides autoconfiguration for the Kafka client instrumentation.
+Kafka 클라이언트 계측의 자동 구성을 제공한다.
 
 <div class="otel-tabs">
 <input type="radio" name="tabs-146" id="tab-146-1" checked /><label for="tab-146-1">Properties</label>
 <section>
 
-Enables the capture of experimental span attributes for Kafka:
+Kafka의 실험적 스팬 속성 수집을 활성화한다.
 
 ```yaml
 otel:
@@ -449,7 +419,7 @@ otel:
 <input type="radio" name="tabs-146" id="tab-146-2" /><label for="tab-146-2">Declarative Configuration</label>
 <section>
 
-Enables the capture of experimental span attributes for Kafka:
+Kafka의 실험적 스팬 속성 수집을 활성화한다.
 
 ```yaml
 otel:
@@ -462,19 +432,19 @@ otel:
 </section>
 </div>
 
-## Micrometer Instrumentation
+## Micrometer 계측
 
-Provides autoconfiguration for the Micrometer to OpenTelemetry bridge.
+Micrometer에서 OpenTelemetry로 잇는 브리지의 자동 구성을 제공한다.
 
-## MongoDB Instrumentation
+## MongoDB 계측
 
-Provides autoconfiguration for the MongoDB client instrumentation.
+MongoDB 클라이언트 계측의 자동 구성을 제공한다.
 
 <div class="otel-tabs">
 <input type="radio" name="tabs-147" id="tab-147-1" checked /><label for="tab-147-1">Properties</label>
 <section>
 
-Enables the DB statement sanitization for MongoDB:
+MongoDB의 DB 문장 정제를 활성화한다.
 
 ```yaml
 otel:
@@ -488,7 +458,7 @@ otel:
 <input type="radio" name="tabs-147" id="tab-147-2" /><label for="tab-147-2">Declarative Configuration</label>
 <section>
 
-Enables the DB statement sanitization for MongoDB:
+MongoDB의 DB 문장 정제를 활성화한다.
 
 ```yaml
 otel:
@@ -502,15 +472,15 @@ otel:
 </section>
 </div>
 
-## R2DBC Instrumentation
+## R2DBC 계측
 
-Provides autoconfiguration for the OpenTelemetry R2DBC instrumentation.
+OpenTelemetry R2DBC 계측의 자동 구성을 제공한다.
 
 <div class="otel-tabs">
 <input type="radio" name="tabs-148" id="tab-148-1" checked /><label for="tab-148-1">Properties</label>
 <section>
 
-Enables the DB statement sanitization for R2DBC:
+R2DBC의 DB 문장 정제를 활성화한다.
 
 ```yaml
 otel:
@@ -524,7 +494,7 @@ otel:
 <input type="radio" name="tabs-148" id="tab-148-2" /><label for="tab-148-2">Declarative Configuration</label>
 <section>
 
-Enables the DB statement sanitization for R2DBC:
+R2DBC의 DB 문장 정제를 활성화한다.
 
 ```yaml
 otel:

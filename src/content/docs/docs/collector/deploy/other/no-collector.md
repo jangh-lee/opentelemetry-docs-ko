@@ -1,30 +1,27 @@
 ---
-title: No Collector
-description: Send signals directly from an application to backends
+title: 컬렉터 없음
+description: 애플리케이션에서 백엔드로 시그널 직접 보내기
 ---
 
-The most direct deployment pattern doesn't use a Collector at all. In this
-approach, applications [instrumented](/docs/languages/) with an OpenTelemetry SDK
-export telemetry signals (traces, metrics, and logs) straight to a backend:
+가장 직접적인 배포 패턴은 컬렉터를 전혀 사용하지 않는 것이다. 이 방식에서는 OpenTelemetry SDK로 [계측](/docs/languages/)한 애플리케이션이 텔레메트리 시그널(트레이스, 메트릭, 로그)을 백엔드로 바로 내보낸다.
 
-![No collector deployment concept](../../../../../../assets/docs/collector/img/otel-sdk.svg)
+![컬렉터 없는 배포 개념](../../../../../../assets/docs/collector/img/otel-sdk.svg)
 
-## Example
+## 예시
 
-See the [instrumentation documentation](/docs/languages/) for end-to-end examples
-that show how to export signals directly from your application to a backend.
+애플리케이션에서 백엔드로 시그널을 직접 내보내는 방법을 처음부터 끝까지 보여주는 예시는 [계측 문서](/docs/languages/)를 참고한다.
 
-## Trade-offs
+## 장단점
 
-Here are the key pros and cons of skipping the Collector:
+컬렉터를 생략할 때의 주요 장단점은 다음과 같다.
 
-Pros:
+장점:
 
-- Straightforward to use, especially in development and test environments
-- No additional moving parts to deploy or operate
+- 특히 개발 환경과 테스트 환경에서 사용하기 쉽다
+- 배포하거나 운영할 구성 요소가 더 늘지 않는다
 
-Cons:
+단점:
 
-- Requires code changes if collection, processing, or ingestion needs change
-- Strong coupling between application code and backend storage or visualization
-- Each language implementation supports only a limited number of exporters
+- 수집, 처리, 수집 저장(ingestion) 요구가 바뀌면 코드를 변경해야 한다
+- 애플리케이션 코드와 백엔드 저장소 또는 시각화 사이의 결합이 강하다
+- 언어 구현마다 지원하는 익스포터 수가 제한적이다

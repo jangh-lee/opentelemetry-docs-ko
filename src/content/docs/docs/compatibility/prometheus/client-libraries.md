@@ -1,165 +1,86 @@
 ---
-title: Prometheus client libraries vs. OpenTelemetry
+title: Prometheus 클라이언트 라이브러리와 OpenTelemetry 비교
 sidebar:
-  label: Client libraries
+  label: 클라이언트 라이브러리
 ---
 
 <?code-excerpt path-base="content-modules/opentelemetry-java-examples/doc-snippets/prometheus-compatibility"?>
 
 :::note
-This page covers Java and Go. Examples for other languages are planned.
+이 페이지는 Java와 Go를 다룬다. 다른 언어의 예제는 추가할 예정이다.
 :::
 
-This guide is for developers familiar with the
-[Prometheus client libraries](https://prometheus.io/docs/instrumenting/clientlibs/)
-who want to understand equivalent patterns in the OpenTelemetry metrics API and
-SDK. It covers the most common patterns, but is not exhaustive.
+이 가이드는 [Prometheus 클라이언트 라이브러리](https://prometheus.io/docs/instrumenting/clientlibs/)에 익숙하고, OpenTelemetry 메트릭 API와 SDK에서 대응하는 패턴을 알고 싶은 개발자를 위한 것이다. 가장 흔한 패턴을 다루지만 모든 것을 망라하지는 않는다.
 
-## Conceptual differences
+## 개념 차이
 
-Before looking at code, it helps to understand a few structural differences
-between the two systems. The
-[Prometheus and OpenMetrics Compatibility](/docs/specs/otel/compatibility/prometheus_and_openmetrics/)
-specification documents the complete translation rules between the two systems.
-This section covers the differences most relevant to writing new instrumentation
-code.
+코드를 보기 전에 두 시스템의 구조적 차이 몇 가지를 이해하면 도움이 된다. [Prometheus 및 OpenMetrics 호환성](/docs/specs/otel/compatibility/prometheus_and_openmetrics/) 명세는 두 시스템 사이의 전체 변환 규칙을 문서화한다. 이 절에서는 새 계측 코드를 작성할 때 가장 관련이 큰 차이를 다룬다.
 
-### Registry (MeterProvider)
+### 레지스트리(MeterProvider)
 
-In Prometheus, metrics register to a registry — by default a global one. You can
-declare a metric anywhere in your code, and it becomes available for scraping
-once registered. The exporter (HTTP server or OTLP push) is attached to the
-registry as a separate, independent step.
+Prometheus에서는 메트릭을 레지스트리에 등록하며, 기본값은 전역 레지스트리다. 코드 어디에서나 메트릭을 선언할 수 있고 등록하면 스크레이프할 수 있게 된다. 익스포터(HTTP 서버 또는 OTLP 푸시)는 별도의 독립된 단계에서 레지스트리에 연결한다.
 
-In OpenTelemetry, `MeterProvider` and `Meter` are part of the metrics API. You
-obtain a `Meter` — scoped to your library or component — from a `MeterProvider`,
-and create instruments from that `Meter`. How those measurements are processed —
-which exporters receive them, how they are aggregated, on what schedule — is
-determined by the SDK bound to the `MeterProvider` and its configuration, which
-is separate from the instrumentation code itself (see
-[API and SDK](#otel-api-and-sdk)).
+OpenTelemetry에서 `MeterProvider`와 `Meter`는 메트릭 API의 일부다. `MeterProvider`에서 라이브러리나 컴포넌트 범위의 `Meter`를 얻고, 그 `Meter`로 측정 도구(instrument)를 만든다. 측정값을 어떻게 처리할지, 즉 어떤 익스포터가 받고, 어떻게 집계하고, 어떤 주기로 처리할지는 `MeterProvider`에 바인딩된 SDK와 그 구성이 결정한다. 이는 계측 코드 자체와 분리되어 있다([API와 SDK](#otel-api-and-sdk) 참고).
 
-Like Prometheus, OpenTelemetry supports both a global `MeterProvider` (requiring
-no explicit wiring from instrumentation code) and explicit `MeterProvider`
-instances that can be passed to libraries which support them.
+OpenTelemetry는 Prometheus처럼 전역 `MeterProvider`(계측 코드에서 명시적으로 연결할 필요가 없다)와, 이를 지원하는 라이브러리에 전달할 수 있는 명시적 `MeterProvider` 인스턴스를 모두 지원한다.
 
-### Label names (attributes)
+### 레이블 이름(속성)
 
-Prometheus requires label _names_ to be declared at metric creation time. Label
-_values_ are bound at record time, via `labelValues(...)`.
+Prometheus는 메트릭을 만들 때 레이블 *이름*을 선언해야 한다. 레이블 *값*은 기록 시점에 `labelValues(...)`로 바인딩한다.
 
-OpenTelemetry has no upfront label declaration. Attribute keys and values are
-both provided together at the time of the measurement via `Attributes`.
+OpenTelemetry에는 사전 레이블 선언이 없다. 속성 키와 값은 측정 시점에 `Attributes`로 함께 제공한다.
 
-### Naming conventions
+### 명명 규칙
 
-Prometheus uses `snake_case` metric names. Counter names end in `_total`. By
-convention, Prometheus metric names are prefixed with the application or library
-name to avoid collisions (for example, `smart_home_hvac_on_seconds_total`),
-since all metrics share a flat global namespace.
+Prometheus는 `snake_case` 메트릭 이름을 사용한다. 카운터 이름은 `_total`로 끝난다. 모든 메트릭이 평면적인 전역 네임스페이스를 공유하므로, 관례상 충돌을 피하려고 Prometheus 메트릭 이름 앞에 애플리케이션이나 라이브러리 이름을 붙인다(예: `smart_home_hvac_on_seconds_total`).
 
-OpenTelemetry conventionally uses
-[dotted names](/docs/specs/semconv/general/naming/). Ownership and namespacing
-are captured in the instrumentation scope (the `Meter` name, for example
-`smart.home`), so metric names themselves do not need a prefix (for example,
-`hvac.on`). When exporting to Prometheus, the exporter translates names: dots
-become underscores, unit abbreviations expand to full words (for example, `s` →
-`seconds`), and counters receive a `_total` suffix. An OpenTelemetry counter
-named `hvac.on` with unit `s` is exported as `hvac_on_seconds_total`. See the
-[compatibility specification](/docs/specs/otel/compatibility/prometheus_and_openmetrics/)
-for the complete set of name translation rules. The translation strategy is
-configurable — for example, to preserve UTF-8 characters or suppress unit and
-type suffixes. See the
-[Prometheus exporter](/docs/specs/otel/metrics/sdk_exporters/prometheus/)
-configuration reference for details.
+OpenTelemetry는 관례상 [점으로 구분한 이름](/docs/specs/semconv/general/naming/)을 사용한다. 소유 관계와 네임스페이스는 계측 범위(instrumentation scope, `Meter` 이름, 예: `smart.home`)에 담기므로 메트릭 이름 자체에는 접두사가 필요 없다(예: `hvac.on`). Prometheus로 내보낼 때 익스포터가 이름을 변환한다. 점은 밑줄이 되고, 단위 약어는 전체 단어로 확장되며(예: `s` → `seconds`), 카운터에는 `_total` 접미사가 붙는다. 단위가 `s`이고 이름이 `hvac.on`인 OpenTelemetry 카운터는 `hvac_on_seconds_total`로 내보내진다. 전체 이름 변환 규칙은 [호환성 명세](/docs/specs/otel/compatibility/prometheus_and_openmetrics/)를 참고한다. 변환 전략은 구성할 수 있다. 예를 들어 UTF-8 문자를 보존하거나 단위 및 타입 접미사를 생략할 수 있다. 자세한 내용은 [Prometheus 익스포터](/docs/specs/otel/metrics/sdk_exporters/prometheus/) 구성 레퍼런스를 참고한다.
 
-### Stateful and callback instruments
+### 상태 저장 및 콜백 측정 도구
 
-Both systems support two recording modes:
+두 시스템은 모두 두 가지 기록 방식을 지원한다.
 
-- **Prometheus** distinguishes _stateful_ instruments (`Counter`, `Gauge`),
-  which maintain their own accumulated value, from function-based instruments,
-  which invoke a callback at scrape time to return the current value. The naming
-  varies by client library (`GaugeFunc`/`CounterFunc` in Go;
-  `GaugeWithCallback`/`CounterWithCallback` in Java).
-- **OpenTelemetry** calls these _synchronous_ (counter, histogram, etc.) and
-  _asynchronous_ (observed via a registered callback). The semantics are the
-  same.
+- **Prometheus**는 누적값을 자체적으로 유지하는 _상태 저장_ 측정
+  도구(`Counter`, `Gauge`)와, 스크레이프 시점에 콜백을 호출해 현재 값을
+  반환하는 함수 기반 측정 도구를 구분한다. 명칭은 클라이언트 라이브러리마다
+  다르다(Go는 `GaugeFunc`/`CounterFunc`, Java는
+  `GaugeWithCallback`/`CounterWithCallback`).
+- **OpenTelemetry**는 이를 _동기_(counter, histogram 등)와 _비동기_(등록한
+  콜백으로 관측)라고 부른다. 의미는 같다.
 
-Note also that Prometheus `Gauge` covers two distinct OTel instrument types:
-`Gauge` for non-additive values (such as temperature) and `UpDownCounter` for
-additive values that can increase or decrease (such as active connections). See
-[Gauge](#gauge) for details.
+또한 Prometheus의 `Gauge`는 OTel의 두 가지 측정 도구 타입을 아우른다. 온도처럼 비가산적인 값에는 `Gauge`, 활성 연결 수처럼 증감할 수 있는 가산적인 값에는 `UpDownCounter`를 쓴다. 자세한 내용은 [게이지](#gauge)를 참고한다.
 
 <a id="otel-api-and-sdk"></a>
 
-### OTel: API and SDK
+### OTel: API와 SDK
 
-OpenTelemetry separates instrumentation from configuration with a two-layer
-design: an **API** package and an **SDK** package. The API defines the
-interfaces used to record metrics. The SDK provides the implementation — the
-concrete provider, exporters, and processing pipeline.
+OpenTelemetry는 **API** 패키지와 **SDK** 패키지의 2계층 설계로 계측과 구성을 분리한다. API는 메트릭을 기록하는 데 사용하는 인터페이스를 정의한다. SDK는 구현, 즉 구체적인 프로바이더, 익스포터, 처리 파이프라인을 제공한다.
 
-Instrumentation code should depend only on the API. The SDK is configured once
-at application startup and wired to an API reference that gets passed to the
-rest of the codebase. This keeps instrumentation library code decoupled from any
-specific SDK version and makes it straightforward to swap in a no-op
-implementation for testing.
+계측 코드는 API에만 의존해야 한다. SDK는 애플리케이션 시작 시 한 번 구성해 API 참조에 연결하고, 그 참조를 나머지 코드베이스에 전달한다. 이렇게 하면 계측 라이브러리 코드가 특정 SDK 버전에서 분리되고, 테스트할 때 no-op 구현으로 바꾸기 쉽다.
 
-### OTel: Instrumentation scope
+### OTel: 계측 범위
 
-Prometheus metrics are global: every metric in a process shares the same flat
-namespace, identified only by name and labels.
+Prometheus 메트릭은 전역이다. 프로세스의 모든 메트릭이 같은 평면 네임스페이스를 공유하며 이름과 레이블로만 식별된다.
 
-OpenTelemetry scopes each group of instruments to a `Meter`, identified by a
-name and optional version (for example, `smart.home`). When exporting to
-Prometheus, the scope name and version are added as `otel_scope_name` and
-`otel_scope_version` labels on every metric point. Any additional scope
-attributes are also added as labels, named `otel_scope_[attr name]`. These
-labels appear automatically and may be unfamiliar to users coming from
-Prometheus. They can be suppressed via the exporter's `without_scope_info`
-option — see the
-[Prometheus exporter](/docs/specs/otel/metrics/sdk_exporters/prometheus/)
-configuration reference for details. Note that suppressing scope info is only
-safe when each metric name is produced by a single scope. If two scopes emit a
-metric with the same name, the scope labels are the only thing distinguishing
-them; without those labels, you get duplicate time series with no way to
-differentiate their origin, which produces invalid output in Prometheus.
+OpenTelemetry는 측정 도구 그룹마다 이름과 선택적 버전(예: `smart.home`)으로 식별되는 `Meter`에 범위를 지정한다. Prometheus로 내보낼 때는 범위 이름과 버전이 모든 메트릭 포인트에 `otel_scope_name`과 `otel_scope_version` 레이블로 추가된다. 그 밖의 범위 속성도 `otel_scope_[attr name]`이라는 이름의 레이블로 추가된다. 이 레이블은 자동으로 나타나므로 Prometheus 사용자에게는 낯설 수 있다. 익스포터의 `without_scope_info` 옵션으로 생략할 수 있다. 자세한 내용은 [Prometheus 익스포터](/docs/specs/otel/metrics/sdk_exporters/prometheus/) 구성 레퍼런스를 참고한다. 범위 정보 생략은 각 메트릭 이름이 단일 범위에서만 생성될 때에만 안전하다. 두 범위가 같은 이름의 메트릭을 내보내면 범위 레이블만이 둘을 구분한다. 이 레이블이 없으면 출처를 구분할 방법이 없는 중복 시계열이 생기고, Prometheus에서 잘못된 출력이 된다.
 
-### OTel: Aggregation temporality
+### OTel: 집계 시간성
 
-Prometheus metrics are always cumulative. OpenTelemetry supports both cumulative
-and delta temporality, but the Prometheus exporter enforces cumulative for all
-instruments. For developers migrating from Prometheus, this is transparent — the
-behavior you already rely on is preserved.
+Prometheus 메트릭은 항상 누적(cumulative) 방식이다. OpenTelemetry는 누적과 델타 집계 시간성(temporality)을 모두 지원하지만, Prometheus 익스포터는 모든 측정 도구에 누적을 강제한다. Prometheus에서 마이그레이션하는 개발자에게는 이 점이 드러나지 않으며, 이미 의존하던 동작이 유지된다.
 
-### OTel: Resource attributes
+### OTel: 리소스 속성
 
-Prometheus identifies scrape targets using `job` and `instance` labels, which
-are added by the Prometheus server at scrape time.
+Prometheus는 `job`과 `instance` 레이블로 스크레이프 대상을 식별하며, 이 레이블은 Prometheus 서버가 스크레이프 시점에 추가한다.
 
-OpenTelemetry has a `Resource` — structured metadata attached to all telemetry
-from a process, with attributes such as `service.name` and
-`service.instance.id`. When exporting to Prometheus, the exporter maps resource
-attributes to the `job` and `instance` labels, with any remaining attributes
-exposed in a `target_info` metric (`target_info` is an OpenMetrics 1.0
-convention — if you currently emit it manually from Prometheus, the OTel
-equivalent is to set resource attributes). See the
-[compatibility specification](/docs/specs/otel/compatibility/prometheus_and_openmetrics/)
-for the exact mapping rules. The `target_info` metric can be suppressed via
-`without_target_info`, and specific resource attributes can be promoted to
-metric-level labels via `with_resource_constant_labels`. See the
-[Prometheus exporter](/docs/specs/otel/metrics/sdk_exporters/prometheus/)
-configuration reference for details.
+OpenTelemetry에는 `Resource`가 있다. 프로세스의 모든 텔레메트리에 붙는 구조화된 메타데이터로, `service.name`이나 `service.instance.id` 같은 속성을 가진다. Prometheus로 내보낼 때 익스포터는 리소스 속성을 `job`과 `instance` 레이블에 매핑하고, 남은 속성은 `target_info` 메트릭으로 노출한다(`target_info`는 OpenMetrics 1.0 관례다. 현재 Prometheus에서 직접 내보내고 있다면 OTel에서는 리소스 속성을 설정하는 것이 대응 방법이다). 정확한 매핑 규칙은 [호환성 명세](/docs/specs/otel/compatibility/prometheus_and_openmetrics/)를 참고한다. `target_info` 메트릭은 `without_target_info`로 생략할 수 있고, 특정 리소스 속성은 `with_resource_constant_labels`로 메트릭 수준 레이블로 승격할 수 있다. 자세한 내용은 [Prometheus 익스포터](/docs/specs/otel/metrics/sdk_exporters/prometheus/) 구성 레퍼런스를 참고한다.
 
 <a id="initialization"></a>
 
-## Initialization
+## 초기화
 
-The examples below cover the two main deployment patterns: exposing a Prometheus
-scrape endpoint and pushing to an OTLP endpoint.
+아래 예제는 Prometheus 스크레이프 엔드포인트 노출과 OTLP 엔드포인트로의 푸시라는 두 가지 주요 배포 패턴을 다룬다.
 
-### Expose a Prometheus scrape endpoint
+### Prometheus 스크레이프 엔드포인트 노출
 
 <div class="otel-tabs">
 <input type="radio" name="tabs-12" id="tab-12-1" checked /><label for="tab-12-1">Java</label>
@@ -178,7 +99,7 @@ import java.io.IOException;
 
 public class PrometheusScrapeInit {
   public static void main(String[] args) throws IOException, InterruptedException {
-    // Create a counter and register it with the default PrometheusRegistry.
+    // 카운터를 만들어 기본 PrometheusRegistry에 등록한다.
     Counter doorOpens =
         Counter.builder()
             .name("door_opens_total")
@@ -186,7 +107,7 @@ public class PrometheusScrapeInit {
             .labelNames("door")
             .register();
 
-    // Start the HTTP server; Prometheus scrapes http://localhost:9464/metrics.
+    // HTTP 서버를 시작한다. Prometheus가 http://localhost:9464/metrics를 스크레이프한다.
     HTTPServer server = HTTPServer.builder().port(9464).buildAndStart();
     Runtime.getRuntime().addShutdownHook(new Thread(server::close));
 
@@ -214,12 +135,12 @@ import io.opentelemetry.sdk.OpenTelemetrySdk;
 import io.opentelemetry.sdk.metrics.SdkMeterProvider;
 
 public class OtelScrapeInit {
-  // Preallocate attribute keys and, when values are static, entire Attributes objects.
+  // 속성 키를 미리 할당하고, 값이 정적이면 Attributes 객체 전체를 미리 할당한다.
   private static final AttributeKey<String> DOOR = AttributeKey.stringKey("door");
   private static final Attributes FRONT_DOOR = Attributes.of(DOOR, "front");
 
   public static void main(String[] args) throws InterruptedException {
-    // Configure the SDK: register a Prometheus reader that serves /metrics.
+    // SDK 구성: /metrics를 제공하는 Prometheus 리더를 등록한다.
     OpenTelemetrySdk sdk =
         OpenTelemetrySdk.builder()
             .setMeterProvider(
@@ -229,10 +150,10 @@ public class OtelScrapeInit {
             .build();
     Runtime.getRuntime().addShutdownHook(new Thread(sdk::close));
 
-    // Instrumentation code uses the OpenTelemetry API type, not the SDK type directly.
+    // 계측 코드는 SDK 타입이 아니라 OpenTelemetry API 타입을 직접 사용한다.
     OpenTelemetry openTelemetry = sdk;
 
-    // Metrics are served at http://localhost:9464/metrics.
+    // 메트릭은 http://localhost:9464/metrics에서 제공된다.
     Meter meter = openTelemetry.getMeter("smart.home");
     LongCounter doorOpens =
         meter
@@ -268,7 +189,7 @@ import (
 )
 
 func main() {
-	// Create a counter and register it with a custom registry.
+ // 카운터를 만들어 사용자 정의 레지스트리에 등록한다.
 	reg := prometheus.NewRegistry()
 	doorOpens := prometheus.NewCounterVec(prometheus.CounterOpts{
 		Name: "door_opens_total",
@@ -306,7 +227,7 @@ import (
 
 func main() {
 	ctx := context.Background()
-	// Configure the SDK: register a Prometheus reader that serves /metrics.
+ // SDK 구성: /metrics를 제공하는 Prometheus 리더를 등록한다.
 	exporter, err := prometheus.New()
 	if err != nil {
 		panic(err)
@@ -314,11 +235,11 @@ func main() {
 	provider := sdkmetric.NewMeterProvider(sdkmetric.WithReader(exporter))
 	defer provider.Shutdown(ctx) //nolint:errcheck
 
-	// Metrics are served at http://localhost:9464/metrics.
+ // 메트릭은 http://localhost:9464/metrics에서 제공된다.
 	http.Handle("/metrics", promhttp.Handler())
 	go http.ListenAndServe(":9464", nil) //nolint:errcheck
 
-	// Instrumentation code uses the API, not the SDK, directly.
+ // 계측 코드는 SDK가 아니라 API를 직접 사용한다.
 	meter := provider.Meter("smart.home")
 	doorOpens, err := meter.Int64Counter("door.opens",
 		metric.WithDescription("Total number of times a door has been opened"))
@@ -335,7 +256,7 @@ func main() {
 </section>
 </div>
 
-### Push metrics to an OTLP endpoint
+### OTLP 엔드포인트로 메트릭 푸시
 
 <div class="otel-tabs">
 <input type="radio" name="tabs-13" id="tab-13-1" checked /><label for="tab-13-1">Java</label>
@@ -354,7 +275,7 @@ import io.prometheus.metrics.exporter.opentelemetry.OpenTelemetryExporter;
 
 public class PrometheusOtlpInit {
   public static void main(String[] args) throws Exception {
-    // Create a counter and register it with the default PrometheusRegistry.
+    // 카운터를 만들어 기본 PrometheusRegistry에 등록한다.
     Counter doorOpens =
         Counter.builder()
             .name("door_opens_total")
@@ -362,8 +283,8 @@ public class PrometheusOtlpInit {
             .labelNames("door")
             .register();
 
-    // Start the OTLP exporter. It reads from the default PrometheusRegistry and
-    // pushes metrics to the configured endpoint on a fixed interval.
+    // OTLP 익스포터를 시작한다. 기본 PrometheusRegistry에서 읽어
+    // 고정 간격으로 구성한 엔드포인트에 메트릭을 푸시한다.
     OpenTelemetryExporter exporter =
         OpenTelemetryExporter.builder()
             .protocol("http/protobuf")
@@ -397,7 +318,7 @@ import java.time.Duration;
 
 public class OtelOtlpInit {
   public static void main(String[] args) throws InterruptedException {
-    // Configure the SDK: export metrics over OTLP/HTTP on a fixed interval.
+    // SDK 구성: 고정 간격으로 OTLP/HTTP를 통해 메트릭을 내보낸다.
     OpenTelemetrySdk sdk =
         OpenTelemetrySdk.builder()
             .setMeterProvider(
@@ -413,7 +334,7 @@ public class OtelOtlpInit {
             .build();
     Runtime.getRuntime().addShutdownHook(new Thread(sdk::close));
 
-    // Instrumentation code uses the OpenTelemetry API type, not the SDK type directly.
+    // 계측 코드는 SDK 타입이 아니라 OpenTelemetry API 타입을 직접 사용한다.
     OpenTelemetry openTelemetry = sdk;
 
     Meter meter = openTelemetry.getMeter("smart.home");
@@ -438,7 +359,7 @@ public class OtelOtlpInit {
 
 Prometheus
 
-The Prometheus Go client library does not include an OTLP push exporter.
+Prometheus Go 클라이언트 라이브러리에는 OTLP 푸시 익스포터가 없다.
 
 OpenTelemetry
 
@@ -458,9 +379,9 @@ import (
 
 func main() {
 	ctx := context.Background()
-	// Configure the SDK: export metrics over OTLP/HTTP on a fixed interval.
-	// The endpoint defaults to localhost:4318 and can be configured via
-	// the OTEL_EXPORTER_OTLP_ENDPOINT environment variable.
+ // SDK 구성: 고정 간격으로 OTLP/HTTP를 통해 메트릭을 내보낸다.
+ // 엔드포인트 기본값은 localhost:4318이며
+ // OTEL_EXPORTER_OTLP_ENDPOINT 환경 변수로 구성할 수 있다.
 	exporter, err := otlpmetrichttp.New(ctx)
 	if err != nil {
 		panic(err)
@@ -486,30 +407,26 @@ func main() {
 </section>
 </div>
 
-## Counter
+## 카운터
 
-A counter records monotonically increasing values. Prometheus `Counter` maps to
-the OpenTelemetry `Counter` instrument.
+카운터는 단조 증가하는 값을 기록한다. Prometheus `Counter`는 OpenTelemetry `Counter` 측정 도구에 대응한다.
 
-- **Unit encoding**: Prometheus encodes the unit in the metric name
-  (`hvac_on_seconds_total`). OpenTelemetry separates the name (`hvac.on`) from
-  the unit (`s`), and the Prometheus exporter appends the unit suffix
-  automatically.
+- **단위 인코딩**: Prometheus는 단위를 메트릭 이름에
+  넣는다(`hvac_on_seconds_total`). OpenTelemetry는 이름(`hvac.on`)과
+  단위(`s`)를 분리하며, Prometheus 익스포터가 단위 접미사를 자동으로 붙인다.
 
-### Counter
+### 카운터
 
-The Prometheus `Counter` includes two series-management features that have no
-OpenTelemetry equivalent:
+Prometheus `Counter`에는 OpenTelemetry에 대응 기능이 없는 시계열 관리 기능이 두 가지 있다.
 
-- **Series pre-initialization**: Prometheus clients can pre-initialize label
-  value combinations so they appear in scrape output with value 0 before any
-  recording occurs. OpenTelemetry has no equivalent; data points first appear on
-  the first `add()` call.
-- **Pre-bound series**: Prometheus clients let you cache the result of
-  `labelValues()` to pre-bind to a specific label value combination. Subsequent
-  calls go directly to the data point, skipping the internal series lookup.
-  OpenTelemetry has no equivalent, though it is
-  [under discussion](https://github.com/open-telemetry/opentelemetry-specification/issues/4126).
+- **시계열 사전 초기화**: Prometheus 클라이언트는 레이블 값 조합을 미리
+  초기화해, 기록하기 전에도 스크레이프 출력에 값 0으로 나타나게 할 수 있다.
+  OpenTelemetry에는 대응 기능이 없으며, 데이터 포인트는 첫 `add()` 호출에서
+  처음 나타난다.
+- **사전 바인딩 시계열**: Prometheus 클라이언트는 `labelValues()` 결과를 캐시해
+  특정 레이블 값 조합에 미리 바인딩할 수 있다. 이후 호출은 내부 시계열 조회를
+  건너뛰고 데이터 포인트로 바로 간다. OpenTelemetry에는 대응 기능이 없지만
+  [논의 중이다](https://github.com/open-telemetry/opentelemetry-specification/issues/4126).
 
 <div class="otel-tabs">
 <input type="radio" name="tabs-14" id="tab-14-1" checked /><label for="tab-14-1">Java</label>
@@ -534,15 +451,15 @@ public class PrometheusCounter {
             .labelNames("zone")
             .register();
 
-    // Pre-bind to label value sets: subsequent calls go directly to the data point,
-    // skipping the internal series lookup.
+    // 레이블 값 집합에 사전 바인딩: 이후 호출은 내부 시계열 조회를 건너뛰고
+    // 데이터 포인트로 바로 간다.
     var upstairs = hvacOnTime.labelValues("upstairs");
     var downstairs = hvacOnTime.labelValues("downstairs");
 
     upstairs.inc(127.5);
     downstairs.inc(3600.0);
 
-    // Pre-initialize zones so they appear in /metrics with value 0 on startup.
+    // 시작할 때 /metrics에 값 0으로 나타나도록 zone을 사전 초기화한다.
     hvacOnTime.initLabelValues("basement");
   }
 }
@@ -562,15 +479,15 @@ import io.opentelemetry.api.metrics.DoubleCounter;
 import io.opentelemetry.api.metrics.Meter;
 
 public class OtelCounter {
-  // Preallocate attribute keys and, when values are static, entire Attributes objects.
+  // 속성 키를 미리 할당하고, 값이 정적이면 Attributes 객체 전체를 미리 할당한다.
   private static final AttributeKey<String> ZONE = AttributeKey.stringKey("zone");
   private static final Attributes UPSTAIRS = Attributes.of(ZONE, "upstairs");
   private static final Attributes DOWNSTAIRS = Attributes.of(ZONE, "downstairs");
 
   public static void counterUsage(OpenTelemetry openTelemetry) {
     Meter meter = openTelemetry.getMeter("smart.home");
-    // HVAC on-time is fractional — use ofDoubles() to get a DoubleCounter.
-    // No upfront label declaration: attributes are provided at record time.
+    // HVAC 가동 시간은 소수이므로 ofDoubles()를 사용해 DoubleCounter를 얻는다.
+    // 사전 레이블 선언 없음: 속성은 기록 시점에 제공한다.
     DoubleCounter hvacOnTime =
         meter
             .counterBuilder("hvac.on")
@@ -585,15 +502,14 @@ public class OtelCounter {
 }
 ```
 
-Key differences:
+주요 차이:
 
-- `inc(value)` → `add(value)`. Unlike Prometheus, OpenTelemetry requires an
-  explicit value — there is no bare `inc()` shorthand.
-- OpenTelemetry distinguishes `LongCounter` (integers, the default) from
-  `DoubleCounter` (via `.ofDoubles()`, for fractional values). Prometheus uses a
-  single `Counter` type.
-- Preallocate `AttributeKey` instances (always) and `Attributes` objects (when
-  values are static) to avoid per-call allocation on the hot path.
+- `inc(value)` → `add(value)`. Prometheus와 달리 OpenTelemetry는 값을 명시해야
+  한다. 인자 없는 `inc()` 축약형은 없다.
+- OpenTelemetry는 `LongCounter`(정수, 기본값)와 `DoubleCounter`(`.ofDoubles()`로
+  얻으며 소수 값용)를 구분한다. Prometheus는 `Counter` 타입 하나를 사용한다.
+- 핫 패스에서 호출마다 할당하지 않도록 `AttributeKey` 인스턴스(항상)와
+  `Attributes` 객체(값이 정적일 때)를 미리 할당한다.
 
 </section>
 <input type="radio" name="tabs-14" id="tab-14-2" /><label for="tab-14-2">Go</label>
@@ -618,14 +534,14 @@ var hvacOnTime = prometheus.NewCounterVec(prometheus.CounterOpts{
 func prometheusCounterUsage(reg *prometheus.Registry) {
 	reg.MustRegister(hvacOnTime)
 
-	// Pre-bind to label value sets: subsequent calls avoid the series lookup.
+ // 레이블 값 집합에 사전 바인딩: 이후 호출은 시계열 조회를 피한다.
 	upstairs := hvacOnTime.WithLabelValues("upstairs")
 	downstairs := hvacOnTime.WithLabelValues("downstairs")
 
 	upstairs.Add(127.5)
 	downstairs.Add(3600.0)
 
-	// Pre-initialize a series so it appears in /metrics with value 0.
+ // /metrics에 값 0으로 나타나도록 시계열을 사전 초기화한다.
 	hvacOnTime.WithLabelValues("basement")
 }
 ```
@@ -644,14 +560,14 @@ import (
 	"go.opentelemetry.io/otel/metric"
 )
 
-// Preallocate attribute options when values are static to avoid per-call allocation.
+// 호출마다 할당하지 않도록, 값이 정적이면 속성 옵션을 미리 할당한다.
 var (
 	zoneUpstairsOpts   = []metric.AddOption{metric.WithAttributes(attribute.String("zone", "upstairs"))}
 	zoneDownstairsOpts = []metric.AddOption{metric.WithAttributes(attribute.String("zone", "downstairs"))}
 )
 
 func otelCounterUsage(ctx context.Context, meter metric.Meter) {
-	// No upfront label declaration: attributes are provided at record time.
+ // 사전 레이블 선언 없음: 속성은 기록 시점에 제공한다.
 	hvacOnTime, err := meter.Float64Counter("hvac.on",
 		metric.WithDescription("Total time the HVAC system has been running"),
 		metric.WithUnit("s"))
@@ -664,25 +580,22 @@ func otelCounterUsage(ctx context.Context, meter metric.Meter) {
 }
 ```
 
-Key differences:
+주요 차이:
 
-- `Add(value)` → `Add(ctx, value, metric.WithAttributes(...))`. All instrument
-  calls require a `context.Context` as the first argument.
-- In Go, `meter.Float64Counter` and `meter.Int64Counter` are separate methods.
-  Prometheus uses a single `Counter` type.
-- Instrument creation returns `(Instrument, error)` and the error must be
-  handled.
+- `Add(value)` → `Add(ctx, value, metric.WithAttributes(...))`. 모든 측정 도구
+  호출은 첫 번째 인자로 `context.Context`가 필요하다.
+- Go에서는 `meter.Float64Counter`와 `meter.Int64Counter`가 별도 메서드다.
+  Prometheus는 `Counter` 타입 하나를 사용한다.
+- 측정 도구 생성은 `(Instrument, error)`를 반환하며 오류를 처리해야 한다.
 
 </section>
 </div>
 
 <a id="gauge"></a>
 
-### Callback (async) counter
+### 콜백(비동기) 카운터
 
-Use a callback counter (an asynchronous counter in OpenTelemetry) when the total
-is maintained by an external source — such as a device or runtime — and you want
-to observe it at collection time rather than increment it yourself.
+합계를 장치나 런타임 같은 외부 소스가 관리하고, 직접 증가시키는 대신 수집 시점에 관측하려면 콜백 카운터(OpenTelemetry의 비동기 카운터)를 사용한다.
 
 <div class="otel-tabs">
 <input type="radio" name="tabs-15" id="tab-15-1" checked /><label for="tab-15-1">Java</label>
@@ -700,9 +613,9 @@ import io.prometheus.metrics.core.metrics.CounterWithCallback;
 
 public class PrometheusCounterCallback {
   public static void counterCallbackUsage() {
-    // Each zone has its own smart energy meter tracking cumulative joule totals.
-    // Use a callback counter to report those values at scrape time without
-    // maintaining separate counters in application code.
+    // 각 zone에는 누적 줄(joule) 합계를 추적하는 스마트 전력계가 있다.
+    // 애플리케이션 코드에서 별도 카운터를 유지하지 않고
+    // 콜백 카운터로 스크레이프 시점에 값을 보고한다.
     CounterWithCallback.builder()
         .name("energy_consumed_joules_total")
         .help("Total energy consumed in joules")
@@ -736,9 +649,9 @@ public class OtelCounterCallback {
 
   public static void counterCallbackUsage(OpenTelemetry openTelemetry) {
     Meter meter = openTelemetry.getMeter("smart.home");
-    // Each zone has its own smart energy meter tracking cumulative joule totals.
-    // Use an asynchronous counter to report those values when a MetricReader
-    // collects metrics, without maintaining separate counters in application code.
+    // 각 zone에는 누적 줄(joule) 합계를 추적하는 스마트 전력계가 있다.
+    // 애플리케이션 코드에서 별도 카운터를 유지하지 않고, MetricReader가
+    // 메트릭을 수집할 때 비동기 카운터로 값을 보고한다.
     meter
         .counterBuilder("energy.consumed")
         .setDescription("Total energy consumed")
@@ -753,11 +666,11 @@ public class OtelCounterCallback {
 }
 ```
 
-Key differences:
+주요 차이:
 
-- OpenTelemetry distinguishes integer and floating-point counters;
-  `.ofDoubles()` selects the floating-point variant. Prometheus
-  `CounterWithCallback` always uses floating-point values.
+- OpenTelemetry는 정수 카운터와 부동 소수점 카운터를 구분한다. `.ofDoubles()`로
+  부동 소수점 변형을 선택한다. Prometheus `CounterWithCallback`은 항상 부동
+  소수점 값을 사용한다.
 
 </section>
 <input type="radio" name="tabs-15" id="tab-15-2" /><label for="tab-15-2">Go</label>
@@ -791,8 +704,8 @@ func (c *energyCollector) Collect(ch chan<- prometheus.Metric) {
 }
 
 func prometheusCounterCallbackUsage(reg *prometheus.Registry) {
-	// Each zone has its own smart energy meter tracking cumulative joule totals.
-	// Implement prometheus.Collector to report those values at scrape time.
+ // 각 zone에는 누적 줄(joule) 합계를 추적하는 스마트 전력계가 있다.
+ // prometheus.Collector를 구현해 스크레이프 시점에 값을 보고한다.
 	reg.MustRegister(newEnergyCollector())
 }
 ```
@@ -817,8 +730,8 @@ var (
 )
 
 func otelCounterCallbackUsage(meter metric.Meter) {
-	// Each zone has its own smart energy meter tracking cumulative joule totals.
-	// Use an observable counter to report those values when metrics are collected.
+ // 각 zone에는 누적 줄(joule) 합계를 추적하는 스마트 전력계가 있다.
+ // 메트릭을 수집할 때 observable 카운터로 값을 보고한다.
 	_, err := meter.Float64ObservableCounter("energy.consumed",
 		metric.WithDescription("Total energy consumed"),
 		metric.WithUnit("J"),
@@ -833,40 +746,32 @@ func otelCounterCallbackUsage(meter metric.Meter) {
 }
 ```
 
-Key differences:
+주요 차이:
 
-- The Prometheus example implements `prometheus.Collector` with `Describe` and
-  `Collect` methods to report labeled counter values.
-- OpenTelemetry distinguishes `Float64ObservableCounter` from
-  `Int64ObservableCounter`.
+- Prometheus 예제는 `Describe`와 `Collect` 메서드가 있는
+  `prometheus.Collector`를 구현해 레이블이 붙은 카운터 값을 보고한다.
+- OpenTelemetry는 `Float64ObservableCounter`와 `Int64ObservableCounter`를
+  구분한다.
 
 </section>
 </div>
 
-## Gauge
+## 게이지
 
-A gauge records an instantaneous value that can increase or decrease. Prometheus
-uses a single `Gauge` type for all such values, but OpenTelemetry distinguishes
-between **additive** and **non-additive** values when choosing the right
-instrument:
+게이지는 증가하거나 감소할 수 있는 순간값을 기록한다. Prometheus는 이런 값에 모두 `Gauge` 타입 하나를 사용하지만, OpenTelemetry는 알맞은 측정 도구를 고를 때 **가산적** 값과 **비가산적** 값을 구분한다.
 
-- **Non-additive** values cannot be meaningfully summed across instances — for
-  example, temperature: adding readings from three room sensors doesn't produce
-  a useful number. These map to OTel `Gauge` and `ObservableGauge`.
-- **Additive** values can be meaningfully summed across instances — for example,
-  connected device counts summed across service instances give a useful total.
-  These map to OTel `UpDownCounter` and `ObservableUpDownCounter`.
+- **비가산적** 값은 인스턴스 간에 합산해도 의미가 없다. 예를 들어 온도가
+  그렇다. 세 방의 센서 측정값을 더해도 유용한 숫자가 나오지 않는다. 이런 값은
+  OTel `Gauge`와 `ObservableGauge`에 대응한다.
+- **가산적** 값은 인스턴스 간에 합산하면 의미가 있다. 예를 들어 서비스
+  인스턴스의 연결 장치 수를 합하면 유용한 총합이 된다. 이런 값은 OTel
+  `UpDownCounter`와 `ObservableUpDownCounter`에 대응한다.
 
-This distinction applies to all gauge patterns: abs, inc and dec, and callback
-variants. See the
-[instrument selection guide](/docs/specs/otel/metrics/supplementary-guidelines/#instrument-selection)
-for a fuller explanation.
+이 구분은 abs, inc와 dec, 콜백 변형 등 모든 게이지 패턴에 적용된다. 더 자세한 설명은 [측정 도구 선택 가이드](/docs/specs/otel/metrics/supplementary-guidelines/#instrument-selection)를 참고한다.
 
-### Gauge — abs
+### 게이지: abs
 
-Use this pattern for values recorded as an absolute value — such as a
-configuration value or a device setpoint. Prometheus `Gauge` maps to the
-OpenTelemetry `Gauge` instrument.
+구성값이나 장치 설정값처럼 절댓값으로 기록하는 값에 이 패턴을 사용한다. Prometheus `Gauge`는 OpenTelemetry `Gauge` 측정 도구에 대응한다.
 
 <div class="otel-tabs">
 <input type="radio" name="tabs-16" id="tab-16-1" checked /><label for="tab-16-1">Java</label>
@@ -911,7 +816,7 @@ import io.opentelemetry.api.metrics.DoubleGauge;
 import io.opentelemetry.api.metrics.Meter;
 
 public class OtelGauge {
-  // Preallocate attribute keys and, when values are static, entire Attributes objects.
+  // 속성 키를 미리 할당하고, 값이 정적이면 Attributes 객체 전체를 미리 할당한다.
   private static final AttributeKey<String> ZONE = AttributeKey.stringKey("zone");
   private static final Attributes UPSTAIRS = Attributes.of(ZONE, "upstairs");
   private static final Attributes DOWNSTAIRS = Attributes.of(ZONE, "downstairs");
@@ -931,13 +836,13 @@ public class OtelGauge {
 }
 ```
 
-Key differences:
+주요 차이:
 
-- `set(value)` → `set(value, attributes)`. The method name is the same.
-- OpenTelemetry distinguishes `LongGauge` (integers, via `.ofLongs()`) from
-  `DoubleGauge` (the default). Prometheus uses a single `Gauge` type.
-- Preallocate `AttributeKey` instances (always) and `Attributes` objects (when
-  values are static) to avoid per-call allocation on the hot path.
+- `set(value)` → `set(value, attributes)`. 메서드 이름은 같다.
+- OpenTelemetry는 `LongGauge`(정수, `.ofLongs()`로 얻는다)와
+  `DoubleGauge`(기본값)를 구분한다. Prometheus는 `Gauge` 타입 하나를 사용한다.
+- 핫 패스에서 호출마다 할당하지 않도록 `AttributeKey` 인스턴스(항상)와
+  `Attributes` 객체(값이 정적일 때)를 미리 할당한다.
 
 </section>
 <input type="radio" name="tabs-16" id="tab-16-2" /><label for="tab-16-2">Go</label>
@@ -981,7 +886,7 @@ import (
 	"go.opentelemetry.io/otel/metric"
 )
 
-// Preallocate attribute options when values are static to avoid per-call allocation.
+// 호출마다 할당하지 않도록, 값이 정적이면 속성 옵션을 미리 할당한다.
 var (
 	zoneUpstairsGaugeOpts   = []metric.RecordOption{metric.WithAttributes(attribute.String("zone", "upstairs"))}
 	zoneDownstairsGaugeOpts = []metric.RecordOption{metric.WithAttributes(attribute.String("zone", "downstairs"))}
@@ -1000,20 +905,18 @@ func otelGaugeUsage(ctx context.Context, meter metric.Meter) {
 }
 ```
 
-Key differences:
+주요 차이:
 
 - `Set(value)` → `Record(ctx, value, metric.WithAttributes(...))`.
-- In Go, `meter.Float64Gauge` and `meter.Int64Gauge` are separate methods.
-  Prometheus uses a single `Gauge` type.
+- Go에서는 `meter.Float64Gauge`와 `meter.Int64Gauge`가 별도 메서드다.
+  Prometheus는 `Gauge` 타입 하나를 사용한다.
 
 </section>
 </div>
 
-### Callback gauge — abs
+### 콜백 게이지: abs
 
-Use a callback gauge (an asynchronous gauge in OpenTelemetry) when a
-non-additive value is maintained externally — such as a sensor reading — and you
-want to observe it at collection time rather than track it yourself.
+센서 측정값처럼 비가산적인 값이 외부에서 관리되고, 직접 추적하는 대신 수집 시점에 관측하려면 콜백 게이지(OpenTelemetry의 비동기 게이지)를 사용한다.
 
 <div class="otel-tabs">
 <input type="radio" name="tabs-17" id="tab-17-1" checked /><label for="tab-17-1">Java</label>
@@ -1031,9 +934,9 @@ import io.prometheus.metrics.core.metrics.GaugeWithCallback;
 
 public class PrometheusGaugeCallback {
   public static void gaugeCallbackUsage() {
-    // Temperature sensors maintain their own readings in firmware.
-    // Use a callback gauge to report those values at scrape time without
-    // maintaining a separate gauge in application code.
+    // 온도 센서는 펌웨어에 자체 측정값을 유지한다.
+    // 애플리케이션 코드에서 별도 게이지를 유지하지 않고
+    // 콜백 게이지로 스크레이프 시점에 값을 보고한다.
     GaugeWithCallback.builder()
         .name("room_temperature_celsius")
         .help("Current temperature in the room")
@@ -1067,9 +970,9 @@ public class OtelGaugeCallback {
 
   public static void gaugeCallbackUsage(OpenTelemetry openTelemetry) {
     Meter meter = openTelemetry.getMeter("smart.home");
-    // Temperature sensors maintain their own readings in firmware.
-    // Use an asynchronous gauge to report those values when a MetricReader
-    // collects metrics, without maintaining separate gauges in application code.
+    // 온도 센서는 펌웨어에 자체 측정값을 유지한다.
+    // 애플리케이션 코드에서 별도 게이지를 유지하지 않고, MetricReader가
+    // 메트릭을 수집할 때 비동기 게이지로 값을 보고한다.
     meter
         .gaugeBuilder("room.temperature")
         .setDescription("Current temperature in the room")
@@ -1115,8 +1018,8 @@ func (c *temperatureCollector) Collect(ch chan<- prometheus.Metric) {
 }
 
 func prometheusGaugeCallbackUsage(reg *prometheus.Registry) {
-	// Temperature sensors maintain their own readings in firmware.
-	// Implement prometheus.Collector to report those values at scrape time.
+ // 온도 센서는 펌웨어에 자체 측정값을 유지한다.
+ // prometheus.Collector를 구현해 스크레이프 시점에 값을 보고한다.
 	reg.MustRegister(newTemperatureCollector())
 }
 ```
@@ -1141,8 +1044,8 @@ var (
 )
 
 func otelGaugeCallbackUsage(meter metric.Meter) {
-	// Temperature sensors maintain their own readings in firmware.
-	// Use an observable gauge to report those values when metrics are collected.
+ // 온도 센서는 펌웨어에 자체 측정값을 유지한다.
+ // 메트릭을 수집할 때 observable 게이지로 값을 보고한다.
 	_, err := meter.Float64ObservableGauge("room.temperature",
 		metric.WithDescription("Current temperature in the room"),
 		metric.WithUnit("Cel"),
@@ -1157,20 +1060,17 @@ func otelGaugeCallbackUsage(meter metric.Meter) {
 }
 ```
 
-Key differences:
+주요 차이:
 
-- The Prometheus example implements `prometheus.Collector` with `Describe` and
-  `Collect` methods to report labeled gauge values.
+- Prometheus 예제는 `Describe`와 `Collect` 메서드가 있는
+  `prometheus.Collector`를 구현해 레이블이 붙은 게이지 값을 보고한다.
 
 </section>
 </div>
 
-### Gauge — inc and dec
+### 게이지: inc와 dec
 
-Prometheus `Gauge` supports incrementing and decrementing for values that change
-gradually — such as the number of connected devices or active sessions.
-OpenTelemetry `Gauge` records absolute values only; this pattern maps to the
-OpenTelemetry `UpDownCounter` instrument.
+Prometheus `Gauge`는 연결된 장치 수나 활성 세션 수처럼 점진적으로 변하는 값의 증가와 감소를 지원한다. OpenTelemetry `Gauge`는 절댓값만 기록하므로, 이 패턴은 OpenTelemetry `UpDownCounter` 측정 도구에 대응한다.
 
 <div class="otel-tabs">
 <input type="radio" name="tabs-18" id="tab-18-1" checked /><label for="tab-18-1">Java</label>
@@ -1188,7 +1088,7 @@ import io.prometheus.metrics.core.metrics.Gauge;
 
 public class PrometheusUpDownCounter {
   public static void upDownCounterUsage() {
-    // Prometheus uses Gauge for values that can increase or decrease.
+    // Prometheus는 증감할 수 있는 값에 Gauge를 사용한다.
     Gauge devicesConnected =
         Gauge.builder()
             .name("devices_connected")
@@ -1196,7 +1096,7 @@ public class PrometheusUpDownCounter {
             .labelNames("device_type")
             .register();
 
-    // Increment when a device connects, decrement when it disconnects.
+    // 장치가 연결되면 증가시키고 연결이 끊기면 감소시킨다.
     devicesConnected.labelValues("thermostat").inc();
     devicesConnected.labelValues("thermostat").inc();
     devicesConnected.labelValues("lock").inc();
@@ -1219,7 +1119,7 @@ import io.opentelemetry.api.metrics.LongUpDownCounter;
 import io.opentelemetry.api.metrics.Meter;
 
 public class OtelUpDownCounter {
-  // Preallocate attribute keys and, when values are static, entire Attributes objects.
+  // 속성 키를 미리 할당하고, 값이 정적이면 Attributes 객체 전체를 미리 할당한다.
   private static final AttributeKey<String> DEVICE_TYPE = AttributeKey.stringKey("device_type");
   private static final Attributes THERMOSTAT = Attributes.of(DEVICE_TYPE, "thermostat");
   private static final Attributes LOCK = Attributes.of(DEVICE_TYPE, "lock");
@@ -1232,7 +1132,7 @@ public class OtelUpDownCounter {
             .setDescription("Number of smart home devices currently connected")
             .build();
 
-    // add() accepts positive and negative values.
+    // add()는 양수와 음수 값을 받는다.
     devicesConnected.add(1, THERMOSTAT);
     devicesConnected.add(1, THERMOSTAT);
     devicesConnected.add(1, LOCK);
@@ -1241,12 +1141,12 @@ public class OtelUpDownCounter {
 }
 ```
 
-Key differences:
+주요 차이:
 
-- `inc()` / `dec()` → `add(1)` / `add(-1)`. `add()` accepts both positive and
-  negative values.
-- The Prometheus type is `Gauge`; the OpenTelemetry type is `LongUpDownCounter`
-  (or `DoubleUpDownCounter` via `.ofDoubles()`).
+- `inc()` / `dec()` → `add(1)` / `add(-1)`. `add()`는 양수와 음수 값을 모두
+  받는다.
+- Prometheus 타입은 `Gauge`이고 OpenTelemetry 타입은
+  `LongUpDownCounter`(또는 `.ofDoubles()`로 얻는 `DoubleUpDownCounter`)다.
 
 </section>
 <input type="radio" name="tabs-18" id="tab-18-2" /><label for="tab-18-2">Go</label>
@@ -1263,7 +1163,7 @@ package main
 
 import "github.com/prometheus/client_golang/prometheus"
 
-// Prometheus uses Gauge for values that can increase or decrease.
+// Prometheus는 증감할 수 있는 값에 Gauge를 사용한다.
 var devicesConnected = prometheus.NewGaugeVec(prometheus.GaugeOpts{
 	Name: "devices_connected",
 	Help: "Number of smart home devices currently connected",
@@ -1272,7 +1172,7 @@ var devicesConnected = prometheus.NewGaugeVec(prometheus.GaugeOpts{
 func prometheusUpDownCounterUsage(reg *prometheus.Registry) {
 	reg.MustRegister(devicesConnected)
 
-	// Increment when a device connects, decrement when it disconnects.
+ // 장치가 연결되면 증가시키고 연결이 끊기면 감소시킨다.
 	devicesConnected.WithLabelValues("thermostat").Inc()
 	devicesConnected.WithLabelValues("thermostat").Inc()
 	devicesConnected.WithLabelValues("lock").Inc()
@@ -1294,7 +1194,7 @@ import (
 	"go.opentelemetry.io/otel/metric"
 )
 
-// Preallocate attribute options when values are static to avoid per-call allocation.
+// 호출마다 할당하지 않도록, 값이 정적이면 속성 옵션을 미리 할당한다.
 var (
 	deviceThermostatAddOpts = []metric.AddOption{metric.WithAttributes(attribute.String("device_type", "thermostat"))}
 	deviceLockAddOpts       = []metric.AddOption{metric.WithAttributes(attribute.String("device_type", "lock"))}
@@ -1307,7 +1207,7 @@ func otelUpDownCounterUsage(ctx context.Context, meter metric.Meter) {
 		panic(err)
 	}
 
-	// Add() accepts positive and negative values.
+ // Add()는 양수와 음수 값을 받는다.
 	devicesConnected.Add(ctx, 1, deviceThermostatAddOpts...)
 	devicesConnected.Add(ctx, 1, deviceThermostatAddOpts...)
 	devicesConnected.Add(ctx, 1, deviceLockAddOpts...)
@@ -1315,24 +1215,22 @@ func otelUpDownCounterUsage(ctx context.Context, meter metric.Meter) {
 }
 ```
 
-Key differences:
+주요 차이:
 
-- `Inc()` / `Dec()` → `Add(ctx, 1, ...)` / `Add(ctx, -1, ...)`. `Add()` accepts
-  both positive and negative values.
-- The Prometheus type is `Gauge`; the OpenTelemetry type is `Int64UpDownCounter`
-  (or `Float64UpDownCounter` via `meter.Float64UpDownCounter`).
+- `Inc()` / `Dec()` → `Add(ctx, 1, ...)` / `Add(ctx, -1, ...)`. `Add()`는 양수와
+  음수 값을 모두 받는다.
+- Prometheus 타입은 `Gauge`이고 OpenTelemetry 타입은
+  `Int64UpDownCounter`(또는 `meter.Float64UpDownCounter`로 만드는
+  `Float64UpDownCounter`)다.
 
 </section>
 </div>
 
 <a id="histogram"></a>
 
-### Callback gauge — inc and dec
+### 콜백 게이지: inc와 dec
 
-Use a callback gauge (an asynchronous up-down counter in OpenTelemetry) when an
-additive count that would otherwise be tracked with `inc()`/`dec()` is
-maintained externally — such as by a device manager or connection pool — and you
-want to observe it at collection time.
+`inc()`/`dec()`로 추적했을 가산적 개수가 장치 관리자나 연결 풀처럼 외부에서 관리되고 수집 시점에 관측하려면 콜백 게이지(OpenTelemetry의 비동기 up-down counter)를 사용한다.
 
 <div class="otel-tabs">
 <input type="radio" name="tabs-19" id="tab-19-1" checked /><label for="tab-19-1">Java</label>
@@ -1350,8 +1248,8 @@ import io.prometheus.metrics.core.metrics.GaugeWithCallback;
 
 public class PrometheusUpDownCounterCallback {
   public static void upDownCounterCallbackUsage() {
-    // The device manager maintains the count of connected devices.
-    // Use a callback gauge to report that value at scrape time.
+    // 장치 관리자가 연결된 장치 수를 관리한다.
+    // 콜백 게이지로 스크레이프 시점에 값을 보고한다.
     GaugeWithCallback.builder()
         .name("devices_connected")
         .help("Number of smart home devices currently connected")
@@ -1385,9 +1283,9 @@ public class OtelUpDownCounterCallback {
 
   public static void upDownCounterCallbackUsage(OpenTelemetry openTelemetry) {
     Meter meter = openTelemetry.getMeter("smart.home");
-    // The device manager maintains the count of connected devices.
-    // Use an asynchronous up-down counter to report that value when a MetricReader
-    // collects metrics.
+    // 장치 관리자가 연결된 장치 수를 관리한다.
+    // MetricReader가 메트릭을 수집할 때 비동기 up-down counter로
+    // 값을 보고한다.
     meter
         .upDownCounterBuilder("devices.connected")
         .setDescription("Number of smart home devices currently connected")
@@ -1432,8 +1330,8 @@ func (c *deviceCountCollector) Collect(ch chan<- prometheus.Metric) {
 }
 
 func prometheusUpDownCounterCallbackUsage(reg *prometheus.Registry) {
-	// The device manager maintains the count of connected devices.
-	// Implement prometheus.Collector to report those values at scrape time.
+ // 장치 관리자가 연결된 장치 수를 관리한다.
+ // prometheus.Collector를 구현해 스크레이프 시점에 값을 보고한다.
 	reg.MustRegister(newDeviceCountCollector())
 }
 ```
@@ -1458,8 +1356,8 @@ var (
 )
 
 func otelUpDownCounterCallbackUsage(meter metric.Meter) {
-	// The device manager maintains the count of connected devices.
-	// Use an observable up-down counter to report that value when metrics are collected.
+ // 장치 관리자가 연결된 장치 수를 관리한다.
+ // 메트릭을 수집할 때 observable up-down counter로 값을 보고한다.
 	_, err := meter.Int64ObservableUpDownCounter("devices.connected",
 		metric.WithDescription("Number of smart home devices currently connected"),
 		metric.WithInt64Callback(func(_ context.Context, o metric.Int64Observer) error {
@@ -1473,42 +1371,35 @@ func otelUpDownCounterCallbackUsage(meter metric.Meter) {
 }
 ```
 
-Key differences:
+주요 차이:
 
-- The Prometheus example implements `prometheus.Collector` with `Describe` and
-  `Collect` methods to report labeled gauge values.
-- `Int64ObservableUpDownCounter` uses `metric.WithInt64Callback`.
+- Prometheus 예제는 `Describe`와 `Collect` 메서드가 있는
+  `prometheus.Collector`를 구현해 레이블이 붙은 게이지 값을 보고한다.
+- `Int64ObservableUpDownCounter`는 `metric.WithInt64Callback`을 사용한다.
 
 </section>
 </div>
 
-## Histogram
+## 히스토그램
 
-A histogram records the distribution of a set of measurements, tracking the
-count of observations, their sum, and the number that fall within configurable
-bucket boundaries.
+히스토그램은 측정값 집합의 분포를 기록하며, 관측 횟수, 합계, 구성 가능한 버킷 경계 안에 속하는 수를 추적한다.
 
-Both Prometheus and OpenTelemetry support classic (explicit-bucket) histograms
-and native (base2 exponential) histograms. Prometheus also has a `Summary` type,
-which has no direct OTel equivalent — see [Summary](#summary) below.
+Prometheus와 OpenTelemetry는 모두 클래식(명시적 버킷) 히스토그램과 네이티브(base2 지수) 히스토그램을 지원한다. Prometheus에는 OTel에 직접 대응하는 것이 없는 `Summary` 타입도 있다. 아래 [Summary](#summary)를 참고한다.
 
-Prometheus `Histogram` maps to the OpenTelemetry `Histogram` instrument.
+Prometheus `Histogram`은 OpenTelemetry `Histogram` 측정 도구에 대응한다.
 
-### Classic (explicit) histogram
+### 클래식(명시적) 히스토그램
 
-Both systems support classic histograms, where fixed bucket boundaries partition
-observations into discrete ranges.
+두 시스템은 모두 고정된 버킷 경계가 관측값을 개별 구간으로 나누는 클래식 히스토그램을 지원한다.
 
-- **Bucket configuration**: Prometheus declares bucket boundaries on the
-  instrument itself at creation time. In OpenTelemetry, bucket boundaries are
-  set on the instrument as a hint that can be overridden or replaced by views
-  configured at the SDK level. This separation keeps instrumentation code
-  independent of collection configuration. If no boundaries are specified and no
-  view is configured, the SDK uses a default set designed for millisecond-scale
-  latency
-  (`[0, 5, 10, 25, 50, 75, 100, 250, 500, 750, 1000, 2500, 5000, 7500, 10000]`),
-  which is likely wrong for second-scale measurements. Always provide boundaries
-  or configure a view when migrating existing histograms.
+- **버킷 구성**: Prometheus는 측정 도구를 만들 때 버킷 경계를 선언한다.
+  OpenTelemetry에서는 버킷 경계를 측정 도구에 힌트로 설정하며, SDK 수준에서
+  구성한 뷰가 이를 재정의하거나 대체할 수 있다. 이 분리 덕분에 계측 코드가 수집
+  구성에 독립적이다. 경계를 지정하지 않고 뷰도 구성하지 않으면 SDK는 밀리초 단위
+  지연 시간에 맞춰 설계된 기본값
+  (`[0, 5, 10, 25, 50, 75, 100, 250, 500, 750, 1000, 2500, 5000, 7500, 10000]`)을
+  사용한다. 초 단위 측정에는 맞지 않을 가능성이 높다. 기존 히스토그램을
+  마이그레이션할 때는 항상 경계를 제공하거나 뷰를 구성한다.
 
 <div class="otel-tabs">
 <input type="radio" name="tabs-20" id="tab-20-1" checked /><label for="tab-20-1">Java</label>
@@ -1555,15 +1446,15 @@ import io.opentelemetry.api.metrics.Meter;
 import java.util.List;
 
 public class OtelHistogram {
-  // Preallocate attribute keys and, when values are static, entire Attributes objects.
+  // 속성 키를 미리 할당하고, 값이 정적이면 Attributes 객체 전체를 미리 할당한다.
   private static final AttributeKey<String> DEVICE_TYPE = AttributeKey.stringKey("device_type");
   private static final Attributes THERMOSTAT = Attributes.of(DEVICE_TYPE, "thermostat");
   private static final Attributes LOCK = Attributes.of(DEVICE_TYPE, "lock");
 
   public static void histogramUsage(OpenTelemetry openTelemetry) {
     Meter meter = openTelemetry.getMeter("smart.home");
-    // setExplicitBucketBoundariesAdvice() sets default boundaries as a hint to the SDK.
-    // Views configured at the SDK level take precedence over this advice.
+    // setExplicitBucketBoundariesAdvice()는 SDK에 대한 힌트로 기본 경계를 설정한다.
+    // SDK 수준에서 구성한 뷰가 이 advice보다 우선한다.
     DoubleHistogram deviceCommandDuration =
         meter
             .histogramBuilder("device.command.duration")
@@ -1578,17 +1469,17 @@ public class OtelHistogram {
 }
 ```
 
-Key differences:
+주요 차이:
 
 - `observe(value)` → `record(value, attributes)`.
-- OpenTelemetry distinguishes `LongHistogram` (integers, via `.ofLongs()`) from
-  `DoubleHistogram` (the default). Prometheus uses a single `Histogram` type.
-- Preallocate `AttributeKey` instances (always) and `Attributes` objects (when
-  values are static) to avoid per-call allocation on the hot path.
-- SDK views can override the boundaries set by
-  `setExplicitBucketBoundariesAdvice()`, and can also configure other aspects of
-  histogram collection such as attribute filtering, min/max recording, and
-  instrument renaming.
+- OpenTelemetry는 `LongHistogram`(정수, `.ofLongs()`로 얻는다)과
+  `DoubleHistogram`(기본값)을 구분한다. Prometheus는 `Histogram` 타입 하나를
+  사용한다.
+- 핫 패스에서 호출마다 할당하지 않도록 `AttributeKey` 인스턴스(항상)와
+  `Attributes` 객체(값이 정적일 때)를 미리 할당한다.
+- SDK 뷰는 `setExplicitBucketBoundariesAdvice()`가 설정한 경계를 재정의할 수
+  있으며, 속성 필터링, 최솟값/최댓값 기록, 측정 도구 이름 변경 같은 히스토그램
+  수집의 다른 측면도 구성할 수 있다.
 
 </section>
 <input type="radio" name="tabs-20" id="tab-20-2" /><label for="tab-20-2">Go</label>
@@ -1633,15 +1524,15 @@ import (
 	"go.opentelemetry.io/otel/metric"
 )
 
-// Preallocate attribute options when values are static to avoid per-call allocation.
+// 호출마다 할당하지 않도록, 값이 정적이면 속성 옵션을 미리 할당한다.
 var (
 	deviceThermostatOpts = []metric.RecordOption{metric.WithAttributes(attribute.String("device_type", "thermostat"))}
 	deviceLockOpts       = []metric.RecordOption{metric.WithAttributes(attribute.String("device_type", "lock"))}
 )
 
 func otelHistogramUsage(ctx context.Context, meter metric.Meter) {
-	// WithExplicitBucketBoundaries sets default boundaries as a hint to the SDK.
-	// Views configured at the SDK level take precedence over this hint.
+ // WithExplicitBucketBoundaries는 SDK에 대한 힌트로 기본 경계를 설정한다.
+ // SDK 수준에서 구성한 뷰가 이 힌트보다 우선한다.
 	deviceCommandDuration, err := meter.Float64Histogram("device.command.duration",
 		metric.WithDescription("Time to receive acknowledgment from a smart home device"),
 		metric.WithUnit("s"),
@@ -1655,14 +1546,14 @@ func otelHistogramUsage(ctx context.Context, meter metric.Meter) {
 }
 ```
 
-Key differences:
+주요 차이:
 
 - `Observe(value)` → `Record(ctx, value, metric.WithAttributes(...))`.
-- In Go, `metric.WithExplicitBucketBoundaries(...)` is variadic (not a slice).
-  Prometheus uses a `Buckets` field in `HistogramOpts`.
-- SDK views can override the boundaries set by `WithExplicitBucketBoundaries()`,
-  and can also configure other aspects of histogram collection such as attribute
-  filtering, min/max recording, and instrument renaming.
+- Go에서 `metric.WithExplicitBucketBoundaries(...)`는 가변 인자를 받는다(슬라이스가
+  아니다). Prometheus는 `HistogramOpts`의 `Buckets` 필드를 사용한다.
+- SDK 뷰는 `WithExplicitBucketBoundaries()`가 설정한 경계를 재정의할 수 있으며,
+  속성 필터링, 최솟값/최댓값 기록, 측정 도구 이름 변경 같은 히스토그램 수집의
+  다른 측면도 구성할 수 있다.
 
 </section>
 </div>
@@ -1671,20 +1562,17 @@ Key differences:
 
 <a id="summary"></a>
 
-### Native (base2 exponential) histogram
+### 네이티브(base2 지수) 히스토그램
 
-Both systems support native (base2 exponential) histograms, which automatically
-adjust bucket boundaries to cover the observed range without requiring manual
-configuration.
+두 시스템은 모두 네이티브(base2 지수) 히스토그램을 지원한다. 수동 구성 없이 관측 범위를 포괄하도록 버킷 경계를 자동 조정한다.
 
-- **Format selection**: Prometheus instruments can emit classic format only,
-  native format only, or both simultaneously — enabling gradual migration
-  without instrumentation changes. In OpenTelemetry, format selection is
-  configured outside instrumentation code — on the exporter or via a view — so
-  instrumentation code requires no changes either way.
-- **Instrumentation code**: The OpenTelemetry instrumentation code is identical
-  for classic and native histograms. The same `record()` calls produce either
-  format depending on how the SDK is configured.
+- **형식 선택**: Prometheus 측정 도구는 클래식 형식만, 네이티브 형식만, 또는 두
+  형식을 동시에 내보낼 수 있어 계측을 바꾸지 않고 점진적으로 마이그레이션할 수
+  있다. OpenTelemetry에서는 형식 선택을 익스포터나 뷰처럼 계측 코드 밖에서
+  구성하므로, 어느 쪽이든 계측 코드를 바꿀 필요가 없다.
+- **계측 코드**: OpenTelemetry 계측 코드는 클래식 히스토그램과 네이티브
+  히스토그램이 동일하다. 같은 `record()` 호출이 SDK 구성에 따라 어느 한 형식을
+  만든다.
 
 <div class="otel-tabs">
 <input type="radio" name="tabs-21" id="tab-21-1" checked /><label for="tab-21-1">Java</label>
@@ -1692,9 +1580,7 @@ configuration.
 
 Prometheus
 
-In Prometheus, the histogram format is controlled at instrument creation time.
-The example below uses `.nativeOnly()` to restrict to native format; omitting it
-would emit both classic and native formats simultaneously:
+Prometheus에서는 측정 도구를 만들 때 히스토그램 형식을 제어한다. 아래 예제는 `.nativeOnly()`를 사용해 네이티브 형식으로 제한한다. 생략하면 클래식과 네이티브 형식을 동시에 내보낸다.
 
 <?code-excerpt path-base="content-modules/opentelemetry-java-examples/doc-snippets/prometheus-compatibility"?>
 <?code-excerpt "src/main/java/otel/PrometheusHistogramNative.java"?>
@@ -1728,9 +1614,7 @@ public class PrometheusHistogramNative {
 
 Prometheus
 
-In Prometheus, setting `NativeHistogramBucketFactor` enables native histograms
-alongside the classic bucket configuration — both formats are reported
-simultaneously:
+Prometheus에서 `NativeHistogramBucketFactor`를 설정하면 클래식 버킷 구성과 함께 네이티브 히스토그램이 활성화되며, 두 형식이 동시에 보고된다.
 
 <?code-excerpt "prometheus_histogram_native.go"?>
 
@@ -1753,26 +1637,21 @@ func nativeHistogramUsage(reg *prometheus.Registry) {
 }
 ```
 
-Key differences:
+주요 차이:
 
-- `NativeHistogramBucketFactor` must be set to a value greater than 1.0 to
-  enable native histograms in Go — it is not optional. Setting it to 0 (the zero
-  value) disables native histograms entirely. The value controls the maximum
-  ratio between consecutive bucket boundaries; smaller values give finer
-  resolution at the cost of more buckets. To approximate the same bucket density
-  as the commonly used value of `1.1`, set `MaxScale: 3` on
-  `AggregationBase2ExponentialHistogram`.
+- Go에서 네이티브 히스토그램을 활성화하려면 `NativeHistogramBucketFactor`를
+  1.0보다 큰 값으로 설정해야 한다. 선택 사항이 아니다. 0(제로 값)으로 설정하면
+  네이티브 히스토그램이 완전히 비활성화된다. 이 값은 연속한 버킷 경계 사이의 최대
+  비율을 제어한다. 값이 작을수록 버킷이 늘어나는 대신 해상도가 더 세밀해진다.
+  흔히 쓰는 값 `1.1`과 비슷한 버킷 밀도를 내려면
+  `AggregationBase2ExponentialHistogram`에 `MaxScale: 3`을 설정한다.
 
 </section>
 </div>
 
-In OpenTelemetry, the instrumentation code is identical to the classic histogram
-case. The base2 exponential format is configured separately, outside the
-instrumentation layer.
+OpenTelemetry에서는 계측 코드가 클래식 히스토그램의 경우와 동일하다. base2 지수 형식은 계측 계층 밖에서 따로 구성한다.
 
-The preferred approach is to configure it on the metric exporter. This applies
-to all histograms exported through that exporter without touching
-instrumentation code:
+권장 방법은 메트릭 익스포터에 구성하는 것이다. 그러면 계측 코드를 건드리지 않고 해당 익스포터로 내보내는 모든 히스토그램에 적용된다.
 
 <div class="otel-tabs">
 <input type="radio" name="tabs-22" id="tab-22-1" checked /><label for="tab-22-1">Java</label>
@@ -1791,8 +1670,8 @@ import io.opentelemetry.sdk.metrics.export.DefaultAggregationSelector;
 
 public class OtelHistogramExponentialExporter {
   static OtlpHttpMetricExporter createExporter() {
-    // Configure the exporter to use exponential histograms for all histogram instruments.
-    // This is the preferred approach — it applies globally without modifying instrumentation code.
+    // 모든 히스토그램 측정 도구에 지수 히스토그램을 사용하도록 익스포터를 구성한다.
+    // 권장 방법이며, 계측 코드를 수정하지 않고 전역으로 적용된다.
     return OtlpHttpMetricExporter.builder()
         .setEndpoint("http://localhost:4318")
         .setDefaultAggregationSelector(
@@ -1821,8 +1700,8 @@ import (
 )
 
 func createExponentialExporter(ctx context.Context) (*otlpmetrichttp.Exporter, error) {
-	// Configure the exporter to use exponential histograms for all histogram instruments.
-	// This is the preferred approach — it applies globally without modifying instrumentation code.
+ // 모든 히스토그램 측정 도구에 지수 히스토그램을 사용하도록 익스포터를 구성한다.
+ // 권장 방법이며, 계측 코드를 수정하지 않고 전역으로 적용된다.
 	return otlpmetrichttp.New(ctx,
 		otlpmetrichttp.WithAggregationSelector(func(ik sdkmetric.InstrumentKind) sdkmetric.Aggregation {
 			if ik == sdkmetric.InstrumentKindHistogram {
@@ -1837,9 +1716,7 @@ func createExponentialExporter(ctx context.Context) (*otlpmetrichttp.Exporter, e
 </section>
 </div>
 
-For more granular control — for example, to use base2 exponential histograms for
-specific instruments while keeping explicit buckets for others — configure a
-view instead:
+더 세밀하게 제어하려면 뷰를 구성한다. 예를 들어 특정 측정 도구에는 base2 지수 히스토그램을 사용하고 나머지는 명시적 버킷을 유지할 수 있다.
 
 <div class="otel-tabs">
 <input type="radio" name="tabs-23" id="tab-23-1" checked /><label for="tab-23-1">Java</label>
@@ -1858,8 +1735,8 @@ import io.opentelemetry.sdk.metrics.View;
 
 public class OtelHistogramExponentialView {
   static SdkMeterProvider createMeterProvider() {
-    // Use a view for per-instrument control — select a specific instrument by name
-    // to use exponential histograms while keeping explicit buckets for others.
+    // 측정 도구별 제어에는 뷰를 사용한다. 이름으로 특정 측정 도구를 선택해
+    // 지수 히스토그램을 사용하고, 나머지는 명시적 버킷을 유지한다.
     return SdkMeterProvider.builder()
         .registerView(
             InstrumentSelector.builder().setName("device.command.duration").build(),
@@ -1878,8 +1755,8 @@ public class OtelHistogramExponentialView {
 
 ```go
 func createExponentialView() sdkmetric.View {
-	// Use a view for per-instrument control — select a specific instrument by name
-	// to use exponential histograms while keeping explicit buckets for others.
+ // 측정 도구별 제어에는 뷰를 사용한다. 이름으로 특정 측정 도구를 선택해
+ // 지수 히스토그램을 사용하고, 나머지는 명시적 버킷을 유지한다.
 	return sdkmetric.NewView(
 		sdkmetric.Instrument{Name: "device.command.duration"},
 		sdkmetric.Stream{Aggregation: sdkmetric.AggregationBase2ExponentialHistogram{}!},
@@ -1892,20 +1769,11 @@ func createExponentialView() sdkmetric.View {
 
 ### Summary
 
-Prometheus `Summary` computes quantiles client-side at scrape time and exposes
-them as labeled time series (for example, `{quantile="0.95"}`). OpenTelemetry
-has no direct equivalent.
+Prometheus `Summary`는 스크레이프 시점에 클라이언트 측에서 분위수를 계산해 레이블이 붙은 시계열(예: `{quantile="0.95"}`)로 노출한다. OpenTelemetry에는 직접 대응하는 것이 없다.
 
-For quantile estimation, a **base2 exponential histogram** is the recommended
-replacement: it automatically adjusts bucket boundaries to cover the observed
-range, and `histogram_quantile()` in PromQL can compute quantiles with bounded
-errors at query time. Unlike `Summary`, the results can be aggregated across
-instances. See
-[Native (base2 exponential) histogram](#native-base2-exponential-histogram).
+분위수 추정에는 대체 수단으로 **base2 지수 히스토그램**을 권장한다. 관측 범위를 포괄하도록 버킷 경계를 자동 조정하며, PromQL의 `histogram_quantile()`로 조회 시점에 오차 범위가 제한된 분위수를 계산할 수 있다. `Summary`와 달리 결과를 인스턴스 간에 집계할 수 있다. [네이티브(base2 지수) 히스토그램](#native-base2-exponential-histogram)을 참고한다.
 
-If you only need count and sum — not quantiles — a histogram with no explicit
-bucket boundaries captures those statistics with minimal overhead. The examples
-below show this simpler approach.
+분위수가 아니라 count와 sum만 필요하다면, 명시적 버킷 경계가 없는 히스토그램이 최소한의 오버헤드로 이 통계를 수집한다. 아래 예제는 이 간단한 방법을 보여 준다.
 
 <div class="otel-tabs">
 <input type="radio" name="tabs-24" id="tab-24-1" checked /><label for="tab-24-1">Java</label>
@@ -1960,8 +1828,8 @@ public class OtelHistogramAsSummary {
 
   public static void summaryReplacement(OpenTelemetry openTelemetry) {
     Meter meter = openTelemetry.getMeter("smart.home");
-    // No explicit bucket boundaries: captures count and sum, a good stand-in for most
-    // Summary use cases. For quantile estimation, add boundaries that bracket your thresholds.
+    // 명시적 버킷 경계 없음: count와 sum을 수집하며, 대부분의 Summary 유스케이스를
+    // 대신하기에 좋다. 분위수를 추정하려면 임곗값을 둘러싸는 경계를 추가한다.
     DoubleHistogram deviceCommandDuration =
         meter
             .histogramBuilder("device.command.duration")
@@ -2019,15 +1887,15 @@ import (
 	"go.opentelemetry.io/otel/metric"
 )
 
-// Preallocate attribute options when values are static to avoid per-call allocation.
+// 호출마다 할당하지 않도록, 값이 정적이면 속성 옵션을 미리 할당한다.
 var (
 	summaryThermostatOpts = []metric.RecordOption{metric.WithAttributes(attribute.String("device_type", "thermostat"))}
 	summaryLockOpts       = []metric.RecordOption{metric.WithAttributes(attribute.String("device_type", "lock"))}
 )
 
 func summaryReplacement(ctx context.Context, meter metric.Meter) {
-	// No explicit bucket boundaries: captures count and sum only.
-	// For quantile estimation, prefer a base2 exponential histogram instead.
+ // 명시적 버킷 경계 없음: count와 sum만 수집한다.
+ // 분위수를 추정하려면 대신 base2 지수 히스토그램을 우선 사용한다.
 	deviceCommandDuration, err := meter.Float64Histogram("device.command.duration",
 		metric.WithDescription("Time to receive acknowledgment from a smart home device"),
 		metric.WithUnit("s"),

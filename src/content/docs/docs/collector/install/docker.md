@@ -1,11 +1,10 @@
 ---
-title: Install the Collector with Docker
+title: 도커로 컬렉터 설치하기
 sidebar:
-  label: Docker
+  label: 도커
 ---
 
-The following commands pull a Docker image and run the Collector in a container.
-Replace `0.167.0` with the version of the Collector you want to run.
+다음 명령은 도커 이미지를 풀(pull)하고 컨테이너에서 컬렉터를 실행한다. `0.167.0`은 실행하려는 컬렉터 버전으로 바꾼다.
 
 <div class="otel-tabs">
 <input type="radio" name="tabs-8" id="tab-8-1" checked /><label for="tab-8-1">DockerHub</label>
@@ -28,8 +27,7 @@ docker run ghcr.io/open-telemetry/opentelemetry-collector-releases/opentelemetry
 </section>
 </div>
 
-To load a custom configuration file from your working directory, mount the file
-as a volume:
+작업 디렉터리의 사용자 정의 구성 파일을 불러오려면 파일을 볼륨으로 마운트한다.
 
 <div class="otel-tabs">
 <input type="radio" name="tabs-9" id="tab-9-1" checked /><label for="tab-9-1">DockerHub</label>
@@ -52,8 +50,7 @@ docker run -v $(pwd)/config.yaml:/etc/otelcol/config.yaml ghcr.io/open-telemetry
 
 ## Docker Compose
 
-You can also add the OpenTelemetry Collector to your existing
-`docker-compose.yaml` file:
+기존 `docker-compose.yaml` 파일에 OpenTelemetry 컬렉터를 추가할 수도 있다.
 
 ```yaml
 otel-collector:
@@ -70,11 +67,9 @@ otel-collector:
     - 55679:55679 # zpages extension
 ```
 
-The `otel-collector-config.yaml` file is required for the Collector to start.
-For more information, see
-[Collector configuration](/docs/collector/configuration/).
+컬렉터를 시작하려면 `otel-collector-config.yaml` 파일이 필요하다. 자세한 내용은 [컬렉터 구성](/docs/collector/configuration/)을 참고한다.
 
-Below is a minimal Collector configuration that logs all received telemetry.
+다음은 받은 모든 텔레메트리를 로그로 남기는 최소 컬렉터 구성이다.
 
 ```yaml
 receivers:

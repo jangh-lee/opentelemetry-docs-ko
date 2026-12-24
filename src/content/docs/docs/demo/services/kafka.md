@@ -2,54 +2,36 @@
 title: Kafka
 ---
 
-This is used as a message queue service to connect the checkout service with the
-accounting and fraud detection services.
+checkout 서비스를 accounting 서비스와 fraud detection 서비스에 연결하는 메시지 큐 서비스로 사용한다.
 
-[Kafka service source](https://github.com/open-telemetry/opentelemetry-demo/blob/main/src/kafka/)
+[Kafka 서비스 소스](https://github.com/open-telemetry/opentelemetry-demo/blob/main/src/kafka/)
 
-## Configuration
+## 구성
 
-The checkout service produces order messages, and the accounting and fraud
-detection services consume them. All three services read the following
-environment variables to connect to Kafka:
+checkout 서비스는 주문 메시지를 발행하고, accounting 서비스와 fraud detection 서비스는 이를 소비한다. 세 서비스 모두 다음 환경 변수를 읽어 Kafka에 연결한다.
 
-| Variable                  | Default      | Description                                                                                                                              |
+| 변수 | 기본값 | 설명 |
 | ------------------------- | ------------ | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| `KAFKA_ADDR`              | `kafka:9092` | Address of the Kafka broker. The default, set in `.env`, is the broker bundled with the demo.                                            |
-| `KAFKA_TOPIC`             | `orders`     | Topic that checkout produces order messages to, and that accounting and fraud detection consume from.                                    |
+| `KAFKA_ADDR` | `kafka:9092` | Kafka 브로커 주소. `.env`에 설정된 기본값은 데모에 포함된 브로커다. |
+| `KAFKA_TOPIC` | `orders` | checkout이 주문 메시지를 발행하고 accounting과 fraud detection이 소비하는 토픽. |
 | `KAFKA_SECURITY_PROTOCOL` | `PLAINTEXT`  | `PLAINTEXT`, `SSL`, `SASL_PLAINTEXT`, or `SASL_SSL`.                                                                                     |
-| `KAFKA_SASL_MECHANISM`    |              | `PLAIN`, `SCRAM-SHA-256`, or `SCRAM-SHA-512`. Used only with `SASL_PLAINTEXT` or `SASL_SSL`, which fall back to `PLAIN` when it's unset. |
-| `KAFKA_SASL_USERNAME`     |              | Required with `SASL_PLAINTEXT` or `SASL_SSL`.                                                                                            |
-| `KAFKA_SASL_PASSWORD`     |              | Required with `SASL_PLAINTEXT` or `SASL_SSL`.                                                                                            |
+| `KAFKA_SASL_MECHANISM` | | `PLAIN`, `SCRAM-SHA-256`, `SCRAM-SHA-512` 중 하나. `SASL_PLAINTEXT` 또는 `SASL_SSL`에서만 사용하며, 설정하지 않으면 `PLAIN`을 사용한다. |
+| `KAFKA_SASL_USERNAME` | | `SASL_PLAINTEXT` 또는 `SASL_SSL`에서 필수다. |
+| `KAFKA_SASL_PASSWORD` | | `SASL_PLAINTEXT` 또는 `SASL_SSL`에서 필수다. |
 
-Set these variables in `.env` (or `.env.override`) rather than on an individual
-service, so that the producer and consumers connect to the same broker and
-topic.
+프로듀서와 컨슈머가 같은 브로커와 토픽에 연결하도록, 이 변수들은 개별 서비스가 아니라 `.env`(또는 `.env.override`)에 설정한다.
 
-The broker bundled with the demo only accepts plaintext connections on
-`kafka:9092`. To use TLS or SASL, set `KAFKA_ADDR` to a broker listener that
-uses the selected `KAFKA_SECURITY_PROTOCOL`. If the address and the security
-protocol don't match the listener, the services can't connect to Kafka.
+데모에 포함된 브로커는 `kafka:9092`에서 평문 연결만 받는다. TLS나 SASL을 사용하려면 `KAFKA_ADDR`를 선택한 `KAFKA_SECURITY_PROTOCOL`을 사용하는 브로커 리스너로 설정한다. 주소와 보안 프로토콜이 리스너와 맞지 않으면 서비스가 Kafka에 연결할 수 없다.
 
-Leave the `KAFKA_SASL_*` variables unset for `PLAINTEXT` and `SSL` connections.
-The accounting service fails at startup if any of them is set without a SASL
-security protocol.
+`PLAINTEXT` 및 `SSL` 연결에서는 `KAFKA_SASL_*` 변수를 설정하지 않는다. SASL 보안 프로토콜 없이 이 중 하나라도 설정하면 accounting 서비스가 시작에 실패한다.
 
-For how each service applies these settings, see the
-[Accounting](/docs/demo/services/accounting/#kafka-connection), [Checkout](/docs/demo/services/checkout/), and
-[Fraud Detection](/docs/demo/services/fraud-detection/) service pages.
+각 서비스가 이 설정을 적용하는 방식은 [Accounting](/docs/demo/services/accounting/#kafka-connection), [Checkout](/docs/demo/services/checkout/), [Fraud Detection](/docs/demo/services/fraud-detection/) 서비스 페이지를 참고한다.
 
-## Auto-instrumentation
+## 자동 계측
 
-This service relies on the OpenTelemetry Java agent and the built in
-[JMX Metric Insight Module](https://github.com/open-telemetry/opentelemetry-java-instrumentation/tree/main/instrumentation/jmx-metrics/javaagent)
-to capture
-[Kafka broker metrics](https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/main/instrumentation/jmx-metrics/library/kafka-broker.md)
-and send them off to the collector via OTLP.
+이 서비스는 OpenTelemetry Java 에이전트와 내장 [JMX Metric Insight Module](https://github.com/open-telemetry/opentelemetry-java-instrumentation/tree/main/instrumentation/jmx-metrics/javaagent)을 사용해 [Kafka 브로커 메트릭](https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/main/instrumentation/jmx-metrics/library/kafka-broker.md)을 수집하고 OTLP로 컬렉터에 보낸다.
 
-The agent is passed into the process using the `-javaagent` command line
-argument. Command line arguments are added through the `KAFKA_OPTS` in the
-`Dockerfile`.
+에이전트는 `-javaagent` 커맨드라인 인자로 프로세스에 전달된다. 커맨드라인 인자는 `Dockerfile`의 `KAFKA_OPTS`로 추가한다.
 
 ```dockerfile
 ENV KAFKA_OPTS="-javaagent:/tmp/opentelemetry-javaagent.jar -Dotel.jmx.target.system=kafka-broker"

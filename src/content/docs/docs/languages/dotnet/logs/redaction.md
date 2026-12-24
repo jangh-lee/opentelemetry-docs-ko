@@ -1,30 +1,26 @@
 ---
-title: Log redaction
-description: Learn how to implement log redaction for sensitive data
+title: 로그 마스킹
+description: 민감한 데이터를 위한 로그 마스킹을 구현하는 방법을 알아본다
 sidebar:
-  label: Redaction
+  label: 마스킹
 ---
 
-This guide demonstrates how to implement redaction for sensitive information in
-your OpenTelemetry .NET logs. Redaction is an important practice for protecting
-sensitive data like personally identifiable information (PII), credentials, and
-other confidential information.
+이 가이드는 OpenTelemetry .NET 로그에서 민감한 정보를 마스킹(redaction)하는 방법을 설명한다. 마스킹은 개인 식별 정보(PII), 자격 증명, 그 밖의 기밀 정보 같은 민감한 데이터를 보호하는 중요한 관행이다.
 
-## Why redact logs?
+## 로그를 마스킹하는 이유
 
-Redacting sensitive information from logs is crucial for:
+로그의 민감한 정보를 마스킹하는 것은 다음 측면에서 매우 중요하다.
 
-1. **Compliance**: Meeting regulatory requirements like GDPR, HIPAA, or PCI DSS
-2. **Security**: Preventing exposure of sensitive data in log files or log
-   management systems
-3. **Privacy**: Protecting user privacy by removing personally identifiable
-   information (PII)
-4. **Risk reduction**: Minimizing the impact of potential log data breaches
+1. **규정 준수**: GDPR, HIPAA, PCI DSS 같은 규제 요구사항을 충족한다
+2. **보안**: 로그 파일이나 로그 관리 시스템에서 민감한 데이터가 노출되는 것을
+   막는다
+3. **개인정보 보호**: 개인 식별 정보(PII)를 제거해 사용자의 개인정보를
+   보호한다
+4. **위험 감소**: 로그 데이터 유출 시 영향을 최소화한다
 
-## Implementing a basic redaction processor
+## 기본 마스킹 프로세서 구현하기
 
-OpenTelemetry allows you to create custom processors that can modify log records
-before they're exported. Here's how to create a basic redaction processor:
+OpenTelemetry에서는 로그 레코드를 내보내기 전에 수정할 수 있는 사용자 정의 프로세서를 만들 수 있다. 기본 마스킹 프로세서는 다음과 같이 만든다.
 
 ```csharp
 using System.Collections;
@@ -83,19 +79,17 @@ internal sealed class MyRedactionProcessor : BaseProcessor<LogRecord>
 }
 ```
 
-This processor checks each log attribute value and replaces any that contain the
-string "<secret>" with "**_REDACTED_**".
+이 프로세서는 각 로그 속성 값을 검사해 "<secret>" 문자열이 포함된 값을 "**_REDACTED_**"로 바꾼다.
 
-## Using the redaction processor
+## 마스킹 프로세서 사용하기
 
-To use the redaction processor, add it to your OpenTelemetry logging
-configuration:
+마스킹 프로세서를 사용하려면 OpenTelemetry 로깅 구성에 추가한다.
 
 ```csharp
 using Microsoft.Extensions.Logging;
 using OpenTelemetry.Logs;
 
-// Assume MyRedactionProcessor is defined elsewhere
+// MyRedactionProcessor는 다른 곳에 정의되어 있다고 가정한다
 // public class MyRedactionProcessor : BaseProcessor<LogRecord> { ... }
 
 var loggerFactory = LoggerFactory.Create(builder =>
@@ -108,23 +102,21 @@ var loggerFactory = LoggerFactory.Create(builder =>
 });
 
 var logger = loggerFactory.CreateLogger<Program>();
-// Message will be redacted by MyRedactionProcessor
+// 메시지는 MyRedactionProcessor가 마스킹한다
 logger.FoodPriceChanged("", 9.99);
 
 loggerFactory.Dispose();
 ```
 
-When you run this code, any log attribute containing "<secret>" will be redacted
-in the output.
+이 코드를 실행하면 "<secret>"이 포함된 모든 로그 속성이 출력에서 마스킹된다.
 
-## Advanced redaction strategies
+## 고급 마스킹 전략
 
-In real-world applications, you'll want more sophisticated redaction strategies,
-either through the SDK or OTel Collector processors.
+실제 애플리케이션에서는 SDK나 OTel 컬렉터(Collector) 프로세서를 이용한 더 정교한 마스킹 전략이 필요하다.
 
-Here are some approaches that use the SDK:
+SDK를 사용하는 몇 가지 방법은 다음과 같다.
 
-### 1. Pattern matching with regular expressions
+### 1. 정규 표현식 패턴 매칭
 
 ```csharp
 public KeyValuePair<string, object?> this[int index]
@@ -135,13 +127,13 @@ public KeyValuePair<string, object?> this[int index]
         var entryVal = item.Value?.ToString();
         if (entryVal != null)
         {
-            // Redact credit card numbers
+            // 신용카드 번호 마스킹
             var redactedValue = Regex.Replace(
                 entryVal,
                 @"\b(?:\d{4}[-\s]?){3}\d{4}\b",
                 "***CARD-REDACTED***");
 
-            // Redact email addresses
+            // 이메일 주소 마스킹
             redactedValue = Regex.Replace(
                 redactedValue,
                 @"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Z|a-z]{2,}\b",
@@ -158,9 +150,9 @@ public KeyValuePair<string, object?> this[int index]
 }
 ```
 
-### 2. Field-based redaction
+### 2. 필드 기반 마스킹
 
-You may want to redact specific field names regardless of their content:
+내용과 관계없이 특정 필드 이름을 마스킹하고 싶을 수 있다.
 
 ```csharp
 public KeyValuePair<string, object?> this[int index]
@@ -169,7 +161,7 @@ public KeyValuePair<string, object?> this[int index]
     {
         var item = this.state[index];
 
-        // Redact sensitive fields by name
+        // 민감한 필드를 이름으로 마스킹
         var sensitiveFields = new[] { "password", "ssn", "creditcard", "api_key" };
         if (sensitiveFields.Any(field => item.Key.Contains(field, StringComparison.OrdinalIgnoreCase)))
         {
@@ -181,9 +173,9 @@ public KeyValuePair<string, object?> this[int index]
 }
 ```
 
-### 3. Partial redaction
+### 3. 부분 마스킹
 
-For some data types, you might want to show part of the value:
+일부 데이터 유형은 값의 일부를 보여주고 싶을 수 있다.
 
 ```csharp
 public KeyValuePair<string, object?> this[int index]
@@ -198,7 +190,7 @@ public KeyValuePair<string, object?> this[int index]
             var parts = entryVal.Split('@');
             if (parts.Length == 2)
             {
-                // Show first character of the username and the domain
+                // 사용자 이름의 첫 글자와 도메인만 표시
                 var redactedEmail = $"{parts[0][0]}***@{parts[1]}";
                 return new KeyValuePair<string, object?>(item.Key, redactedEmail);
             }
@@ -209,9 +201,9 @@ public KeyValuePair<string, object?> this[int index]
 }
 ```
 
-## Integration with ASP.NET Core
+## ASP.NET Core와 통합하기
 
-For ASP.NET Core applications, you can integrate your redaction processor:
+ASP.NET Core 애플리케이션에서는 다음과 같이 마스킹 프로세서를 통합할 수 있다.
 
 ```csharp
 builder.Services.AddOpenTelemetry()
@@ -222,6 +214,6 @@ builder.Services.AddOpenTelemetry()
     });
 ```
 
-## Learn more
+## 더 알아보기
 
-- [Regular Expressions in .NET](https://learn.microsoft.com/dotnet/standard/base-types/regular-expressions)
+- [.NET의 정규 표현식](https://learn.microsoft.com/dotnet/standard/base-types/regular-expressions)

@@ -1,17 +1,12 @@
 ---
-title: Testing
+title: 테스트
 ---
 
-When relying on OpenTelemetry for your Observability needs, it can be important
-to test that certain spans are created and attributes correctly set. For
-example, can you be sure that you attaching the right metadata to data that
-ultimately powers an SLO? This document covers an approach to that kind of
-validation.
+옵저버빌리티를 OpenTelemetry에 의존한다면, 특정 스팬이 생성되고 속성이 올바르게 설정되는지 테스트하는 것이 중요할 수 있다. 예를 들어 최종적으로 SLO의 근거가 되는 데이터에 올바른 메타데이터를 붙이고 있다고 확신할 수 있는가? 이 문서는 이런 검증을 위한 한 가지 방법을 다룬다.
 
-## Setup
+## 준비
 
-Only the `opentelemetry` and `opentelemetry_api` libraries are required for
-testing in Elixir/Erlang:
+Elixir/Erlang에서 테스트하는 데는 `opentelemetry`와 `opentelemetry_api` 라이브러리만 필요하다.
 
 <div class="otel-tabs">
 <input type="radio" name="tabs-55" id="tab-55-1" checked /><label for="tab-55-1">Erlang</label>
@@ -38,9 +33,7 @@ end
 </section>
 </div>
 
-Set your `exporter` to `:none` and the span processor to
-`:otel_simple_processor`. This ensure that your tests don't actually export data
-to a destination, and that spans can be analyzed after they are processed.
+`exporter`를 `:none`으로, 스팬 프로세서를 `:otel_simple_processor`로 설정한다. 이렇게 하면 테스트가 실제로 데이터를 어떤 대상으로 내보내지 않으며, 스팬이 처리된 뒤에 분석할 수 있다.
 
 <div class="otel-tabs">
 <input type="radio" name="tabs-56" id="tab-56-1" checked /><label for="tab-56-1">Erlang</label>
@@ -73,9 +66,7 @@ config :opentelemetry, :processors, [
 </section>
 </div>
 
-A modified version of the `hello` function from the
-[Getting Started](/docs/languages/erlang/getting-started/) guide will serve as
-our test case:
+[시작하기](/docs/languages/erlang/getting-started/) 가이드의 `hello` 함수를 수정한 버전을 테스트 케이스로 사용한다.
 
 <div class="otel-tabs">
 <input type="radio" name="tabs-57" id="tab-57-1" checked /><label for="tab-57-1">Erlang</label>
@@ -119,7 +110,7 @@ end
 </section>
 </div>
 
-## Testing
+## 테스트하기
 
 <div class="otel-tabs">
 <input type="radio" name="tabs-58" id="tab-58-1" checked /><label for="tab-58-1">Erlang</label>
@@ -187,25 +178,25 @@ greets_the_world(_Config) ->
 defmodule OtelGettingStartedTest do
   use ExUnit.Case
 
-  # Use Record module to extract fields of the Span record from the opentelemetry dependency.
+  # Record 모듈을 사용해 opentelemetry 의존성에서 Span 레코드의 필드를 추출한다.
   require Record
   @fields Record.extract(:span, from: "deps/opentelemetry/include/otel_span.hrl")
-  # Define macros for `Span`.
+  # `Span`용 매크로를 정의한다.
   Record.defrecordp(:span, @fields)
 
   test "greets the world" do
-    # Set exporter to :otel_exporter_pid, which sends spans
-    # to the given process - in this case self() - in the format {:span, span}
+    # 익스포터를 :otel_exporter_pid로 설정한다. 이 익스포터는 스팬을
+    # {:span, span} 형식으로 지정한 프로세스(여기서는 self())에 보낸다
     :otel_simple_processor.set_exporter(:otel_exporter_pid, self())
 
-    # Call the function to be tested.
+    # 테스트할 함수를 호출한다.
     OtelGettingStarted.hello()
 
-    # Use Erlang's `:otel_attributes` module to create attributes to match against.
-    # See the `:otel_events` module for testing events.
+    # Erlang의 `:otel_attributes` 모듈로 비교 대상 속성을 만든다.
+    # 이벤트 테스트는 `:otel_events` 모듈을 참고한다.
     attributes = :otel_attributes.new([a_key: "a value"], 128, :infinity)
 
-    # Assert that the span emitted by OtelGettingStarted.hello/0 was received and contains the desired attributes.
+    # OtelGettingStarted.hello/0이 내보낸 스팬을 받았고 원하는 속성이 들어 있는지 단언한다.
     assert_receive {:span,
                     span(
                       name: "operation",

@@ -1,46 +1,36 @@
 ---
-title: Getting Started
-description: Get up and running with OpenTelemetry for PHP.
+title: 시작하기
+description: PHP용 OpenTelemetry를 설치하고 실행해 본다.
 ---
 
-OpenTelemetry for PHP can be used to generate and export [traces](/docs/concepts/signals/traces/), [metrics](/docs/concepts/signals/metrics/)
-and [logs](/docs/concepts/signals/logs/).
+PHP용 OpenTelemetry로 [트레이스](/docs/concepts/signals/traces/), [메트릭](/docs/concepts/signals/metrics/), [로그](/docs/concepts/signals/logs/)를 생성하고 내보낼 수 있다.
 
-This page will show you how to get started with OpenTelemetry in PHP. We will
-create a simple "roll the dice" application, then apply both zero-code and code
-based instrumentation to generate [traces](/docs/concepts/signals/traces/) and export them to the console. We
-will then emit some [logs](/docs/concepts/signals/logs/) which will also be sent to the console.
+이 페이지에서는 PHP에서 OpenTelemetry를 시작하는 방법을 설명한다. 간단한 "주사위 굴리기" 애플리케이션을 만든 다음, 제로 코드 계측과 코드 기반 계측을 모두 적용해 [트레이스](/docs/concepts/signals/traces/)를 생성하고 콘솔로 내보낸다. 이어서 [로그](/docs/concepts/signals/logs/)도 몇 개 내보내 콘솔로 보낸다.
 
-## Prerequisites
+## 사전 요구 사항
 
-OpenTelemetry requires PHP 8.0+ for zero-code instrumentation, however manual
-instrumentation will work with PHP 7.4
+OpenTelemetry의 제로 코드 계측에는 PHP 8.0 이상이 필요하다. 다만 수동 계측은 PHP 7.4에서도 동작한다.
 
-Ensure that you have the following installed:
+다음 항목이 설치되어 있는지 확인한다.
 
 - [PHP 8.0+](https://www.php.net/)
 - [PECL](https://pecl.php.net/)
 - [composer](https://getcomposer.org/)
 
-Before you get started make sure that you have both available in your shell:
+시작하기 전에 셸에서 둘 다 사용할 수 있는지 확인한다.
 
 ```sh
 php -v
 composer -v
 ```
 
-## Example Application
+## 예제 애플리케이션
 
-The following example uses a basic
-[Slim Framework](https://www.slimframework.com/) application. If you are not
-using Slim, that's OK — you can use OpenTelemetry PHP with other web frameworks
-as well, such as WordPress, Symfony and Laravel. For a complete list of
-libraries for supported frameworks, see the
-[registry](/ecosystem/registry/?component=instrumentation&language=php).
+다음 예시는 기본적인 [Slim Framework](https://www.slimframework.com/) 애플리케이션을 사용한다. Slim을 쓰지 않아도 괜찮다. OpenTelemetry PHP는 WordPress, Symfony, Laravel 같은 다른 웹 프레임워크와도 함께 쓸 수 있다. 지원하는 프레임워크용 라이브러리 전체 목록은 [레지스트리](/ecosystem/registry/?component=instrumentation&language=php)를 참고한다.
 
-### Dependencies
+### 의존성
 
-In an empty directory initialize a minimal `composer.json` file:
+빈 디렉터리에서 최소한의 `composer.json` 파일을 초기화한다.
 
 ```sh
 composer init \
@@ -50,10 +40,9 @@ composer init \
 composer update
 ```
 
-### Create and launch an HTTP Server
+### HTTP 서버 만들고 실행하기
 
-In that same directory, create a file called `index.php` with the following
-content:
+같은 디렉터리에 다음 내용으로 `index.php` 파일을 만든다.
 
 ```php
 <?php
@@ -74,22 +63,20 @@ $app->get('/rolldice', function (Request $request, Response $response) {
 $app->run();
 ```
 
-Run the application using the PHP built-in web server:
+PHP 내장 웹 서버로 애플리케이션을 실행한다.
 
 ```shell
 php -S localhost:8080
 ```
 
-Open <http://localhost:8080/rolldice> in your web browser to ensure it is
-working.
+웹 브라우저에서 <http://localhost:8080/rolldice>를 열어 정상 동작하는지 확인한다.
 
-## Add zero-code instrumentation
+## 제로 코드 계측 추가
 
-Next, you’ll use the OpenTelemetry PHP extension to
-[automatically instrument](/docs/zero-code/php/) the application.
+다음으로 OpenTelemetry PHP 익스텐션을 사용해 애플리케이션을 [자동 계측](/docs/zero-code/php/)한다.
 
-1. Since the extension is built from source, you need to install some build
-   tools
+1. 익스텐션은 소스에서 빌드하므로 빌드 도구 몇 가지를 설치해야
+   한다.
 
    <div class="otel-tabs">
    <input type="radio" name="tabs-112" id="tab-112-1" checked /><label for="tab-112-1">Linux (apt)</label>
@@ -110,32 +97,31 @@ Next, you’ll use the OpenTelemetry PHP extension to
    </section>
    </div>
 
-2. Build the extension with `PECL`:
+2. `PECL`로 익스텐션을 빌드한다.
 
    ```sh
    pecl install opentelemetry
    ```
 
    :::note
-   Alternative methods of installing the extension are detailed in
-   [zero-code instrumentation](/docs/zero-code/php/auto/#install-the-opentelemetry-extension).
+   익스텐션을 설치하는 다른 방법은 [제로 코드 계측](/docs/zero-code/php/auto/#install-the-opentelemetry-extension)에 자세히 설명되어 있다.
    :::
 
-3. Add the extension to your `php.ini` file:
+3. 익스텐션을 `php.ini` 파일에 추가한다.
 
    ```ini
    [opentelemetry]
    extension=opentelemetry.so
    ```
 
-4. Verify that the extension is installed and enabled:
+4. 익스텐션이 설치되고 활성화되었는지 확인한다.
 
    ```sh
    php --ri opentelemetry
    ```
 
-5. Add additional dependencies to your application, which are required for the
-   automatic instrumentation of your code:
+5. 코드의 자동 계측에 필요한 의존성을 애플리케이션에 추가로
+   설치한다.
 
    ```sh
    composer config allow-plugins.php-http/discovery false
@@ -144,8 +130,7 @@ Next, you’ll use the OpenTelemetry PHP extension to
      open-telemetry/opentelemetry-auto-slim
    ```
 
-With the OpenTelemetry PHP extension set up and an instrumentation library
-installed, you can now run your application and generate some traces:
+OpenTelemetry PHP 익스텐션을 설정하고 계측 라이브러리를 설치했으니 이제 애플리케이션을 실행해 트레이스를 생성할 수 있다.
 
 ```sh
 env OTEL_PHP_AUTOLOAD_ENABLED=true \
@@ -155,11 +140,10 @@ env OTEL_PHP_AUTOLOAD_ENABLED=true \
     php -S localhost:8080
 ```
 
-Open <http://localhost:8080/rolldice> in your web browser and reload the page a
-few times. After a while you should see the spans printed to your console:
+웹 브라우저에서 <http://localhost:8080/rolldice>를 열고 페이지를 몇 번 새로 고친다. 잠시 후 콘솔에 스팬이 출력된다.
 
 <details>
-<summary>View example output</summary>
+<summary>예시 출력 보기</summary>
 
 ```json
 [
@@ -218,15 +202,13 @@ few times. After a while you should see the spans printed to your console:
 
 </details>
 
-## Add manual instrumentation
+## 수동 계측 추가
 
-### Traces
+### 트레이스
 
-Manual tracing requires a `TracerProvider`. There are a number of ways to set
-one up. In this example we will use the autoloaded TracerProvider, which is
-globally available.
+수동 트레이싱에는 `TracerProvider`가 필요하다. 설정하는 방법은 여러 가지가 있다. 이 예시에서는 전역에서 사용할 수 있는 자동 로드된 TracerProvider를 사용한다.
 
-Replace `index.php` with the following code:
+`index.php`를 다음 코드로 바꾼다.
 
 ```php
 <?php
@@ -257,20 +239,15 @@ $app->get('/rolldice', function (Request $request, Response $response) use ($tra
 $app->run();
 ```
 
-Start the built-in web server again, and browse to
-<http://localhost:8080/rolldice>. You should see similar output, but with the
-addition of a new span named `manual-span`.
+내장 웹 서버를 다시 시작하고 <http://localhost:8080/rolldice>에 접속한다. 비슷한 출력이 나오지만 `manual-span`이라는 새 스팬이 추가된다.
 
-Note that the manual span's `parent_span_id` contains the same value as the
-"{closure}" span's `context.span_id`. Manual and automatic instrumentation work
-well together, since under the hood they use the same APIs.
+수동 스팬의 `parent_span_id`는 "{closure}" 스팬의 `context.span_id`와 같은 값이라는 점에 유의한다. 수동 계측과 자동 계측은 내부적으로 같은 API를 사용하므로 함께 잘 동작한다.
 
-### Logging
+### 로깅
 
-Now let's add some logging. We will use the popular `monolog` logging library to
-do this, via a handler which will emit the logs in the OpenTelemetry format.
+이제 로깅을 추가해 보자. 널리 쓰이는 `monolog` 로깅 라이브러리를 사용하며, 로그를 OpenTelemetry 형식으로 내보내는 핸들러를 이용한다.
 
-First, let's install some more dependencies:
+먼저 의존성을 더 설치한다.
 
 ```shell
 composer require \
@@ -278,7 +255,7 @@ composer require \
   open-telemetry/opentelemetry-logger-monolog
 ```
 
-Replace the `index.php` file with the following code:
+`index.php` 파일을 다음 코드로 바꾼다.
 
 ```php
 <?php
@@ -312,8 +289,7 @@ $app->get('/rolldice', function (Request $request, Response $response) use ($mon
 $app->run();
 ```
 
-Start the built-in web server with the following command (note the change to
-`OTEL_LOGS_EXPORTER`):
+다음 명령으로 내장 웹 서버를 시작한다(`OTEL_LOGS_EXPORTER`가 바뀐 점에 유의한다).
 
 ```shell
 env OTEL_PHP_AUTOLOAD_ENABLED=true \
@@ -323,15 +299,12 @@ env OTEL_PHP_AUTOLOAD_ENABLED=true \
     php -S localhost:8080
 ```
 
-This time when browsing to <http://localhost:8080/rolldice> you should see the
-automatic instrumentation traces as before, and also a log record which was
-generated from the monolog handler.
+이번에 <http://localhost:8080/rolldice>에 접속하면 앞에서처럼 자동 계측 트레이스가 보이고, monolog 핸들러가 생성한 로그 레코드도 함께 보인다.
 
-Note that `trace_id` and `span_id` were added to the log output, and that the
-values correspond to the active span at the time the log message was generated.
+로그 출력에 `trace_id`와 `span_id`가 추가되었고, 이 값은 로그 메시지가 생성된 시점의 활성 스팬과 일치한다.
 
 <details>
-<summary>View example output</summary>
+<summary>예시 출력 보기</summary>
 
 ```json
 [
@@ -485,13 +458,13 @@ values correspond to the active span at the time the log message was generated.
 
 </details>
 
-## What's next?
+## 다음 단계
 
-For more:
+더 알아보려면 다음을 참고한다.
 
-- Run this example with another [exporter](/docs/languages/php/exporters/) for telemetry data.
-- Try [zero-code instrumentation](/docs/zero-code/php/) on one of your own apps.
-- Learn more about [manual instrumentation](/docs/languages/php/instrumentation/) and try out some
-  [examples](https://github.com/open-telemetry/opentelemetry-php/tree/main/examples).
-- Take a look at the [OpenTelemetry Demo](/docs/demo/), which includes the PHP
-  based [Quote Service](/docs/demo/services/quote/).
+- 텔레메트리 데이터에 다른 [익스포터](/docs/languages/php/exporters/)를 사용해 이 예시를 실행한다.
+- 직접 만든 앱 중 하나에 [제로 코드 계측](/docs/zero-code/php/)을 적용해 본다.
+- [수동 계측](/docs/languages/php/instrumentation/)을 더 알아보고
+  [예시](https://github.com/open-telemetry/opentelemetry-php/tree/main/examples)를 몇 가지 실행해 본다.
+- PHP 기반
+  [Quote Service](/docs/demo/services/quote/)가 포함된 [OpenTelemetry Demo](/docs/demo/)를 살펴본다.

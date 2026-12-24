@@ -1,68 +1,47 @@
 ---
-title: Important Components for Kubernetes
+title: Kubernetes에 중요한 컴포넌트
 sidebar:
-  label: Components
+  label: 컴포넌트
 ---
 
-The [OpenTelemetry Collector](/docs/collector/) supports many different
-receivers and processors to facilitate monitoring Kubernetes. This section
-covers the components that are most important for collecting Kubernetes data and
-enhancing it.
+[OpenTelemetry 컬렉터(Collector)](/docs/collector/)는 Kubernetes 모니터링을 돕는 다양한 리시버와 프로세서를 지원한다. 이 절에서는 Kubernetes 데이터를 수집하고 보강하는 데 가장 중요한 컴포넌트를 다룬다.
 
-Components covered in this page:
+이 페이지에서 다루는 컴포넌트는 다음과 같다.
 
-- [Kubernetes Attributes Processor](#kubernetes-attributes-processor): adds
-  Kubernetes metadata to incoming application telemetry.
-- [Kubeletstats Receiver](#kubeletstats-receiver): pulls node, pod, and
-  container metrics from the API server on a kubelet.
-- [Filelog Receiver](#filelog-receiver): collects Kubernetes logs and
-  application logs written to stdout/stderr.
-- [Kubernetes Cluster Receiver](#kubernetes-cluster-receiver): collects
-  cluster-level metrics and entity events.
-- [Kubernetes Objects Receiver](#kubernetes-objects-receiver): collects objects,
-  such as events, from the Kubernetes API server.
-- [Prometheus Receiver](#prometheus-receiver): receives metrics in
-  [Prometheus](https://prometheus.io/) format.
-- [Host Metrics Receiver](#host-metrics-receiver): scrapes host metrics from
-  Kubernetes nodes.
+- [Kubernetes Attributes Processor](#kubernetes-attributes-processor): 들어오는
+  애플리케이션 텔레메트리에 Kubernetes 메타데이터를 추가한다.
+- [Kubeletstats Receiver](#kubeletstats-receiver): kubelet의 API 서버에서
+  노드, 파드, 컨테이너 메트릭을 가져온다.
+- [Filelog Receiver](#filelog-receiver): Kubernetes 로그와 stdout/stderr에
+  기록되는 애플리케이션 로그를 수집한다.
+- [Kubernetes Cluster Receiver](#kubernetes-cluster-receiver): 클러스터 수준
+  메트릭과 엔티티 이벤트를 수집한다.
+- [Kubernetes Objects Receiver](#kubernetes-objects-receiver): Kubernetes API
+  서버에서 이벤트 같은 오브젝트를 수집한다.
+- [Prometheus Receiver](#prometheus-receiver):
+  [Prometheus](https://prometheus.io/) 형식의 메트릭을 수신한다.
+- [Host Metrics Receiver](#host-metrics-receiver): Kubernetes 노드에서 호스트
+  메트릭을 스크레이프한다.
 
-For application traces, metrics, or logs, we recommend the
-[OTLP receiver](https://github.com/open-telemetry/opentelemetry-collector/tree/main/receiver/otlpreceiver),
-but any receiver that fits your data is appropriate.
+애플리케이션의 트레이스, 메트릭, 로그에는 [OTLP 리시버](https://github.com/open-telemetry/opentelemetry-collector/tree/main/receiver/otlpreceiver)를 권장하지만, 데이터에 맞는 리시버라면 무엇이든 괜찮다.
 
 <a id="kubernetes-attributes-processor"></a>
 
 ## Kubernetes Attributes Processor
 
-| Deployment Pattern   | Usable |
+| 배포 패턴 | 사용 가능 여부 |
 | -------------------- | ------ |
 | DaemonSet (agent)    | Yes    |
 | Deployment (gateway) | Yes    |
 | Sidecar              | No     |
 
-The Kubernetes Attributes Processor automatically discovers Kubernetes pods,
-extracts their metadata, and adds the extracted metadata to spans, metrics, and
-logs as resource attributes.
+Kubernetes Attributes Processor는 Kubernetes 파드를 자동으로 발견하고 메타데이터를 추출해, 추출한 메타데이터를 스팬, 메트릭, 로그에 리소스 속성으로 추가한다.
 
-**The Kubernetes Attributes Processor is one of the most important components
-for a collector running in Kubernetes. Any collector receiving application data
-should use it.** Because it adds Kubernetes context to your telemetry, the
-Kubernetes Attributes Processor lets you correlate your application's traces,
-metrics, and logs signals with your Kubernetes telemetry, such as pod metrics
-and traces.
+**Kubernetes Attributes Processor는 Kubernetes에서 실행되는 컬렉터에 가장 중요한 컴포넌트 중 하나다. 애플리케이션 데이터를 받는 컬렉터라면 모두 이 프로세서를 사용해야 한다.** Kubernetes Attributes Processor는 텔레메트리에 Kubernetes 컨텍스트를 추가하므로, 애플리케이션의 트레이스, 메트릭, 로그 시그널을 파드 메트릭과 트레이스 같은 Kubernetes 텔레메트리와 연관 지을 수 있다.
 
-The Kubernetes Attributes Processor uses the Kubernetes API to discover all pods
-running in a cluster and keeps a record of their IP addresses, pod UIDs, and
-interesting metadata. By default, data passing through the processor is
-associated to a pod via the incoming request's IP address, but different rules
-can be configured. Since the processor uses the Kubernetes API, it requires
-special permissions (see example below). If you're using the
-[OpenTelemetry Collector Helm chart](/docs/platforms/kubernetes/helm/collector/)
-you can use the
-[`kubernetesAttributes` preset](/docs/platforms/kubernetes/helm/collector/#kubernetes-attributes-preset)
-to get started.
+Kubernetes Attributes Processor는 Kubernetes API를 사용해 클러스터에서 실행 중인 모든 파드를 발견하고 IP 주소, 파드 UID, 주요 메타데이터를 기록해 둔다. 기본적으로 프로세서를 통과하는 데이터는 들어오는 요청의 IP 주소로 파드에 연결되지만, 다른 규칙을 구성할 수도 있다. 이 프로세서는 Kubernetes API를 사용하므로 특별한 권한이 필요하다(아래 예시 참고). [OpenTelemetry Collector Helm 차트](/docs/platforms/kubernetes/helm/collector/)를 사용한다면 [`kubernetesAttributes` 프리셋](/docs/platforms/kubernetes/helm/collector/#kubernetes-attributes-preset)으로 시작할 수 있다.
 
-The following attributes are added by default:
+기본적으로 다음 속성이 추가된다.
 
 - `k8s.namespace.name`
 - `k8s.pod.name`
@@ -71,9 +50,7 @@ The following attributes are added by default:
 - `k8s.deployment.name`
 - `k8s.node.name`
 
-The Kubernetes Attributes Processor can also set custom resource attributes for
-traces, metrics, and logs using the Kubernetes labels and Kubernetes annotations
-you've added to your pods and namespaces.
+Kubernetes Attributes Processor는 파드와 네임스페이스에 추가한 Kubernetes 레이블과 어노테이션을 사용해 트레이스, 메트릭, 로그에 사용자 정의 리소스 속성을 설정할 수도 있다.
 
 ```yaml
 k8sattributes:
@@ -87,21 +64,21 @@ k8sattributes:
       - k8s.deployment.name
       - k8s.node.name
     annotations:
-      # Extracts the value of a pod annotation with key `annotation-one` and inserts it as a resource attribute with key `a1`
+      # 키가 `annotation-one`인 파드 어노테이션의 값을 추출해 키 `a1`의 리소스 속성으로 삽입한다
       - tag_name: a1
         key: annotation-one
         from: pod
-      # Extracts the value of a namespaces annotation with key `annotation-two` with regexp and inserts it as a resource  with key `a2`
+      # 키가 `annotation-two`인 네임스페이스 어노테이션의 값을 정규 표현식으로 추출해 키 `a2`의 리소스로 삽입한다
       - tag_name: a2
         key: annotation-two
         regex: field=(?P<value>.+)
         from: namespace
     labels:
-      # Extracts the value of a namespaces label with key `label1` and inserts it as a resource attribute with key `l1`
+      # 키가 `label1`인 네임스페이스 레이블의 값을 추출해 키 `l1`의 리소스 속성으로 삽입한다
       - tag_name: l1
         key: label1
         from: namespace
-      # Extracts the value of a pod label with key `label2` with regexp and inserts it as a resource attribute with key `l2`
+      # 키가 `label2`인 파드 레이블의 값을 정규 표현식으로 추출해 키 `l2`의 리소스 속성으로 삽입한다
       - tag_name: l2
         key: label2
         regex: field=(?P<value>.+)
@@ -117,17 +94,11 @@ k8sattributes:
         - from: connection
 ```
 
-There are also special configuration options for when the collector is deployed
-as a Kubernetes DaemonSet (agent) or as a Kubernetes Deployment (gateway). For
-details, see
-[Deployment Scenarios](https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/processor/k8sattributesprocessor#deployment-scenarios)
+컬렉터를 Kubernetes 데몬셋(DaemonSet)(에이전트)이나 Kubernetes 디플로이먼트(Deployment)(게이트웨이)로 배포할 때를 위한 특별한 구성 옵션도 있다. 자세한 내용은 [배포 시나리오](https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/processor/k8sattributesprocessor#deployment-scenarios)를 참고한다.
 
-For Kubernetes Attributes Processor configuration details, see
-[Kubernetes Attributes Processor](https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/processor/k8sattributesprocessor).
+Kubernetes Attributes Processor의 구성 세부 사항은 [Kubernetes Attributes Processor](https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/processor/k8sattributesprocessor)를 참고한다.
 
-Since the processor uses the Kubernetes API, it needs the correct permission to
-work correctly. For most use cases, you should give the service account running
-the collector the following permissions via a ClusterRole.
+이 프로세서는 Kubernetes API를 사용하므로 올바르게 동작하려면 알맞은 권한이 필요하다. 대부분의 유스케이스에서는 컬렉터를 실행하는 서비스 어카운트에 ClusterRole로 다음 권한을 부여하는 것이 좋다.
 
 ```yaml
 apiVersion: v1
@@ -185,27 +156,17 @@ roleRef:
 
 ## Kubeletstats Receiver
 
-| Deployment Pattern   | Usable                                                             |
+| 배포 패턴 | 사용 가능 여부 |
 | -------------------- | ------------------------------------------------------------------ |
 | DaemonSet (agent)    | Preferred                                                          |
-| Deployment (gateway) | Yes, but will only collect metrics from the node it is deployed on |
+| 디플로이먼트(게이트웨이) | 가능. 단, 배포된 노드의 메트릭만 수집 |
 | Sidecar              | No                                                                 |
 
-Each Kubernetes node runs a kubelet that includes an API server. The
-Kubeletstats Receiver connects to that kubelet via the API server to collect
-metrics about the node and the workloads running on the node.
+각 Kubernetes 노드는 API 서버를 포함하는 kubelet을 실행한다. Kubeletstats Receiver는 API 서버를 통해 해당 kubelet에 연결해 노드와 노드에서 실행되는 워크로드의 메트릭을 수집한다.
 
-There are different methods for authentication, but typically a service account
-is used. The service account will also need proper permissions to pull data from
-the Kubelet (see below). If you're using the
-[OpenTelemetry Collector Helm chart](/docs/platforms/kubernetes/helm/collector/)
-you can use the
-[`kubeletMetrics` preset](/docs/platforms/kubernetes/helm/collector/#kubelet-metrics-preset)
-to get started.
+인증 방법은 여러 가지가 있지만 보통 서비스 어카운트를 사용한다. 서비스 어카운트에는 Kubelet에서 데이터를 가져올 수 있는 적절한 권한도 필요하다(아래 참고). [OpenTelemetry Collector Helm 차트](/docs/platforms/kubernetes/helm/collector/)를 사용한다면 [`kubeletMetrics` 프리셋](/docs/platforms/kubernetes/helm/collector/#kubelet-metrics-preset)으로 시작할 수 있다.
 
-By default, metrics will be collected for pods and nodes, but you can configure
-the receiver to collect container and volume metrics as well. The receiver also
-allows configuring how often the metrics are collected:
+기본적으로 파드와 노드의 메트릭을 수집하지만, 컨테이너와 볼륨 메트릭도 수집하도록 리시버를 구성할 수 있다. 메트릭 수집 주기도 구성할 수 있다.
 
 ```yaml
 receivers:
@@ -220,14 +181,9 @@ receivers:
       - container
 ```
 
-For specific details about which metrics are collected, see
-[Default Metrics](https://github.com/open-telemetry/opentelemetry-collector-contrib/blob/main/receiver/kubeletstatsreceiver/documentation.md).
-For specific configuration details, see
-[Kubeletstats Receiver](https://github.com/open-telemetry/opentelemetry-collector-contrib/blob/main/receiver/kubeletstatsreceiver).
+수집하는 메트릭의 세부 사항은 [기본 메트릭](https://github.com/open-telemetry/opentelemetry-collector-contrib/blob/main/receiver/kubeletstatsreceiver/documentation.md)을 참고한다. 구성 세부 사항은 [Kubeletstats Receiver](https://github.com/open-telemetry/opentelemetry-collector-contrib/blob/main/receiver/kubeletstatsreceiver)를 참고한다.
 
-Since the processor uses the Kubernetes API, it needs the correct permission to
-work correctly. For most use cases, you should give the service account running
-the Collector the following permissions via a ClusterRole.
+이 프로세서는 Kubernetes API를 사용하므로 올바르게 동작하려면 알맞은 권한이 필요하다. 대부분의 유스케이스에서는 컬렉터를 실행하는 서비스 어카운트에 ClusterRole로 다음 권한을 부여하는 것이 좋다.
 
 ```yaml
 ---
@@ -263,51 +219,37 @@ subjects:
 
 ## Filelog Receiver
 
-| Deployment Pattern   | Usable                                                          |
+| 배포 패턴 | 사용 가능 여부 |
 | -------------------- | --------------------------------------------------------------- |
 | DaemonSet (agent)    | Preferred                                                       |
-| Deployment (gateway) | Yes, but will only collect logs from the node it is deployed on |
-| Sidecar              | Yes, but this would be considered advanced configuration        |
+| 디플로이먼트(게이트웨이) | 가능. 단, 배포된 노드의 로그만 수집 |
+| 사이드카 | 가능. 단, 고급 구성에 해당 |
 
-The Filelog Receiver tails and parses logs from files. Although it's not a
-Kubernetes-specific receiver, it is still the de facto solution for collecting
-any logs from Kubernetes.
+Filelog Receiver는 파일의 로그를 tail로 읽어 파싱한다. Kubernetes 전용 리시버는 아니지만 Kubernetes에서 로그를 수집하는 사실상의 표준 솔루션이다.
 
-The Filelog Receiver is composed of Operators that are chained together to
-process a log. Each Operator performs a simple responsibility, such as parsing a
-timestamp or JSON. Configuring a Filelog Receiver is not trivial. If you're
-using the
-[OpenTelemetry Collector Helm chart](/docs/platforms/kubernetes/helm/collector/)
-you can use the
-[`logsCollection` preset](/docs/platforms/kubernetes/helm/collector/#logs-collection-preset)
-to get started.
+Filelog Receiver는 로그를 처리하기 위해 연쇄적으로 연결한 Operator들로 구성된다. 각 Operator는 타임스탬프나 JSON 파싱 같은 단순한 역할을 수행한다. Filelog Receiver 구성은 간단하지 않다. [OpenTelemetry Collector Helm 차트](/docs/platforms/kubernetes/helm/collector/)를 사용한다면 [`logsCollection` 프리셋](/docs/platforms/kubernetes/helm/collector/#logs-collection-preset)으로 시작할 수 있다.
 
-Since Kubernetes logs normally fit a set of standard formats, a typical Filelog
-Receiver configuration for Kubernetes looks like:
+Kubernetes 로그는 보통 몇 가지 표준 형식을 따르므로, Kubernetes용 일반적인 Filelog Receiver 구성은 다음과 같다.
 
 ```yaml
 file_log:
   include:
     - /var/log/pods/*/*/*.log
   exclude:
-    # Exclude logs from all containers named otel-collector
+    # 이름이 otel-collector인 모든 컨테이너의 로그를 제외한다
     - /var/log/pods/*/otel-collector/*.log
   start_at: end
   include_file_path: true
   include_file_name: false
   operators:
-    # parse container logs
+    # 컨테이너 로그를 파싱한다
     - type: container
       id: container-parser
 ```
 
-For Filelog Receiver configuration details, see
-[Filelog Receiver](https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/receiver/filelogreceiver).
+Filelog Receiver의 구성 세부 사항은 [Filelog Receiver](https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/receiver/filelogreceiver)를 참고한다.
 
-In addition to the Filelog Receiver configuration, your OpenTelemetry Collector
-installation in Kubernetes will need access to the logs it wants to collect.
-Typically this means adding some volumes and volumeMounts to your collector
-manifest:
+Filelog Receiver 구성 외에도, Kubernetes에 설치한 OpenTelemetry 컬렉터는 수집하려는 로그에 접근할 수 있어야 한다. 보통은 컬렉터 매니페스트에 volumes와 volumeMounts를 추가해야 한다.
 
 ```yaml
 ---
@@ -325,7 +267,7 @@ spec:
           ...
           volumeMounts:
             ...
-            # Mount the volumes to the collector container
+            # 컬렉터 컨테이너에 볼륨을 마운트한다
             - name: varlogpods
               mountPath: /var/log/pods
               readOnly: true
@@ -335,7 +277,7 @@ spec:
             ...
       volumes:
         ...
-        # Typically the collector will want access to pod logs and container logs
+        # 컬렉터는 보통 파드 로그와 컨테이너 로그에 접근해야 한다
         - name: varlogpods
           hostPath:
             path: /var/log/pods
@@ -349,30 +291,17 @@ spec:
 
 ## Kubernetes Cluster Receiver
 
-| Deployment Pattern   | Usable                                                   |
+| 배포 패턴 | 사용 가능 여부 |
 | -------------------- | -------------------------------------------------------- |
-| DaemonSet (agent)    | Yes, but will result in duplicate data                   |
-| Deployment (gateway) | Yes, but more than one replica results in duplicate data |
+| 데몬셋(에이전트) | 가능. 단, 데이터가 중복됨 |
+| 디플로이먼트(게이트웨이) | 가능. 단, 레플리카가 둘 이상이면 데이터가 중복됨 |
 | Sidecar              | No                                                       |
 
-The Kubernetes Cluster Receiver collects metrics and entity events about the
-cluster as a whole using the Kubernetes API server. Use this receiver to answer
-questions about pod phases, node conditions, and other cluster-wide questions.
-Since the receiver gathers telemetry for the cluster as a whole, only one
-instance of the receiver is needed across the cluster in order to collect all
-the data.
+Kubernetes Cluster Receiver는 Kubernetes API 서버를 사용해 클러스터 전체의 메트릭과 엔티티 이벤트를 수집한다. 파드 단계(phase), 노드 상태(condition) 등 클러스터 전반에 관한 질문에 답할 때 이 리시버를 사용한다. 이 리시버는 클러스터 전체의 텔레메트리를 수집하므로, 모든 데이터를 수집하는 데 클러스터 전체에서 인스턴스 하나만 있으면 된다.
 
-There are different methods for authentication, but typically a service account
-is used. The service account also needs proper permissions to pull data from the
-Kubernetes API server (see below). If you're using the
-[OpenTelemetry Collector Helm chart](/docs/platforms/kubernetes/helm/collector/)
-you can use the
-[`clusterMetrics` preset](/docs/platforms/kubernetes/helm/collector/#cluster-metrics-preset)
-to get started.
+인증 방법은 여러 가지가 있지만 보통 서비스 어카운트를 사용한다. 서비스 어카운트에는 Kubernetes API 서버에서 데이터를 가져올 수 있는 적절한 권한도 필요하다(아래 참고). [OpenTelemetry Collector Helm 차트](/docs/platforms/kubernetes/helm/collector/)를 사용한다면 [`clusterMetrics` 프리셋](/docs/platforms/kubernetes/helm/collector/#cluster-metrics-preset)으로 시작할 수 있다.
 
-For node conditions, the receiver only collects `Ready` by default, but it can
-be configured to collect more. The receiver can also be configured to report a
-set of allocatable resources, such as `cpu` and `memory`:
+노드 상태의 경우 리시버는 기본적으로 `Ready`만 수집하지만, 더 많이 수집하도록 구성할 수 있다. `cpu`, `memory` 같은 할당 가능 리소스 집합을 보고하도록 구성할 수도 있다.
 
 ```yaml
 k8s_cluster:
@@ -385,14 +314,9 @@ k8s_cluster:
     - memory
 ```
 
-To learn more about the metrics that are collected, see
-[Default Metrics](https://github.com/open-telemetry/opentelemetry-collector-contrib/blob/main/receiver/k8sclusterreceiver/documentation.md)
-For configuration details, see
-[Kubernetes Cluster Receiver](https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/receiver/k8sclusterreceiver).
+수집하는 메트릭은 [기본 메트릭](https://github.com/open-telemetry/opentelemetry-collector-contrib/blob/main/receiver/k8sclusterreceiver/documentation.md)을 참고한다. 구성 세부 사항은 [Kubernetes Cluster Receiver](https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/receiver/k8sclusterreceiver)를 참고한다.
 
-Since the processor uses the Kubernetes API, it needs the correct permission to
-work correctly. For most use cases, you should give the service account running
-the Collector the following permissions via a ClusterRole.
+이 프로세서는 Kubernetes API를 사용하므로 올바르게 동작하려면 알맞은 권한이 필요하다. 대부분의 유스케이스에서는 컬렉터를 실행하는 서비스 어카운트에 ClusterRole로 다음 권한을 부여하는 것이 좋다.
 
 ```yaml
 ---
@@ -481,34 +405,19 @@ subjects:
 
 ## Kubernetes Objects Receiver
 
-| Deployment Pattern   | Usable                                                   |
+| 배포 패턴 | 사용 가능 여부 |
 | -------------------- | -------------------------------------------------------- |
-| DaemonSet (agent)    | Yes, but will result in duplicate data                   |
-| Deployment (gateway) | Yes, but more than one replica results in duplicate data |
+| 데몬셋(에이전트) | 가능. 단, 데이터가 중복됨 |
+| 디플로이먼트(게이트웨이) | 가능. 단, 레플리카가 둘 이상이면 데이터가 중복됨 |
 | Sidecar              | No                                                       |
 
-The Kubernetes Objects receiver collects, either by pulling or watching, objects
-from the Kubernetes API server. The most common use case for this receiver is
-watching Kubernetes events, but it can be used to collect any type of Kubernetes
-object. Since the receiver gathers telemetry for the cluster as a whole, only
-one instance of the receiver is needed across the cluster in order to collect
-all the data.
+Kubernetes Objects 리시버는 pull 또는 watch 방식으로 Kubernetes API 서버에서 오브젝트를 수집한다. 가장 흔한 유스케이스는 Kubernetes 이벤트를 watch하는 것이지만, 모든 종류의 Kubernetes 오브젝트를 수집하는 데 사용할 수 있다. 이 리시버는 클러스터 전체의 텔레메트리를 수집하므로, 모든 데이터를 수집하는 데 클러스터 전체에서 인스턴스 하나만 있으면 된다.
 
-Currently only a service account can be used for authentication. The service
-account also needs proper permissions to pull data from the Kubernetes API
-server (see below). If you're using the
-[OpenTelemetry Collector Helm chart](/docs/platforms/kubernetes/helm/collector/)
-and you want to ingest events, you can use the
-[`kubernetesEvents` preset](/docs/platforms/kubernetes/helm/collector/#cluster-metrics-preset)
-to get started.
+현재 인증에는 서비스 어카운트만 사용할 수 있다. 서비스 어카운트에는 Kubernetes API 서버에서 데이터를 가져올 수 있는 적절한 권한도 필요하다(아래 참고). [OpenTelemetry Collector Helm 차트](/docs/platforms/kubernetes/helm/collector/)를 사용하면서 이벤트를 수집하려면 [`kubernetesEvents` 프리셋](/docs/platforms/kubernetes/helm/collector/#cluster-metrics-preset)으로 시작할 수 있다.
 
-For objects configuring for pulling, the receiver will use the Kubernetes API to
-periodically list all the objects in the Cluster. Each object will be converted
-to its own log. For objects configured for watching, the receiver creates a
-stream with the Kubernetes API and which receives updates as the objects change.
+pull 방식으로 구성한 오브젝트의 경우, 리시버는 Kubernetes API를 사용해 클러스터의 모든 오브젝트 목록을 주기적으로 가져온다. 각 오브젝트는 별도의 로그로 변환된다. watch 방식으로 구성한 오브젝트의 경우, 리시버는 Kubernetes API와 스트림을 만들어 오브젝트가 변경될 때마다 갱신을 받는다.
 
-To see which objects are available for collection run in your cluster run
-`kubectl api-resources`:
+클러스터에서 수집할 수 있는 오브젝트를 확인하려면 `kubectl api-resources`를 실행한다.
 
 ```console
 kubectl api-resources
@@ -570,14 +479,9 @@ storageclasses                    sc           storage.k8s.io/v1                
 volumeattachments                              storage.k8s.io/v1                      false        VolumeAttachment
 ```
 
-For specific configuration details, see
-[Kubernetes Objects Receiver](https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/receiver/k8sobjectsreceiver).
+구성 세부 사항은 [Kubernetes Objects Receiver](https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/receiver/k8sobjectsreceiver)를 참고한다.
 
-Since the processor uses the Kubernetes API, it needs the correct permission to
-work correctly. Since service accounts are the only authentication option you
-must give the service account the proper access. For any object you want to
-collect you need to ensure the name is added to the cluster role. For example,
-if you wanted to collect pods then the cluster role would look like:
+이 프로세서는 Kubernetes API를 사용하므로 올바르게 동작하려면 알맞은 권한이 필요하다. 인증 방법은 서비스 어카운트뿐이므로 서비스 어카운트에 적절한 접근 권한을 부여해야 한다. 수집하려는 오브젝트는 모두 클러스터 롤에 이름을 추가해야 한다. 예를 들어 파드를 수집하려면 클러스터 롤은 다음과 같다.
 
 ```yaml
 ---
@@ -618,20 +522,15 @@ subjects:
 
 ## Prometheus Receiver
 
-| Deployment Pattern   | Usable |
+| 배포 패턴 | 사용 가능 여부 |
 | -------------------- | ------ |
 | DaemonSet (agent)    | Yes    |
 | Deployment (gateway) | Yes    |
 | Sidecar              | No     |
 
-Prometheus is a common metrics format for both Kubernetes and services running
-on Kubernetes. The Prometheus receiver is a minimal drop-in replacement for the
-collection of those metrics. It supports the full set of Prometheus
-[`scrape_config` options](https://prometheus.io/docs/prometheus/latest/configuration/configuration/#scrape_config).
+Prometheus는 Kubernetes와 Kubernetes에서 실행되는 서비스 모두에서 흔히 쓰는 메트릭 형식이다. Prometheus 리시버는 이런 메트릭 수집을 대체할 수 있는 최소한의 드롭인 대체품이다. Prometheus의 [`scrape_config` 옵션](https://prometheus.io/docs/prometheus/latest/configuration/configuration/#scrape_config) 전체를 지원한다.
 
-There are a few advanced Prometheus features that the receiver does not support.
-The receiver returns an error if the configuration YAML/code contains any of the
-following:
+리시버가 지원하지 않는 고급 Prometheus 기능이 몇 가지 있다. 구성 YAML/코드에 다음 항목이 하나라도 있으면 리시버는 오류를 반환한다.
 
 - `alert_config.alertmanagers`
 - `alert_config.relabel_configs`
@@ -639,75 +538,56 @@ following:
 - `remote_write`
 - `rule_files`
 
-For specific configuration details, see
-[Prometheus Receiver](https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/receiver/prometheusreceiver).
+구성 세부 사항은 [Prometheus Receiver](https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/receiver/prometheusreceiver)를 참고한다.
 
-The Prometheus receiver is
-[Stateful](https://github.com/open-telemetry/opentelemetry-collector/blob/main/docs/standard-warnings.md#statefulness),
-which means there are important details to consider when using it:
+Prometheus 리시버는 [상태를 가지는(Stateful)](https://github.com/open-telemetry/opentelemetry-collector/blob/main/docs/standard-warnings.md#statefulness) 컴포넌트이므로, 사용할 때 고려해야 할 중요한 사항이 있다.
 
-- The collector cannot auto-scale the scraping process when multiple replicas of
-  the collector are run.
-- When running multiple replicas of the collector with the same config, it will
-  scrape the targets multiple times.
-- Users need to configure each replica with a different scraping configuration
-  if they want to manually shard the scraping process.
+- 컬렉터 레플리카를 여러 개 실행해도 컬렉터는 스크레이프 작업을 오토스케일할
+  수 없다.
+- 같은 구성으로 컬렉터 레플리카를 여러 개 실행하면 대상을 여러 번
+  스크레이프한다.
+- 스크레이프 작업을 직접 샤딩하려면 레플리카마다 서로 다른 스크레이프 구성을
+  설정해야 한다.
 
-To make configuring the Prometheus receiver easier, the OpenTelemetry Operator
-includes an optional component called the
-[Target Allocator](/docs/platforms/kubernetes/operator/target-allocator/). This
-component can be used to tell a collector which Prometheus endpoints it should
-scrape.
+Prometheus 리시버 구성을 쉽게 할 수 있도록 OpenTelemetry Operator에는 [Target Allocator](/docs/platforms/kubernetes/operator/target-allocator/)라는 선택적 컴포넌트가 포함되어 있다. 이 컴포넌트로 컬렉터가 어떤 Prometheus 엔드포인트를 스크레이프해야 하는지 알려줄 수 있다.
 
-For more information on the design of the receiver, see
-[Design](https://github.com/open-telemetry/opentelemetry-collector-contrib/blob/main/receiver/prometheusreceiver/DESIGN.md).
+리시버 설계에 관한 자세한 내용은 [Design](https://github.com/open-telemetry/opentelemetry-collector-contrib/blob/main/receiver/prometheusreceiver/DESIGN.md)을 참고한다.
 
 <a id="host-metrics-receiver"></a>
 
 ## Host Metrics Receiver
 
-| Deployment Pattern   | Usable                                                         |
+| 배포 패턴 | 사용 가능 여부 |
 | -------------------- | -------------------------------------------------------------- |
 | DaemonSet (agent)    | Preferred                                                      |
-| Deployment (gateway) | Yes, but only collects metrics from the node it is deployed on |
+| 디플로이먼트(게이트웨이) | 가능. 단, 배포된 노드의 메트릭만 수집 |
 | Sidecar              | No                                                             |
 
-The Host Metrics Receiver collects metrics from a host using a variety of
-scrapers. There is some overlap with the
-[Kubeletstats Receiver](#kubeletstats-receiver) so if you decide to use both, it
-may be worth it to disable these duplicate metrics.
+Host Metrics Receiver는 다양한 스크레이퍼를 사용해 호스트의 메트릭을 수집한다. [Kubeletstats Receiver](#kubeletstats-receiver)와 일부 겹치므로, 둘 다 사용한다면 중복 메트릭을 비활성화하는 것이 좋을 수 있다.
 
-In Kubernetes, the receiver needs access to the `hostfs` volume to work
-properly. If you're using the
-[OpenTelemetry Collector Helm chart](/docs/platforms/kubernetes/helm/collector/)
-you can use the
-[`hostMetrics` preset](/docs/platforms/kubernetes/helm/collector/#host-metrics-preset)
-to get started.
+Kubernetes에서 이 리시버가 제대로 동작하려면 `hostfs` 볼륨에 접근해야 한다. [OpenTelemetry Collector Helm 차트](/docs/platforms/kubernetes/helm/collector/)를 사용한다면 [`hostMetrics` 프리셋](/docs/platforms/kubernetes/helm/collector/#host-metrics-preset)으로 시작할 수 있다.
 
-The available scrapers are:
+사용할 수 있는 스크레이퍼는 다음과 같다.
 
-| Scraper    | Supported OSs         | Description                                            |
+| 스크레이퍼 | 지원 OS | 설명 |
 | ---------- | --------------------- | ------------------------------------------------------ |
-| cpu        | All except macOS[^1]  | CPU utilization metrics                                |
+| cpu | macOS를 제외한 모두[^1] | CPU 사용률 메트릭 |
 | disk       | All except macOS[^1]  | Disk I/O metrics                                       |
-| load       | All                   | CPU load metrics                                       |
-| filesystem | All                   | File System utilization metrics                        |
-| memory     | All                   | Memory utilization metrics                             |
-| network    | All                   | Network interface I/O metrics & TCP connection metrics |
-| paging     | All                   | Paging/Swap space utilization and I/O metrics          |
-| processes  | Linux, macOS          | Process count metrics                                  |
-| process    | Linux, macOS, Windows | Per process CPU, Memory, and Disk I/O metrics          |
+| load | 모두 | CPU 부하 메트릭 |
+| filesystem | 모두 | 파일 시스템 사용률 메트릭 |
+| memory | 모두 | 메모리 사용률 메트릭 |
+| network | 모두 | 네트워크 인터페이스 I/O 메트릭 및 TCP 연결 메트릭 |
+| paging | 모두 | 페이징/스왑 공간 사용률 및 I/O 메트릭 |
+| processes | Linux, macOS | 프로세스 수 메트릭 |
+| process | Linux, macOS, Windows | 프로세스별 CPU, 메모리, 디스크 I/O 메트릭 |
 
 [^1]:
-    Not supported on macOS when compiled without cgo, which is the default for
-    the images released by the Collector SIG.
+    cgo 없이 컴파일하면 macOS에서 지원되지 않으며, Collector SIG가 릴리스하는
+    이미지는 기본적으로 cgo 없이 컴파일한다.
 
-For specific details about which metrics are collected and specific
-configuration details, see
-[Host Metrics Receiver](https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/receiver/hostmetricsreceiver).
+수집하는 메트릭과 구성의 세부 사항은 [Host Metrics Receiver](https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/receiver/hostmetricsreceiver)를 참고한다.
 
-If you need to configure the component yourself, make sure to mount the `hostfs`
-volume if you want to collect the node's metrics and not the container's.
+컴포넌트를 직접 구성해야 하고 컨테이너가 아니라 노드의 메트릭을 수집하려면 `hostfs` 볼륨을 반드시 마운트한다.
 
 ```yaml
 ---
@@ -737,7 +617,7 @@ spec:
       ...
 ```
 
-and then configure the Host Metrics Receiver to use the `volumeMount`:
+그런 다음 Host Metrics Receiver가 `volumeMount`를 사용하도록 구성한다.
 
 ```yaml
 receivers:
@@ -753,5 +633,4 @@ receivers:
       network:
 ```
 
-For more details about using the receiver in a container, see
-[Collecting host metrics from inside a container (Linux only)](https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/receiver/hostmetricsreceiver#collecting-host-metrics-from-inside-a-container-linux-only)
+컨테이너에서 리시버를 사용하는 방법은 [컨테이너 내부에서 호스트 메트릭 수집(Linux 전용)](https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/receiver/hostmetricsreceiver#collecting-host-metrics-from-inside-a-container-linux-only)을 참고한다.

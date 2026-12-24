@@ -1,26 +1,16 @@
 ---
-title: Migration
-description: How to migrate to OpenTelemetry
+title: 마이그레이션
+description: OpenTelemetry로 마이그레이션하는 방법
 ---
 
-## OpenTracing and OpenCensus
+## OpenTracing과 OpenCensus
 
-OpenTelemetry was created as a merger of OpenTracing and OpenCensus. From the
-start, OpenTelemetry was considered [to be the next major version of both
-OpenTracing and OpenCensus](https://www.cncf.io/blog/2019/05/21/a-brief-history-of-opentelemetry-so-far/). Because of that, one of the [key goals](https://medium.com/opentracing/merging-opentracing-and-opencensus-f0fe9c7ca6f0) of the
-OpenTelemetry project is to provide backward compatibility with both projects
-and a migration story for existing users.
+OpenTelemetry는 OpenTracing과 OpenCensus를 합쳐 만들었다. OpenTelemetry는 처음부터 [OpenTracing과 OpenCensus 모두의 다음 주 버전](https://www.cncf.io/blog/2019/05/21/a-brief-history-of-opentelemetry-so-far/)으로 여겨졌다. 그래서 OpenTelemetry 프로젝트의 [핵심 목표](https://medium.com/opentracing/merging-opentracing-and-opencensus-f0fe9c7ca6f0) 중 하나는 두 프로젝트와의 하위 호환성과 기존 사용자를 위한 마이그레이션 방안을 제공하는 것이다.
 
-If you come from one of these projects, you can follow the migration guides for
-both [OpenTracing](/docs/compatibility/migration/opentracing/) and [OpenCensus](/blog/2023/sunsetting-opencensus/#how-to-migrate-to-opentelemetry)
+이 프로젝트 중 하나를 사용해 왔다면 [OpenTracing](/docs/compatibility/migration/opentracing/)과 [OpenCensus](/blog/2023/sunsetting-opencensus/#how-to-migrate-to-opentelemetry) 마이그레이션 가이드를 따를 수 있다
 
-## Jaeger Client
+## Jaeger 클라이언트
 
-The [Jaeger community](https://www.jaegertracing.io/) deprecated their client
-libraries and recommends
-[migrating](https://www.jaegertracing.io/docs/latest/migration/) to the
-OpenTelemetry APIs, SDKs and instrumentations.
+[Jaeger 커뮤니티](https://www.jaegertracing.io/)는 클라이언트 라이브러리를 사용 중단(deprecated)했으며 OpenTelemetry API, SDK, 계측으로 [마이그레이션](https://www.jaegertracing.io/docs/latest/migration/)할 것을 권장한다.
 
-The Jaeger backend can receive trace data using the OpenTelemetry Protocol
-(OTLP) since v1.35. You can migrate your OpenTelemetry SDKs and Collectors from
-the Jaeger exporter to the OTLP exporter.
+Jaeger 백엔드는 v1.35부터 OpenTelemetry Protocol(OTLP)로 트레이스 데이터를 받을 수 있다. OpenTelemetry SDK와 컬렉터를 Jaeger 익스포터에서 OTLP 익스포터로 마이그레이션할 수 있다.

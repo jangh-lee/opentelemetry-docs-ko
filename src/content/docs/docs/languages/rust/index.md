@@ -1,29 +1,25 @@
 ---
 title: Rust
-description: A language-specific implementation of OpenTelemetry in Rust.
+description: OpenTelemetry의 Rust 언어 구현.
 ---
 
-Welcome to the OpenTelemetry Rust documentation. This section introduces
-how to use OpenTelemetry with Rust to generate and collect telemetry data
-such as metrics, logs, and traces using the OpenTelemetry API and SDKs.
+OpenTelemetry Rust 문서에 오신 것을 환영한다. 이 절에서는 OpenTelemetry API와 SDK를 사용해 Rust에서 메트릭, 로그, 트레이스 같은 텔레메트리 데이터를 생성하고 수집하는 방법을 소개한다.
 
-These pages are intended to help you get started and understand the current
-capabilities and status of OpenTelemetry Rust.
+이 문서들은 시작하는 데 도움을 주고 OpenTelemetry Rust의 현재 기능과 상태를 이해할 수 있게 하기 위한 것이다.
 
-## Status and Releases
+## 상태와 릴리스
 
-The current status of the major functional components for OpenTelemetry
-Rust is as follows:
+OpenTelemetry Rust의 주요 기능 컴포넌트의 현재 상태는 다음과 같다.
 
-| Traces              | Metrics              | Logs              |
+| Traces | Metrics | Logs |
 | ------------------- | -------------------- | ----------------- |
 | [Beta](https://github.com/open-telemetry/opentelemetry-specification/blob/main/oteps/0232-maturity-of-otel.md#beta) | [Stable](/docs/specs/otel/versioning-and-stability/#stable) | [Stable](/docs/specs/otel/versioning-and-stability/#stable) |
 
-For releases, including the [latest release](https://github.com/open-telemetry/opentelemetry-rust/releases/latest), see [Releases](https://github.com/open-telemetry/opentelemetry-rust/releases). 
+[최신 릴리스](https://github.com/open-telemetry/opentelemetry-rust/releases/latest)를 비롯한 릴리스는 [Releases](https://github.com/open-telemetry/opentelemetry-rust/releases)를 참고한다.
 
-## Crates
+## 크레이트
 
-OpenTelemetry for Rust publishes the following crates:
+OpenTelemetry for Rust는 다음 크레이트를 게시한다.
 
 - [`opentelemetry`](https://crates.io/crates/opentelemetry)
 - [`opentelemetry-api`](https://crates.io/crates/opentelemetry-api)
@@ -40,6 +36,6 @@ OpenTelemetry for Rust publishes the following crates:
 - [`opentelemetry-stackdriver`](https://crates.io/crates/opentelemetry-stackdriver)
 - [`opentelemetry-zipkin`](https://crates.io/crates/opentelemetry-zipkin)
 
-## Further Reading
+## 더 읽을거리
 
-- [Overview of crates](https://github.com/open-telemetry/opentelemetry-rust#overview-of-crates)
+- [크레이트 개요](https://github.com/open-telemetry/opentelemetry-rust#overview-of-crates)

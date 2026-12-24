@@ -1,52 +1,31 @@
 ---
-title: Troubleshooting
-description: Learn how to troubleshoot OpenTelemetry .NET
+title: 문제 해결
+description: OpenTelemetry .NET의 문제를 해결하는 방법을 알아본다
 ---
 
-All components shipped from the OpenTelemetry .NET repositories
-([opentelemetry-dotnet](https://github.com/open-telemetry/opentelemetry-dotnet) and [opentelemetry-dotnet-contrib](https://github.com/open-telemetry/opentelemetry-dotnet-contrib)) report their
-internal state, such as dropped measurements, rejected configuration, and failed
-exports, through
-[EventSource](https://learn.microsoft.com/dotnet/api/system.diagnostics.tracing.eventsource).
-The `EventSource` names all begin with `OpenTelemetry-`, for example
-`OpenTelemetry-Sdk`, `OpenTelemetry-Api`, and
-`OpenTelemetry-Exporter-OpenTelemetryProtocol`.
+OpenTelemetry .NET 리포지터리([opentelemetry-dotnet](https://github.com/open-telemetry/opentelemetry-dotnet), [opentelemetry-dotnet-contrib](https://github.com/open-telemetry/opentelemetry-dotnet-contrib))에서 배포하는 모든 컴포넌트는 누락된 측정값, 거부된 구성, 실패한 내보내기 같은 내부 상태를 [EventSource](https://learn.microsoft.com/dotnet/api/system.diagnostics.tracing.eventsource)로 보고한다. `EventSource` 이름은 모두 `OpenTelemetry-`로 시작한다. 예를 들면 `OpenTelemetry-Sdk`, `OpenTelemetry-Api`, `OpenTelemetry-Exporter-OpenTelemetryProtocol`이다.
 
-## Self-diagnostics
+## 자가 진단
 
-You can capture these events with general-purpose tools such as
-[PerfView](https://github.com/microsoft/perfview) or [`dotnet-trace`][], but the
-SDK also includes a self-diagnostics feature that subscribes to all of them and
-writes readable entries to rolling log files, to the console, or to both.
+이 이벤트는 [PerfView](https://github.com/microsoft/perfview)나 [`dotnet-trace`][] 같은 범용 도구로 수집할 수 있다. SDK에는 이 이벤트를 모두 구독해 읽기 쉬운 항목을 롤링 로그 파일, 콘솔, 또는 둘 다에 기록하는 자가 진단 기능도 있다.
 
-This page covers self-diagnostics as configured through
-`SelfDiagnosticsOptions`, available from version 1.20.0 of the `OpenTelemetry`
-package. Automatic binding from `appsettings.json` requires version 1.21.0 or
-later. For the complete reference, see the [self-diagnostics
-documentation](https://github.com/open-telemetry/opentelemetry-dotnet/blob/main/docs/troubleshooting/README.md) in the opentelemetry-dotnet repository.
+이 페이지는 `OpenTelemetry` 패키지 1.20.0 버전부터 사용할 수 있는 `SelfDiagnosticsOptions`로 구성하는 자가 진단을 다룬다. `appsettings.json`에서 자동으로 바인딩하려면 1.21.0 버전 이상이 필요하다. 전체 참조는 opentelemetry-dotnet 리포지터리의 [자가 진단 문서](https://github.com/open-telemetry/opentelemetry-dotnet/blob/main/docs/troubleshooting/README.md)를 참고한다.
 
-:::note[Important]
-Self-diagnostics diagnoses the SDK itself. It is not a telemetry pipeline:
-entries are never exported or turned into OpenTelemetry log records. Use
-`ILogger` with an exporter for application logs.
+:::note[중요]
+자가 진단은 SDK 자체를 진단한다. 텔레메트리 파이프라인이 아니므로 항목은 내보내지지 않고 OpenTelemetry 로그 레코드로 변환되지도 않는다. 애플리케이션 로그에는 `ILogger`와 익스포터를 사용한다.
 :::
 
-Self-diagnostics is off by default. Nothing is written until you enable at least
-one output, called a _sink_. It isn't supported in browser-based apps, such as
-Blazor WebAssembly.
+자가 진단은 기본적으로 꺼져 있다. <em>싱크(sink)</em>라고 하는 출력을 하나 이상 활성화하기 전에는 아무것도 기록되지 않는다. Blazor WebAssembly 같은 브라우저 기반 앱에서는 지원하지 않는다.
 
-If you use [.NET automatic instrumentation](/docs/zero-code/dotnet/), see its
-[troubleshooting page](/docs/zero-code/dotnet/troubleshooting/) first. The agent
-already includes SDK events in its own logs.
+[.NET 자동 계측](/docs/zero-code/dotnet/)을 사용한다면 먼저 해당 [문제 해결 페이지](/docs/zero-code/dotnet/troubleshooting/)를 참고한다. 에이전트는 SDK 이벤트를 자체 로그에 이미 포함한다.
 
 <a id="enable-with-environment-variables"></a>
 
-## Enable with environment variables
+## 환경 변수로 활성화하기
 
-Environment variables need no code changes. Set them before the process starts.
+환경 변수를 사용하면 코드를 바꿀 필요가 없다. 프로세스를 시작하기 전에 설정한다.
 
-Write rolling log files to a directory of your choice. Setting the directory is
-enough to turn on file output, and the directory is created if it doesn't exist:
+원하는 디렉터리에 롤링 로그 파일을 쓴다. 디렉터리를 설정하기만 해도 파일 출력이 켜지며, 디렉터리가 없으면 생성된다.
 
 ```sh
 export OTEL_DOTNET_SELF_DIAGNOSTICS_LOG_DIRECTORY=./otel-logs
@@ -56,40 +35,36 @@ export OTEL_DOTNET_SELF_DIAGNOSTICS_LOG_DIRECTORY=./otel-logs
 $env:OTEL_DOTNET_SELF_DIAGNOSTICS_LOG_DIRECTORY = "C:\otel-logs"
 ```
 
-Write rolling log files to the [default log directory](#default-log-directory)
-for your platform:
+플랫폼의 [기본 로그 디렉터리](#default-log-directory)에 롤링 로그 파일을 쓴다.
 
 ```sh
 export OTEL_DOTNET_SELF_DIAGNOSTICS_SINKS=file
 ```
 
-Write to the console, including `Debug` entries:
+`Debug` 항목을 포함해 콘솔에 쓴다.
 
 ```sh
 export OTEL_DOTNET_SELF_DIAGNOSTICS_SINKS=stdout,stderr
 export OTEL_LOG_LEVEL=debug
 ```
 
-Turn off output that the other environment variables enabled:
+다른 환경 변수로 활성화한 출력을 끈다.
 
 ```sh
 export OTEL_DOTNET_SELF_DIAGNOSTICS_SINKS=none
 ```
 
 :::tip
-The default level, `Warning`, is intended to be safe to leave on in
-production. Lower it to `Debug` only while you investigate a problem.
+기본 레벨인 `Warning`은 운영 환경에서 켜 둬도 안전하도록 정해졌다. 문제를 조사하는 동안에만 `Debug`로 낮춘다.
 :::
 
-`OTEL_LOG_LEVEL` sets the level only. On its own, it produces no output.
+`OTEL_LOG_LEVEL`은 레벨만 설정한다. 이것만으로는 아무 출력도 생기지 않는다.
 
 <a id="enable-with-appsettingsjson"></a>
 
-## Enable with appsettings.json
+## appsettings.json으로 활성화하기
 
-The SDK automatically reads the `OpenTelemetry:SelfDiagnostics` section from
-your application's configuration. In an app that loads `appsettings.json`, add
-any of the following settings:
+SDK는 애플리케이션 구성에서 `OpenTelemetry:SelfDiagnostics` 섹션을 자동으로 읽는다. `appsettings.json`을 로드하는 앱에서는 다음 설정 중 원하는 것을 추가한다.
 
 ```json
 {
@@ -104,28 +79,17 @@ any of the following settings:
 }
 ```
 
-If your configuration supports reloading, as `appsettings.json` does under the
-default .NET host, changes apply to the running process without a restart. This
-lets you switch to `Debug` during an incident and switch back afterward. Changes
-to environment variables always require a restart.
+기본 .NET 호스트의 `appsettings.json`처럼 구성이 다시 로드를 지원하면, 변경 사항은 재시작 없이 실행 중인 프로세스에 적용된다. 그래서 장애 중에 `Debug`로 전환했다가 나중에 되돌릴 수 있다. 환경 변수를 바꾸면 항상 재시작해야 한다.
 
-When a setting is defined in more than one place, the usual .NET configuration
-order applies: in the default host, environment variables override
-`appsettings.json`, and command-line arguments override both. Settings made in
-code override all of these.
+설정이 두 곳 이상에 정의되어 있으면 일반적인 .NET 구성 순서가 적용된다. 기본 호스트에서는 환경 변수가 `appsettings.json`을 덮어쓰고, 명령줄 인수가 둘 다 덮어쓴다. 코드에서 지정한 설정은 이 모두를 덮어쓴다.
 
 :::caution
-An invalid value, such as `"MinimumLevel": "NotALevel"`, causes an error when
-the configuration loads or reloads. The SDK doesn't guarantee that it keeps
-the last valid settings, so check values before you save changes to a running
-application's configuration.
+`"MinimumLevel": "NotALevel"` 같은 잘못된 값은 구성을 로드하거나 다시 로드할 때 오류를 일으킨다. SDK가 마지막 유효 설정을 유지한다고 보장하지 않으므로, 실행 중인 애플리케이션의 구성 변경을 저장하기 전에 값을 확인한다.
 :::
 
-## Enable with code
+## 코드로 활성화하기
 
-Configure `SelfDiagnosticsOptions` through the standard .NET options pattern.
-Settings made in code take precedence over environment variables and
-configuration files.
+표준 .NET 옵션 패턴으로 `SelfDiagnosticsOptions`를 구성한다. 코드에서 지정한 설정은 환경 변수와 구성 파일보다 우선한다.
 
 ```csharp
 using Microsoft.Extensions.Logging;
@@ -145,68 +109,49 @@ builder.Services.AddOpenTelemetry()
     .WithTracing(tracing => tracing.AddOtlpExporter());
 ```
 
-When you build providers with `Sdk.CreateTracerProviderBuilder()` or the other
-`Sdk.Create*ProviderBuilder()` methods, make the same `Configure` call inside
-`ConfigureServices`. Self-diagnostics settings apply to the whole process, so
-configure them once.
+`Sdk.CreateTracerProviderBuilder()`나 다른 `Sdk.Create*ProviderBuilder()` 메서드로 프로바이더를 만든다면, `ConfigureServices` 안에서 같은 `Configure` 호출을 한다. 자가 진단 설정은 프로세스 전체에 적용되므로 한 번만 구성한다.
 
-## Settings
+## 설정
 
-| Option                   | Environment variable                         | Default           | Description                                                                                              |
+| 옵션 | 환경 변수 | 기본값 | 설명 |
 | ------------------------ | -------------------------------------------- | ----------------- | -------------------------------------------------------------------------------------------------------- |
-| `MinimumLevel`           | `OTEL_LOG_LEVEL`                             | `Warning`         | Lowest level captured. See [Log levels](#log-levels).                                                    |
-| `LogDirectory`           | `OTEL_DOTNET_SELF_DIAGNOSTICS_LOG_DIRECTORY` | Not set           | Directory for log files. Setting it turns on file output.                                                |
-| `LogToStdout`            | `OTEL_DOTNET_SELF_DIAGNOSTICS_SINKS`         | `false`           | Writes entries to standard output.                                                                       |
-| `LogToStderr`            | `OTEL_DOTNET_SELF_DIAGNOSTICS_SINKS`         | `false`           | Writes entries to standard error. With both console options on, `Error` and above go here.               |
-| `FileSizeLimitKilobytes` | None                                         | `10240` (10 MiB)  | Size at which a new log file is started. `0` or less means a single file with no size limit.             |
-| `MaxRetainedFiles`       | None                                         | `10`              | Number of log files kept before the oldest is deleted. `0` or less keeps every file.                     |
-| `EnvironmentVariables`   | `OTEL_DOTNET_SELF_DIAGNOSTICS_ENV_VARS`      | `KnownSafeValues` | How much of the `OTEL_*` environment is written to each log file. See [Sensitive data](#sensitive-data). |
+| `MinimumLevel` | `OTEL_LOG_LEVEL` | `Warning` | 수집하는 가장 낮은 레벨. [로그 레벨](#log-levels) 참고. |
+| `LogDirectory` | `OTEL_DOTNET_SELF_DIAGNOSTICS_LOG_DIRECTORY` | 설정 안 됨 | 로그 파일 디렉터리. 설정하면 파일 출력이 켜진다. |
+| `LogToStdout` | `OTEL_DOTNET_SELF_DIAGNOSTICS_SINKS` | `false` | 항목을 표준 출력에 쓴다. |
+| `LogToStderr` | `OTEL_DOTNET_SELF_DIAGNOSTICS_SINKS` | `false` | 항목을 표준 오류에 쓴다. 두 콘솔 옵션이 모두 켜져 있으면 `Error` 이상은 여기에 기록한다. |
+| `FileSizeLimitKilobytes` | 없음 | `10240` (10 MiB) | 새 로그 파일을 시작하는 크기. `0` 이하이면 크기 제한 없는 파일 하나를 사용한다. |
+| `MaxRetainedFiles` | 없음 | `10` | 가장 오래된 파일을 삭제하기 전까지 보관하는 로그 파일 수. `0` 이하이면 모든 파일을 보관한다. |
+| `EnvironmentVariables` | `OTEL_DOTNET_SELF_DIAGNOSTICS_ENV_VARS` | `KnownSafeValues` | 각 로그 파일에 `OTEL_*` 환경 변수를 어느 정도까지 기록할지 지정한다. [민감한 데이터](#sensitive-data) 참고. |
 
-`OTEL_DOTNET_SELF_DIAGNOSTICS_SINKS` takes a comma-separated list of `file`,
-`stdout`, `stderr`, and `console` (short for `stdout,stderr`), or `none`. If the
-list doesn't include `file`, no files are written, even when a log directory is
-set. This lets a single service opt out when a deployment sets a log directory
-for every service.
+`OTEL_DOTNET_SELF_DIAGNOSTICS_SINKS`는 `file`, `stdout`, `stderr`, `console`(`stdout,stderr`의 줄임)을 쉼표로 구분한 목록이나 `none`을 받는다. 목록에 `file`이 없으면 로그 디렉터리를 설정해도 파일을 쓰지 않는다. 배포 환경에서 모든 서비스에 로그 디렉터리를 설정할 때 특정 서비스 하나만 제외할 수 있다.
 
 <a id="default-log-directory"></a>
 
-### Default log directory
+### 기본 로그 디렉터리
 
-With `OTEL_DOTNET_SELF_DIAGNOSTICS_SINKS=file` and no log directory set, the SDK
-writes to a per-user directory that doesn't need elevated permissions:
+`OTEL_DOTNET_SELF_DIAGNOSTICS_SINKS=file`이고 로그 디렉터리를 설정하지 않으면, SDK는 높은 권한이 필요 없는 사용자별 디렉터리에 기록한다.
 
-| Platform           | Default path                                                                                                      |
+| 플랫폼 | 기본 경로 |
 | ------------------ | ----------------------------------------------------------------------------------------------------------------- |
 | Windows            | `%LOCALAPPDATA%\OpenTelemetry\dotnet-diagnostics`                                                                 |
 | macOS              | `~/Library/Logs/OpenTelemetry/dotnet-diagnostics`                                                                 |
-| Linux / other Unix | `$XDG_STATE_HOME/opentelemetry/dotnet-diagnostics`, or `~/.local/state/opentelemetry/dotnet-diagnostics` if unset |
+| Linux / 기타 Unix | `$XDG_STATE_HOME/opentelemetry/dotnet-diagnostics`, 설정되어 있지 않으면 `~/.local/state/opentelemetry/dotnet-diagnostics` |
 
-In code, `SelfDiagnosticsOptions.GetDefaultLogDirectory()` returns the same
-path. If no per-user directory is available, file output stays off and the SDK
-writes a warning to standard error. Set an explicit directory in that case.
+코드에서는 `SelfDiagnosticsOptions.GetDefaultLogDirectory()`가 같은 경로를 반환한다. 사용할 수 있는 사용자별 디렉터리가 없으면 파일 출력은 꺼진 상태로 남고 SDK는 표준 오류에 경고를 쓴다. 이 경우에는 디렉터리를 명시적으로 설정한다.
 
 <a id="log-levels"></a>
 
-### Log levels
+### 로그 레벨
 
-`OTEL_LOG_LEVEL` accepts `error`, `warn`, `info`, `debug`, `trace`, and `none`,
-as well as .NET
-[`LogLevel`](https://learn.microsoft.com/dotnet/api/microsoft.extensions.logging.loglevel)
-names. Values are case-insensitive. The OpenTelemetry values map to `LogLevel`
-names, for example `warn` to `Warning` and `info` to `Information`.
+`OTEL_LOG_LEVEL`은 `error`, `warn`, `info`, `debug`, `trace`, `none`과 .NET [`LogLevel`](https://learn.microsoft.com/dotnet/api/microsoft.extensions.logging.loglevel) 이름을 받는다. 값은 대소문자를 구분하지 않는다. OpenTelemetry 값은 `LogLevel` 이름에 대응한다. 예를 들어 `warn`은 `Warning`, `info`는 `Information`이다.
 
-The default is `Warning`, which differs from the OpenTelemetry specification
-default of `Information`. Lower levels produce much more output without usually
-adding value until you are investigating a problem. When you are, use `Debug`:
-it also logs each loaded assembly with its version, the quickest way to confirm
-which build is running.
+기본값은 `Warning`으로, OpenTelemetry 명세의 기본값인 `Information`과 다르다. 더 낮은 레벨은 훨씬 많은 출력을 만들지만, 문제를 조사할 때가 아니면 대개 큰 도움이 되지 않는다. 조사할 때는 `Debug`를 사용한다. 로드한 어셈블리와 버전도 각각 기록하므로, 어떤 빌드가 실행 중인지 가장 빠르게 확인할 수 있다.
 
-## Reading the output
+## 출력 읽기
 
-### File preamble
+### 파일 서두(preamble)
 
-Each log file starts with a preamble that describes the process, so a single
-file is useful on its own. The following example is shortened:
+각 로그 파일은 프로세스를 설명하는 서두로 시작하므로, 파일 하나만으로도 유용하다. 다음 예시는 줄여 쓴 것이다.
 
 ```text
 === OpenTelemetry .NET SDK self-diagnostics ===
@@ -223,115 +168,85 @@ OTEL_TRACES_SAMPLER = parentbased_traceidratio
 === end preamble ===
 ```
 
-The preamble lists every `OTEL_*` environment variable that is set, whether the
-SDK recognizes it or not. This makes misspelled names easy to spot. In the
-example, `OTEL_EXPORTER_OTLP_ENDPOINT_TRACES` should be
-`OTEL_EXPORTER_OTLP_TRACES_ENDPOINT`.
+서두에는 SDK가 인식하는지와 관계없이 설정된 모든 `OTEL_*` 환경 변수가 나열된다. 그래서 잘못 입력한 이름을 쉽게 찾을 수 있다. 예시에서 `OTEL_EXPORTER_OTLP_ENDPOINT_TRACES`는 `OTEL_EXPORTER_OTLP_TRACES_ENDPOINT`여야 한다.
 
-If an environment variable has a value that can't be parsed, a
-`Configuration Warnings:` block names the variable, the rejected value, and the
-accepted values.
+환경 변수의 값을 파싱할 수 없으면 `Configuration Warnings:` 블록에 변수 이름, 거부된 값, 허용되는 값이 표시된다.
 
-Console output contains log entries only, without a preamble.
+콘솔 출력에는 서두 없이 로그 항목만 담긴다.
 
-### Log entries
+### 로그 항목
 
-Each entry has the following format:
+각 항목의 형식은 다음과 같다.
 
 ```text
 [<timestamp>][<threadId>][<spanId>][<level>]  <message> {EventId} <traceparent>
 ```
 
-For example:
+예를 들면 다음과 같다.
 
 ```text
 [2026-08-06T09:14:31.4471190Z][000014][00f067][Error]       OpenTelemetry-Exporter-OpenTelemetryProtocol: Exporter failed send data to collector to https://otlp.example.com:4317 endpoint. Data will not be sent. Exception: System.Net.Http.HttpRequestException: No connection could be made because the target machine actively refused it. {EventId: 2, EventName: FailedToReachCollector} <00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01>
 ```
 
-The message starts with the name of the `EventSource` that wrote it, which tells
-you which component to look at. When a span was active, the entry ends with its
-[W3C `traceparent`](https://www.w3.org/TR/trace-context/#traceparent-header), so
-you can match the entry to a trace.
+메시지는 메시지를 기록한 `EventSource` 이름으로 시작하므로 어떤 컴포넌트를 살펴봐야 하는지 알 수 있다. 활성 스팬이 있었다면 항목 끝에 [W3C `traceparent`](https://www.w3.org/TR/trace-context/#traceparent-header)가 붙어 항목을 트레이스와 맞춰볼 수 있다.
 
-Log files are named
-`otel-dotnet-{pid}-{processName}-{processStartTime}-{index}.log`. When a file
-reaches `FileSizeLimitKilobytes`, the SDK closes it and starts the next one.
-When the number of files exceeds `MaxRetainedFiles`, the SDK deletes the oldest.
-This limit applies to each run of a process separately. Files from other
-processes, or from earlier runs of the same application, are never deleted, so
-remove them yourself when you no longer need them.
+로그 파일 이름은 `otel-dotnet-{pid}-{processName}-{processStartTime}-{index}.log`다. 파일이 `FileSizeLimitKilobytes`에 도달하면 SDK는 파일을 닫고 다음 파일을 시작한다. 파일 수가 `MaxRetainedFiles`를 초과하면 SDK는 가장 오래된 파일을 삭제한다. 이 한도는 프로세스 실행마다 따로 적용된다. 다른 프로세스나 같은 애플리케이션의 이전 실행에서 생긴 파일은 삭제되지 않으므로, 필요 없어지면 직접 삭제한다.
 
 <a id="sensitive-data"></a>
 
-## Sensitive data
+## 민감한 데이터
 
-The file preamble includes the process's `OTEL_*` environment variables, and
-nothing outside that namespace. The `EnvironmentVariables` option, or
-`OTEL_DOTNET_SELF_DIAGNOSTICS_ENV_VARS`, controls how much is shown:
+파일 서두에는 프로세스의 `OTEL_*` 환경 변수가 포함되며, 그 네임스페이스 밖의 것은 포함되지 않는다. `EnvironmentVariables` 옵션 또는 `OTEL_DOTNET_SELF_DIAGNOSTICS_ENV_VARS`로 어느 정도까지 표시할지 제어한다.
 
-| Mode              | Variable value | Shows                                                                                  |
+| 모드 | 변수 값 | 표시 내용 |
 | ----------------- | -------------- | -------------------------------------------------------------------------------------- |
 | `None`            | `none`         | Nothing.                                                                               |
-| `Names`           | `names`        | Variable names only.                                                                   |
-| `KnownSafeValues` | `knownsafe`    | Names, plus values the SDK knows are safe. Other values are `[REDACTED]`. The default. |
-| `AllValues`       | `all`          | All values, unredacted.                                                                |
+| `Names` | `names` | 변수 이름만 표시한다. |
+| `KnownSafeValues` | `knownsafe` | 이름과, SDK가 안전하다고 아는 값을 표시한다. 그 밖의 값은 `[REDACTED]`다. 기본값이다. |
+| `AllValues` | `all` | 모든 값을 마스킹 없이 표시한다. |
 
-Under `KnownSafeValues`, endpoints are reduced to their scheme, host, and port,
-and `OTEL_RESOURCE_ATTRIBUTES` keeps values only for well-known keys such as
-`service.name`.
+`KnownSafeValues`에서는 엔드포인트를 스킴, 호스트, 포트로만 줄여 표시하며, `OTEL_RESOURCE_ATTRIBUTES`는 `service.name`처럼 잘 알려진 키의 값만 유지한다.
 
-Treat a file written with `AllValues` as a secret: it can contain API keys and
-authentication headers. Enable it for a single reproduction run, not
-permanently.
+`AllValues`로 작성한 파일은 API 키와 인증 헤더를 담을 수 있으므로 비밀로 취급한다. 상시로 켜지 말고 재현을 위한 한 번의 실행에만 활성화한다.
 
-On Linux and macOS with .NET 10 or later, the SDK creates the log directory and
-files so that only the owning user can read them. Other accounts, such as a log
-shipper, must be granted access explicitly.
+.NET 10 이상을 사용하는 Linux와 macOS에서는 SDK가 소유 사용자만 읽을 수 있도록 로그 디렉터리와 파일을 만든다. 로그 수집기 같은 다른 계정에는 접근 권한을 명시적으로 부여해야 한다.
 
-## Collect logs for a bug report
+## 버그 보고용 로그 수집하기
 
-A self-diagnostics log at the `Debug` level is one of the most useful things to
-include in a bug report. Run your reproduction with the following settings:
+`Debug` 레벨의 자가 진단 로그는 버그 보고에 포함하면 가장 유용한 자료 중 하나다. 다음 설정으로 문제를 재현한다.
 
 ```sh
 export OTEL_LOG_LEVEL=debug
 export OTEL_DOTNET_SELF_DIAGNOSTICS_LOG_DIRECTORY=./otel-logs
 ```
 
-Then [open an issue](https://github.com/open-telemetry/opentelemetry-dotnet/issues/new/choose) and include:
+그런 다음 [이슈를 등록](https://github.com/open-telemetry/opentelemetry-dotnet/issues/new/choose)하고 다음을 포함한다.
 
-- The log files.
-- A minimal reproduction, if you have one.
-- What you expected to happen and what happened instead.
-- The approximate time of the failure, to help find the related entries.
+- 로그 파일.
+- 최소 재현 예제(있는 경우).
+- 기대한 동작과 실제 동작.
+- 관련 항목을 찾는 데 도움이 되는 대략적인 장애 발생 시각.
 
-:::note[Important]
-Review the logs before you share them. Environment variable values are
-redacted by default, but log messages can still contain paths, endpoints,
-resource attributes, and exception details from your environment.
+:::note[중요]
+로그를 공유하기 전에 검토한다. 환경 변수 값은 기본적으로 마스킹되지만, 로그 메시지에는 여전히 환경의 경로, 엔드포인트, 리소스 속성, 예외 세부 정보가 담길 수 있다.
 :::
 
-## Migrate from OTEL_DIAGNOSTICS.json
+## OTEL_DIAGNOSTICS.json에서 마이그레이션
 
-Earlier versions of the SDK enabled self-diagnostics through an
-`OTEL_DIAGNOSTICS.json` file in the process's working directory. That file still
-works but is deprecated and will be removed in a future major version.
+이전 버전의 SDK는 프로세스의 작업 디렉터리에 있는 `OTEL_DIAGNOSTICS.json` 파일로 자가 진단을 활성화했다. 이 파일은 여전히 동작하지만 사용 중단(deprecated)되었으며 향후 주 버전에서 제거된다.
 
-Starting with version 1.21.0, the file uses the same mechanism described on this
-page. As a result:
+1.21.0 버전부터 이 파일은 이 페이지에서 설명한 것과 같은 메커니즘을 사용한다. 그 결과는 다음과 같다.
 
-- Output goes to rolling `otel-dotnet-*.log` files instead of a single circular
-  `{executable}.{pid}.log` file.
-- `FormatMessage` is ignored. Messages are always formatted.
-- If self-diagnostics output is configured any other way, through environment
-  variables, `appsettings.json`, or code, the file is ignored.
+- 출력은 단일 순환 `{executable}.{pid}.log` 파일 대신 롤링
+  `otel-dotnet-*.log` 파일에 기록된다.
+- `FormatMessage`는 무시된다. 메시지는 항상 서식이 적용된다.
+- 환경 변수, `appsettings.json`, 코드 등 다른 방식으로 자가 진단 출력을
+  구성하면 이 파일은 무시된다.
 
-To migrate, delete the file and move its settings to the
-[`OpenTelemetry:SelfDiagnostics`](#enable-with-appsettingsjson) section or to
-[environment variables](#enable-with-environment-variables):
+마이그레이션하려면 파일을 삭제하고 설정을 [`OpenTelemetry:SelfDiagnostics`](#enable-with-appsettingsjson) 섹션이나 [환경 변수](#enable-with-environment-variables)로 옮긴다.
 
-| `OTEL_DIAGNOSTICS.json` | Replacement                                                                                |
+| `OTEL_DIAGNOSTICS.json` | 대체 항목 |
 | ----------------------- | ------------------------------------------------------------------------------------------ |
 | `LogDirectory`          | `LogDirectory`                                                                             |
-| `LogLevel`              | `MinimumLevel`. `Informational` becomes `Information` and `Verbose` becomes `Debug`.       |
-| `FileSize`              | `FileSizeLimitKilobytes` and `MaxRetainedFiles`. The old size was the total for all files. |
+| `LogLevel` | `MinimumLevel`. `Informational`은 `Information`이 되고 `Verbose`는 `Debug`가 된다. |
+| `FileSize` | `FileSizeLimitKilobytes`와 `MaxRetainedFiles`. 기존 크기는 모든 파일의 합계였다. |

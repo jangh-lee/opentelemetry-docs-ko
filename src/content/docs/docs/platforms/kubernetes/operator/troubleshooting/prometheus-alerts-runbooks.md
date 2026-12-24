@@ -1,23 +1,23 @@
 ---
-title: Prometheus Alerts Runbooks
+title: Prometheus 알림 런북
 ---
 
-## Manager Rules
+## Manager 규칙
 
 ### ReconcileErrors
 
 |            |                                                                                                                                   |
 | ---------: | --------------------------------------------------------------------------------------------------------------------------------- |
-|    Meaning | The OpenTelemetry Operator cannot succeed in the reconciliation step, probably because of a misconfigured OpenTelemetryCollector. |
-|     Impact | No impact on already running deployments or new correct ones.                                                                     |
-|  Diagnosis | Check manager logs for reasons why this might happen.                                                                             |
-| Mitigation | Find out which OpenTelemetryCollector is causing the errors and fix the config.                                                   |
+| 의미 | OpenTelemetry Operator가 조정 단계를 성공적으로 수행하지 못한다. OpenTelemetryCollector 구성 오류 때문일 가능성이 높다. |
+| 영향 | 이미 실행 중인 배포나 올바르게 작성한 새 배포에는 영향이 없다. |
+| 진단 | 매니저 로그에서 이 문제가 발생할 수 있는 원인을 확인한다. |
+| 완화 | 어떤 OpenTelemetryCollector가 오류를 일으키는지 찾아 구성을 고친다. |
 
 ### WorkqueueDepth
 
 |            |                                                                                                          |
 | ---------: | -------------------------------------------------------------------------------------------------------- |
-|    Meaning | The working queue for the operator is larger than 0.                                                     |
-|     Impact | No impact if the queue depth reverts to 0 quickly. More investigation is needed if the problem persists. |
-|  Diagnosis | Check manager logs for reasons why this might happen.                                                    |
-| Mitigation | This could be caused by many errors. Act based on what the logs are showing.                             |
+| 의미 | Operator의 작업 큐가 0보다 크다. |
+| 영향 | 큐 깊이가 빠르게 0으로 돌아오면 영향이 없다. 문제가 지속되면 추가 조사가 필요하다. |
+| 진단 | 매니저 로그에서 이 문제가 발생할 수 있는 원인을 확인한다. |
+| 완화 | 여러 오류가 원인일 수 있다. 로그에 나타난 내용에 따라 조치한다. |

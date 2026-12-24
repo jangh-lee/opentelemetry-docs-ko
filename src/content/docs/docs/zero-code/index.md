@@ -1,10 +1,7 @@
 ---
-title: Zero-code Instrumentation
+title: 제로 코드 계측
 ---
 
-OpenTelemetry [zero-code instrumentation](/docs/concepts/instrumentation/zero-code/) is supported for the languages
-listed below in the section index.
+OpenTelemetry [제로 코드 계측](/docs/concepts/instrumentation/zero-code/)은 아래 섹션 목록에 나온 언어를 지원한다.
 
-If you are using Kubernetes, you can use the [OpenTelemetry Operator for
-Kubernetes](/docs/platforms/kubernetes/operator/) to [inject zero-code instrumentation](/docs/platforms/kubernetes/operator/automatic/) for .NET, Java,
-Node.js, Python, or Go into your application.
+쿠버네티스를 사용한다면 [쿠버네티스용 OpenTelemetry Operator](/docs/platforms/kubernetes/operator/)를 사용해 .NET, Java, Node.js, Python, Go의 [제로 코드 계측을 애플리케이션에 주입](/docs/platforms/kubernetes/operator/automatic/)할 수 있다.

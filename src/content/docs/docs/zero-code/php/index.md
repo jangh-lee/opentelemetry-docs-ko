@@ -1,31 +1,31 @@
 ---
-title: PHP zero-code instrumentation
+title: PHP 제로 코드 계측
 sidebar:
   label: PHP
 ---
 
-OpenTelemetry provides two zero-code instrumentation approaches for PHP:
+OpenTelemetry는 PHP용 제로 코드 계측 방식 두 가지를 제공한다.
 
-|              | [Auto-instrumentation](/docs/zero-code/php/auto/)        | [PHP Distro](/docs/zero-code/php/distro/)            |
+| | [자동 계측](/docs/zero-code/php/auto/) | [PHP Distro](/docs/zero-code/php/distro/) |
 | ------------ | ------------------------------------ | -------------------------------- |
 | **Install**  | Composer + PECL extension            | OS package (`deb`, `rpm`, `apk`) |
 | **Platform** | Linux, macOS, Windows                | Linux only                       |
-| **Setup**    | Composer autoloading                 | Install package, restart PHP     |
-| **Control**  | Full manual control                  | Opinionated defaults             |
-| **Best for** | Flexible environments, custom config | Production Linux deployments     |
+| **설정** | Composer 오토로딩 | 패키지 설치 후 PHP 재시작 |
+| **제어** | 완전한 수동 제어 | 정해진 기본값 |
+| **적합한 환경** | 유연한 환경, 사용자 정의 구성 | 프로덕션 Linux 배포 |
 
-## Choose auto-instrumentation
+## 자동 계측을 선택하는 경우
 
-Use [PHP zero-code auto-instrumentation](/docs/zero-code/php/auto/) when you:
+다음과 같은 경우 [PHP 제로 코드 자동 계측](/docs/zero-code/php/auto/)을 사용한다.
 
-- Already use Composer
-- Need to run on macOS or Windows
-- Want maximum control over instrumentation and configuration
+- 이미 Composer를 사용한다
+- macOS나 Windows에서 실행해야 한다
+- 계측과 구성을 최대한 제어하고 싶다
 
-## Choose PHP Distro
+## PHP Distro를 선택하는 경우
 
-Use [OpenTelemetry PHP Distro](/docs/zero-code/php/distro/) when you:
+다음과 같은 경우 [OpenTelemetry PHP Distro](/docs/zero-code/php/distro/)를 사용한다.
 
-- Deploy to Linux and want a package-managed install (`deb`, `rpm`, `apk`)
-- Need zero-code onboarding without touching application code or Composer
-- Want production-tuned defaults (background export, inferred spans, OpAMP)
+- Linux에 배포하며 패키지로 관리하는 설치(`deb`, `rpm`, `apk`)를 원한다
+- 애플리케이션 코드나 Composer를 건드리지 않는 제로 코드 도입이 필요하다
+- 프로덕션에 맞춘 기본값(백그라운드 내보내기, 추론 스팬, OpAMP)을 원한다

@@ -1,58 +1,49 @@
 ---
-title: Using instrumentation libraries
+title: 계측 라이브러리 사용하기
 sidebar:
-  label: Libraries
+  label: 라이브러리
 ---
 
-When you develop an app, you might use third-party libraries and frameworks to
-accelerate your work. If you then instrument your app using OpenTelemetry, you
-might want to avoid spending additional time to manually add traces, logs, and
-metrics to the third-party libraries and frameworks you use.
+앱을 개발할 때 작업 속도를 높이려고 서드파티 라이브러리와 프레임워크를 사용할 수
+있다. 이때 OpenTelemetry로 앱을 계측한다면, 사용하는 서드파티 라이브러리와
+프레임워크에 트레이스, 로그, 메트릭을 직접 추가하는 데 시간을 더 들이고 싶지 않을
+것이다.
 
-Many libraries and frameworks already support OpenTelemetry or are supported
-through OpenTelemetry
-[instrumentation](/docs/concepts/instrumentation/libraries/), so that they can
-generate telemetry you can export to an observability backend.
+많은 라이브러리와 프레임워크는 이미 OpenTelemetry를 지원하거나 OpenTelemetry
+[계측](/docs/concepts/instrumentation/libraries/)으로 지원되므로, 옵저버빌리티
+백엔드로 내보낼 수 있는 텔레메트리를 생성할 수 있다.
 
-If you are instrumenting an app or service that use third-party libraries or
-frameworks, follow these instructions to learn how to use natively instrumented
-libraries and instrumentation libraries for your dependencies.
+서드파티 라이브러리나 프레임워크를 사용하는 앱 또는 서비스를 계측한다면, 다음
+안내에 따라 의존성에 네이티브 계측 라이브러리와 계측 라이브러리를 사용하는 방법을
+알아본다.
 
-## Use natively instrumented libraries
+## 네이티브로 계측된 라이브러리 사용
 
-If a library comes with OpenTelemetry support by default, you can get traces,
-metrics, and logs emitted from that library by adding and setting up the
-OpenTelemetry SDK with your app.
+라이브러리가 OpenTelemetry 지원을 기본 제공한다면, 앱에 OpenTelemetry SDK를
+추가하고 설정하는 것만으로 그 라이브러리가 내보내는 트레이스, 메트릭, 로그를 얻을
+수 있다.
 
-The library might require some additional configuration for the instrumentation.
-Go to the documentation for that library to learn more.
+라이브러리에 따라 계측을 위한 추가 구성이 필요할 수 있다. 자세한 내용은 해당
+라이브러리의 문서를 참고한다.
 
 - [dalli](https://github.com/petergoldstein/dalli/blob/main/README.md)
 - [elasticsearch](https://www.elastic.co/guide/en/elasticsearch/client/ruby-api/current/opentelemetry.html)
 
-:::note[Help wanted]
-If you are aware of a Ruby library that has OpenTelemetry natively
-integrated, [let us know](https://github.com/open-telemetry/opentelemetry.io/issues/new/choose).
+:::note[도움을 기다립니다]
+OpenTelemetry를 네이티브로 통합한 Ruby 라이브러리를 알고 있다면 [알려주기 바란다](https://github.com/open-telemetry/opentelemetry.io/issues/new/choose).
 :::
 
-## Use Instrumentation Libraries
+## 계측 라이브러리 사용
 
-If a library does not come with OpenTelemetry out of the box, you can use
-[instrumentation libraries](/docs/specs/otel/glossary/#instrumentation-library)
-in order to generate telemetry data for a library or framework.
+라이브러리가 OpenTelemetry를 기본 제공하지 않는다면
+[계측 라이브러리](/docs/specs/otel/glossary/#instrumentation-library)를 사용해
+라이브러리나 프레임워크의 텔레메트리 데이터를 생성할 수 있다.
 
-For example, if you are using Rails and enable
-[`opentelemetry-instrumentation-rails`](https://rubygems.org/gems/opentelemetry-instrumentation-rails/),
-your running Rails app will automatically generate telemetry data for inbound
-requests to your controllers.
+예를 들어 Rails를 사용하면서 [`opentelemetry-instrumentation-rails`](https://rubygems.org/gems/opentelemetry-instrumentation-rails/)를 활성화하면, 실행 중인 Rails 앱이 컨트롤러로 들어오는 요청의 텔레메트리 데이터를 자동으로 생성한다.
 
-### Configuring all instrumentation libraries
+### 모든 계측 라이브러리 구성
 
-OpenTelemetry Ruby provides the metapackage
-[`opentelemetry-instrumentation-all`](https://rubygems.org/gems/opentelemetry-instrumentation-all)
-that bundles all ruby-based instrumentation libraries into a single package.
-It’s a convenient way to add telemetry for all your libraries with minimal
-effort:
+OpenTelemetry Ruby는 모든 Ruby 기반 계측 라이브러리를 하나로 묶은 메타패키지 [`opentelemetry-instrumentation-all`](https://rubygems.org/gems/opentelemetry-instrumentation-all)을 제공한다. 최소한의 노력으로 모든 라이브러리에 텔레메트리를 추가할 수 있는 편리한 방법이다.
 
 ```sh
 gem 'opentelemetry-sdk'
@@ -60,8 +51,7 @@ gem 'opentelemetry-exporter-otlp'
 gem 'opentelemetry-instrumentation-all'
 ```
 
-and configure it early in your application lifecycle. See the example below
-using a Rails initializer:
+그리고 애플리케이션 라이프사이클 초반에 구성한다. 아래는 Rails initializer를 사용하는 예시다.
 
 ```ruby
 # config/initializers/opentelemetry.rb
@@ -74,18 +64,13 @@ OpenTelemetry::SDK.configure do |c|
 end
 ```
 
-This will install all instrumentation libraries and enable the ones that match
-up to libraries you're using in your app.
+이렇게 하면 모든 계측 라이브러리를 설치하고, 앱에서 사용하는 라이브러리에 해당하는 것을 활성화한다.
 
-### Overriding configuration for specific instrumentation libraries
+### 특정 계측 라이브러리의 구성 덮어쓰기
 
-If you are enabling all instrumentation but want to override the configuration
-for a specific one, call `use_all` with a configuration map parameter, where the
-key represents the library, and the value is its specific configuration
-parameter.
+모든 계측을 활성화하되 특정 계측의 구성만 덮어쓰려면 구성 맵 파라미터와 함께 `use_all`을 호출한다. 이 맵에서 키는 라이브러리를, 값은 그 라이브러리의 구성 파라미터를 나타낸다.
 
-For example, here's how you can install all instrumentations _except_ the
-`Redis` instrumentation into your app:
+예를 들어 `Redis` 계측을 _제외한_ 모든 계측을 앱에 설치하는 방법은 다음과 같다.
 
 ```ruby
 require 'opentelemetry/sdk'
@@ -97,19 +82,13 @@ OpenTelemetry::SDK.configure do |c|
 end
 ```
 
-To override more instrumentation, add another entry in the `config` map.
+더 많은 계측을 덮어쓰려면 `config` 맵에 항목을 추가한다.
 
-#### Overriding configuration for specific instrumentation libraries with environment variables
+#### 환경 변수로 특정 계측 라이브러리의 구성 덮어쓰기
 
-You can also disable specific instrumentation libraries using environment
-variables. An instrumentation disabled by an environment variable takes
-precedence over local config. The convention for environment variable names is
-the library name, upcased with `::` replaced by underscores, `OPENTELEMETRY`
-shortened to `OTEL_LANG`, and `_ENABLED` appended.
+환경 변수로 특정 계측 라이브러리를 비활성화할 수도 있다. 환경 변수로 비활성화한 계측은 로컬 구성보다 우선한다. 환경 변수 이름 규칙은 라이브러리 이름을 대문자로 바꾸고 `::`를 밑줄로 바꾼 다음, `OPENTELEMETRY`를 `OTEL_LANG`으로 줄이고 `_ENABLED`를 덧붙이는 것이다.
 
-For example, the environment variable name for
-`OpenTelemetry::Instrumentation::Sinatra` is
-`OTEL_RUBY_INSTRUMENTATION_SINATRA_ENABLED`.
+예를 들어 `OpenTelemetry::Instrumentation::Sinatra`의 환경 변수 이름은 `OTEL_RUBY_INSTRUMENTATION_SINATRA_ENABLED`다.
 
 ```bash
 export OTEL_RUBY_INSTRUMENTATION_SINATRA_ENABLED=false
@@ -117,65 +96,50 @@ export OTEL_RUBY_INSTRUMENTATION_SINATRA_ENABLED=false
 
 <a id="configuring-specific-instrumentation-libraries"></a>
 
-### Configuring specific instrumentation libraries
+### 특정 계측 라이브러리 구성
 
-If you prefer more selectively installing and using only specific
-instrumentation libraries, you can do that too. For example, here's how to use
-only `Sinatra` and `Faraday`, with `Faraday` being configured with an additional
-configuration parameter.
+특정 계측 라이브러리만 골라 설치해 사용하는 방식을 원한다면 그렇게 할 수도 있다. 예를 들어 `Sinatra`와 `Faraday`만 사용하고 `Faraday`에는 추가 구성 파라미터를 지정하는 방법은 다음과 같다.
 
-First, install the specific instrumentation libraries you know you want to use:
+먼저 사용하려는 특정 계측 라이브러리를 설치한다.
 
 ```sh
 gem install opentelemetry-instrumentation-sinatra
 gem install opentelemetry-instrumentation-faraday
 ```
 
-Then configure them:
+그런 다음 구성한다.
 
 ```ruby
 require 'opentelemetry/sdk'
 
-# install all compatible instrumentation with default configuration
+# 호환되는 모든 계측을 기본 구성으로 설치한다
 OpenTelemetry::SDK.configure do |c|
   c.use 'OpenTelemetry::Instrumentation::Sinatra'
   c.use 'OpenTelemetry::Instrumentation::Faraday', { opt: 'value' }
 end
 ```
 
-#### Configuring specific instrumentation libraries with environment variables
+#### 환경 변수로 특정 계측 라이브러리 구성
 
-You can also define the option for specific instrumentation libraries using
-environment variables. By convention, the environment variable will be the name
-of the instrumentation, upcased with `::` replaced by underscores,
-`OPENTELEMETRY` shortened to `OTEL_{LANG}`, and `_CONFIG_OPTS` appended.
+환경 변수로 특정 계측 라이브러리의 옵션을 정의할 수도 있다. 관례상 환경 변수 이름은 계측 이름을 대문자로 바꾸고 `::`를 밑줄로 바꾼 다음, `OPENTELEMETRY`를 `OTEL_{LANG}`으로 줄이고 `_CONFIG_OPTS`를 덧붙인 것이다.
 
-For example, the environment variable name for
-`OpenTelemetry::Instrumentation::Faraday` is
-`OTEL_RUBY_INSTRUMENTATION_FARADAY_CONFIG_OPTS`. A value of
-`peer_service=new_service;span_kind=client` overrides the options set from
-[previous section](#configuring-specific-instrumentation-libraries) for Faraday.
+예를 들어 `OpenTelemetry::Instrumentation::Faraday`의 환경 변수 이름은 `OTEL_RUBY_INSTRUMENTATION_FARADAY_CONFIG_OPTS`다. 값을 `peer_service=new_service;span_kind=client`로 설정하면 [앞 절](#configuring-specific-instrumentation-libraries)에서 Faraday에 설정한 옵션을 덮어쓴다.
 
 ```bash
 export OTEL_RUBY_INSTRUMENTATION_FARADAY_CONFIG_OPTS="peer_service=new_service;span_kind=client"
 ```
 
-The following table lists the acceptable format for values according to the
-option data type:
+다음 표는 옵션의 데이터 타입별로 허용되는 값 형식을 보여준다.
 
-| Data Type | Value                      | Example          |
+| 데이터 타입 | 값 | 예시 |
 | --------- | -------------------------- | ---------------- |
-| Array     | string with `,` separation | `option=a,b,c,d` |
-| Boolean   | true/false                 | `option=true`    |
+| Array | `,`로 구분한 문자열 | `option=a,b,c,d` |
+| Boolean | true/false | `option=true` |
 | Integer   | string                     | `option=string`  |
 | String    | string                     | `option=string`  |
 | Enum      | string                     | `option=string`  |
-| Callable  | not allowed                | N\A              |
+| Callable | 허용 안 됨 | N\A |
 
-### Next steps
+### 다음 단계
 
-Instrumentation libraries are the easiest way to generate lots of useful
-telemetry data about your Ruby apps. But they don't generate data specific to
-your application's logic! To do that, you'll need to enrich the instrumentation
-from instrumentation libraries with your own
-[instrumentation code](/docs/languages/ruby/instrumentation/).
+계측 라이브러리는 Ruby 앱에 관한 유용한 텔레메트리 데이터를 많이 생성하는 가장 쉬운 방법이다. 하지만 애플리케이션 로직에 특화된 데이터는 생성하지 않는다! 그러려면 직접 작성한 [계측 코드](/docs/languages/ruby/instrumentation/)로 계측 라이브러리의 계측을 보강해야 한다.

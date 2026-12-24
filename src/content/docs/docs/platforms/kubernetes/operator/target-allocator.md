@@ -1,30 +1,20 @@
 ---
 title: Target Allocator
-description: A tool to distribute targets of the PrometheusReceiver on all deployed Collector instances
+description: 배포된 모든 컬렉터 인스턴스에 PrometheusReceiver의 타깃을 분배하는 도구
 ---
 
-The OpenTelemetry Operator comes with an optional component, the
-[Target Allocator](https://github.com/open-telemetry/opentelemetry-operator/tree/main/cmd/otel-allocator)
-(TA). In a nutshell, the TA is a mechanism for decoupling the service discovery
-and metric collection functions of Prometheus such that they can be scaled
-independently. The Collector manages Prometheus metrics without needing to
-install Prometheus. The TA manages the configuration of the Collector's
-Prometheus Receiver.
+OpenTelemetry Operator에는 선택적 컴포넌트인
+[Target Allocator](https://github.com/open-telemetry/opentelemetry-operator/tree/main/cmd/otel-allocator)(TA)가
+함께 제공된다. TA는 간단히 말해 Prometheus의 서비스 디스커버리와 메트릭 수집 기능을 분리해 각각 독립적으로 스케일할 수 있게 하는 메커니즘이다. 컬렉터(Collector)는 Prometheus를 설치하지 않고도 Prometheus 메트릭을 관리한다. TA는 컬렉터의 Prometheus 리시버 구성을 관리한다.
 
-The TA serves two functions:
+TA는 두 가지 기능을 수행한다.
 
-1. Even distribution of Prometheus targets among a pool of Collectors
-2. Discovery of Prometheus Custom Resources
+1. Prometheus 타깃을 컬렉터 풀에 고르게 분배
+2. Prometheus 사용자 정의 리소스 검색
 
-## Getting Started
+## 시작하기
 
-When creating an OpenTelemetryCollector Custom Resource (CR) and setting the TA
-as enabled, the Operator will create a new deployment and service to serve
-specific `http_sd_config` directives for each Collector pod as part of that CR.
-It will also change the Prometheus receiver configuration in the CR, so that it
-uses the [http_sd_config](https://prometheus.io/docs/prometheus/latest/http_sd/)
-from the TA. The following example shows how to get started with the Target
-Allocator:
+OpenTelemetryCollector 사용자 정의 리소스(CR)를 생성하면서 TA를 활성화하면, Operator는 해당 CR의 일부로 각 컬렉터 파드에 특정 `http_sd_config` 지시어를 제공하는 디플로이먼트(Deployment)와 서비스를 새로 생성한다. 또한 CR의 Prometheus 리시버 구성을 변경해 TA의 [http_sd_config](https://prometheus.io/docs/prometheus/latest/http_sd/)를 사용하게 한다. 다음은 Target Allocator를 시작하는 방법을 보여 주는 예제다.
 
 ```yaml
 apiVersion: opentelemetry.io/v1alpha1
@@ -53,7 +43,7 @@ spec:
               replacement: $$1
 
     exporters:
-      # NOTE: Prior to v0.86.0 use `logging` instead of `debug`.
+      # 참고: v0.86.0 이전에는 `debug` 대신 `logging`을 사용한다.
       debug:
 
     service:
@@ -64,8 +54,7 @@ spec:
           exporters: [debug]
 ```
 
-Behind the scenes, the OpenTelemetry Operator will convert the Collector’s
-configuration after the reconciliation into the following:
+내부적으로 OpenTelemetry Operator는 조정(reconciliation)이 끝난 뒤 컬렉터 구성을 다음과 같이 변환한다.
 
 ```yaml
 receivers:
@@ -95,10 +84,6 @@ service:
       exporters: [debug]
 ```
 
-Note how the Operator removes any existing service discovery configurations
-(e.g., `static_configs`, `file_sd_configs`, etc.) from the `scrape_configs`
-section and adds an `http_sd_configs` configuration pointing to a Target
-Allocator instance it provisioned.
+Operator가 `scrape_configs` 섹션에서 기존 서비스 디스커버리 구성(예: `static_configs`, `file_sd_configs` 등)을 모두 제거하고, 직접 프로비저닝한 Target Allocator 인스턴스를 가리키는 `http_sd_configs` 구성을 추가하는 점에 주목한다.
 
-For more detailed information on the TargetAllocator, see
-[TargetAllocator](https://github.com/open-telemetry/opentelemetry-operator/tree/main/cmd/otel-allocator).
+TargetAllocator의 자세한 내용은 [TargetAllocator](https://github.com/open-telemetry/opentelemetry-operator/tree/main/cmd/otel-allocator)를 참고한다.

@@ -1,7 +1,7 @@
 ---
-title: Specifications
+title: 명세
 sidebar:
-  label: Specs
+  label: 명세
 ---
 
 

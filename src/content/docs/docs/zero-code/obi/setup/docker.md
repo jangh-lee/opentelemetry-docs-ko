@@ -1,95 +1,80 @@
 ---
-title: Run OBI as a Docker container
-description: Learn how to set up and run OBI as a standalone Docker container that instruments another container.
+title: OBI를 도커 컨테이너로 실행
+description: 다른 컨테이너를 계측하는 독립 실행형 도커 컨테이너로 OBI를 설정하고 실행하는 방법을 알아본다.
 sidebar:
-  label: Docker
+  label: 도커
 ---
 
-OBI can run a standalone Docker container that can instrument a process running
-in another container.
+OBI는 다른 컨테이너에서 실행 중인 프로세스를 계측할 수 있는 독립 실행형 도커 컨테이너로 실행할 수 있다.
 
-OBI container images are published to both registries:
+OBI 컨테이너 이미지는 두 레지스트리에 게시된다.
 
 - [Docker Hub](https://hub.docker.com/r/otel/ebpf-instrument):
   `otel/ebpf-instrument:v<version>`
 - [GHCR](https://github.com/open-telemetry/opentelemetry-ebpf-instrumentation/pkgs/container/opentelemetry-ebpf-instrumentation%2Febpf-instrument):
   `ghcr.io/open-telemetry/opentelemetry-ebpf-instrumentation/ebpf-instrument:v<version>`
 
-The development tag is also published on Docker Hub as:
+개발 태그도 Docker Hub에 다음과 같이 게시된다.
 
 ```text
 otel/ebpf-instrument:main
 ```
 
-Pin deployments to a release tag such as `v1.0.0`. The `main` and `latest` tags
-change over time and have no compatibility guarantees.
+배포는 `v1.0.0` 같은 릴리스 태그로 고정한다. `main`과 `latest` 태그는 시간이 지나면서 바뀌며 호환성을 보장하지 않는다.
 
-The OBI container must be configured in following way:
+OBI 컨테이너는 다음과 같이 구성해야 한다.
 
-- Run as a **privileged** container for the example below, or grant the
-  [capabilities required by the enabled features](/docs/zero-code/obi/security/). Starting
-  with v0.14.0, most probes do not require `SYS_ADMIN`; Go library-level context
-  propagation and other user-memory-write features still do.
-- Use the `host` PID namespace to allow accessing to the processes in other
-  containers.
+- 아래 예시에서는 **privileged** 컨테이너로 실행하거나,
+  [활성화한 기능에 필요한 capability](/docs/zero-code/obi/security/)를 부여한다. v0.14.0부터
+  대부분의 프로브에는 `SYS_ADMIN`이 필요 없다. Go 라이브러리 수준 컨텍스트
+  전파와 그 밖의 사용자 메모리 쓰기 기능에는 여전히 필요하다.
+- 다른 컨테이너의 프로세스에 접근할 수 있도록 `host` PID 네임스페이스를
+  사용한다.
 
-## Image Signing and Verification
+## 이미지 서명과 검증
 
-The OBI container image is signed using
-[Cosign](https://docs.sigstore.dev/cosign/signing/overview/) with ephemeral
-keys, authenticated via the OIDC (OpenID Connect) protocol in GitHub Actions.
-This ensures the authenticity and integrity of the container published by the
-OpenTelemetry project.
+OBI 컨테이너 이미지는 GitHub Actions의 OIDC(OpenID Connect) 프로토콜로 인증한 임시 키를 사용해 [Cosign](https://docs.sigstore.dev/cosign/signing/overview/)으로 서명한다. 이를 통해 OpenTelemetry 프로젝트가 게시한 컨테이너의 진위와 무결성을 보장한다.
 
-You can verify the signature of the container image using the following
-commands:
+다음 명령으로 컨테이너 이미지의 서명을 검증할 수 있다.
 
 ```sh
 export VERSION=v1.0.0
 
-# Verify a release image from Docker Hub
+# Docker Hub의 릴리스 이미지를 검증한다
 cosign verify --certificate-identity-regexp 'https://github.com/open-telemetry/opentelemetry-ebpf-instrumentation/' --certificate-oidc-issuer 'https://token.actions.githubusercontent.com' otel/ebpf-instrument:${VERSION}
 
-# Verify the same release from GHCR
+# GHCR의 같은 릴리스를 검증한다
 cosign verify --certificate-identity-regexp 'https://github.com/open-telemetry/opentelemetry-ebpf-instrumentation/' --certificate-oidc-issuer 'https://token.actions.githubusercontent.com' ghcr.io/open-telemetry/opentelemetry-ebpf-instrumentation/ebpf-instrument:${VERSION}
 ```
 
-Successful verification reports that the Cosign claims were validated and shows
-the signed image digest. If verification fails:
+검증에 성공하면 Cosign 클레임이 확인되었음을 알리고 서명된 이미지 다이제스트를 표시한다. 검증에 실패하면 다음을 확인한다.
 
-- confirm that the tag exists in the registry you queried
-- make sure you are verifying a published release tag, not just `main`
-- verify that you are using the GitHub OIDC issuer and identity regular
-  expression shown above
+- 조회한 레지스트리에 해당 태그가 있는지 확인한다
+- `main`이 아니라 게시된 릴리스 태그를 검증하고 있는지 확인한다
+- 위에 나온 GitHub OIDC 발급자와 ID 정규 표현식을 사용하고 있는지 확인한다
 
-## Docker CLI example
+## 도커 CLI 예시
 
-For this example you need a container running an HTTP/S or gRPC service. If you
-don't have one, you can use this
-[simple blog engine service written in Go](https://macias.info):
+이 예시에는 HTTP/S 또는 gRPC 서비스를 실행하는 컨테이너가 필요하다. 없으면 [Go로 작성한 간단한 블로그 엔진 서비스](https://macias.info)를 사용할 수 있다.
 
 ```sh
 export VERSION=v1.0.0
 docker run -p 18443:8443 --name goblog mariomac/goblog:dev
 ```
 
-The above command runs a simple HTTPS application. The process opens the
-container's internal port `8443`, which is then exposed at the host level as the
-port `18443`.
+위 명령은 간단한 HTTPS 애플리케이션을 실행한다. 프로세스는 컨테이너 내부 포트 `8443`을 열고, 이 포트는 호스트 수준에서 포트 `18443`으로 노출된다.
 
-Set environment variables to configure OBI to print to stdout and listen to a
-port (container) to inspect the executable:
+OBI가 stdout에 출력하고 (컨테이너) 포트를 수신해 실행 파일을 검사하도록 환경 변수를 설정한다.
 
 ```sh
 export OTEL_EBPF_TRACE_PRINTER=text
 export OTEL_EBPF_OPEN_PORT=8443
 ```
 
-OBI needs to be run with the following settings:
+OBI는 다음 설정으로 실행해야 한다.
 
-- in `--privileged` mode for this example, or with the capabilities required by
-  the enabled features
-- the host PID namespace, with the option `--pid=host`.
+- 이 예시에서는 `--privileged` 모드 또는 활성화한 기능에 필요한 capability
+- `--pid=host` 옵션으로 지정하는 호스트 PID 네임스페이스
 
 ```sh
 docker run --rm \
@@ -100,9 +85,7 @@ docker run --rm \
   otel/ebpf-instrument:${VERSION}
 ```
 
-After OBI is running, open `https://localhost:18443` in your browser, use the
-app to generate test data, and verify that OBI prints trace requests to stdout
-similar to:
+OBI가 실행되면 브라우저에서 `https://localhost:18443`을 열고, 앱을 사용해 테스트 데이터를 생성한 뒤, OBI가 stdout에 다음과 비슷한 트레이스 요청을 출력하는지 확인한다.
 
 ```sh
 time=2023-05-22T14:03:42.402Z level=INFO msg="creating instrumentation pipeline"
@@ -114,27 +97,24 @@ time=2023-05-22T14:03:42.526Z level=INFO msg="Starting main node"
 2023-05-22 14:13:47.52221347 (115µs[75.625µs]) 200 GET /static/style.css [172.17.0.1]->[localhost:18443] size:0B
 ```
 
-Now that OBI is tracing the target HTTP service, configure it to send metrics
-and traces to an OpenTelemetry endpoint, or have metrics scraped by Prometheus.
+OBI가 대상 HTTP 서비스를 트레이싱하고 있으니, 메트릭과 트레이스를 OpenTelemetry 엔드포인트로 보내거나 Prometheus가 메트릭을 스크레이프하도록 구성한다.
 
-For information on how to export traces and metrics, refer to the
-[configuration options](/docs/zero-code/obi/configure/options/) documentation.
+트레이스와 메트릭을 내보내는 방법은 [구성 옵션](/docs/zero-code/obi/configure/options/) 문서를 참고한다.
 
-## Docker Compose example
+## Docker Compose 예시
 
-The following Docker compose file replicates the same functionality of the
-Docker CLI example:
+다음 Docker compose 파일은 도커 CLI 예시와 같은 기능을 구현한다.
 
 ```yaml
 version: '3.8'
 
 services:
-  # Service to instrument. Change it to any
-  # other container that you want to instrument.
+  # 계측할 서비스. 계측하려는 다른
+  # 컨테이너로 바꿔도 된다.
   goblog:
     image: mariomac/goblog:dev
     ports:
-      # Exposes port 18843, forwarding it to container port 8443
+      # 포트 18843을 노출해 컨테이너 포트 8443으로 전달한다
       - '18443:8443'
 
   autoinstrumenter:
@@ -146,26 +126,24 @@ services:
       OTEL_EBPF_OPEN_PORT: 8443
 ```
 
-Run the Docker compose file with the following command and use the app to
-generate traces:
+다음 명령으로 Docker compose 파일을 실행하고 앱을 사용해 트레이스를 생성한다.
 
 ```sh
 docker compose -f compose-example.yml up
 ```
 
-## Context propagation
+## 컨텍스트 전파
 
-The examples above don't enable context propagation. If you set
-`OTEL_EBPF_BPF_CONTEXT_PROPAGATION`, also mount the following host paths into
-the OBI container:
+위 예시는 컨텍스트 전파를 활성화하지 않는다. `OTEL_EBPF_BPF_CONTEXT_PROPAGATION`을 설정하면 다음 호스트 경로도 OBI 컨테이너에 마운트한다.
 
-- `/sys/kernel/tracing`: on kernels 6.6.128+, 6.12.75+, 6.18.14+, and 6.19+, OBI
-  needs this mount to run its FIONREAD compensation check. Without it, OBI
-  disables context propagation. For details, see
-  [Required host mount for context propagation](/docs/zero-code/obi/security/#required-host-mount-for-context-propagation).
-- `/sys/fs/cgroup`: OBI uses this path to listen to newly created sockets.
-  Without it, some requests might not have their context propagated. For
-  details, see [Distributed traces](/docs/zero-code/obi/distributed-traces/).
+- `/sys/kernel/tracing`: 커널 6.6.128+, 6.12.75+, 6.18.14+, 6.19+에서 OBI가
+  FIONREAD 보정 검사를 실행하려면 이 마운트가 필요하다. 마운트하지 않으면 OBI는
+  컨텍스트 전파를 비활성화한다. 자세한 내용은
+  [컨텍스트 전파에 필요한 호스트 마운트](/docs/zero-code/obi/security/#required-host-mount-for-context-propagation)를
+  참고한다.
+- `/sys/fs/cgroup`: OBI는 이 경로를 사용해 새로 생성되는 소켓을 감시한다.
+  마운트하지 않으면 일부 요청의 컨텍스트가 전파되지 않을 수 있다. 자세한 내용은
+  [분산 트레이스](/docs/zero-code/obi/distributed-traces/)를 참고한다.
 
 ```yaml
 services:

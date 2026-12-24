@@ -1,38 +1,34 @@
 ---
-title: Agent-to-gateway deployment pattern
-description: Learn why and how to create a Collector deployment that combines agents and gateways
+title: 에이전트-게이트웨이 배포 패턴
+description: 에이전트와 게이트웨이를 결합한 컬렉터 배포를 만드는 이유와 방법
 sidebar:
-  label: Agent-to-gateway pattern
+  label: 에이전트-게이트웨이 패턴
 ---
 
-[Agents](/docs/collector/deploy/agent/) and
-[gateways](/docs/collector/deploy/gateway/) solve different problems. By
-combining them in your deployment, you can create an observability architecture
-that addresses the following issues:
+[에이전트](/docs/collector/deploy/agent/)와 [게이트웨이](/docs/collector/deploy/gateway/)는 서로 다른 문제를 해결한다. 배포에서 둘을 결합하면 다음 문제를 해결하는 옵저버빌리티 아키텍처를 만들 수 있다.
 
-- **Separation of concerns**: Avoid placing complex configuration and processing
-  logic on every machine or in every node. Agent configurations stay small and
-  focused, while central processors handle the heavier collection tasks.
-- **Scalable cost control**: Make better sampling and batching decisions in
-  gateways that can receive telemetry from multiple agents. Gateways can see the
-  full picture, including complete traces, and can be independently scaled.
-- **Security and stability**: Send telemetry over local networks from agents to
-  gateways. Gateways become a stable egress point that can handle retries and
-  manage credentials.
+- **관심사 분리**: 복잡한 구성과 처리 로직을 모든 머신이나 모든 노드에 두지
+  않는다. 에이전트 구성은 작고 집중된 상태로 유지하고, 더 무거운 수집 작업은
+  중앙 프로세서가 맡는다.
+- **확장 가능한 비용 제어**: 여러 에이전트에서 텔레메트리를 받는 게이트웨이에서
+  샘플링과 배치를 더 잘 결정한다. 게이트웨이는 완전한 트레이스를 포함한 전체
+  그림을 볼 수 있으며 독립적으로 스케일할 수 있다.
+- **보안과 안정성**: 에이전트에서 게이트웨이로 로컬 네트워크를 통해
+  텔레메트리를 보낸다. 게이트웨이는 재시도를 처리하고 자격 증명을 관리할 수
+  있는 안정적인 송신(egress) 지점이 된다.
 
-## Example agent-to-gateway architecture
+## 에이전트-게이트웨이 아키텍처 예시
 
-The following diagram shows an architecture for a combined agent-to-gateway
-deployment:
+다음 다이어그램은 에이전트와 게이트웨이를 결합한 배포 아키텍처를 보여준다.
 
-- Agent collectors run on each host in a DaemonSet pattern and collect telemetry
-  from services running on the host as well as the host's own telemetry, with
-  load balancing.
-- Gateway collectors receive data from agents, perform centralized processing,
-  such as filtering and sampling, and then export the data to backends.
-- Applications communicate with local agents using the internal host network,
-  agents communicate with gateways over the internal cluster network, and
-  gateways securely communicate with external backends using TLS.
+- 에이전트 컬렉터는 데몬셋 패턴으로 각 호스트에서 실행되며, 호스트에서 실행
+  중인 서비스의 텔레메트리와 호스트 자체의 텔레메트리를 부하 분산과 함께
+  수집한다.
+- 게이트웨이 컬렉터는 에이전트에서 데이터를 받아 필터링, 샘플링 같은 중앙
+  집중식 처리를 수행한 뒤 백엔드로 내보낸다.
+- 애플리케이션은 호스트 내부 네트워크로 로컬 에이전트와 통신하고, 에이전트는
+  클러스터 내부 네트워크로 게이트웨이와 통신하며, 게이트웨이는 TLS를 사용해
+  외부 백엔드와 안전하게 통신한다.
 
 ```mermaid
 graph TB
@@ -78,69 +74,51 @@ graph TB
     Gateway2 -->|"OTLP/gRPC<br/>(TLS)"| Backend
 ```
 
-## When to use this pattern
+## 이 패턴을 사용하는 경우
 
-The agent-to-gateway pattern adds operational complexity compared to simpler
-deployment options. Use this pattern when you need one or more of the following
-capabilities:
+에이전트-게이트웨이 패턴은 더 단순한 배포 방식보다 운영 복잡도가 높다. 다음 기능 중 하나 이상이 필요할 때 이 패턴을 사용한다.
 
-- **Centralized processing**: You want to perform complex processing operations,
-  such as tail-based sampling, advanced filtering, or data transformation, in a
-  central location rather than on every host.
+- **중앙 집중식 처리**: 테일 기반 샘플링, 고급 필터링, 데이터 변환 같은 복잡한
+  처리 작업을 모든 호스트가 아니라 중앙에서 수행하려는 경우.
 
-- **Network isolation**: Your applications run in a restricted network
-  environment where only specific egress points can communicate with external
-  backends.
+- **네트워크 격리**: 애플리케이션이 특정 송신 지점만 외부 백엔드와 통신할 수
+  있는 제한된 네트워크 환경에서 실행되는 경우.
 
-- **Cost optimization at scale**: You need to make sampling decisions based on
-  complete trace data or perform aggregation across multiple sources before
-  sending data to backends.
+- **대규모 비용 최적화**: 백엔드로 데이터를 보내기 전에 완전한 트레이스
+  데이터를 바탕으로 샘플링을 결정하거나 여러 소스에 걸쳐 집계해야 하는 경우.
 
-## When simpler patterns work better
+## 더 단순한 패턴이 나은 경우
 
-You might not need the agent-to-gateway pattern if:
+다음과 같은 경우에는 에이전트-게이트웨이 패턴이 필요하지 않을 수 있다.
 
-- Your applications can send telemetry directly to backends using OTLP.
-- You don't need to collect host-specific metrics or logs.
-- You don't require complex processing like tail-based sampling.
-- You're running a small deployment where operational simplicity is more
-  important than the benefits this pattern provides.
+- 애플리케이션이 OTLP를 사용해 텔레메트리를 백엔드로 직접 보낼 수 있다.
+- 호스트별 메트릭이나 로그를 수집할 필요가 없다.
+- 테일 기반 샘플링 같은 복잡한 처리가 필요하지 않다.
+- 이 패턴이 주는 이점보다 운영의 단순함이 더 중요한 소규모 배포를 운영한다.
 
-For simpler use cases, consider using only
-[agents](/docs/collector/deploy/agent/) or only
-[gateways](/docs/collector/deploy/gateway/).
+더 단순한 유스케이스에는 [에이전트](/docs/collector/deploy/agent/)만 또는 [게이트웨이](/docs/collector/deploy/gateway/)만 사용하는 방안을 고려한다.
 
-## Configuration examples
+## 구성 예시
 
-The following examples show typical configurations for agents and gateways in an
-agent-to-gateway deployment.
+다음 예시는 에이전트-게이트웨이 배포에서 에이전트와 게이트웨이의 일반적인 구성을 보여준다.
 
 :::caution
-While it is generally preferable to bind endpoints to `localhost` when all
-clients are local, our example configurations use the “unspecified” address
-`0.0.0.0` as a convenience. The Collector defaults to `localhost`. For details
-concerning either of these choices as endpoint configuration value, see
-[Protect against denial of service attacks](/docs/security/config-best-practices/#protect-against-denial-of-service-attacks).
+모든 클라이언트가 로컬에 있을 때는 일반적으로 엔드포인트를 `localhost`에 바인딩하는 것이 바람직하지만, 이 문서의 예시 구성은 편의상 “지정되지 않은” 주소인 `0.0.0.0`을 사용한다. 컬렉터의 기본값은 `localhost`다. 엔드포인트 구성 값으로 둘 중 무엇을 선택할지에 관한 자세한 내용은 [서비스 거부 공격으로부터 보호하기](/docs/security/config-best-practices/#protect-against-denial-of-service-attacks)를 참고한다.
 :::
 
-### Example agent configuration without load balancing
+### 부하 분산이 없는 에이전트 구성 예시
 
-This example shows an agent configuration that collects application telemetry
-and host metrics, then forwards them to a gateway. If you plan to tail sample,
-convert cumulative metrics to delta, or need data-aware routing for another
-reason, see the
-[next configuration](#example-agent-configuration-with-load-balancing) for an
-example with data-aware load balancing.
+이 예시는 애플리케이션 텔레메트리와 호스트 메트릭을 수집해 게이트웨이로 전달하는 에이전트 구성을 보여준다. 테일 샘플링을 하거나, 누적 메트릭을 델타로 변환하거나, 다른 이유로 데이터 인식 라우팅이 필요하다면 데이터 인식 부하 분산 예시를 담은 [다음 구성](#example-agent-configuration-with-load-balancing)을 참고한다.
 
 ```yaml
 receivers:
-  # Receive telemetry from applications
+  # 애플리케이션에서 텔레메트리 수신
   otlp:
     protocols:
       grpc:
         endpoint: 0.0.0.0:4317
 
-  # Collect host metrics
+  # 호스트 메트릭 수집
   host_metrics:
     scrapers:
       cpu:
@@ -150,21 +128,21 @@ receivers:
       network:
 
 processors:
-  # Detect and add resource attributes about the host
+  # 호스트에 관한 리소스 속성을 감지해 추가
   resourcedetection:
     detectors: [env, system, docker]
     timeout: 5s
 
-  # Prevent memory issues
+  # 메모리 문제 방지
   memory_limiter:
     check_interval: 1s
     limit_mib: 512
 
 exporters:
-  # Send to gateway
+  # 게이트웨이로 전송
   otlp:
     endpoint: otel-gateway:4317
-    # Absorb short gateway outages
+    # 짧은 게이트웨이 중단을 흡수
     sending_queue:
       batch:
         sizer: items
@@ -188,12 +166,9 @@ service:
 
 <a id="example-agent-configuration-with-load-balancing"></a>
 
-### Example agent configuration with load balancing
+### 부하 분산을 사용하는 에이전트 구성 예시
 
-This example configures an agent to use the load balancing exporter, routing
-telemetry based on `traceID`. Data-aware routing is necessary for some
-processing, including tail-based sampling and cumulative-to-delta metric
-conversions.
+이 예시는 로드 밸런싱 익스포터를 사용해 `traceID`를 기준으로 텔레메트리를 라우팅하도록 에이전트를 구성한다. 테일 기반 샘플링이나 누적-델타 메트릭 변환 같은 일부 처리에는 데이터 인식 라우팅이 필요하다.
 
 ```yaml
 receivers:
@@ -208,7 +183,7 @@ processors:
     limit_mib: 512
 
 exporters:
-  # Load balance by trace ID
+  # 트레이스 ID로 부하 분산
   load_balancing:
     resolver:
       dns:
@@ -228,44 +203,43 @@ service:
       exporters: [load_balancing]
 ```
 
-### Example gateway configuration
+### 게이트웨이 구성 예시
 
-This example shows a gateway configuration that receives data from agents,
-performs tail sampling, and exports to backends:
+이 예시는 에이전트에서 데이터를 받아 테일 샘플링을 수행하고 백엔드로 내보내는 게이트웨이 구성을 보여준다.
 
 ```yaml
 receivers:
-  # Receive from agents
+  # 에이전트에서 수신
   otlp:
     protocols:
       grpc:
         endpoint: 0.0.0.0:4317
 
 processors:
-  # Prevent memory issues with higher limits
+  # 더 높은 한도로 메모리 문제 방지
   memory_limiter:
     check_interval: 1s
     limit_mib: 2048
 
-  # Optional: tail-based sampling
+  # 선택 사항: 테일 기반 샘플링
   tail_sampling:
     policies:
-      # Always sample traces with errors
+      # 오류가 있는 트레이스는 항상 샘플링
       - name: errors-policy
         type: status_code
         status_code: { status_codes: [ERROR] }
-      # Sample 10% of other traces
+      # 그 밖의 트레이스는 10% 샘플링
       - name: probabilistic-policy
         type: probabilistic
         probabilistic: { sampling_percentage: 10 }
 
 exporters:
-  # Export to your observability backend
+  # 옵저버빌리티 백엔드로 내보내기
   otlp:
     endpoint: your-backend:4317
     headers:
       api-key: ${env:BACKEND_API_KEY}
-    # Absorb backend outages
+    # 백엔드 중단을 흡수
     sending_queue:
       batch:
         sizer: items
@@ -287,62 +261,53 @@ service:
       exporters: [otlp]
 ```
 
-## Processors in agents and gateways
+## 에이전트와 게이트웨이의 프로세서
 
-In an agent-to-gateway pattern, process telemetry with care to ensure the
-accuracy of your data.
+에이전트-게이트웨이 패턴에서는 데이터의 정확성이 유지되도록 텔레메트리를 주의해서 처리한다.
 
-### Recommended processing
+### 권장 처리
 
-Both agents and gateways should include:
+에이전트와 게이트웨이 모두 다음을 포함해야 한다.
 
-- **Memory limiter processor**: This processor prevents out-of-memory issues by
-  applying backpressure when memory usage is high. Configure this as the first
-  processor in your pipeline. Agents typically need smaller limits, while
-  gateways require more memory for batching and sampling operations. Adjust the
-  limits based on the requirements of your workloads and your available
-  resources.
+- **Memory limiter 프로세서**: 메모리 사용량이 높을 때 백프레셔를 걸어 메모리
+  부족 문제를 방지한다. 파이프라인의 첫 번째 프로세서로 구성한다. 에이전트는
+  보통 더 작은 한도가 필요하고, 게이트웨이는 배치와 샘플링 작업에 더 많은
+  메모리가 필요하다. 워크로드의 요구 사항과 사용 가능한 리소스에 따라 한도를
+  조정한다.
 
-- **Batching**: You can improve efficiency by batching telemetry data before
-  export. Configure agents with smaller batch sizes and shorter timeouts to
-  minimize latency and memory usage. Configure gateways with larger batch sizes
-  and longer timeouts for better throughput and backend efficiency.
+- **배치**: 내보내기 전에 텔레메트리 데이터를 배치로 묶으면 효율을 높일 수
+  있다. 에이전트는 지연 시간과 메모리 사용량을 최소화하도록 더 작은 배치
+  크기와 짧은 타임아웃으로 구성한다. 게이트웨이는 처리량과 백엔드 효율을
+  높이도록 더 큰 배치 크기와 긴 타임아웃으로 구성한다.
 
-### Sampling considerations
+### 샘플링 고려 사항
 
-- **Probabilistic sampling**: When using probabilistic sampling across multiple
-  collectors, ensure they use the same hash seed for consistent sampling
-  decisions.
+- **확률적 샘플링**: 여러 컬렉터에 걸쳐 확률적 샘플링을 사용할 때는 일관된
+  샘플링 결정을 위해 같은 해시 시드를 사용하게 한다.
 
-- **Tail-based sampling**: Configure tail-based sampling on gateways only. The
-  processor must see all spans from a trace to make sampling decisions. Use the
-  [`loadbalancingexporter`](https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/exporter/loadbalancingexporter)
-  in your agents to distribute traces by trace ID to your gateway instances.
+- **테일 기반 샘플링**: 테일 기반 샘플링은 게이트웨이에만 구성한다. 프로세서가
+  샘플링을 결정하려면 트레이스의 모든 스팬을 봐야 한다. 에이전트에서
+  [`loadbalancingexporter`](https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/exporter/loadbalancingexporter)를
+  사용해 트레이스 ID별로 게이트웨이 인스턴스에 트레이스를 분산한다.
 
   :::caution
-  The tail-sampling processor can make accurate decisions only if all spans
-  for a trace arrive at the same Collector instance. While the load balancing
-  exporter supports routing by trace ID, running tail sampling across multiple
-  gateway instances is an advanced setup and has practical caveats, such as
-  re-splitting of routing when backends change and cache/decision consistency.
-  Test carefully and prefer a single well-resourced tail-sampling gateway
-  unless you have a robust sticky-routing strategy.
+  테일 샘플링 프로세서는 한 트레이스의 모든 스팬이 같은 컬렉터 인스턴스에 도착해야만 정확하게 결정할 수 있다. 로드 밸런싱 익스포터는 트레이스 ID별 라우팅을 지원하지만, 여러 게이트웨이 인스턴스에서 테일 샘플링을 실행하는 것은 고급 구성이며, 백엔드가 바뀔 때 라우팅이 다시 분할되는 문제나 캐시와 결정의 일관성 같은 실질적인 주의 사항이 있다. 견고한 고정(sticky) 라우팅 전략이 없다면 신중하게 테스트하고 리소스가 충분한 단일 테일 샘플링 게이트웨이를 우선한다.
   :::
 
-#### Example tail sampling architecture
+#### 테일 샘플링 아키텍처 예시
 
-The following diagram shows how trace-ID-based load balancing works with
-tail-based sampling across multiple gateway instances.
+다음 다이어그램은 여러 게이트웨이 인스턴스에서 테일 기반 샘플링을 할 때 트레이스 ID 기반 부하 분산이 동작하는 방식을 보여준다.
 
-The `loadbalancingexporter` uses `traceID` to determine which gateway receives
-the spans
+`loadbalancingexporter`는 `traceID`를 사용해 어느 게이트웨이가 스팬을 받을지 결정한다.
 
-- All spans from **traceID 0xf39** (from any agent) route to Gateway 1.
-- All spans from **traceID 0x9f2** (from any agent) route to Gateway 2.
-- All spans from **traceID 0x31c** (from any agent) route to Gateway 3.
+- **traceID 0xf39**의 모든 스팬(어느 에이전트에서 왔든)은 Gateway 1로
+  라우팅된다.
+- **traceID 0x9f2**의 모든 스팬(어느 에이전트에서 왔든)은 Gateway 2로
+  라우팅된다.
+- **traceID 0x31c**의 모든 스팬(어느 에이전트에서 왔든)은 Gateway 3으로
+  라우팅된다.
 
-This configuration ensures each gateway sees all spans for a trace, enabling
-accurate tail-based sampling decisions.
+이 구성은 각 게이트웨이가 한 트레이스의 모든 스팬을 보게 해 정확한 테일 기반 샘플링 결정을 가능하게 한다.
 
 ```mermaid
 graph LR
@@ -389,85 +354,62 @@ graph LR
     GC3 -->|OTLP| B1
 ```
 
-### Other processing considerations
+### 그 밖의 처리 고려 사항
 
-- **Cumulative-to-delta calculations**: Cumulative-to-delta metric processing
-  requires data-aware load balancing because the calculation is only accurate if
-  all points of a given metric series reach the same gateway Collector. When
-  using the
-  [`cumulativetodelta` processor](https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/processor/cumulativetodeltaprocessor)
-  in an agent-to-gateway deployment, make sure to send each metric stream to a
-  single Collector.
+- **누적-델타 계산**: 누적-델타 메트릭 처리에는 데이터 인식 부하 분산이
+  필요하다. 주어진 메트릭 시계열의 모든 포인트가 같은 게이트웨이 컬렉터에
+  도달해야만 계산이 정확하기 때문이다. 에이전트-게이트웨이 배포에서
+  [`cumulativetodelta` 프로세서](https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/processor/cumulativetodeltaprocessor)를
+  사용할 때는 각 메트릭 스트림을 하나의 컬렉터로
+  보내야 한다.
 
-## Communication between agents and gateways
+## 에이전트와 게이트웨이 간 통신
 
-Agents need to reliably send telemetry data to gateways. Configure the
-communication protocol, endpoints, and security settings appropriately for your
-environment.
+에이전트는 텔레메트리 데이터를 게이트웨이로 안정적으로 보내야 한다. 환경에 맞게 통신 프로토콜, 엔드포인트, 보안 설정을 구성한다.
 
-### Protocol selection
+### 프로토콜 선택
 
-Use the OTLP protocol for communication between agents and gateways. OTLP
-provides the best compatibility across the OpenTelemetry ecosystem. Configure
-the OTLP exporter in your agents to send data to the OTLP receiver in your
-gateways.
+에이전트와 게이트웨이 간 통신에는 OTLP 프로토콜을 사용한다. OTLP는 OpenTelemetry 생태계 전반에서 호환성이 가장 좋다. 에이전트의 OTLP 익스포터가 게이트웨이의 OTLP 리시버로 데이터를 보내도록 구성한다.
 
-In Kubernetes environments, use service names for endpoint configuration. For
-example, if your gateway service is named `otel-gateway`, configure your agent
-exporter with `endpoint: otel-gateway:4317`.
+쿠버네티스 환경에서는 엔드포인트 구성에 서비스 이름을 사용한다. 예를 들어 게이트웨이 서비스 이름이 `otel-gateway`라면 에이전트 익스포터에 `endpoint: otel-gateway:4317`을 구성한다.
 
-### Retries
+### 재시도
 
-Configure exporter queue and retry settings (for example, `retry_on_failure` or
-`sending_queue` settings) on agents and gateways to handle temporary outages
-between agents and gateways or between gateways and backends. Gateways often
-need larger queues and retry policies to handle backend outages. Also consider
-setting a `max_size` for batches to avoid transient backend rejections due to
-oversized payloads.
+에이전트와 게이트웨이 사이 또는 게이트웨이와 백엔드 사이의 일시적인 중단을 처리하도록 에이전트와 게이트웨이에 익스포터 큐와 재시도 설정(예: `retry_on_failure`나 `sending_queue` 설정)을 구성한다. 게이트웨이는 백엔드 중단을 처리하기 위해 더 큰 큐와 재시도 정책이 필요한 경우가 많다. 페이로드(payload)가 너무 커서 백엔드가 일시적으로 거부하는 일을 피하도록 배치에 `max_size`를 설정하는 것도 고려한다.
 
-## Scaling agents and gateways
+## 에이전트와 게이트웨이 스케일하기
 
-As your telemetry volume grows, you need to scale your Collectors appropriately.
-Agents and gateways have different scaling characteristics and requirements.
+텔레메트리 양이 늘어나면 컬렉터를 적절히 스케일해야 한다. 에이전트와 게이트웨이는 스케일 특성과 요구 사항이 다르다.
 
-### Agents
+### 에이전트
 
-Agents typically don't require horizontal scaling because they run on each host.
-Instead, scale agents vertically by adjusting resource limits. You can monitor
-CPU and memory usage through Collector
-[internal metrics](/docs/collector/internal-telemetry/).
+에이전트는 각 호스트에서 실행되므로 보통 수평 스케일이 필요하지 않다. 대신 리소스 한도를 조정해 수직으로 스케일한다. CPU와 메모리 사용량은 컬렉터 [내부 메트릭](/docs/collector/internal-telemetry/)으로 모니터링할 수 있다.
 
-### Gateways
+### 게이트웨이
 
-You can scale gateways both vertically and horizontally:
+게이트웨이는 수직과 수평 모두로 스케일할 수 있다.
 
-- **Without tail sampling**: Use any load balancer or Kubernetes service with
-  round-robin distribution. All gateway instances operate independently.
+- **테일 샘플링을 사용하지 않는 경우**: 라운드 로빈 분배를 사용하는 아무 로드
+  밸런서나 쿠버네티스 서비스를 사용한다. 모든 게이트웨이 인스턴스는 독립적으로
+  동작한다.
 
   :::note
-  When scaling gateway instances that export metrics, ensure your deployment
-  follows the single-writer principle to avoid multiple Collectors writing the
-  same time series concurrently. See the
-  [gateway deployment documentation](/docs/collector/deploy/gateway/#multiple-collectors-and-the-single-writer-principle)
-  for details.
+  메트릭을 내보내는 게이트웨이 인스턴스를 스케일할 때는 여러 컬렉터가 같은 시계열을 동시에 쓰지 않도록 배포가 단일 작성자 원칙을 따르게 한다. 자세한 내용은 [게이트웨이 배포 문서](/docs/collector/deploy/gateway/#multiple-collectors-and-the-single-writer-principle)를 참고한다.
   :::
 
-- **With tail sampling**: Deploy agents with the `loadbalancingexporter` to
-  route spans by trace ID and ensure all spans for a trace go to the same
-  gateway instance.
+- **테일 샘플링을 사용하는 경우**: `loadbalancingexporter`를 사용하는
+  에이전트를 배포해 스팬을 트레이스 ID별로 라우팅하고, 한 트레이스의 모든
+  스팬이 같은 게이트웨이 인스턴스로 가게 한다.
 
-For automatic scaling in Kubernetes, use
-[Horizontal Pod Autoscaling (HPA)](https://kubernetes.io/docs/concepts/workloads/autoscaling/horizontal-pod-autoscale/)
-based on CPU or memory metrics. Configure the HPA to scale gateways based on
-your workload patterns.
+쿠버네티스에서 자동 스케일을 하려면 CPU나 메모리 메트릭을 기반으로 하는 [Horizontal Pod Autoscaling(HPA)](https://kubernetes.io/docs/concepts/workloads/autoscaling/horizontal-pod-autoscale/)을 사용한다. 워크로드 패턴에 따라 게이트웨이를 스케일하도록 HPA를 구성한다.
 
-## Additional resources
+## 추가 자료
 
-For more information, see the following documentation:
+자세한 내용은 다음 문서를 참고한다.
 
-- [Collector benchmarks](/docs/collector/benchmarks/)
-- [Collector configuration](/docs/collector/configuration/)
-- [Cumulative-to-delta processor](https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/processor/cumulativetodeltaprocessor)
-- [Load balancing exporter](https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/exporter/loadbalancingexporter)
-- [Memory limiter processor](https://github.com/open-telemetry/opentelemetry-collector/tree/main/processor/memorylimiterprocessor)
-- [Tail sampling processor](https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/processor/tailsamplingprocessor)
+- [컬렉터 벤치마크](/docs/collector/benchmarks/)
+- [컬렉터 구성](/docs/collector/configuration/)
+- [Cumulative-to-delta 프로세서](https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/processor/cumulativetodeltaprocessor)
+- [로드 밸런싱 익스포터](https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/exporter/loadbalancingexporter)
+- [Memory limiter 프로세서](https://github.com/open-telemetry/opentelemetry-collector/tree/main/processor/memorylimiterprocessor)
+- [테일 샘플링 프로세서](https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/processor/tailsamplingprocessor)

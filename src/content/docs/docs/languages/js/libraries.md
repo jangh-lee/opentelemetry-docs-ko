@@ -1,79 +1,60 @@
 ---
-title: Using instrumentation libraries
-description: How to instrument libraries an app depends on
+title: 계측 라이브러리 사용하기
+description: 앱이 의존하는 라이브러리를 계측하는 방법
 sidebar:
-  label: Libraries
+  label: 라이브러리
 ---
 
-When you develop an app, you might use third-party libraries and frameworks to
-accelerate your work. If you then instrument your app using OpenTelemetry, you
-might want to avoid spending additional time to manually add traces, logs, and
-metrics to the third-party libraries and frameworks you use.
+앱을 개발할 때 작업 속도를 높이려고 서드파티 라이브러리와 프레임워크를 사용할 수
+있다. 이때 OpenTelemetry로 앱을 계측한다면, 사용하는 서드파티 라이브러리와
+프레임워크에 트레이스, 로그, 메트릭을 직접 추가하는 데 시간을 더 들이고 싶지 않을
+것이다.
 
-Many libraries and frameworks already support OpenTelemetry or are supported
-through OpenTelemetry
-[instrumentation](/docs/concepts/instrumentation/libraries/), so that they can
-generate telemetry you can export to an observability backend.
+많은 라이브러리와 프레임워크는 이미 OpenTelemetry를 지원하거나 OpenTelemetry
+[계측](/docs/concepts/instrumentation/libraries/)으로 지원되므로, 옵저버빌리티
+백엔드로 내보낼 수 있는 텔레메트리를 생성할 수 있다.
 
-If you are instrumenting an app or service that use third-party libraries or
-frameworks, follow these instructions to learn how to use natively instrumented
-libraries and instrumentation libraries for your dependencies.
+서드파티 라이브러리나 프레임워크를 사용하는 앱 또는 서비스를 계측한다면, 다음
+안내에 따라 의존성에 네이티브 계측 라이브러리와 계측 라이브러리를 사용하는 방법을
+알아본다.
 
-## Use natively instrumented libraries
+## 네이티브로 계측된 라이브러리 사용
 
-If a library comes with OpenTelemetry support by default, you can get traces,
-metrics, and logs emitted from that library by adding and setting up the
-OpenTelemetry SDK with your app.
+라이브러리가 OpenTelemetry 지원을 기본 제공한다면, 앱에 OpenTelemetry SDK를
+추가하고 설정하는 것만으로 그 라이브러리가 내보내는 트레이스, 메트릭, 로그를 얻을
+수 있다.
 
-The library might require some additional configuration for the instrumentation.
-Go to the documentation for that library to learn more.
+라이브러리에 따라 계측을 위한 추가 구성이 필요할 수 있다. 자세한 내용은 해당
+라이브러리의 문서를 참고한다.
 
-- [Instrumentation for Next.js](https://nextjs.org/docs/app/building-your-application/optimizing/open-telemetry)
-- [Instrumentation for SvelteKit](https://svelte.dev/docs/kit/observability)
+- [Next.js 계측](https://nextjs.org/docs/app/building-your-application/optimizing/open-telemetry)
+- [SvelteKit 계측](https://svelte.dev/docs/kit/observability)
 
-:::note[Help wanted]
-If you are aware of a JavaScript library that has OpenTelemetry natively
-integrated, [let us know](https://github.com/open-telemetry/opentelemetry.io/issues/new/choose).
+:::note[도움을 기다립니다]
+OpenTelemetry를 네이티브로 통합한 JavaScript 라이브러리를 알고 있다면 [알려 주기 바란다](https://github.com/open-telemetry/opentelemetry.io/issues/new/choose).
 :::
 
-## Use Instrumentation Libraries
+## 계측 라이브러리 사용
 
-If a library does not come with OpenTelemetry out of the box, you can use
-[instrumentation libraries](/docs/specs/otel/glossary/#instrumentation-library)
-in order to generate telemetry data for a library or framework.
+라이브러리가 OpenTelemetry를 기본 제공하지 않는다면
+[계측 라이브러리](/docs/specs/otel/glossary/#instrumentation-library)를 사용해
+라이브러리나 프레임워크의 텔레메트리 데이터를 생성할 수 있다.
 
-For example,
-[the instrumentation library for Express](https://www.npmjs.com/package/@opentelemetry/instrumentation-express)
-will automatically create [spans](/docs/concepts/signals/traces/#spans) based on
-the inbound HTTP requests.
+예를 들어 [Express 계측 라이브러리](https://www.npmjs.com/package/@opentelemetry/instrumentation-express)는 들어오는 HTTP 요청을 바탕으로 [스팬](/docs/concepts/signals/traces/#spans)을 자동으로 생성한다.
 
 :::note
-The OpenTelemetry documentation assumes that the compiled application is run
-as [CommonJS](https://nodejs.org/api/modules.html#modules-commonjs-modules).
-If the application runs as ESM, add the loader hook as specified in the
-[ESM Support Doc](https://github.com/open-telemetry/opentelemetry-js/blob/main/doc/esm-support.md).
+OpenTelemetry 문서는 컴파일한 애플리케이션이 [CommonJS](https://nodejs.org/api/modules.html#modules-commonjs-modules)로 실행된다고 가정한다. 애플리케이션이 ESM으로 실행되면 [ESM 지원 문서](https://github.com/open-telemetry/opentelemetry-js/blob/main/doc/esm-support.md)에 명시된 대로 로더 훅(hook)을 추가한다.
 :::
 
-### Setup
+### 설정
 
-Each instrumentation library is an NPM package. For example, here’s how you can
-install the
-[instrumentation-express](https://www.npmjs.com/package/@opentelemetry/instrumentation-express)
-and
-[instrumentation-http](https://www.npmjs.com/package/@opentelemetry/instrumentation-http)
-instrumentation libraries to instrument inbound and outbound HTTP traffic:
+각 계측 라이브러리는 NPM 패키지이다. 예를 들어 들어오고 나가는 HTTP 트래픽을 계측하는 [instrumentation-express](https://www.npmjs.com/package/@opentelemetry/instrumentation-express)와 [instrumentation-http](https://www.npmjs.com/package/@opentelemetry/instrumentation-http) 계측 라이브러리는 다음과 같이 설치한다.
 
 ```sh
 npm install --save @opentelemetry/instrumentation-http @opentelemetry/instrumentation-express
 ```
 
-OpenTelemetry JavaScript also defines metapackages
-[auto-instrumentation-node](https://www.npmjs.com/package/@opentelemetry/auto-instrumentations-node)
-and
-[auto-instrumentation-web](https://www.npmjs.com/package/@opentelemetry/auto-instrumentations-web),
-that bundle all Node.js- or web-based instrumentation libraries into a single
-package. It’s a convenient way to add automatically-generated telemetry for all
-your libraries with minimal effort:
+OpenTelemetry JavaScript는 모든 Node.js 또는 웹 기반 계측 라이브러리를 패키지 하나로 묶은 메타패키지 [auto-instrumentation-node](https://www.npmjs.com/package/@opentelemetry/auto-instrumentations-node)와 [auto-instrumentation-web](https://www.npmjs.com/package/@opentelemetry/auto-instrumentations-web)도 정의한다. 최소한의 노력으로 모든 라이브러리에 자동 생성 텔레메트리를 추가하는 편리한 방법이다.
 
 <div class="otel-tabs">
 <input type="radio" name="tabs-98" id="tab-98-1" checked /><label for="tab-98-1">Node.js</label>
@@ -94,19 +75,13 @@ npm install --save @opentelemetry/auto-instrumentations-web
 </section>
 </div>
 
-Note, that using those metapackages increases your dependency graph size. Use
-individual instrumentation libraries if you know exactly which ones you need.
+이 메타패키지를 사용하면 의존성 그래프가 커진다. 필요한 계측 라이브러리를 정확히 알고 있다면 개별 계측 라이브러리를 사용한다.
 
 <a id="registration"></a>
 
-### Registration
+### 등록
 
-After installing the instrumentation libraries you need, register them with the
-OpenTelemetry SDK for Node.js. If you followed the
-[Getting Started](/docs/languages/js/getting-started/nodejs/) you already use
-the metapackages. If you followed the instructions
-[to initialize the SDK for manual instrumentation](/docs/languages/js/instrumentation/#initialize-tracing),
-update your `instrumentation.ts` (or `instrumentation.js`) as follows:
+필요한 계측 라이브러리를 설치한 뒤 OpenTelemetry SDK for Node.js에 등록한다. [시작하기](/docs/languages/js/getting-started/nodejs/)를 따랐다면 이미 메타패키지를 사용하고 있다. [수동 계측을 위한 SDK 초기화](/docs/languages/js/instrumentation/#initialize-tracing) 안내를 따랐다면 `instrumentation.ts`(또는 `instrumentation.js`)를 다음과 같이 수정한다.
 
 <div class="otel-tabs">
 <input type="radio" name="tabs-99" id="tab-99-1" checked /><label for="tab-99-1">TypeScript</label>
@@ -119,7 +94,7 @@ import { getNodeAutoInstrumentations } from '@opentelemetry/auto-instrumentation
 
 const sdk = new NodeSDK({
   ...
-  // This registers all instrumentation packages
+  // 모든 계측 패키지를 등록한다
   instrumentations: [getNodeAutoInstrumentations()]
 });
 
@@ -136,7 +111,7 @@ const { getNodeAutoInstrumentations } = require('@opentelemetry/auto-instrumenta
 
 const sdk = new NodeSDK({
   ...
-  // This registers all instrumentation packages
+  // 모든 계측 패키지를 등록한다
   instrumentations: [getNodeAutoInstrumentations()]
 });
 ```
@@ -144,8 +119,7 @@ const sdk = new NodeSDK({
 </section>
 </div>
 
-To disable individual instrumentation libraries you can apply the following
-change:
+개별 계측 라이브러리를 비활성화하려면 다음과 같이 변경한다.
 
 <div class="otel-tabs">
 <input type="radio" name="tabs-100" id="tab-100-1" checked /><label for="tab-100-1">TypeScript</label>
@@ -158,7 +132,7 @@ import { getNodeAutoInstrumentations } from '@opentelemetry/auto-instrumentation
 
 const sdk = new NodeSDK({
   ...
-  // This registers all instrumentation packages
+  // 모든 계측 패키지를 등록한다
   instrumentations: [
     getNodeAutoInstrumentations({
       '@opentelemetry/instrumentation-fs': {
@@ -181,7 +155,7 @@ const { getNodeAutoInstrumentations } = require('@opentelemetry/auto-instrumenta
 
 const sdk = new NodeSDK({
   ...
-  // This registers all instrumentation packages
+  // 모든 계측 패키지를 등록한다
   instrumentations: [
     getNodeAutoInstrumentations({
       '@opentelemetry/instrumentation-fs': {
@@ -195,8 +169,7 @@ const sdk = new NodeSDK({
 </section>
 </div>
 
-To only load individual instrumentation libraries, replace
-`[getNodeAutoInstrumentations()]` with the list of those you need:
+개별 계측 라이브러리만 로드하려면 `[getNodeAutoInstrumentations()]`를 필요한 라이브러리 목록으로 바꾼다.
 
 <div class="otel-tabs">
 <input type="radio" name="tabs-101" id="tab-101-1" checked /><label for="tab-101-1">TypeScript</label>
@@ -211,7 +184,7 @@ import { ExpressInstrumentation } from "@opentelemetry/instrumentation-express";
 const sdk = new NodeSDK({
   ...
   instrumentations: [
-    // Express instrumentation expects HTTP layer to be instrumented
+    // Express 계측은 HTTP 계층이 계측되어 있어야 한다
     new HttpInstrumentation(),
     new ExpressInstrumentation(),
   ]
@@ -232,7 +205,7 @@ const { ExpressInstrumentation } = require("@opentelemetry/instrumentation-expre
 const sdk = new NodeSDK({
   ...
   instrumentations: [
-    // Express instrumentation expects HTTP layer to be instrumented
+    // Express 계측은 HTTP 계층이 계측되어 있어야 한다
     new HttpInstrumentation(),
     new ExpressInstrumentation(),
   ]
@@ -242,14 +215,11 @@ const sdk = new NodeSDK({
 </section>
 </div>
 
-### Configuration
+### 구성
 
-Some instrumentation libraries offer additional configuration options.
+일부 계측 라이브러리는 추가 구성 옵션을 제공한다.
 
-For example,
-[Express instrumentation](https://github.com/open-telemetry/opentelemetry-js-contrib/tree/main/packages/instrumentation-express#express-instrumentation-options)
-offers ways to ignore specified middleware or enrich spans created automatically
-with a request hook:
+예를 들어 [Express 계측](https://github.com/open-telemetry/opentelemetry-js-contrib/tree/main/packages/instrumentation-express#express-instrumentation-options)은 지정한 미들웨어를 무시하거나, 요청 훅(hook)으로 자동 생성된 스팬을 보강하는 방법을 제공한다.
 
 <div class="otel-tabs">
 <input type="radio" name="tabs-102" id="tab-102-1" checked /><label for="tab-102-1">TypeScript</label>
@@ -305,37 +275,22 @@ const expressInstrumentation = new ExpressInstrumentation({
 </section>
 </div>
 
-You'll need to refer to each instrumentation library's documentation for
-advanced configuration.
+고급 구성은 각 계측 라이브러리의 문서를 참고해야 한다.
 
-### Available instrumentation libraries
+### 사용할 수 있는 계측 라이브러리
 
-You can find a list of available instrumentation in the
-[registry](/ecosystem/registry/?language=js&component=instrumentation).
+사용할 수 있는 계측 목록은 [레지스트리](/ecosystem/registry/?language=js&component=instrumentation)에서 확인한다.
 
-## Instrument a library natively
+## 라이브러리 네이티브 계측
 
-If you want to add native instrumentation to your library, you should review the
-following documentation:
+라이브러리에 네이티브 계측을 추가하려면 다음 문서를 검토한다.
 
-- The concept page [Libraries](/docs/concepts/instrumentation/libraries/)
-  provides you with insights on when to instrument and what to instrument
-- The [manual instrumentation](/docs/languages/js/instrumentation/) provides you
-  with the required code examples to create traces, metrics and logs for your
-  library
-- The
-  [Instrumentation Implementation Guide](https://github.com/open-telemetry/opentelemetry-js-contrib/blob/main/GUIDELINES.md)
-  for Node.js and browser contains JavaScript specific best practices for
-  creating library instrumentation.
+- 개념 페이지 [라이브러리](/docs/concepts/instrumentation/libraries/)는 언제, 무엇을 계측할지에 대한 통찰을 제공한다
+- [수동 계측](/docs/languages/js/instrumentation/)은 라이브러리의 트레이스, 메트릭, 로그를 생성하는 데 필요한 코드 예제를 제공한다
+- Node.js와 브라우저용 [계측 구현 가이드](https://github.com/open-telemetry/opentelemetry-js-contrib/blob/main/GUIDELINES.md)는 라이브러리 계측을 만드는 JavaScript 전용 모범 사례를 담고 있다.
 
-## Create an instrumentation library
+## 계측 라이브러리 만들기
 
-While having out of the box observability for an application is the preferred
-way, this is not always possible or desired. In those cases, you can create an
-instrumentation library, which would inject instrumentation calls, using
-mechanisms such as wrapping interfaces, subscribing to library-specific
-callbacks, or translating existing telemetry into the OpenTelemetry model.
+애플리케이션에 기본으로 옵저버빌리티가 갖춰져 있는 것이 가장 좋지만, 항상 가능하거나 바람직하지는 않다. 이런 경우에는 인터페이스 래핑, 라이브러리 전용 콜백 구독, 기존 텔레메트리를 OpenTelemetry 모델로 변환하기 같은 메커니즘으로 계측 호출을 주입하는 계측 라이브러리를 만들 수 있다.
 
-To create such a library follow the
-[Instrumentation Implementation Guide](https://github.com/open-telemetry/opentelemetry-js-contrib/blob/main/GUIDELINES.md)
-for Node.js and browser.
+이런 라이브러리를 만들려면 Node.js와 브라우저용 [계측 구현 가이드](https://github.com/open-telemetry/opentelemetry-js-contrib/blob/main/GUIDELINES.md)를 따른다.

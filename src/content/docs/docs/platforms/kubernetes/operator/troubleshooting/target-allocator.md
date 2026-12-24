@@ -2,31 +2,21 @@
 title: Target Allocator
 ---
 
-If you've enabled
-[Target Allocator](/docs/platforms/kubernetes/operator/target-allocator/)
-service discovery on the
-[OpenTelemetry Operator](/docs/platforms/kubernetes/operator/), and the Target
-Allocator is failing to discover scrape targets, there are a few troubleshooting
-steps that you can take to help you understand what's going on and restore
-normal operation.
+[OpenTelemetry Operator](/docs/platforms/kubernetes/operator/)에서 [Target Allocator](/docs/platforms/kubernetes/operator/target-allocator/) 서비스 디스커버리를 활성화했는데 Target Allocator가 스크레이프 타깃을 검색하지 못한다면, 상황을 파악하고 정상 동작을 복구하는 데 도움이 되는 몇 가지 문제 해결 단계가 있다.
 
-## Troubleshooting steps
+## 문제 해결 단계
 
-### Did you deploy all of your resources to Kubernetes?
+### 모든 리소스를 쿠버네티스에 배포했는가?
 
-As a first step, make sure that you have deployed all relevant resources to your
-Kubernetes cluster.
+첫 단계로 관련 리소스를 모두 쿠버네티스 클러스터에 배포했는지 확인한다.
 
 <a id="do-you-know-if-metrics-are-actually-being-scraped"></a>
 
-### Do you know if metrics are actually being scraped?
+### 메트릭이 실제로 스크레이프되고 있는지 아는가?
 
-After you've deployed all of your resources to Kubernetes, make sure that the
-Target Allocator is discovering scrape targets from your
-[`ServiceMonitor`](https://prometheus-operator.dev/docs/getting-started/design/#servicemonitor)(s)
-or [PodMonitor](https://prometheus-operator.dev/docs/developer/getting-started/#using-podmonitors)s.
+모든 리소스를 쿠버네티스에 배포한 뒤, Target Allocator가 [`ServiceMonitor`](https://prometheus-operator.dev/docs/getting-started/design/#servicemonitor)나 [PodMonitor](https://prometheus-operator.dev/docs/developer/getting-started/#using-podmonitors)에서 스크레이프 타깃을 검색하는지 확인한다.
 
-Suppose that you have this `ServiceMonitor` definition:
+다음과 같은 `ServiceMonitor` 정의가 있다고 하자.
 
 ```yaml
 apiVersion: monitoring.coreos.com/v1
@@ -52,7 +42,7 @@ spec:
     - port: py-server-port
 ```
 
-this `Service` definition:
+그리고 다음 `Service` 정의가 있다.
 
 ```yaml
 apiVersion: v1
@@ -72,7 +62,7 @@ spec:
       port: 8080
 ```
 
-and this `OpenTelemetryCollector` definition:
+그리고 다음 `OpenTelemetryCollector` 정의가 있다.
 
 ```yaml
 apiVersion: opentelemetry.io/v1beta1
@@ -119,33 +109,29 @@ spec:
           exporters: [debug]
 ```
 
-First, set up a `port-forward` in Kubernetes, so that you can expose the Target
-Allocator service:
+먼저 Target Allocator 서비스를 노출할 수 있도록 쿠버네티스에서 `port-forward`를 설정한다.
 
 ```shell
 kubectl port-forward svc/otelcol-targetallocator -n opentelemetry 8080:80
 ```
 
-Where `otelcol-targetallocator` is the value of `metadata.name` in your
-`OpenTelemetryCollector` CR concatenated with the `-targetallocator` suffix, and
-`opentelemetry` is the namespace to which the `OpenTelemetryCollector` CR is
-deployed.
+여기서 `otelcol-targetallocator`는 `OpenTelemetryCollector` CR의 `metadata.name` 값에 `-targetallocator` 접미사를 붙인 것이고, `opentelemetry`는 `OpenTelemetryCollector` CR이 배포된 네임스페이스다.
 
 :::tip
-You can also get the service name by running
+서비스 이름은 다음을 실행해서도 얻을 수 있다.
 
 ```shell
 kubectl get svc -l app.kubernetes.io/component=opentelemetry-targetallocator -n <namespace>
 ```
 :::
 
-Next, get a list of jobs registered with the Target Allocator:
+다음으로 Target Allocator에 등록된 잡 목록을 가져온다.
 
 ```shell
 curl localhost:8080/jobs | jq
 ```
 
-Your sample output should look like this:
+출력 예시는 다음과 비슷해야 한다.
 
 ```json
 {
@@ -167,25 +153,17 @@ Your sample output should look like this:
 }
 ```
 
-Where `serviceMonitor/opentelemetry/sm-example/0` represents one of the
-`Service` ports that the `ServiceMonitor`picked up:
+여기서 `serviceMonitor/opentelemetry/sm-example/0`은 `ServiceMonitor`가 선택한 `Service` 포트 중 하나를 나타낸다.
 
-- `opentelemetry` is the namespace in which the `ServiceMonitor` resource
-  resides.
-- `sm-example` is the name of the `ServiceMonitor`.
-- `0` is one of the port endpoints matched between the `ServiceMonitor` and the
-  `Service`.
+- `opentelemetry`는 `ServiceMonitor` 리소스가 있는 네임스페이스다.
+- `sm-example`은 `ServiceMonitor`의 이름이다.
+- `0`은 `ServiceMonitor`와 `Service` 사이에서 일치한 포트 엔드포인트 중 하나다.
 
-Similarly, the `PodMonitor`, shows up as `podMonitor/opentelemetry/pm-example/0`
-in the `curl` output.
+마찬가지로 `PodMonitor`는 `curl` 출력에 `podMonitor/opentelemetry/pm-example/0`으로 나타난다.
 
-This is good news, because it tells us that the scrape config discovery is
-working!
+이는 스크레이프 구성 디스커버리가 동작한다는 뜻이므로 좋은 신호다.
 
-You might also be wondering about the `otel-collector` entry. This is happening
-because `spec.config.receivers.prometheusReceiver` in the
-`OpenTelemetryCollector` resource (named `otel-collector`) has self-scrape
-enabled:
+`otel-collector` 항목이 궁금할 수도 있다. 이 항목은 `OpenTelemetryCollector` 리소스(이름은 `otel-collector`)의 `spec.config.receivers.prometheusReceiver`에 자체 스크레이프가 활성화되어 있어서 나타난다.
 
 ```yaml
 prometheus:
@@ -197,15 +175,13 @@ prometheus:
           - targets: ['0.0.0.0:8888']
 ```
 
-We can take a deeper look into `serviceMonitor/opentelemetry/sm-example/0`, to
-see what scrape targets are getting picked up by running `curl` against the
-value of the `_link` output above:
+위 출력의 `_link` 값에 `curl`을 실행하면 `serviceMonitor/opentelemetry/sm-example/0`을 더 자세히 살펴보고 어떤 스크레이프 타깃이 선택되는지 확인할 수 있다.
 
 ```shell
 curl localhost:8080/jobs/serviceMonitor%2Fopentelemetry%2Fsm-example%2F0/targets | jq
 ```
 
-Sample output:
+출력 예시:
 
 ```json
 {
@@ -272,32 +248,22 @@ Sample output:
 }
 ```
 
-The query parameter `collector_id` in the `_link` field of the above output
-states that these are the targets pertain to `otelcol-collector-0` (the name of
-the `StatefulSet` created for the `OpenTelemetryCollector` resource).
+위 출력의 `_link` 필드에 있는 쿼리 파라미터 `collector_id`는 이 타깃들이 `otelcol-collector-0`(`OpenTelemetryCollector` 리소스용으로 생성된 `StatefulSet`의 이름)에 해당함을 나타낸다.
 
 :::note
-See the
-[Target Allocator readme](https://github.com/open-telemetry/opentelemetry-operator/blob/main/docs/target-allocator/README.md#endpoints)
-for more information on the `/jobs` endpoint.
+`/jobs` 엔드포인트의 자세한 내용은 [Target Allocator readme](https://github.com/open-telemetry/opentelemetry-operator/blob/main/docs/target-allocator/README.md#endpoints)를 참고한다.
 :::
 
-### Is the Target Allocator enabled? Is Prometheus service discovery enabled?
+### Target Allocator가 활성화되어 있는가? Prometheus 서비스 디스커버리가 활성화되어 있는가?
 
-If the `curl` commands above don't show a list of expected `ServiceMonitor`s and
-`PodMonitor`s, you need to check whether the features that populate those values
-are turned on.
+위의 `curl` 명령에서 예상한 `ServiceMonitor`와 `PodMonitor` 목록이 보이지 않으면, 해당 값을 채우는 기능이 켜져 있는지 확인해야 한다.
 
-One thing to remember is that just because you include the `targetAllocator`
-section in the `OpenTelemetryCollector` CR doesn't mean that it's enabled. You
-need to explicitly enable it. Furthermore, if you want to use
-[Prometheus service discovery](https://github.com/open-telemetry/opentelemetry-operator/blob/main/docs/target-allocator/README.md#discovery-of-prometheus-custom-resources),
-you must explicitly enable it:
+`OpenTelemetryCollector` CR에 `targetAllocator` 섹션을 넣었다고 해서 활성화되는 것은 아니라는 점을 기억한다. 명시적으로 활성화해야 한다. 또한 [Prometheus 서비스 디스커버리](https://github.com/open-telemetry/opentelemetry-operator/blob/main/docs/target-allocator/README.md#discovery-of-prometheus-custom-resources)를 사용하려면 이것도 명시적으로 활성화해야 한다.
 
-- Set `spec.targetAllocator.enabled` to `true`
-- Set `spec.targetAllocator.prometheusCR.enabled` to `true`
+- `spec.targetAllocator.enabled`를 `true`로 설정한다
+- `spec.targetAllocator.prometheusCR.enabled`를 `true`로 설정한다
 
-So that your `OpenTelemetryCollector` resource looks like this:
+그러면 `OpenTelemetryCollector` 리소스는 다음과 같다.
 
 ```yaml
 apiVersion: opentelemetry.io/v1beta1
@@ -314,22 +280,15 @@ spec:
       enabled: true
 ```
 
-See the full `OpenTelemetryCollector`
-[resource definition in "Do you know if metrics are actually being scraped?"](#do-you-know-if-metrics-are-actually-being-scraped).
+전체 `OpenTelemetryCollector` [리소스 정의는 "메트릭이 실제로 스크레이프되고 있는지 아는가?"](#do-you-know-if-metrics-are-actually-being-scraped)를 참고한다.
 
 <a id="did-you-configure-a-servicemonitor-or-podmonitor-selector"></a>
 
-### Did you configure a ServiceMonitor (or PodMonitor) selector?
+### ServiceMonitor(또는 PodMonitor) 셀렉터를 구성했는가?
 
-If you configured a
-[`ServiceMonitor`](https://observability.thomasriley.co.uk/prometheus/configuring-prometheus/using-service-monitors/)
-selector, it means that the Target Allocator only looks for `ServiceMonitors`
-having a `metadata.label` that matches the value in
-[`serviceMonitorSelector`](https://github.com/open-telemetry/opentelemetry-operator/blob/main/docs/api/targetallocators.md#targetallocatorspecprometheuscrservicemonitorselector).
+[`ServiceMonitor`](https://observability.thomasriley.co.uk/prometheus/configuring-prometheus/using-service-monitors/) 셀렉터를 구성했다면, Target Allocator는 `metadata.label`이 [`serviceMonitorSelector`](https://github.com/open-telemetry/opentelemetry-operator/blob/main/docs/api/targetallocators.md#targetallocatorspecprometheuscrservicemonitorselector)의 값과 일치하는 `ServiceMonitors`만 찾는다.
 
-Suppose that you configured a
-[`serviceMonitorSelector`](https://github.com/open-telemetry/opentelemetry-operator/blob/main/docs/api/targetallocators.md#targetallocatorspecprometheuscrservicemonitorselector)
-for your Target Allocator, like in the following example:
+다음 예제처럼 Target Allocator에 [`serviceMonitorSelector`](https://github.com/open-telemetry/opentelemetry-operator/blob/main/docs/api/targetallocators.md#targetallocatorspecprometheuscrservicemonitorselector)를 구성했다고 하자.
 
 ```yaml
 apiVersion: opentelemetry.io/v1beta1
@@ -349,10 +308,7 @@ spec:
           app: my-app
 ```
 
-By setting the value of
-`spec.targetAllocator.prometheusCR.serviceMonitorSelector.matchLabels` to
-`app: my-app`, it means that your `ServiceMonitor` resource must in turn have
-that same value in `metadata.labels`:
+`spec.targetAllocator.prometheusCR.serviceMonitorSelector.matchLabels` 값을 `app: my-app`으로 설정하면, `ServiceMonitor` 리소스의 `metadata.labels`에도 같은 값이 있어야 한다.
 
 ```yaml
 apiVersion: monitoring.coreos.com/v1
@@ -365,39 +321,23 @@ metadata:
 spec:
 ```
 
-See the full `ServiceMonitor`
-[resource definition in "Do you know if metrics are actually being scraped?"](#do-you-know-if-metrics-are-actually-being-scraped).
+전체 `ServiceMonitor` [리소스 정의는 "메트릭이 실제로 스크레이프되고 있는지 아는가?"](#do-you-know-if-metrics-are-actually-being-scraped)를 참고한다.
 
-In this case, the `OpenTelemetryCollector` resource's
-`prometheusCR.serviceMonitorSelector.matchLabels` is looking only for
-`ServiceMonitors` having the label `app: my-app`, which we see in the previous
-example.
+이 경우 `OpenTelemetryCollector` 리소스의 `prometheusCR.serviceMonitorSelector.matchLabels`는 앞 예제에서 본 것처럼 `app: my-app` 레이블이 있는 `ServiceMonitors`만 찾는다.
 
-If your `ServiceMonitor` resource is missing that label, then the Target
-Allocator will fail to discover scrape targets from that `ServiceMonitor`.
+`ServiceMonitor` 리소스에 이 레이블이 없으면 Target Allocator는 해당 `ServiceMonitor`에서 스크레이프 타깃을 검색하지 못한다.
 
 :::tip
-The same applies if you're using a [PodMonitor](https://prometheus-operator.dev/docs/developer/getting-started/#using-podmonitors). In that case, you would use
-a [`podMonitorSelector`][] instead of a `serviceMonitorSelector`.
+[PodMonitor](https://prometheus-operator.dev/docs/developer/getting-started/#using-podmonitors)를 사용하는 경우에도 마찬가지다. 이때는 `serviceMonitorSelector` 대신 [`podMonitorSelector`][]를 사용한다.
 :::
 
-### Did you leave out the serviceMonitorSelector and/or podMonitorSelector configuration altogether?
+### serviceMonitorSelector 및/또는 podMonitorSelector 구성을 아예 생략했는가?
 
-As mentioned in
-["Did you configure a ServiceMonitor or PodMonitor selector"](#did-you-configure-a-servicemonitor-or-podmonitor-selector),
-setting mismatched values for `serviceMonitorSelector` and `podMonitorSelector`
-results in the Target Allocator failing to discover scrape targets from your
-`ServiceMonitors` and `PodMonitors`, respectively.
+["ServiceMonitor 또는 PodMonitor 셀렉터를 구성했는가"](#did-you-configure-a-servicemonitor-or-podmonitor-selector)에서 설명했듯이, `serviceMonitorSelector`와 `podMonitorSelector`에 일치하지 않는 값을 설정하면 Target Allocator는 각각 `ServiceMonitors`와 `PodMonitors`에서 스크레이프 타깃을 검색하지 못한다.
 
-Similarly, in
-[`v1beta1`](https://github.com/open-telemetry/opentelemetry-operator/blob/main/docs/api/opentelemetrycollectors.md#opentelemetryiov1beta1)
-of the `OpenTelemetryCollector` CR, leaving out this configuration altogether
-also results in the Target Allocator failing to discover scrape targets from
-your `ServiceMonitors` and `PodMonitors`.
+마찬가지로 `OpenTelemetryCollector` CR의 [`v1beta1`](https://github.com/open-telemetry/opentelemetry-operator/blob/main/docs/api/opentelemetrycollectors.md#opentelemetryiov1beta1)에서 이 구성을 아예 생략해도 Target Allocator는 `ServiceMonitors`와 `PodMonitors`에서 스크레이프 타깃을 검색하지 못한다.
 
-As of `v1beta1` of the `OpenTelemetryOperator`, a `serviceMonitorSelector` and
-`podMonitorSelector` must be included, even if you don't intend to use it, like
-this:
+`OpenTelemetryOperator`의 `v1beta1`부터는 사용할 생각이 없더라도 `serviceMonitorSelector`와 `podMonitorSelector`를 다음처럼 반드시 포함해야 한다.
 
 ```yaml
 prometheusCR:
@@ -406,21 +346,17 @@ prometheusCR:
   serviceMonitorSelector: {}
 ```
 
-This configuration means that it will match on all `PodMonitor` and
-`ServiceMonitor` resources. See the
-[full OpenTelemetryCollector definition in "Do you know if metrics are actually being scraped?"](#do-you-know-if-metrics-are-actually-being-scraped).
+이 구성은 모든 `PodMonitor` 및 `ServiceMonitor` 리소스와 일치한다는 뜻이다. [전체 OpenTelemetryCollector 정의는 "메트릭이 실제로 스크레이프되고 있는지 아는가?"](#do-you-know-if-metrics-are-actually-being-scraped)를 참고한다.
 
-### Do your labels, namespaces, and ports match for your ServiceMonitor and your Service (or PodMonitor and your Pod)?
+### ServiceMonitor와 Service(또는 PodMonitor와 Pod)의 레이블, 네임스페이스, 포트가 일치하는가?
 
-The `ServiceMonitor` is configured to pick up Kubernetes
-[Services](https://kubernetes.io/docs/concepts/services-networking/service/)
-that match on:
+`ServiceMonitor`는 다음 항목이 일치하는 쿠버네티스 [서비스](https://kubernetes.io/docs/concepts/services-networking/service/)를 선택하도록 구성된다.
 
-- Labels
-- Namespaces (optional)
-- Ports (endpoints)
+- 레이블
+- 네임스페이스(선택 사항)
+- 포트(엔드포인트)
 
-Suppose that you have this `ServiceMonitor`:
+다음과 같은 `ServiceMonitor`가 있다고 하자.
 
 ```yaml
 apiVersion: monitoring.coreos.com/v1
@@ -445,14 +381,13 @@ spec:
     - port: py-server-port
 ```
 
-The previous `ServiceMonitor` is looking for any services that have:
+앞의 `ServiceMonitor`는 다음 조건을 갖춘 서비스를 찾는다.
 
-- the label `app: my-app`
-- reside in a namespace called `opentelemetry`
-- a port named `prom`, `py-client-port`, _or_ `py-server-port`
+- `app: my-app` 레이블이 있다
+- `opentelemetry`라는 네임스페이스에 있다
+- `prom`, `py-client-port` _또는_ `py-server-port`라는 이름의 포트가 있다
 
-For example, the following `Service` resource would get picked up by the
-`ServiceMonitor`, because it matches the previous criteria:
+예를 들어 다음 `Service` 리소스는 위 기준에 맞으므로 `ServiceMonitor`가 선택한다.
 
 ```yaml
 apiVersion: v1
@@ -472,9 +407,7 @@ spec:
       port: 8080
 ```
 
-The following `Service` resource would not be picked up, because the
-`ServiceMonitor` is looking for ports named `prom`, `py-client-port`, _or_
-`py-server-port`, and this service's port is called `bleh`.
+다음 `Service` 리소스는 선택되지 않는다. `ServiceMonitor`는 `prom`, `py-client-port` _또는_ `py-server-port`라는 이름의 포트를 찾는데, 이 서비스의 포트 이름은 `bleh`이기 때문이다.
 
 ```yaml
 apiVersion: v1
@@ -495,6 +428,5 @@ spec:
 ```
 
 :::tip
-If you're using `PodMonitor`, the same applies, except that it picks up
-Kubernetes pods that match on labels, namespaces, and named ports.
+`PodMonitor`를 사용하는 경우에도 동일하게 적용된다. 다만 레이블, 네임스페이스, 이름 있는 포트가 일치하는 쿠버네티스 파드를 선택한다.
 :::

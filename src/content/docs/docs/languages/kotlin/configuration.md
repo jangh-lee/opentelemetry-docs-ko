@@ -1,31 +1,24 @@
 ---
-title: Configure OpenTelemetry Kotlin
+title: OpenTelemetry Kotlin 구성하기
 sidebar:
-  label: Configure the SDK
+  label: SDK 구성
 ---
 
-The OpenTelemetry Kotlin SDK is configured at initialization through its DSL
-parameter. Both `createOpenTelemetry` and `createCompatOpenTelemetry` use the
-same DSL, a full example of which is shown below:
+OpenTelemetry Kotlin SDK는 초기화할 때 DSL 파라미터로 구성한다. `createOpenTelemetry`와 `createCompatOpenTelemetry`는 같은 DSL을 사용하며, 전체 예시는 다음과 같다.
 
 ```kotlin
 val otel: OpenTelemetry = createOpenTelemetry {
-    // configure SDK here
+    // 여기서 SDK를 구성한다
 }
 ```
 
-The following sections show how to configure different aspects of the SDK's
-behavior. This is not an exhaustive list of ways to configure the SDK; rather it
-attempts to highlight the most common use cases.
+다음 절에서는 SDK 동작의 여러 측면을 구성하는 방법을 보여준다. SDK를 구성하는 모든 방법을 나열한 것은 아니며, 가장 흔한 유스케이스를 중심으로 소개한다.
 
-## Export
+## 내보내기
 
-### Exporting telemetry via OTLP
+### OTLP로 텔레메트리 내보내기
 
-OpenTelemetry Kotlin supports exporting via
-[OTLP](/docs/specs/otel/protocol/exporter/) over HTTP in binary encoding. Logs
-and traces can be exported with the following configuration, which sends data to
-the default port for the [OpenTelemetry Collector](/docs/collector/):
+OpenTelemetry Kotlin은 바이너리 인코딩을 사용하는 HTTP 기반 [OTLP](/docs/specs/otel/protocol/exporter/) 내보내기를 지원한다. 로그와 트레이스는 다음 구성으로 내보낼 수 있으며, 데이터는 [OpenTelemetry 컬렉터(Collector)](/docs/collector/)의 기본 포트로 전송된다.
 
 ```kotlin
 val baseUrl = "http://localhost:4318"
@@ -51,15 +44,11 @@ val otel: OpenTelemetry = createOpenTelemetry {
 }
 ```
 
-If `endpoint` isn't set, the exporters read the `OTEL_EXPORTER_OTLP_ENDPOINT`
-environment variable (or the signal-specific
-`OTEL_EXPORTER_OTLP_TRACES_ENDPOINT` and `OTEL_EXPORTER_OTLP_LOGS_ENDPOINT`),
-and otherwise default to `http://localhost:4318`.
+`endpoint`를 설정하지 않으면 익스포터는 `OTEL_EXPORTER_OTLP_ENDPOINT` 환경 변수(또는 시그널별 `OTEL_EXPORTER_OTLP_TRACES_ENDPOINT`, `OTEL_EXPORTER_OTLP_LOGS_ENDPOINT`)를 읽고, 그것도 없으면 `http://localhost:4318`을 기본값으로 사용한다.
 
-## Resource
+## 리소스
 
-[Resources](/docs/concepts/resources/) can be configured globally to add
-attributes to all signals:
+[리소스](/docs/concepts/resources/)를 전역으로 구성하면 모든 시그널에 속성을 추가할 수 있다.
 
 ```kotlin
 val otel: OpenTelemetry = createOpenTelemetry {
@@ -79,8 +68,7 @@ val otel: OpenTelemetry = createOpenTelemetry {
 }
 ```
 
-It's also possible to scope a resource to a single signal. This is merged with
-any global configuration (local takes priority):
+리소스 범위를 시그널 하나로 한정할 수도 있다. 이 리소스는 전역 구성과 병합되며, 로컬 설정이 우선한다.
 
 ```kotlin
 val otel: OpenTelemetry = createOpenTelemetry {
@@ -92,7 +80,7 @@ val otel: OpenTelemetry = createOpenTelemetry {
 }
 ```
 
-Syntactic sugar also allows setting the Resources from a `Map<String, Any>`:
+간편 문법을 사용하면 `Map<String, Any>`로도 리소스를 설정할 수 있다.
 
 ```kotlin
 val otel: OpenTelemetry = createOpenTelemetry {
@@ -100,18 +88,15 @@ val otel: OpenTelemetry = createOpenTelemetry {
 }
 ```
 
-By default, the SDK always sets `service.name`, `service.version`, and
-`telemetry.sdk.*`. These can be overridden by supplying your own value.
+SDK는 기본적으로 `service.name`, `service.version`, `telemetry.sdk.*`를 항상 설정한다. 직접 값을 지정하면 재정의할 수 있다.
 
-## Limits
+## 제한
 
 <a id="attribute-limits"></a>
 
-### Attribute limits
+### 속성 제한
 
-[Attribute limits](/docs/specs/otel/common/#attribute-limits) limit the number
-of attributes and the length of their values in characters. These can be
-configured globally as shown below:
+[속성 제한](/docs/specs/otel/common/#attribute-limits)은 속성의 수와 속성 값의 문자 길이를 제한한다. 다음과 같이 전역으로 구성할 수 있다.
 
 ```kotlin
 val otel: OpenTelemetry = createOpenTelemetry {
@@ -122,10 +107,9 @@ val otel: OpenTelemetry = createOpenTelemetry {
 }
 ```
 
-### Log Limits
+### 로그 제한
 
-[Log Limits](/docs/specs/otel/logs/sdk/#logrecord-limits) act similarly to the
-[attribute limits](#attribute-limits) section, but are local to log records:
+[로그 제한](/docs/specs/otel/logs/sdk/#logrecord-limits)은 [속성 제한](#attribute-limits) 절과 비슷하게 동작하지만 로그 레코드에만 적용된다.
 
 ```kotlin
 val otel: OpenTelemetry = createOpenTelemetry {
@@ -138,12 +122,9 @@ val otel: OpenTelemetry = createOpenTelemetry {
 }
 ```
 
-### Span Limits
+### 스팬 제한
 
-[Span Limits](/docs/specs/otel/trace/sdk/#span-limits) provide the same limits
-as previously shown in the [attribute limits](#attribute-limits) section, and
-also provide configuration that restricts how many links and events are
-captured:
+[스팬 제한](/docs/specs/otel/trace/sdk/#span-limits)은 앞의 [속성 제한](#attribute-limits) 절에서 본 것과 같은 제한을 제공하며, 수집하는 링크와 이벤트 수를 제한하는 구성도 제공한다.
 
 ```kotlin
 val otel: OpenTelemetry = createOpenTelemetry {
@@ -160,13 +141,9 @@ val otel: OpenTelemetry = createOpenTelemetry {
 }
 ```
 
-## Current context storage
+## 현재 컨텍스트 저장소
 
-As described in the
-[current context instrumentation guide](/docs/languages/kotlin/instrumentation/#using-current-context)
-it's possible to alter the default mechanism that stores the current context. By
-default this is stored in a global, process-wide mechanism, but can be changed
-to thread-local via `storageMode`:
+[현재 컨텍스트 계측 가이드](/docs/languages/kotlin/instrumentation/#using-current-context)에서 설명한 대로, 현재 컨텍스트를 저장하는 기본 메커니즘을 바꿀 수 있다. 기본적으로는 프로세스 전체의 전역 메커니즘에 저장하지만 `storageMode`로 스레드 로컬로 바꿀 수 있다.
 
 ```kotlin
 val otel: OpenTelemetry = createOpenTelemetry {
@@ -176,10 +153,7 @@ val otel: OpenTelemetry = createOpenTelemetry {
 }
 ```
 
-You can implement custom storage mechanisms too. The `storage` function receives
-a `rootSupplier` that provides the root `Context`. The example below implements
-the same behavior as OpenTelemetry Kotlin's default approach to global context
-storage:
+사용자 정의 저장 메커니즘을 구현할 수도 있다. `storage` 함수는 루트 `Context`를 제공하는 `rootSupplier`를 받는다. 아래 예제는 OpenTelemetry Kotlin의 기본 전역 컨텍스트 저장 방식과 같은 동작을 구현한다.
 
 ```kotlin
 val otel: OpenTelemetry = createOpenTelemetry {

@@ -1,31 +1,26 @@
 ---
-title: Browser
-description: Learn how to add OpenTelemetry to your browser app
+title: 브라우저
+description: 브라우저 앱에 OpenTelemetry를 추가하는 방법을 알아본다
 ---
 
 :::caution
-Client instrumentation for the browser is **experimental** and mostly
-**unspecified**. If you are interested in helping out, get in touch with the
-[Browser SIG](https://github.com/open-telemetry/opentelemetry-browser).
+브라우저용 클라이언트 계측은 **실험적**이며 대부분 **명세되지 않았다**. 도움을 주고 싶다면 [Browser SIG](https://github.com/open-telemetry/opentelemetry-browser)에 연락한다.
 :::
 
-While this guide uses the example application presented below, the steps to
-instrument your own application should be similar.
+이 가이드는 아래의 예제 애플리케이션을 사용하지만, 직접 만든 애플리케이션을 계측하는 단계도 비슷하다.
 
-## Prerequisites
+## 사전 요구 사항
 
-Ensure that you have the following installed locally:
+다음이 로컬에 설치되어 있는지 확인한다.
 
 - [Node.js](https://nodejs.org/en/download/)
-- [TypeScript](https://www.typescriptlang.org/download), if you will be using
-  TypeScript.
+- TypeScript를 사용한다면 [TypeScript](https://www.typescriptlang.org/download).
 
-## Example Application
+## 예제 애플리케이션
 
-This is a very simple guide, if you'd like to see more complex examples go to
-[examples/opentelemetry-web](https://github.com/open-telemetry/opentelemetry-js/tree/main/examples/opentelemetry-web).
+이 가이드는 매우 간단하다. 더 복잡한 예제는 [examples/opentelemetry-web](https://github.com/open-telemetry/opentelemetry-js/tree/main/examples/opentelemetry-web)을 참고한다.
 
-Copy the following file into an empty directory and call it `index.html`.
+다음 파일을 빈 디렉터리에 복사하고 이름을 `index.html`로 한다.
 
 ```html
 <!doctype html>
@@ -56,10 +51,9 @@ Copy the following file into an empty directory and call it `index.html`.
 </html>
 ```
 
-### Installation
+### 설치
 
-To create traces in the browser, you will need `@opentelemetry/sdk-trace`, and
-the instrumentation `@opentelemetry/instrumentation-document-load`:
+브라우저에서 트레이스를 생성하려면 `@opentelemetry/sdk-trace`와 계측 `@opentelemetry/instrumentation-document-load`가 필요하다.
 
 ```shell
 npm init -y
@@ -71,24 +65,21 @@ npm install @opentelemetry/api \
   @opentelemetry/instrumentation-document-load
 ```
 
-### Initialization and Configuration
+### 초기화와 구성
 
-If you are coding in TypeScript, then run the following command:
+TypeScript로 코딩한다면 다음 명령을 실행한다.
 
 ```shell
 tsc --init
 ```
 
-Then acquire [parcel](https://parceljs.org/), which will (among other things)
-let you work in TypeScript.
+그런 다음 [parcel](https://parceljs.org/)을 설치한다. parcel은 (여러 기능 가운데) TypeScript로 작업할 수 있게 해 준다.
 
 ```shell
 npm install --save-dev parcel
 ```
 
-Create an empty code file named `document-load` with a `.ts` or `.js` extension,
-as appropriate, based on the language you've chosen to write your app in. Add
-the following code to your HTML right before the `</body>` closing tag:
+앱을 작성할 언어에 맞춰 `.ts` 또는 `.js` 확장자를 가진 `document-load`라는 빈 코드 파일을 생성한다. HTML의 `</body>` 닫는 태그 바로 앞에 다음 코드를 추가한다.
 
 <div class="otel-tabs">
 <input type="radio" name="tabs-65" id="tab-65-1" checked /><label for="tab-65-1">TypeScript</label>
@@ -109,13 +100,11 @@ the following code to your HTML right before the `</body>` closing tag:
 </section>
 </div>
 
-We will add some code that will trace the document load timings and output those
-as OpenTelemetry Spans.
+document load 타이밍을 트레이싱해 OpenTelemetry 스팬으로 출력하는 코드를 추가한다.
 
-### Creating a Tracer Provider
+### 트레이서 프로바이더 생성
 
-Add the following code to the `document-load.ts|js` to create a tracer provider,
-which brings the instrumentation to trace document load:
+`document-load.ts|js`에 다음 코드를 추가해 트레이서 프로바이더를 생성한다. 이 프로바이더가 document load를 트레이싱하는 계측을 가져온다.
 
 ```js
 /* document-load.ts|js file - the code snippet is the same for both the languages */
@@ -146,31 +135,25 @@ registerInstrumentations({
 });
 ```
 
-Now build the app with parcel:
+이제 parcel로 앱을 빌드한다.
 
 ```shell
 npx parcel index.html
 ```
 
-and open the development web server (e.g. at `http://localhost:1234`) to see if
-your code works.
+그리고 개발 웹 서버(예: `http://localhost:1234`)를 열어 코드가 동작하는지 확인한다.
 
-There will be no output of traces yet, for this we need to add an exporter.
+아직 트레이스는 출력되지 않는다. 출력하려면 익스포터를 추가해야 한다.
 
-### Creating an Exporter
+### 익스포터 생성
 
-In the following example, we will use the `ConsoleSpanExporter` which prints all
-spans to the console.
+다음 예제에서는 모든 스팬을 콘솔에 출력하는 `ConsoleSpanExporter`를 사용한다.
 
-In order to visualize and analyze your traces, you will need to export them to a
-tracing backend. Follow [these instructions](/docs/languages/js/exporters/) for setting up a
-backend and exporter.
+트레이스를 시각화하고 분석하려면 트레이싱 백엔드로 내보내야 한다. 백엔드와 익스포터를 설정하려면 [이 안내](/docs/languages/js/exporters/)를 따른다.
 
-You may also want to use the `BatchSpanProcessor` to export spans in batches in
-order to more efficiently use resources.
+리소스를 더 효율적으로 쓰려면 `BatchSpanProcessor`로 스팬을 배치로 내보내는 것도 좋다.
 
-To export traces to the console, modify `document-load.ts|js` so that it matches
-the following code snippet:
+트레이스를 콘솔로 내보내려면 `document-load.ts|js`를 다음 코드 조각과 같게 수정한다.
 
 ```js
 /* document-load.ts|js file - the code is the same for both the languages */
@@ -209,8 +192,7 @@ registerInstrumentations({
 });
 ```
 
-Now, rebuild your application and open the browser again. In the console of the
-developer toolbar you should see some traces being exported:
+이제 애플리케이션을 다시 빌드하고 브라우저를 다시 연다. 개발자 도구의 콘솔에서 트레이스가 내보내지는 것을 볼 수 있다.
 
 ```json
 {
@@ -265,10 +247,9 @@ developer toolbar you should see some traces being exported:
 }
 ```
 
-### Add Instrumentations
+### 계측 추가
 
-If you want to instrument Ajax requests, User Interactions and others, you can
-add the additional instrumentation libraries and register them:
+Ajax 요청, 사용자 상호작용 등을 계측하려면 추가 계측 라이브러리를 더해 등록한다.
 
 ```sh
 npm install @opentelemetry/instrumentation-user-interaction \
@@ -288,7 +269,6 @@ registerInstrumentations({
 });
 ```
 
-## Meta Packages for Web
+## 웹용 메타 패키지
 
-To leverage the most common instrumentations all in one you can simply use the
-[OpenTelemetry Meta Packages for Web](https://www.npmjs.com/package/@opentelemetry/auto-instrumentations-web)
+가장 많이 쓰는 계측을 한 번에 활용하려면 [OpenTelemetry 웹용 메타 패키지](https://www.npmjs.com/package/@opentelemetry/auto-instrumentations-web)를 사용하면 된다

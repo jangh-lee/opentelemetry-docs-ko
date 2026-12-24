@@ -1,29 +1,28 @@
 ---
-title: Getting started with metrics - ASP.NET Core
-description: Learn how to use OpenTelemetry Metrics in an ASP.NET Core application
+title: 메트릭 시작하기 - ASP.NET Core
+description: ASP.NET Core 애플리케이션에서 OpenTelemetry 메트릭을 사용하는 방법을 알아본다
 sidebar:
   label: ASP.NET Core
 ---
 
-This guide will show you how to get started with OpenTelemetry .NET Metrics in
-an ASP.NET Core application in just a few minutes.
+이 가이드는 ASP.NET Core 애플리케이션에서 몇 분 만에 OpenTelemetry .NET 메트릭을 시작하는 방법을 설명한다.
 
-## Prerequisites
+## 사전 요구 사항
 
-- [.NET SDK](https://dotnet.microsoft.com/download) installed on your computer
+- 컴퓨터에 설치된 [.NET SDK](https://dotnet.microsoft.com/download)
 
-## Creating an ASP.NET Core application
+## ASP.NET Core 애플리케이션 만들기
 
-Create a new ASP.NET Core web application:
+새 ASP.NET Core 웹 애플리케이션을 만든다.
 
 ```shell
 dotnet new web -o aspnetcoreapp
 cd aspnetcoreapp
 ```
 
-## Adding OpenTelemetry metrics
+## OpenTelemetry 메트릭 추가하기
 
-Install the required OpenTelemetry packages:
+필요한 OpenTelemetry 패키지를 설치한다.
 
 ```shell
 dotnet add package OpenTelemetry.Exporter.Console
@@ -31,7 +30,7 @@ dotnet add package OpenTelemetry.Extensions.Hosting
 dotnet add package OpenTelemetry.Instrumentation.AspNetCore
 ```
 
-Update the `Program.cs` file with the following code:
+`Program.cs` 파일을 다음 코드로 업데이트한다.
 
 ```csharp
 using OpenTelemetry.Metrics;
@@ -39,7 +38,7 @@ using OpenTelemetry.Resources;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Configure OpenTelemetry with metrics and auto-start.
+// 메트릭과 자동 시작을 포함해 OpenTelemetry를 구성한다.
 builder.Services.AddOpenTelemetry()
     .ConfigureResource(resource => resource
         .AddService(serviceName: builder.Environment.ApplicationName))
@@ -57,17 +56,17 @@ app.MapGet("/", () => $"Hello from OpenTelemetry Metrics!");
 app.Run();
 ```
 
-## Running the application
+## 애플리케이션 실행하기
 
-Run the application:
+애플리케이션을 실행한다.
 
 ```shell
 dotnet run
 ```
 
-Browse to the URL shown in the console (for example, `http://localhost:5000`).
+콘솔에 표시된 URL(예: `http://localhost:5000`)로 접속한다.
 
-You should see metrics output in the console similar to:
+콘솔에 다음과 비슷한 메트릭 출력이 표시된다.
 
 ```text
 Export http.server.duration, Measures the duration of inbound HTTP requests., Unit: ms, Meter: OpenTelemetry.Instrumentation.AspNetCore/1.0.0.0
@@ -91,15 +90,13 @@ Value: Sum: 3.5967 Count: 11 Min: 0.073 Max: 2.5539
 (10000,+Infinity]:0
 ```
 
-Congratulations! You are now collecting metrics from your ASP.NET Core
-application using OpenTelemetry.
+축하한다! 이제 OpenTelemetry로 ASP.NET Core 애플리케이션에서 메트릭을 수집하고 있다.
 
-## How it works
+## 동작 방식
 
-### OpenTelemetry registration
+### OpenTelemetry 등록
 
-The application registers OpenTelemetry services using the dependency injection
-container provided by ASP.NET Core:
+애플리케이션은 ASP.NET Core가 제공하는 의존성 주입 컨테이너를 사용해 OpenTelemetry 서비스를 등록한다.
 
 ```csharp
 builder.Services.AddOpenTelemetry()
@@ -113,29 +110,27 @@ builder.Services.AddOpenTelemetry()
         }));
 ```
 
-This code:
+이 코드는 다음을 수행한다.
 
-1. Adds OpenTelemetry to the service collection with `AddOpenTelemetry()`
-2. Configures a resource with service information using `ConfigureResource()`
-3. Sets up metrics collection with `WithMetrics()`
-4. Adds automatic instrumentation for ASP.NET Core with
-   `AddAspNetCoreInstrumentation()`
-5. Configures the console exporter to export metrics every second
+1. `AddOpenTelemetry()`로 서비스 컬렉션에 OpenTelemetry를 추가한다
+2. `ConfigureResource()`로 서비스 정보를 담은 리소스를 구성한다
+3. `WithMetrics()`로 메트릭 수집을 설정한다
+4. `AddAspNetCoreInstrumentation()`으로 ASP.NET Core 자동 계측을
+   추가한다
+5. 1초마다 메트릭을 내보내도록 콘솔 익스포터를 구성한다
 
-### ASP.NET Core instrumentation
+### ASP.NET Core 계측
 
-The `AddAspNetCoreInstrumentation()` method automatically collects HTTP request
-metrics, including:
+`AddAspNetCoreInstrumentation()` 메서드는 다음을 포함한 HTTP 요청 메트릭을 자동으로 수집한다.
 
-- Request durations
-- HTTP method, route, and status code
-- Network information
+- 요청 처리 시간
+- HTTP 메서드, 경로, 상태 코드
+- 네트워크 정보
 
-These metrics are collected without requiring any additional code in your
-controllers or middleware.
+컨트롤러나 미들웨어에 코드를 추가하지 않아도 이 메트릭이 수집된다.
 
-## Learn more
+## 더 알아보기
 
-- [Getting Started with Console](/docs/languages/dotnet/metrics/getting-started-console/)
-- [Getting Started with Prometheus and Grafana](/docs/languages/dotnet/metrics/getting-started-prometheus-grafana/)
-- [Learning More About Instruments](/docs/languages/dotnet/metrics/instruments/)
+- [콘솔로 시작하기](/docs/languages/dotnet/metrics/getting-started-console/)
+- [프로메테우스와 Grafana로 시작하기](/docs/languages/dotnet/metrics/getting-started-prometheus-grafana/)
+- [측정 도구 더 알아보기](/docs/languages/dotnet/metrics/instruments/)

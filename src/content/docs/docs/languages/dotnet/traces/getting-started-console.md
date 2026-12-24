@@ -1,20 +1,19 @@
 ---
-title: Getting started with traces - Console
-description: Learn how to use OpenTelemetry Traces in a .NET Console application
+title: 트레이스 시작하기 - 콘솔
+description: .NET 콘솔 애플리케이션에서 OpenTelemetry 트레이스를 사용하는 방법을 알아본다
 sidebar:
-  label: Console
+  label: 콘솔
 ---
 
-This guide will show you how to get started with OpenTelemetry .NET Traces in a
-console application in just a few minutes.
+이 가이드는 콘솔 애플리케이션에서 몇 분 만에 OpenTelemetry .NET 트레이스를 시작하는 방법을 설명한다.
 
-## Prerequisites
+## 사전 요구 사항
 
-- [.NET SDK](https://dotnet.microsoft.com/download) installed on your computer
+- 컴퓨터에 설치된 [.NET SDK](https://dotnet.microsoft.com/download)
 
-## Creating a console application
+## 콘솔 애플리케이션 만들기
 
-Create a new console application and run it:
+새 콘솔 애플리케이션을 만들고 실행한다.
 
 ```shell
 dotnet new console --output getting-started
@@ -22,21 +21,21 @@ cd getting-started
 dotnet run
 ```
 
-You should see the following output:
+다음 출력이 표시된다.
 
 ```text
 Hello World!
 ```
 
-## Adding OpenTelemetry traces
+## OpenTelemetry 트레이스 추가하기
 
-Install the OpenTelemetry Console Exporter package:
+OpenTelemetry Console Exporter 패키지를 설치한다.
 
 ```shell
 dotnet add package OpenTelemetry.Exporter.Console
 ```
 
-Update the `Program.cs` file with the following code:
+`Program.cs` 파일을 다음 코드로 업데이트한다.
 
 ```csharp
 using System;
@@ -49,31 +48,31 @@ namespace GettingStarted
 {
     class Program
     {
-        // Define an ActivitySource to create activities from
+        // 액티비티를 생성할 ActivitySource 정의
         private static readonly ActivitySource MyActivitySource = new ActivitySource(
             "MyCompany.MyProduct.MyLibrary");
 
         static void Main(string[] args)
         {
-            // Configure the OpenTelemetry TracerProvider
+            // OpenTelemetry TracerProvider 구성
             using var tracerProvider = Sdk.CreateTracerProviderBuilder()
                 .SetResourceBuilder(ResourceBuilder.CreateDefault().AddService("getting-started"))
                 .AddSource("MyCompany.MyProduct.MyLibrary")
                 .AddConsoleExporter()
                 .Build();
 
-            // Start an activity (span) with some tags (attributes)
+            // 태그(속성)와 함께 액티비티(스팬) 시작
             using (var activity = MyActivitySource.StartActivity("SayHello"))
             {
-                // Set some attributes on the activity
+                // 액티비티에 속성 설정
                 activity?.SetTag("foo", 1);
                 activity?.SetTag("bar", "Hello, World!");
                 activity?.SetTag("baz", new int[] { 1, 2, 3 });
 
-                // Set the status of the activity
+                // 액티비티 상태 설정
                 activity?.SetStatus(ActivityStatusCode.Ok);
 
-                // Do some work...
+                // 작업 수행...
                 Console.WriteLine("Hello World!");
             }
 
@@ -84,8 +83,7 @@ namespace GettingStarted
 }
 ```
 
-Run the application again (using `dotnet run`) and you should see the trace
-output from the console:
+애플리케이션을 다시 실행하면(`dotnet run` 사용) 콘솔에 트레이스 출력이 표시된다.
 
 ```text
 Activity.TraceId:          d4a7d499698d62f0e2317a67abc559b6
@@ -105,27 +103,24 @@ Resource associated with Activity:
     service.name: getting-started
 ```
 
-You are now collecting traces using OpenTelemetry.
+이제 OpenTelemetry로 트레이스를 수집하고 있다.
 
-## How it works
+## 동작 방식
 
-### ActivitySource (Tracer)
+### ActivitySource(Tracer)
 
-The program creates an `ActivitySource` which represents an
-[OpenTelemetry Tracer](/docs/specs/otel/trace/api/#tracer):
+이 프로그램은 [OpenTelemetry Tracer](/docs/specs/otel/trace/api/#tracer)를 나타내는 `ActivitySource`를 만든다.
 
 ```csharp
 private static readonly ActivitySource MyActivitySource = new ActivitySource(
     "MyCompany.MyProduct.MyLibrary");
 ```
 
-The `ActivitySource` is used to create and start new activities.
+`ActivitySource`는 새 액티비티를 만들고 시작하는 데 사용한다.
 
-### Activity (Span)
+### Activity(Span)
 
-The `ActivitySource` instance is used to start an `Activity` which represents an
-[OpenTelemetry Span](/docs/specs/otel/trace/api/#span). You can set several tags
-(attributes) on it and set its status:
+`ActivitySource` 인스턴스로 [OpenTelemetry Span](/docs/specs/otel/trace/api/#span)을 나타내는 `Activity`를 시작한다. 여기에 여러 태그(속성)를 설정하고 상태를 지정할 수 있다.
 
 ```csharp
 using (var activity = MyActivitySource.StartActivity("SayHello"))
@@ -139,8 +134,7 @@ using (var activity = MyActivitySource.StartActivity("SayHello"))
 
 ### TracerProvider
 
-A TracerProvider is configured to subscribe to activities from the specified
-source and export them:
+TracerProvider는 지정한 소스의 액티비티를 구독하고 내보내도록 구성한다.
 
 ```csharp
 var tracerProvider = Sdk.CreateTracerProviderBuilder()
@@ -149,34 +143,25 @@ var tracerProvider = Sdk.CreateTracerProviderBuilder()
     .Build();
 ```
 
-The TracerProvider is the central component in the OpenTelemetry SDK. It holds
-all the configuration for tracing like samplers, processors, exporters, etc. and
-is highly customizable.
+TracerProvider는 OpenTelemetry SDK의 중심 컴포넌트다. 샘플러, 프로세서, 익스포터 등 트레이싱의 모든 구성을 담고 있으며 다양하게 사용자 정의할 수 있다.
 
-## Tracing pipeline
+## 트레이싱 파이프라인
 
-The tracing pipeline in OpenTelemetry .NET follows this flow:
+OpenTelemetry .NET의 트레이싱 파이프라인은 다음 흐름을 따른다.
 
-1. ActivitySource creates Activities
-2. TracerProvider receives Activities
-3. Processor processes Activities
-4. Exporter exports Activities to a backend
+1. ActivitySource가 Activity를 만든다
+2. TracerProvider가 Activity를 받는다
+3. Processor가 Activity를 처리한다
+4. Exporter가 Activity를 백엔드로 내보낸다
 
-## OpenTelemetry .NET and .NET Activity API
+## OpenTelemetry .NET과 .NET Activity API
 
-In OpenTelemetry .NET, the terms `ActivitySource` and `Activity` are used
-instead of `Tracer` and `Span` from the OpenTelemetry specification. This is
-because tracing in OpenTelemetry .NET is implemented on top of the .NET
-runtime's built-in diagnostics system.
+OpenTelemetry .NET에서는 OpenTelemetry 명세의 `Tracer`와 `Span` 대신 `ActivitySource`와 `Activity`라는 용어를 사용한다. OpenTelemetry .NET의 트레이싱이 .NET 런타임의 내장 진단 시스템 위에 구현되어 있기 때문이다.
 
-You can instrument your application by depending on the
-`System.Diagnostics.DiagnosticSource` package, which provides `Activity` and
-`ActivitySource` classes representing the OpenTelemetry concepts of
-[Span](/docs/specs/otel/trace/api/#span) and
-[Tracer](/docs/specs/otel/trace/api/#tracer) respectively.
+`System.Diagnostics.DiagnosticSource` 패키지에 의존하면 애플리케이션을 계측할 수 있다. 이 패키지는 OpenTelemetry의 [Span](/docs/specs/otel/trace/api/#span)과 [Tracer](/docs/specs/otel/trace/api/#tracer) 개념을 각각 나타내는 `Activity`와 `ActivitySource` 클래스를 제공한다.
 
-## Learn more
+## 더 알아보기
 
-- [Getting Started with Jaeger](/docs/languages/dotnet/traces/jaeger/)
-- [Reporting Exceptions](/docs/languages/dotnet/traces/reporting-exceptions/)
-- [Creating Links Between Traces](/docs/languages/dotnet/traces/links-creation/)
+- [Jaeger로 시작하기](/docs/languages/dotnet/traces/jaeger/)
+- [예외 보고하기](/docs/languages/dotnet/traces/reporting-exceptions/)
+- [트레이스 간 링크 만들기](/docs/languages/dotnet/traces/links-creation/)

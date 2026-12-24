@@ -1,45 +1,40 @@
 ---
-title: Instrumentation
-description: Instrumentation for OpenTelemetry Ruby
+title: 계측
+description: OpenTelemetry Ruby의 계측
 ---
 
-[Instrumentation](/docs/concepts/instrumentation/) is the act of adding
-observability code to an app yourself.
+[계측](/docs/concepts/instrumentation/)은 앱에 옵저버빌리티 코드를 직접 추가하는
+작업이다.
 
-If you're instrumenting an app, you need to use the OpenTelemetry SDK for your
-language. You'll then use the SDK to initialize OpenTelemetry and the API to
-instrument your code. This will emit telemetry from your app, and any library
-you installed that also comes with instrumentation.
+앱을 계측한다면 해당 언어의 OpenTelemetry SDK를 사용해야 한다. SDK로
+OpenTelemetry를 초기화하고 API로 코드를 계측한다. 그러면 앱과, 설치한 라이브러리 중
+계측이 함께 제공되는 것에서 텔레메트리가 내보내진다.
 
-If you're instrumenting a library, only install the OpenTelemetry API package
-for your language. Your library will not emit telemetry on its own. It will only
-emit telemetry when it is part of an app that uses the OpenTelemetry SDK. For
-more on instrumenting libraries, see
-[Libraries](/docs/concepts/instrumentation/libraries/).
+라이브러리를 계측한다면 해당 언어의 OpenTelemetry API 패키지만 설치한다.
+라이브러리는 스스로 텔레메트리를 내보내지 않으며, OpenTelemetry SDK를 사용하는
+앱의 일부일 때만 내보낸다. 라이브러리 계측에 대한 자세한 내용은
+[라이브러리](/docs/concepts/instrumentation/libraries/)를 참고한다.
 
-For more information about the OpenTelemetry API and SDK, see the
-[specification](/docs/specs/otel/).
+OpenTelemetry API와 SDK에 대한 자세한 내용은
+[명세](/docs/specs/otel/)를 참고한다.
 
-## Setup
+## 준비
 
-First, ensure you have the SDK package installed:
+먼저 SDK 패키지가 설치되어 있는지 확인한다.
 
 ```sh
 gem install opentelemetry-sdk
 ```
 
-Then include configuration code that runs when your program initializes. Make
-sure that `service.name` is set by configuring a service name (for example via
-the `OTEL_SERVICE_NAME` environment variable).
+그런 다음 프로그램이 초기화될 때 실행되는 구성 코드를 넣는다. 서비스 이름을 구성해(예: `OTEL_SERVICE_NAME` 환경 변수) `service.name`이 설정되도록 한다.
 
-To instrument many common libraries without enabling each instrumentation
-individually, use `opentelemetry-instrumentation-all`:
+계측을 하나씩 활성화하지 않고 널리 쓰이는 여러 라이브러리를 계측하려면 `opentelemetry-instrumentation-all`을 사용한다.
 
 ```sh
 gem install opentelemetry-instrumentation-all
 ```
 
-Then configure the SDK to enable available instrumentations:
+그런 다음 사용할 수 있는 계측을 활성화하도록 SDK를 구성한다.
 
 ```ruby
 require 'opentelemetry/sdk'
@@ -49,61 +44,49 @@ end
 ```
 
 :::tip
-In a Ruby on Rails app, you can place this configuration in
-`config/initializers/opentelemetry.rb`.
+Ruby on Rails 앱에서는 이 구성을 `config/initializers/opentelemetry.rb`에 둘 수 있다.
 :::
 
-This approach automatically enables supported library instrumentations (so you
-typically don’t need to follow the per-instrumentation steps in the
-[Traces](#traces) section below). You may still need to configure an exporter
-and environment variables appropriate for your deployment.
+이 방식은 지원하는 라이브러리 계측을 자동으로 활성화한다. 따라서 보통은 아래 [트레이스](#traces) 절의 계측별 단계를 따를 필요가 없다. 다만 배포 환경에 맞는 익스포터와 환경 변수는 구성해야 할 수 있다.
 
 <a id="traces"></a>
 
-## Traces
+## 트레이스
 
 <a id="acquiring-a-tracer"></a>
 
-### Acquiring a Tracer
+### 트레이서 얻기
 
-To begin [tracing](/docs/concepts/signals/traces/), you will need to ensure you
-have an initialized [`Tracer`](/docs/concepts/signals/traces/#tracer) that comes
-from a [`TracerProvider`](/docs/concepts/signals/traces/#tracer-provider).
+[트레이싱](/docs/concepts/signals/traces/)을 시작하려면 [`TracerProvider`](/docs/concepts/signals/traces/#tracer-provider)에서 가져온 [`Tracer`](/docs/concepts/signals/traces/#tracer)가 초기화되어 있어야 한다.
 
-The easiest and most common way to do this is to use the globally-registered
-TracerProvider. If you are using
-[instrumentation libraries](/docs/languages/ruby/libraries/), such as in a Rails
-app, then one will be registered for you.
+가장 쉽고 흔한 방법은 전역에 등록된 TracerProvider를 사용하는 것이다. Rails 앱처럼 [계측 라이브러리](/docs/languages/ruby/libraries/)를 사용하면 TracerProvider가 자동으로 등록된다.
 
 ```ruby
-# If in a Rails app, this lives in config/initializers/opentelemetry.rb
+# Rails 앱이라면 이 코드는 config/initializers/opentelemetry.rb에 둔다
 require "opentelemetry/sdk"
 
 OpenTelemetry::SDK.configure do |c|
   c.service_name = '<YOUR_SERVICE_NAME>'
 end
 
-# 'Tracer' can be used throughout your code now
+# 이제 코드 전체에서 'Tracer'를 사용할 수 있다
 MyAppTracer = OpenTelemetry.tracer_provider.tracer('<YOUR_TRACER_NAME>')
 ```
 
-With a `Tracer` acquired, you can manually trace code.
+`Tracer`를 가져왔으면 코드를 직접 트레이싱할 수 있다.
 
-### Get the current span
+### 현재 스팬 가져오기
 
-It's very common to add information to the current
-[span](/docs/concepts/signals/traces/#spans) somewhere within your program. To do
-so, you can get the current span and add
-[attributes](/docs/concepts/signals/traces/#attributes) to it.
+프로그램 어딘가에서 현재 [스팬](/docs/concepts/signals/traces/#spans)에 정보를 추가하는 일은 아주 흔하다. 이렇게 하려면 현재 스팬을 가져와 [속성](/docs/concepts/signals/traces/#attributes)을 추가한다.
 
 ```ruby
 require "opentelemetry/sdk"
 
 def track_extended_warranty(extended_warranty)
-  # Get the current span
+  # 현재 스팬을 가져온다
   current_span = OpenTelemetry::Trace.current_span
 
-  # And add useful stuff to it!
+  # 그리고 유용한 정보를 추가한다!
   current_span.add_attributes({
     "com.extended_warranty.id" => extended_warranty.id,
     "com.extended_warranty.timestamp" => extended_warranty.timestamp
@@ -113,82 +96,70 @@ end
 
 <a id="creating-new-spans"></a>
 
-### Creating New Spans
+### 새 스팬 만들기
 
-To create a [span](/docs/concepts/signals/traces/#spans), you’ll need a
-[configured `Tracer`](#acquiring-a-tracer).
+[스팬](/docs/concepts/signals/traces/#spans)을 만들려면 [구성된 `Tracer`](#acquiring-a-tracer)가 필요하다.
 
-Typically when you create a new span, you'll want it to be the active/current
-span. To do that, use `in_span`:
+보통 새 스팬을 만들 때는 그 스팬을 활성(현재) 스팬으로 만들고 싶을 것이다. 이때는 `in_span`을 사용한다.
 
 ```ruby
 require "opentelemetry/sdk"
 
 def do_work
   MyAppTracer.in_span("do_work") do |span|
-    # do some work that the 'do_work' span tracks!
+    # 'do_work' 스팬이 추적할 작업을 수행한다!
   end
 end
 ```
 
-If an exception escapes the `in_span` block, the tracer records the exception on
-the span by default, sets the span status to `Error`, and re-raises the
-exception. You can disable automatic exception recording by passing
-`record_exception: false` as an argument to the `in_span` method.
+예외가 `in_span` 블록 밖으로 빠져나가면 트레이서는 기본적으로 스팬에 예외를 기록하고, 스팬 상태를 `Error`로 설정한 뒤 예외를 다시 발생시킨다. `in_span` 메서드에 `record_exception: false` 인수를 넘기면 자동 예외 기록을 끌 수 있다.
 
-If you rescue an exception inside the block and don't re-raise it, set the span
-status and record the exception manually when appropriate:
+블록 안에서 예외를 rescue하고 다시 발생시키지 않는다면, 필요에 따라 스팬 상태를 설정하고 예외를 직접 기록한다.
 
 ```ruby
 MyAppTracer.in_span("do_work") do |span|
   begin
-    # do work that may raise an exception
+    # 예외가 발생할 수 있는 작업 수행
   rescue StandardError => e
     span.status = OpenTelemetry::Trace::Status.error(e.message)
     span.record_exception(e)
 
-    # Handle the exception without re-raising it, such as returning a fallback.
+    # 대체 값을 반환하는 것처럼, 예외를 다시 발생시키지 않고 처리한다.
   end
 end
 ```
 
-### Creating nested spans
+### 중첩 스팬 만들기
 
-If you have a distinct sub-operation you’d like to track as a part of another
-one, you can create nested [spans](/docs/concepts/signals/traces/#spans) to
-represent the relationship:
+다른 작업의 일부로 추적하고 싶은 별개의 하위 작업이 있다면, 그 관계를 나타내는 중첩 [스팬](/docs/concepts/signals/traces/#spans)을 만들 수 있다.
 
 ```ruby
 require "opentelemetry/sdk"
 
 def parent_work
   MyAppTracer.in_span("parent") do |span|
-    # do some work that the 'parent' span tracks!
+    # 'parent' 스팬이 추적할 작업을 수행한다!
 
     child_work
 
-    # do some more work afterwards
+    # 이후에 추가 작업을 수행한다
   end
 end
 
 def child_work
   MyAppTracer.in_span("child") do |span|
-    # do some work that the 'child' span tracks!
+    # 'child' 스팬이 추적할 작업을 수행한다!
   end
 end
 ```
 
-In the preceding example, two spans are created - named `parent` and `child` -
-with `child` nested under `parent`. If you view a trace with these spans in a
-trace visualization tool, `child` will be nested under `parent`.
+앞의 예시에서는 `parent`와 `child`라는 스팬 두 개를 만들며, `child`는 `parent` 아래에 중첩된다. 트레이스 시각화 도구에서 이 스팬들이 있는 트레이스를 보면 `child`가 `parent` 아래에 중첩되어 표시된다.
 
-### Add attributes to a span
+### 스팬에 속성 추가
 
-[Attributes](/docs/concepts/signals/traces/#attributes) let you attach key/value
-pairs to a [span](/docs/concepts/signals/traces/#spans) so it carries more
-information about the current operation that it’s tracking.
+[속성](/docs/concepts/signals/traces/#attributes)을 사용하면 [스팬](/docs/concepts/signals/traces/#spans)에 키/값 쌍을 붙여, 추적 중인 현재 작업의 정보를 더 담을 수 있다.
 
-You can use `set_attribute` to add a single attribute to a span:
+`set_attribute`로 스팬에 속성 하나를 추가할 수 있다.
 
 ```ruby
 require "opentelemetry/sdk"
@@ -198,7 +169,7 @@ current_span = OpenTelemetry::Trace.current_span
 current_span.set_attribute("animals", ["elephant", "tiger"])
 ```
 
-You can use `add_attributes` to add a map of attributes:
+`add_attributes`로 속성 맵을 추가할 수 있다.
 
 ```ruby
 require "opentelemetry/sdk"
@@ -211,42 +182,37 @@ current_span.add_attributes({
 })
 ```
 
-You can also add attributes to a span as
-[it's being created](#creating-new-spans):
+[스팬을 생성할 때](#creating-new-spans) 속성을 추가할 수도 있다.
 
 ```ruby
 require "opentelemetry/sdk"
 
 MyAppTracer.in_span('foo', attributes: { "hello" => "world", "some.number" => 1024 }) do |span|
-  #  do stuff with the span
+  #  스팬으로 작업을 수행한다
 end
 ```
 
-> &#9888; Spans are thread safe data structures that require locks when they are
-> mutated. You should therefore avoid calling `set_attribute` multiple times and
-> instead assign attributes in bulk with a Hash, either during span creation or
-> with `add_attributes` on an existing span.
+> &#9888; 스팬은 변경할 때 잠금이 필요한 스레드 안전 자료 구조다. 따라서
+> `set_attribute`를 여러 번 호출하지 말고, 스팬을 생성할 때나 기존 스팬의
+> `add_attributes`에서 Hash로 속성을 한꺼번에 지정하는 것이 좋다.
 >
-> &#9888; Sampling decisions happen at the moment of span creation. If your
-> sampler considers span attributes when deciding to sample a span, then you
-> _must_ pass those attributes as part of span creation. Any attributes added
-> after creation will not be seen by the sampler, because the sampling decision
-> has already been made.
+> &#9888; 샘플링 결정은 스팬을 생성하는 시점에 이루어진다. 샘플러가 스팬의
+> 샘플링 여부를 정할 때 스팬 속성을 고려한다면, 그 속성은 _반드시_ 스팬
+> 생성 시점에 전달해야 한다. 생성 이후에 추가한 속성은 샘플러가 볼 수 없다.
+> 샘플링 결정이 이미
+> 내려졌기 때문이다.
 
-### Add semantic attributes
+### 시맨틱 속성 추가
 
-[Semantic Attributes](/docs/specs/semconv/general/trace/) are pre-defined
-[Attributes](/docs/concepts/signals/traces/#attributes) that are well-known
-naming conventions for common kinds of data. Using Semantic Attributes lets you
-normalize this kind of information across your systems.
+[시맨틱 속성](/docs/specs/semconv/general/trace/)은 흔한 종류의 데이터에 잘 알려진 이름 규칙을 미리 정의한 [속성](/docs/concepts/signals/traces/#attributes)이다. 시맨틱 속성을 사용하면 이런 정보를 시스템 전반에서 표준화할 수 있다.
 
-To use Semantic Attributes in Ruby, add the appropriate gem:
+Ruby에서 시맨틱 속성을 사용하려면 알맞은 gem을 추가한다.
 
 ```sh
 gem install opentelemetry-semantic_conventions
 ```
 
-Then you can use it in code:
+그러면 코드에서 사용할 수 있다.
 
 ```ruby
 require 'opentelemetry/sdk'
@@ -262,13 +228,9 @@ current_span.add_attributes({
 
 <a id="add-span-events"></a>
 
-### Add Span Events
+### 스팬 이벤트 추가
 
-A [span event](/docs/concepts/signals/traces/#span-events) is a human-readable
-message on a span that represents "something happening" during it's lifetime.
-For example, imagine a function that requires exclusive access to a resource
-that is under a mutex. An event could be created at two points - once, when we
-try to gain access to the resource, and another when we acquire the mutex.
+[스팬 이벤트](/docs/concepts/signals/traces/#span-events)는 스팬의 수명 동안 "어떤 일이 일어났음"을 나타내는, 사람이 읽을 수 있는 메시지다. 예를 들어 뮤텍스로 보호되는 리소스에 배타적으로 접근해야 하는 함수를 생각해 보자. 두 지점에서 이벤트를 만들 수 있다. 하나는 리소스 접근을 시도할 때고, 다른 하나는 뮤텍스를 획득할 때다.
 
 ```ruby
 require "opentelemetry/sdk"
@@ -278,18 +240,16 @@ span = OpenTelemetry::Trace.current_span
 span.add_event("Acquiring lock")
 if mutex.try_lock
   span.add_event("Got lock, doing work...")
-  # some code here
+  # 여기에 코드를 작성한다
   span.add_event("Releasing lock")
 else
   span.add_event("Lock already in use")
 end
 ```
 
-A useful characteristic of events is that their timestamps are displayed as
-offsets from the beginning of the span, allowing you to easily see how much time
-elapsed between them.
+이벤트의 유용한 특징은 타임스탬프가 스팬 시작 시점으로부터의 오프셋으로 표시되어, 이벤트 사이에 얼마나 시간이 지났는지 쉽게 볼 수 있다는 점이다.
 
-Events can also have attributes of their own e.g.
+이벤트는 자체 속성도 가질 수 있다. 예를 들면 다음과 같다.
 
 ```ruby
 require "opentelemetry/sdk"
@@ -300,12 +260,9 @@ span.add_event("Cancelled wait due to external signal", attributes: {
 })
 ```
 
-### Add Span Links
+### 스팬 링크 추가
 
-A [span](/docs/concepts/signals/traces/#spans) can be created with zero or more
-[span links](/docs/concepts/signals/traces/#span-links) that causally link it to
-another span. A link needs a
-[span context](/docs/concepts/signals/traces/#span-context) to be created.
+[스팬](/docs/concepts/signals/traces/#spans)은 다른 스팬과 인과 관계로 연결하는 [스팬 링크](/docs/concepts/signals/traces/#span-links)를 0개 이상 가지고 생성할 수 있다. 링크를 만들려면 [스팬 컨텍스트](/docs/concepts/signals/traces/#span-context)가 필요하다.
 
 ```ruby
 require "opentelemetry/sdk"
@@ -315,17 +272,16 @@ span_to_link_from = OpenTelemetry::Trace.current_span
 link = OpenTelemetry::Trace::Link.new(span_to_link_from.context)
 
 MyAppTracer.in_span("new-span", links: [link])
-  # do something that 'new_span' tracks
+  # 'new_span'이 추적할 작업을 수행한다
 
-  # The link in 'new_span' casually associated it with the span it's linked from,
-  # but it is not necessarily a child span.
+  # 'new_span'의 링크는 링크 대상 스팬과 인과 관계로 연결하지만,
+  # 반드시 자식 스팬인 것은 아니다.
 end
 ```
 
-Span Links are often used to link together different traces that are related in
-some way, such as a long-running task that calls into sub-tasks asynchronously.
+스팬 링크는 하위 작업을 비동기로 호출하는 장시간 실행 작업처럼, 어떤 식으로든 관련된 서로 다른 트레이스를 연결할 때 자주 사용한다.
 
-Links can also be created with additional attributes:
+추가 속성을 지정해 링크를 만들 수도 있다.
 
 ```ruby
 link = OpenTelemetry::Trace::Link.new(span_to_link_from.context, attributes: { "some.attribute" => 12 })
@@ -333,16 +289,16 @@ link = OpenTelemetry::Trace::Link.new(span_to_link_from.context, attributes: { "
 
 <a id="set-span-status"></a>
 
-### Set span status
+### 스팬 상태 설정하기
 
-A [Status](/docs/concepts/signals/traces/#span-status) can be set on a
-[Span](/docs/concepts/signals/traces/#spans), typically used to specify that a
-Span has not completed successfully - `Error`. By default, all spans are
-`Unset`, which means a span completed without error. The `Ok` status is reserved
-for when you need to explicitly mark a span as successful rather than stick with
-the default of `Unset` (i.e., "without error").
+[스팬](/docs/concepts/signals/traces/#spans)에는
+[상태(Status)](/docs/concepts/signals/traces/#span-status)를 설정할 수 있으며, 보통
+스팬이 성공적으로 완료되지 않았음을 나타내는 `Error`를 지정하는 데 사용한다.
+기본적으로 모든 스팬은 `Unset`이며, 이는 스팬이 오류 없이 완료되었음을 뜻한다.
+`Ok` 상태는 기본값 `Unset`("오류 없음")에 맡기지 않고 스팬을 성공으로 명시해야 할
+때를 위한 것이다.
 
-The status can be set at any time before the span is finished.
+상태는 스팬이 끝나기 전 언제든지 설정할 수 있다.
 
 ```ruby
 require "opentelemetry/sdk"
@@ -356,10 +312,9 @@ rescue
 end
 ```
 
-### Record exceptions in spans
+### 스팬에 예외 기록
 
-It can be a good idea to record exceptions when they happen. It’s recommended to
-do this in conjunction with [setting span status](#set-span-status).
+예외가 발생하면 기록해 두는 것이 좋다. [스팬 상태 설정](#set-span-status)과 함께 하는 것을 권장한다.
 
 ```ruby
 require "opentelemetry/sdk"
@@ -374,11 +329,9 @@ rescue Exception => e
 end
 ```
 
-Recording an exception creates a
-[Span Event](/docs/concepts/signals/traces/#span-events) on the current span with
-a stack trace as an attribute on the span event.
+예외를 기록하면 현재 스팬에 [스팬 이벤트](/docs/concepts/signals/traces/#span-events)가 생성되며, 이 스팬 이벤트에는 스택 트레이스가 속성으로 담긴다.
 
-Exceptions can also be recorded with additional attributes:
+추가 속성과 함께 예외를 기록할 수도 있다.
 
 ```ruby
 current_span.record_exception(ex, attributes: { "some.attribute" => 12 })
@@ -386,58 +339,46 @@ current_span.record_exception(ex, attributes: { "some.attribute" => 12 })
 
 <a id="context-propagation"></a>
 
-### Context Propagation
+### 컨텍스트 전파
 
-> Distributed Tracing tracks the progression of a single Request, called a
-> Trace, as it is handled by Services that make up an Application. A Distributed
-> Trace transverses process, network and security boundaries. [Glossary](/docs/concepts/glossary/)
+> 분산 트레이싱은 트레이스라고 하는 단일 요청이 애플리케이션을 구성하는
+> 서비스들에서 처리되는 과정을 추적한다. 분산 트레이스는 프로세스, 네트워크,
+> 보안 경계를 넘나든다. [용어집](/docs/concepts/glossary/)
 
-This requires _context propagation_, a mechanism where identifiers for a trace
-are sent to remote processes.
+이를 위해서는 트레이스 식별자를 원격 프로세스로 보내는 메커니즘인 *컨텍스트 전파*가 필요하다.
 
-> &#8505; The OpenTelemetry Ruby SDK will take care of context propagation as
-> long as your service is leveraging auto-instrumented libraries. Please refer
-> to the [README](https://github.com/open-telemetry/opentelemetry-ruby-contrib/tree/main/instrumentation) for more details.
+> &#8505; 서비스가 자동 계측된 라이브러리를 활용한다면 OpenTelemetry Ruby
+> SDK가 컨텍스트 전파를 처리한다. 자세한 내용은
+> [README](https://github.com/open-telemetry/opentelemetry-ruby-contrib/tree/main/instrumentation)를 참고한다.
 
-In order to propagate trace context over the wire, a propagator must be
-registered with the OpenTelemetry SDK. The W3 TraceContext and Baggage
-propagators are configured by default. Operators may override this value by
-setting `OTEL_PROPAGATORS` environment variable to a comma separated list of
-[propagators](https://github.com/open-telemetry/opentelemetry-ruby/tree/main/propagator). For example, to add B3 propagation, set
-`OTEL_PROPAGATORS` to the complete list of propagation formats you wish to
-support:
+네트워크로 트레이스 컨텍스트를 전파하려면 전파자를 OpenTelemetry SDK에 등록해야 한다. W3 TraceContext와 Baggage 전파자는 기본으로 구성된다. 운영자는 `OTEL_PROPAGATORS` 환경 변수를 쉼표로 구분한 [전파자](https://github.com/open-telemetry/opentelemetry-ruby/tree/main/propagator) 목록으로 설정해 이 값을 덮어쓸 수 있다. 예를 들어 B3 전파를 추가하려면 지원하려는 전파 형식 전체 목록을 `OTEL_PROPAGATORS`에 설정한다.
 
 ```sh
 export OTEL_PROPAGATORS=tracecontext,baggage,b3
 ```
 
-Propagators other than `tracecontext` and `baggage` must be added as gem
-dependencies to your Gemfile, e.g.:
+`tracecontext`와 `baggage` 이외의 전파자는 다음처럼 Gemfile에 gem 의존성으로 추가해야 한다.
 
 ```ruby
 gem 'opentelemetry-propagator-b3'
 ```
 
-## Metrics
+## 메트릭
 
-The metrics API & SDK are currently under development.
+메트릭 API와 SDK는 현재 개발 중이다.
 
-## Logs
+## 로그
 
-The logs API & SDK are currently under development.
+로그 API와 SDK는 현재 개발 중이다.
 
-To capture application logs emitted via Ruby’s standard `Logger`, install the
-logger instrumentation package:
+Ruby 표준 `Logger`로 내보내는 애플리케이션 로그를 수집하려면 로거 계측 패키지를 설치한다.
 
 ```sh
 gem install opentelemetry-instrumentation-logger
 ```
 
-After installing, ensure you have configured an exporter/endpoint that supports
-logs for example, via the exporter configuration referenced in the next section.
+설치한 뒤에는 로그를 지원하는 익스포터/엔드포인트가 구성되어 있는지 확인한다. 예를 들면 다음 절에서 안내하는 익스포터 구성을 사용한다.
 
-## Next Steps
+## 다음 단계
 
-You’ll also want to configure an appropriate exporter to
-[export your telemetry data](/docs/languages/ruby/exporters/) to one or more
-telemetry backends.
+[텔레메트리 데이터를 내보낼](/docs/languages/ruby/exporters/) 적절한 익스포터를 구성해 하나 이상의 텔레메트리 백엔드로 보내는 것도 좋다.

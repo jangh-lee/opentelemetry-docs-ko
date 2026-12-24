@@ -1,52 +1,33 @@
 ---
-title: OBI and Cilium compatibility
-description: Compatibility notes when running OBI alongside Cilium
+title: OBI와 Cilium 호환성
+description: OBI를 Cilium과 함께 실행할 때의 호환성 참고 사항
 sidebar:
-  label: Cilium compatibility
+  label: Cilium 호환성
 ---
 
-Cilium is an open source security, networking, and observability platform that
-uses eBPF to provide networking and security for Kubernetes clusters. In some
-cases, the eBPF programs both Cilium and OBI use can conflict with the eBPF
-programs OBI uses and lead to issues.
+Cilium은 eBPF를 사용해 쿠버네티스 클러스터에 네트워킹과 보안을 제공하는 오픈 소스 보안, 네트워킹, 옵저버빌리티 플랫폼이다. 경우에 따라 Cilium과 OBI가 사용하는 eBPF 프로그램이 OBI가 사용하는 eBPF 프로그램과 충돌해 문제가 생길 수 있다.
 
-OBI and Cilium use eBPF traffic control classifier programs,
-`BPF_PROG_TYPE_SCHED_CLS`. These programs attach to the ingress and egress data
-paths of the kernel networking stack. Together they form a chain of programs
-that can inspect and potentially modify packets as they pass through the network
-stack.
+OBI와 Cilium은 eBPF 트래픽 제어 classifier 프로그램인 `BPF_PROG_TYPE_SCHED_CLS`를 사용한다. 이 프로그램은 커널 네트워킹 스택의 인그레스와 이그레스 데이터 경로에 연결된다. 함께 프로그램 체인을 이루어, 패킷이 네트워크 스택을 지나갈 때 검사하고 수정할 수 있다.
 
-OBI programs never disrupt the flow of a packet, but Cilium changes packet flow
-as part of its operation. If Cilium processes packets before OBI it can affect
-its ability to process packets.
+OBI 프로그램은 패킷의 흐름을 방해하지 않지만, Cilium은 동작의 일부로 패킷 흐름을 바꾼다. Cilium이 OBI보다 먼저 패킷을 처리하면 OBI의 패킷 처리 능력에 영향을 줄 수 있다.
 
-## Attachment priority
+## 연결 우선순위
 
-OBI uses the Traffic Control eXpress (TCX) API or the Netlink interface in the
-Linux Kernel to attach traffic control (TC) programs.
+OBI는 Linux 커널의 TCX(Traffic Control eXpress) API 또는 Netlink 인터페이스를 사용해 트래픽 제어(TC) 프로그램을 연결한다.
 
-TCX is a new API that allows you to attach programs to the head, middle, or
-tail. OBI and Cilium auto-detect if the kernel supports TCX and use it by
-default.
+TCX는 프로그램을 head, middle, tail에 연결할 수 있는 새 API다. OBI와 Cilium은 커널의 TCX 지원 여부를 자동 감지하고 기본으로 사용한다.
 
-When OBI and Cilium use TCX they don't interfere with each other. OBI attaches
-its eBPF programs to the head of the list and Cilium to the tail. TCX is the
-preferred operation mode when possible.
+OBI와 Cilium이 TCX를 사용하면 서로 간섭하지 않는다. OBI는 eBPF 프로그램을 목록의 head에, Cilium은 tail에 연결한다. 가능하면 TCX가 권장 동작 모드다.
 
-## Fallback to Netlink
+## Netlink로 폴백
 
-When TCX isn't available, both OBI and Cilium use Netlink interface to install
-eBPF programs. If OBI detects Cilium runs programs with priority 1, OBI exits
-and displays an error. You can resolve the error by configuring Cilium to use a
-priority greater than 1.
+TCX를 사용할 수 없으면 OBI와 Cilium 모두 Netlink 인터페이스로 eBPF 프로그램을 설치한다. Cilium이 우선순위 1로 프로그램을 실행하는 것을 OBI가 감지하면, OBI는 종료하고 오류를 표시한다. Cilium이 1보다 큰 우선순위를 사용하도록 구성하면 오류를 해결할 수 있다.
 
-OBI also refuses to run if it's configured to use Netlink attachments and it
-detects Cilium uses TCX.
+OBI가 Netlink 연결을 사용하도록 구성되었는데 Cilium이 TCX를 사용하는 것을 감지한 경우에도 OBI는 실행을 거부한다.
 
-### Cilium's priority configuration
+### Cilium의 우선순위 구성
 
-You can configure Cilium's priority using the `bpf.tc.priority` Helm value or
-the `tc-filter-priority` CLI option.
+`bpf.tc.priority` Helm 값이나 `tc-filter-priority` CLI 옵션으로 Cilium의 우선순위를 구성할 수 있다.
 
 ```yaml
 bpf:
@@ -54,36 +35,31 @@ bpf:
     priority: 2
 ```
 
-This ensures that OBI programs always run before Cilium programs.
+이렇게 하면 OBI 프로그램이 항상 Cilium 프로그램보다 먼저 실행된다.
 
-## OBI attachment mode configuration
+## OBI 연결 모드 구성
 
-Refer to the [configuration documentation](/docs/zero-code/obi/configure/options/), to configure
-OBI TC attachment mode using the `OTEL_EBPF_BPF_TC_BACKEND` configuration
-option.
+`OTEL_EBPF_BPF_TC_BACKEND` 구성 옵션으로 OBI TC 연결 모드를 구성하려면 [구성 문서](/docs/zero-code/obi/configure/options/)를 참고한다.
 
-You can do the following:
+다음과 같이 설정할 수 있다.
 
-- Set the value to `tcx` to use TCX API
-- Set the value to `netlink` to use Netlink interface
-- Set the value to `auto` to auto-detect the best available option
+- TCX API를 사용하려면 값을 `tcx`로 설정한다
+- Netlink 인터페이스를 사용하려면 값을 `netlink`로 설정한다
+- 사용 가능한 최선의 옵션을 자동 감지하려면 값을 `auto`로 설정한다
 
-## OBI and Cilium demo
+## OBI와 Cilium 데모
 
-The following example demonstrates OBI and Cilium working together to propagate
-trace context in Kubernetes environments.
+다음 예시는 OBI와 Cilium이 함께 동작해 쿠버네티스 환경에서 트레이스 컨텍스트를 전파하는 모습을 보여준다.
 
-### Prerequisites
+### 사전 준비
 
-- Kubernetes cluster with Cilium installed
-- kubectl configured to access the cluster
-- Helm 3.0 or later
+- Cilium이 설치된 쿠버네티스 클러스터
+- 클러스터에 접근하도록 구성한 kubectl
+- Helm 3.0 이상
 
-### Deploy test services
+### 테스트 서비스 배포
 
-Use the following definition to deploy the same services. These are small toy
-services that talk to one another and allow you to see OBI working with
-trace-context propagation:
+다음 정의를 사용해 같은 서비스를 배포한다. 서로 통신하는 작은 예제 서비스로, OBI가 트레이스 컨텍스트 전파와 함께 동작하는 모습을 확인할 수 있다.
 
 ```yaml
 ---
@@ -232,15 +208,15 @@ spec:
       targetPort: 3040
 ```
 
-### Deploy OBI
+### OBI 배포
 
-Create the OBI namespace:
+OBI 네임스페이스를 생성한다.
 
 ```bash
 kubectl create namespace obi
 ```
 
-Apply permissions:
+권한을 적용한다.
 
 ```yaml
 apiVersion: v1
@@ -275,7 +251,7 @@ roleRef:
   name: obi
 ```
 
-Deploy OBI:
+OBI를 배포한다.
 
 ```yaml
 apiVersion: v1
@@ -290,7 +266,7 @@ data:
         enable: true
     routes:
       unmatched: heuristic
-    # let's instrument only the docs server
+    # docs 서버만 계측한다
     discovery:
       instrument:
         - k8s_deployment_name: "nodejs-service"
@@ -344,21 +320,20 @@ spec:
           emptyDir: {}
 ```
 
-Forward a port to the host and trigger a request:
+호스트로 포트를 포워딩하고 요청을 보낸다.
 
 ```shell
 kubectl port-forward services/nodejs-service 3030:3030 &
 curl http://localhost:3030/traceme
 ```
 
-Finally check your OBI Pod logs:
+마지막으로 OBI 파드 로그를 확인한다.
 
 ```shell
 for i in `kubectl get pods -n obi -o name | cut -d '/' -f2`; do kubectl logs -n obi $i | grep "GET " | sort; done
 ```
 
-You should see output that shows requests detected by OBI with trace-context
-propagation similar to this:
+다음과 비슷하게, OBI가 감지한 요청과 트레이스 컨텍스트 전파를 보여주는 출력이 나타난다.
 
 ```text
 2025-01-17 21:42:18.11794218 (5.045099ms[5.045099ms]) HTTPClient 200 GET /tracemetoo [10.244.1.92 as go-service.default:37450]->[10.96.214.17 as python-service.default:8080] size:0B svc=[default/go-service go] traceparent=[00-14f07e11b5e57f14fd2da0541f0ddc2f-319fb03373427a41[cfa6d5d448e40b00]-01]

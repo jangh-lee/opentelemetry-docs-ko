@@ -1,51 +1,37 @@
 ---
-title: Chatbot Service
+title: Chatbot 서비스
 sidebar:
   label: Chatbot
 ---
 
-This service provides the chat interface for the demo's AI assistant. It serves
-a [Gradio](https://www.gradio.app/) web UI, forwards each user message to the
-[Agent service](/docs/demo/services/agent/) over HTTP, and renders the reply. It is exposed
-through the frontend proxy at `/chatbot`.
+이 서비스는 데모 AI 어시스턴트의 채팅 인터페이스를 제공한다. [Gradio](https://www.gradio.app/) 웹 UI를 제공하고, 사용자 메시지를 HTTP로 [Agent 서비스](/docs/demo/services/agent/)에 전달한 뒤 응답을 렌더링한다. 프런트엔드 프록시를 통해 `/chatbot`에서 노출된다.
 
-[Chatbot service source](https://github.com/open-telemetry/opentelemetry-demo/blob/main/src/chatbot/)
+[Chatbot 서비스 소스](https://github.com/open-telemetry/opentelemetry-demo/blob/main/src/chatbot/)
 
-## Instrumentation libraries
+## 계측 라이브러리
 
-This service is not started through the `opentelemetry-instrument` wrapper. The
-`Dockerfile` runs the script directly, and instrumentation is set up in code:
+이 서비스는 `opentelemetry-instrument` 래퍼로 시작하지 않는다. `Dockerfile`은 스크립트를 직접 실행하며, 계측은 코드에서 설정한다.
 
 ```dockerfile
 CMD ["python", "run.py"]
 ```
 
-Unlike the [Agent](/docs/demo/services/agent/) and [MCP](/docs/demo/services/mcp/) services, this service uses the
-OpenTelemetry SDK directly rather than the Traceloop SDK. Two HTTP client
-instrumentation libraries are enabled:
+[Agent](/docs/demo/services/agent/) 및 [MCP](/docs/demo/services/mcp/) 서비스와 달리, 이 서비스는 Traceloop SDK가 아니라 OpenTelemetry SDK를 직접 사용한다. HTTP 클라이언트 계측 라이브러리 두 개를 활성화한다.
 
 ```python
 RequestsInstrumentor().instrument()
 HTTPXClientInstrumentor().instrument()
 ```
 
-The call to the agent is made with `requests`, so
-`opentelemetry-instrumentation-requests` produces the client span for it and
-injects the trace context into the outgoing request. This is what links the chat
-interface to the agent, and in turn to the LLM and tool calls the agent makes.
+에이전트 호출은 `requests`로 하므로, `opentelemetry-instrumentation-requests`가 이 호출의 클라이언트 스팬을 생성하고 나가는 요청에 트레이스 컨텍스트를 주입한다. 이것이 채팅 인터페이스를 에이전트에, 나아가 에이전트가 수행하는 LLM 호출과 도구 호출에 연결한다.
 
-The Gradio server itself is not instrumented, so incoming browser requests do
-not produce server spans. Traces from this service begin at the outbound call to
-the agent.
+Gradio 서버 자체는 계측하지 않으므로, 브라우저에서 들어오는 요청은 서버 스팬을 생성하지 않는다. 이 서비스의 트레이스는 에이전트로 나가는 호출에서 시작한다.
 
-## Traces
+## 트레이스
 
-### Initializing Tracing
+### 트레이싱 초기화하기
 
-Tracing is configured explicitly in `_configure_tracing`, which `run.py` calls
-at import time. The code creates a tracer provider, adds a batch span processor
-with an OTLP exporter, and registers the provider globally so that the
-instrumentation libraries use it:
+트레이싱은 `_configure_tracing`에서 명시적으로 구성하며, `run.py`가 임포트 시점에 이를 호출한다. 코드는 트레이서 프로바이더를 생성하고 OTLP 익스포터를 갖춘 배치 스팬 프로세서를 추가한 다음, 계측 라이브러리가 사용할 수 있도록 프로바이더를 전역으로 등록한다.
 
 ```python
 def _configure_tracing() -> None:
@@ -57,47 +43,30 @@ def _configure_tracing() -> None:
     HTTPXClientInstrumentor().instrument()
 ```
 
-The exporter is imported from
-`opentelemetry.exporter.otlp.proto.http.trace_exporter`, so this service exports
-over OTLP/HTTP. Docker Compose sets `OTEL_EXPORTER_OTLP_ENDPOINT` to the
-OpenTelemetry Collector's OTLP/HTTP port for this service, whereas most other
-demo services export over gRPC. Export endpoint, resource attributes, and
-service name are all taken from the standard OpenTelemetry environment
-variables.
+익스포터는 `opentelemetry.exporter.otlp.proto.http.trace_exporter`에서 임포트하므로, 이 서비스는 OTLP/HTTP로 내보낸다. 다른 데모 서비스 대부분은 gRPC로 내보내지만, Docker Compose는 이 서비스의 `OTEL_EXPORTER_OTLP_ENDPOINT`를 OpenTelemetry 컬렉터의 OTLP/HTTP 포트로 설정한다. 내보내기 엔드포인트, 리소스 속성, 서비스 이름은 모두 표준 OpenTelemetry 환경 변수에서 가져온다.
 
-### Create new spans
+### 새 스팬 생성하기
 
-This service creates no spans of its own. It does not obtain a tracer, does not
-call `start_as_current_span`, and does not enrich spans using `set_attribute`.
-All of its spans come from the `requests` and HTTPX instrumentation libraries.
+이 서비스는 자체 스팬을 만들지 않는다. 트레이서를 가져오지 않고, `start_as_current_span`을 호출하지 않으며, `set_attribute`로 스팬을 보강하지 않는다. 모든 스팬은 `requests`와 HTTPX 계측 라이브러리에서 나온다.
 
-## Metrics
+## 메트릭
 
-No meter provider is configured. The service imports only the trace exporter and
-never calls `metrics.set_meter_provider`, so the metrics that the `requests` and
-HTTPX instrumentation libraries can emit have nowhere to go and are not
-exported. See the
-[metric coverage matrix](/docs/demo/telemetry-features/metric-coverage/).
+미터 프로바이더는 구성하지 않는다. 서비스는 트레이스 익스포터만 임포트하고 `metrics.set_meter_provider`를 호출하지 않으므로, `requests`와 HTTPX 계측 라이브러리가 생성할 수 있는 메트릭은 갈 곳이 없어 내보내지지 않는다. [메트릭 지원 현황표](/docs/demo/telemetry-features/metric-coverage/)를 참고한다.
 
-## Logs
+## 로그
 
-The service configures the Python standard library logger only:
+서비스는 Python 표준 라이브러리 로거만 구성한다.
 
 ```python
 logging.basicConfig(level=logging.INFO)
 ```
 
-Requests to the agent, and any errors, are logged through it in
-`chat_with_agent`:
+에이전트 요청과 오류는 `chat_with_agent`에서 이 로거로 기록한다.
 
 ```python
 logging.info(f"Sending request {payload} to Agent")
 ```
 
-Because no `LoggerProvider` or `LoggingHandler` is set up, these records go to
-stdout and are collected by the container runtime instead of being exported over
-OTLP, so they are not correlated with traces. See the
-[log coverage matrix](/docs/demo/telemetry-features/log-coverage/).
+`LoggerProvider`나 `LoggingHandler`를 설정하지 않으므로, 이 레코드는 OTLP로 내보내지 않고 stdout으로 가서 컨테이너 런타임이 수집한다. 따라서 트레이스와 연관되지 않는다. [로그 지원 현황표](/docs/demo/telemetry-features/log-coverage/)를 참고한다.
 
-For the full list of environment variables and troubleshooting steps, see the
-[service README](https://github.com/open-telemetry/opentelemetry-demo/tree/main/src/chatbot#readme).
+전체 환경 변수 목록과 문제 해결 절차는 [서비스 README](https://github.com/open-telemetry/opentelemetry-demo/tree/main/src/chatbot#readme)를 참고한다.

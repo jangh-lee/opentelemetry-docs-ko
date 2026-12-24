@@ -1,33 +1,27 @@
 ---
-title: Getting Started
+title: 시작하기
 ---
 
-This page will show you how to get started with OpenTelemetry in Rust.
+이 페이지에서는 Rust에서 OpenTelemetry를 시작하는 방법을 설명한다.
 
-You will learn how you can instrument a simple Rust application, in such a way
-that [traces](/docs/concepts/signals/traces/), [metrics](/docs/concepts/signals/metrics/), and [logs](/docs/concepts/signals/logs/) are emitted to the console.
+간단한 Rust 애플리케이션을 계측해 [트레이스](/docs/concepts/signals/traces/), [메트릭](/docs/concepts/signals/metrics/), [로그](/docs/concepts/signals/logs/)를 콘솔로 내보내는 방법을 배운다.
 
-## Prerequisites
+## 사전 요구 사항
 
-Ensure that you have the following installed locally:
+다음이 로컬에 설치되어 있는지 확인한다.
 
 - [Rust](https://www.rust-lang.org/)
 - [Cargo](https://doc.rust-lang.org/cargo/)
 
-## Example Application
+## 예제 애플리케이션
 
-The following example uses a basic [hyper](https://hyper.rs/) application. If
-you are not using hyper, that's OK — you can use OpenTelemetry Rust with other
-HTTP implementations as well, such as Actix Web and Tide. For a complete list of
-libraries for supported frameworks, see the
-[registry](/ecosystem/registry/?component=instrumentation&language=rust).
+다음 예시는 기본적인 [hyper](https://hyper.rs/) 애플리케이션을 사용한다. hyper를 쓰지 않아도 괜찮다. OpenTelemetry Rust는 Actix Web, Tide 같은 다른 HTTP 구현과도 함께 쓸 수 있다. 지원하는 프레임워크용 라이브러리 전체 목록은 [레지스트리](/ecosystem/registry/?component=instrumentation&language=rust)를 참고한다.
 
-For more elaborate examples, see [examples](https://github.com/open-telemetry/opentelemetry-rust/tree/main/examples).
+더 정교한 예시는 [예시](https://github.com/open-telemetry/opentelemetry-rust/tree/main/examples)를 참고한다.
 
-### Dependencies
+### 의존성
 
-To begin, create an executable using `cargo new dice_server` in a new directory
-and add the following content to the `Cargo.toml` file:
+먼저 새 디렉터리에서 `cargo new dice_server`로 실행 파일 프로젝트를 만들고 `Cargo.toml` 파일에 다음 내용을 추가한다.
 
 ```toml
 [package]
@@ -43,9 +37,9 @@ hyper-util = { version = "0.1", features = ["full"] }
 rand = "0.9.0"
 ```
 
-### Create and launch an HTTP Server
+### HTTP 서버 만들고 실행하기
 
-Modify `main.rs` to the following:
+`main.rs`를 다음과 같이 수정한다.
 
 ```rust
 use std::convert::Infallible;
@@ -101,8 +95,8 @@ async fn main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 }
 ```
 
-Build and run the application with the following command, then open
-<http://localhost:8080/rolldice> in your web browser to ensure it is working.
+다음 명령으로 애플리케이션을 빌드하고 실행한 다음, 웹 브라우저에서
+<http://localhost:8080/rolldice>를 열어 동작하는지 확인한다.
 
 ```console
 $ cargo run
@@ -110,20 +104,13 @@ $ cargo run
 Listening on 127.0.0.1:8080
 ```
 
-## Instrumentation
+## 계측
 
-Now we'll show how to add OpenTelemetry instrumentation to the sample app. If
-you are using your own application, you can follow along — your code may be
-slightly different.
+이제 샘플 앱에 OpenTelemetry 계측을 추가하는 방법을 살펴본다. 자신의 애플리케이션을 사용해도 따라 할 수 있지만 코드가 조금 다를 수 있다.
 
-### Add dependencies
+### 의존성 추가
 
-Update the `Cargo.toml` with the dependencies for the OpenTelemetry Rust SDK
-[`opentelemetry`](https://crates.io/crates/opentelemetry), the OpenTelemetry
-Stdout Exporter
-[`opentelemetry-stdout`](https://crates.io/crates/opentelemetry-stdout), and the
-[`opentelemetry-appender-tracing`](https://crates.io/crates/opentelemetry-appender-tracing)
-bridge for logs:
+`Cargo.toml`에 OpenTelemetry Rust SDK [`opentelemetry`](https://crates.io/crates/opentelemetry), OpenTelemetry Stdout 익스포터 [`opentelemetry-stdout`](https://crates.io/crates/opentelemetry-stdout), 로그용 [`opentelemetry-appender-tracing`](https://crates.io/crates/opentelemetry-appender-tracing) 브리지 의존성을 추가한다.
 
 ```toml
 opentelemetry = { version = "0.28.0", features = ["metrics"] }
@@ -134,10 +121,9 @@ tracing = "0.1"
 tracing-subscriber = { version = "0.3", features = ["registry", "env-filter"] }
 ```
 
-### Complete instrumented application
+### 계측을 마친 전체 애플리케이션
 
-Replace `main.rs` with the following fully instrumented version. The sections
-below explain what each signal adds:
+`main.rs`를 다음의 전체 계측 버전으로 바꾼다. 아래 절에서는 각 시그널이 무엇을 추가하는지 설명한다.
 
 ```rust
 use std::convert::Infallible;
@@ -164,7 +150,7 @@ use tokio::net::TcpListener;
 use tracing_subscriber::layer::SubscriberExt;
 use tracing_subscriber::util::SubscriberInitExt;
 
-// --- Metrics: counter stored once for reuse across requests ---
+// --- 메트릭: 요청 간에 재사용하도록 카운터를 한 번만 저장한다 ---
 static ROLL_COUNTER: OnceLock<opentelemetry::metrics::Counter<u64>> = OnceLock::new();
 
 fn get_roll_counter() -> &'static opentelemetry::metrics::Counter<u64> {
@@ -180,10 +166,10 @@ fn get_roll_counter() -> &'static opentelemetry::metrics::Counter<u64> {
 async fn roll_dice(_: Request<hyper::body::Incoming>) -> Result<Response<Full<Bytes>>, Infallible> {
     let random_number = rand::rng().random_range(1..=6);
 
-    // Metrics: record each roll
+    // 메트릭: 주사위를 굴릴 때마다 기록한다
     get_roll_counter().add(1, &[KeyValue::new("roll.value", random_number as i64)]);
 
-    // Logs: emit a structured log event via the tracing bridge
+    // 로그: tracing 브리지로 구조화된 로그 이벤트를 내보낸다
     tracing::info!(name: "roll_dice", roll.value = random_number, message = "Player rolled the dice");
 
     Ok(Response::new(Full::new(Bytes::from(
@@ -192,7 +178,7 @@ async fn roll_dice(_: Request<hyper::body::Incoming>) -> Result<Response<Full<By
 }
 
 async fn handle(req: Request<hyper::body::Incoming>) -> Result<Response<Full<Bytes>>, Infallible> {
-    // Traces: create a server span for each incoming request
+    // 트레이스: 들어오는 요청마다 서버 스팬을 만든다
     let tracer = get_tracer();
     let mut span = tracer
         .span_builder(format!("{} {}", req.method(), req.uri().path()))
@@ -211,7 +197,7 @@ async fn handle(req: Request<hyper::body::Incoming>) -> Result<Response<Full<Byt
     }
 }
 
-// --- Traces: global tracer accessor ---
+// --- 트레이스: 전역 트레이서 접근자 ---
 fn get_tracer() -> &'static BoxedTracer {
     static TRACER: OnceLock<BoxedTracer> = OnceLock::new();
     TRACER.get_or_init(|| global::tracer("dice_server"))
@@ -244,12 +230,12 @@ fn init_logger_provider() -> SdkLoggerProvider {
 async fn main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
     let addr = SocketAddr::from(([127, 0, 0, 1], 8080));
 
-    // Initialize providers and hold on to them for shutdown
+    // 프로바이더를 초기화하고 종료할 때를 위해 보관한다
     let tracer_provider = init_tracer_provider();
     let meter_provider = init_meter_provider();
     let logger_provider = init_logger_provider();
 
-    // Logs: wire the tracing bridge so tracing::info! etc. go to OTel
+    // 로그: tracing::info! 등이 OTel로 가도록 tracing 브리지를 연결한다
     let otel_layer = OpenTelemetryTracingBridge::new(&logger_provider);
     tracing_subscriber::registry()
         .with(otel_layer)
@@ -277,7 +263,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
         }
     }
 
-    // Flush and shutdown all providers before exit
+    // 종료하기 전에 모든 프로바이더를 플러시하고 종료한다
     if let Err(err) = tracer_provider.shutdown() {
         eprintln!("Error shutting down tracer provider: {err:?}");
     }
@@ -292,7 +278,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 }
 ```
 
-Start your server:
+서버를 시작한다.
 
 ```sh
 $ cargo run
@@ -300,10 +286,9 @@ $ cargo run
 Listening on 127.0.0.1:8080
 ```
 
-### Traces
+### 트레이스
 
-Tracing is added in `handle()`. For each incoming HTTP request a **server span**
-is created using a `Tracer` retrieved from the global provider:
+트레이싱은 `handle()`에 추가한다. 들어오는 HTTP 요청마다 전역 프로바이더에서 가져온 `Tracer`로 **서버 스팬**을 만든다.
 
 ```rust
 let mut span = tracer
@@ -312,14 +297,12 @@ let mut span = tracer
     .start(tracer);
 ```
 
-`init_tracer_provider()` builds an `SdkTracerProvider` with the stdout exporter,
-sets it globally, and returns it so `main()` can call `.shutdown()` on exit.
+`init_tracer_provider()`는 stdout 익스포터를 사용하는 `SdkTracerProvider`를 만들어 전역으로 설정한 뒤 반환한다. 그러면 `main()`이 종료할 때 `.shutdown()`을 호출할 수 있다.
 
-When you send a request to <http://localhost:8080/rolldice> you'll see a span
-printed to the console:
+<http://localhost:8080/rolldice>에 요청을 보내면 콘솔에 출력된 스팬을 볼 수 있다.
 
 <details>
-<summary>View example output</summary>
+<summary>예시 출력 보기</summary>
 
 ```text
 Spans
@@ -345,20 +328,18 @@ Span #0
 
 </details>
 
-### Metrics
+### 메트릭
 
-A `u64_counter` named `dice.rolls` is created once (via `OnceLock`) and
-incremented in `roll_dice()`:
+`dice.rolls`라는 `u64_counter`는 (`OnceLock`으로) 한 번만 생성하고 `roll_dice()`에서 증가시킨다.
 
 ```rust
 get_roll_counter().add(1, &[KeyValue::new("roll.value", random_number as i64)]);
 ```
 
-`init_meter_provider()` builds an `SdkMeterProvider` with a periodic stdout
-exporter. After a short interval you'll see the counter emitted:
+`init_meter_provider()`는 주기적 stdout 익스포터를 사용하는 `SdkMeterProvider`를 만든다. 잠시 후 카운터가 내보내지는 것을 볼 수 있다.
 
 <details>
-<summary>View example output</summary>
+<summary>예시 출력 보기</summary>
 
 ```text
 Metrics
@@ -385,19 +366,11 @@ Metric #0
 
 </details>
 
-### Logs
+### 로그
 
-OpenTelemetry Rust does not provide its own end-user logging API. Instead, it
-bridges existing Rust logging frameworks into the OpenTelemetry data model. The
-recommended approach uses the [`tracing`](https://crates.io/crates/tracing)
-crate together with the
-[`opentelemetry-appender-tracing`](https://crates.io/crates/opentelemetry-appender-tracing)
-bridge.
+OpenTelemetry Rust는 최종 사용자용 로깅 API를 따로 제공하지 않는다. 대신 기존 Rust 로깅 프레임워크를 OpenTelemetry 데이터 모델에 연결(bridge)한다. 권장하는 방식은 [`tracing`](https://crates.io/crates/tracing) 크레이트를 [`opentelemetry-appender-tracing`](https://crates.io/crates/opentelemetry-appender-tracing) 브리지와 함께 사용하는 것이다.
 
-`init_logger_provider()` builds an `SdkLoggerProvider` with the stdout exporter.
-In `main()`, `OpenTelemetryTracingBridge` is wired into the `tracing_subscriber`
-stack so that any `tracing::info!` (or other level) call is forwarded to the
-OTel log pipeline:
+`init_logger_provider()`는 stdout 익스포터를 사용하는 `SdkLoggerProvider`를 만든다. `main()`에서는 `OpenTelemetryTracingBridge`를 `tracing_subscriber` 스택에 연결해, 모든 `tracing::info!`(또는 다른 레벨) 호출이 OTel 로그 파이프라인으로 전달되게 한다.
 
 ```rust
 let otel_layer = OpenTelemetryTracingBridge::new(&logger_provider);
@@ -406,16 +379,16 @@ tracing_subscriber::registry()
     .init();
 ```
 
-In `roll_dice()`, a structured log event is emitted:
+`roll_dice()`에서는 구조화된 로그 이벤트를 내보낸다.
 
 ```rust
 tracing::info!(name: "roll_dice", roll.value = random_number, message = "Player rolled the dice");
 ```
 
-Along with the span and metric, you'll now see log records on the console:
+이제 스팬, 메트릭과 함께 로그 레코드도 콘솔에 보인다.
 
 <details>
-<summary>View example output</summary>
+<summary>예시 출력 보기</summary>
 
 ```text
 Logs
@@ -437,9 +410,9 @@ Log #0
 
 </details>
 
-## What next?
+## 다음 단계
 
-For more:
+더 알아보려면 다음을 참고한다.
 
-- Consult the [API & SDK](https://docs.rs/opentelemetry) reference
-- Try other [examples](https://github.com/open-telemetry/opentelemetry-rust/tree/main/examples).
+- [API & SDK](https://docs.rs/opentelemetry) 레퍼런스를 참고한다
+- 다른 [예시](https://github.com/open-telemetry/opentelemetry-rust/tree/main/examples)를 실행해 본다.

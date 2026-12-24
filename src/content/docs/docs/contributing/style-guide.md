@@ -1,72 +1,59 @@
 ---
-title: Documentation style guide
-description: Terminology and style when writing OpenTelemetry docs.
+title: 문서 스타일 가이드
+description: OpenTelemetry 문서를 작성할 때의 용어와 스타일.
 sidebar:
-  label: Style guide
+  label: 스타일 가이드
 ---
 
-We don't have an official style guide yet, but the current OpenTelemetry
-documentation style is inspired by the following style guides:
+아직 공식 스타일 가이드는 없지만, 현재 OpenTelemetry 문서 스타일은 다음 스타일 가이드를 참고했다.
 
 - [Google Developer Documentation Style Guide](https://developers.google.com/style)
 - [Kubernetes Style Guide](https://kubernetes.io/docs/contribute/style/style-guide/)
 
-The following sections contain guidance that is specific to the OpenTelemetry
-project.
+다음 섹션에는 OpenTelemetry 프로젝트에 해당하는 지침을 담았다.
 
 :::note
-Many requirements of our style guide can be enforced by running automation:
-before submitting a [pull request](https://docs.github.com/en/get-started/learning-about-github/github-glossary#pull-request) (PR), run `npm run fix:all` on your local
-machine and commit the changes.
+스타일 가이드의 많은 요건은 자동화를 실행해 강제할 수 있다. [풀 리퀘스트](https://docs.github.com/en/get-started/learning-about-github/github-glossary#pull-request)(PR)를 제출하기 전에 로컬 컴퓨터에서 `npm run fix:all`을 실행하고 변경 사항을 커밋한다.
 
-If you run into errors or [failed PR checks](/docs/contributing/pr-checks/), read about our
-style guide and learn what you can do to fix certain common issues.
+오류나 [PR 검사 실패](/docs/contributing/pr-checks/)가 발생하면, 스타일 가이드를 읽고 흔한 문제를 고치는 방법을 알아본다.
 :::
 
 <a id="opentelemetryio-word-list"></a>
 
-## OpenTelemetry.io word list
+## OpenTelemetry.io 단어 목록
 
-A list of OpenTelemetry-specific terms and words to be used consistently across
-the site:
+사이트 전체에서 일관되게 사용할 OpenTelemetry 고유 용어와 단어 목록이다.
 
-- [OpenTelemetry](/docs/concepts/glossary/#opentelemetry) and
+- [OpenTelemetry](/docs/concepts/glossary/#opentelemetry)와
   [OTel](/docs/concepts/glossary/#otel)
 - [Collector](/docs/concepts/glossary/#collector)
 - [OTEP](/docs/concepts/glossary/#otep)
 - [OpAMP](/docs/concepts/glossary/#opamp)
 
-For a complete list of OpenTelemetry terms and their definition, see
-[Glossary](/docs/concepts/glossary/).
+OpenTelemetry 용어와 정의의 전체 목록은 [용어집](/docs/concepts/glossary/)을 참고한다.
 
-Make sure that proper nouns, such as other CNCF projects or third-party tools,
-are properly written and use the original capitalization. For example, write
-"PostgreSQL" instead of "postgre". For a full list, check the
-[`.textlintrc.yml`](https://github.com/open-telemetry/opentelemetry.io/blob/main/.textlintrc.yml)
-file.
+다른 CNCF 프로젝트나 서드파티 도구 같은 고유명사는 올바르게 쓰고 원래의 대소문자 표기를 사용한다. 예를 들어 "postgre"가 아니라 "PostgreSQL"로 쓴다. 전체 목록은 [`.textlintrc.yml`](https://github.com/open-telemetry/opentelemetry.io/blob/main/.textlintrc.yml) 파일을 확인한다.
 
 ## Markdown
 
-Site pages are written in the Markdown syntax supported by the [Goldmark](https://gohugo.io/configuration/markup/#goldmark)
-Markdown renderer. For the full list of supported Markdown extensions, see
-[Goldmark](https://gohugo.io/configuration/markup/#goldmark).
+사이트 페이지는 [Goldmark](https://gohugo.io/configuration/markup/#goldmark) Markdown 렌더러가 지원하는 Markdown 문법으로 작성한다. 지원하는 Markdown 확장의 전체 목록은 [Goldmark](https://gohugo.io/configuration/markup/#goldmark)를 참고한다.
 
-You can also use the following Markdown extensions:
+다음 Markdown 확장도 사용할 수 있다.
 
-- [Alerts](#alerts)
-- [Emojis](https://gohugo.io/quick-reference/emojis/): for the complete list of available emojis, see [Emojis](https://gohugo.io/quick-reference/emojis/) from the
-  Hugo docs.
+- [알림](#alerts)
+- [이모지](https://gohugo.io/quick-reference/emojis/): 사용할 수 있는 이모지의 전체 목록은 Hugo 문서의
+  [Emojis](https://gohugo.io/quick-reference/emojis/)를 참고한다.
 
 <a id="alerts"></a>
 
-### Alerts
+### 알림
 
-You can write alerts using the following extended syntax:
+다음 확장 문법으로 알림을 작성할 수 있다.
 
-- [GitHub-flavored Markdown](https://github.github.com/gfm/) (GFM) [alerts](https://docs.github.com/en/contributing/style-guide-and-content-model/style-guide#alerts)
-- [Obsidian callout](https://help.obsidian.md/callouts) syntax for custom alert titles
+- [GitHub-flavored Markdown](https://github.github.com/gfm/)(GFM) [알림](https://docs.github.com/en/contributing/style-guide-and-content-model/style-guide#alerts)
+- 사용자 정의 알림 제목을 위한 [Obsidian callout](https://help.obsidian.md/callouts) 문법
 
-Here is an example of each:
+각각의 예는 다음과 같다.
 
 ```markdown
 > [!TIP]
@@ -81,76 +68,56 @@ Here is an example of each:
 > separating the alert tag/title from the alert body.
 ```
 
-These render as:
+렌더링 결과는 다음과 같다.
 
 :::tip
-If you are writing new content, generally prefer using this blockquote alert
-syntax instead of the Docsy
-[alert shortcode](https://www.docsy.dev/docs/content/shortcodes/#alert).
+새 콘텐츠를 작성한다면 일반적으로 Docsy의 [alert 숏코드](https://www.docsy.dev/docs/content/shortcodes/#alert) 대신 이 인용 블록 알림 문법을 사용하는 편이 좋다.
 :::
 
-:::caution[⚠️ Blank line required!]
-This site uses the [Prettier](https://prettier.io) formatter, and it requires an empty line
-separating the alert tag/title from the alert body.
+:::caution[⚠️ 빈 줄 필수!]
+이 사이트는 [Prettier](https://prettier.io) 포매터를 사용하며, 알림 태그/제목과 알림 본문 사이에 빈 줄이 있어야 한다.
 :::
 
-For details about the blockquote alert syntax, see [Alerts](https://www.docsy.dev/docs/content/adding-content/#alerts) from
-the Docsy docs.
+인용 블록 알림 문법의 자세한 내용은 Docsy 문서의 [Alerts](https://www.docsy.dev/docs/content/adding-content/#alerts)를 참고한다.
 
-### Link references
+### 링크 참조
 
-When using Markdown [reference links](https://spec.commonmark.org/0.31.2/#reference-link), prefer the _collapsed_ form `[text][]`
-over the _shortcut_ form `[text]`. While both are valid [CommonMark](https://spec.commonmark.org/0.31.2/#reference-link), the
-shortcut form is not consistently recognized by all Markdown tools. In
-particular, if you write `[example]` and forget the definition, the
-[markdownlint](https://github.com/DavidAnson/markdownlint) linter won't warn you[^md052] -- the text silently renders as
-literal `[example]` instead of a link. With the collapsed form `[example][]`,
-the linter catches the missing definition immediately.
+Markdown [참조 링크](https://spec.commonmark.org/0.31.2/#reference-link)를 사용할 때는 _축약(shortcut)_ 형식 `[text]`보다 _접힌(collapsed)_ 형식 `[text][]`를 우선한다. 둘 다 유효한 [CommonMark](https://spec.commonmark.org/0.31.2/#reference-link)이지만, 축약 형식은 모든 Markdown 도구가 일관되게 인식하지는 않는다. 특히 `[example]`을 쓰고 정의를 빠뜨려도 [markdownlint](https://github.com/DavidAnson/markdownlint) 린터는 경고하지 않는다[^md052]. 텍스트는 링크 대신 문자 그대로의 `[example]`로 조용히 렌더링된다. 접힌 형식 `[example][]`를 사용하면 린터가 빠진 정의를 바로 잡아낸다.
 
 [^md052]:
-    Specifically, the built-in [MD052](https://github.com/DavidAnson/markdownlint/blob/main/doc/md052.md) rule (`reference-links-images`) only
-    checks collapsed and full reference forms by default. Its `shortcut_syntax`
-    option can include shortcut references, but it doesn't work well in
-    practice.
+    구체적으로 내장 [MD052](https://github.com/DavidAnson/markdownlint/blob/main/doc/md052.md) 규칙(`reference-links-images`)은 기본적으로
+    접힌 형식과 전체 참조 형식만 검사한다. `shortcut_syntax` 옵션으로 축약
+    참조를 포함할 수 있지만 실제로는 잘
+    동작하지 않는다.
 
-This is enforced by the `no-shortcut-ref-link` custom rule. Run
-`npm run fix:markdown` to convert shortcut references automatically.
+이는 `no-shortcut-ref-link` 사용자 정의 규칙으로 강제한다. `npm run fix:markdown`을 실행하면 축약 참조를 자동으로 변환한다.
 
 <a id="markdown-standards"></a>
 
-### Markdown checks
+### Markdown 검사
 
-To enforce standards and consistency for Markdown files, all files should follow
-certain rules, enforced by [markdownlint](https://github.com/DavidAnson/markdownlint). For a full list, check the
-[.markdownlint.yaml](https://github.com/open-telemetry/opentelemetry.io/blob/main/.markdownlint.yaml) and [.markdownlint-cli2.yaml](https://github.com/open-telemetry/opentelemetry.io/blob/main/.markdownlint-cli2.yaml) files.
+Markdown 파일의 표준과 일관성을 지키기 위해 모든 파일은 [markdownlint](https://github.com/DavidAnson/markdownlint)가 강제하는 특정 규칙을 따라야 한다. 전체 목록은 [.markdownlint.yaml](https://github.com/open-telemetry/opentelemetry.io/blob/main/.markdownlint.yaml)과 [.markdownlint-cli2.yaml](https://github.com/open-telemetry/opentelemetry.io/blob/main/.markdownlint-cli2.yaml) 파일을 확인한다.
 
-When legitimate exceptions to a rule exist, use `markdownlint-disable` directive
-to suppress the rule warnings. For details, see the
-[markdownlint documentation](https://github.com/DavidAnson/markdownlint#configuration).
+규칙에 정당한 예외가 있으면 `markdownlint-disable` 지시문으로 규칙 경고를 억제한다. 자세한 내용은 [markdownlint 문서](https://github.com/DavidAnson/markdownlint#configuration)를 참고한다.
 
-We also enforce Markdown [file format](#file-format) and strip files of trailing
-whitespace. This precludes the [line break syntax](https://www.markdownguide.org/basic-syntax/#line-breaks) of 2+ spaces; use `<br>`
-instead or reformat your text.
+Markdown [파일 형식](#file-format)도 강제하며 파일의 줄 끝 공백을 제거한다. 따라서 공백 2개 이상을 사용하는 [줄 바꿈 문법](https://www.markdownguide.org/basic-syntax/#line-breaks)은 쓸 수 없다. 대신 `<br>`을 쓰거나 텍스트 형식을 다시 잡는다.
 
 <a id="spell-checking"></a>
 
-## Spell checking
+## 맞춤법 검사
 
-Use [CSpell](https://github.com/streetsidesoftware/cspell) to make sure that all
-your text is spelled correctly.
+[CSpell](https://github.com/streetsidesoftware/cspell)을 사용해 모든 텍스트의 철자가 올바른지 확인한다.
 
-If `cspell` reports an "Unknown word", check whether you wrote the word
-correctly. If so, add the word to one of these locations:
+`cspell`이 "Unknown word"를 보고하면 단어를 올바르게 썼는지 확인한다. 올바르면 다음 위치 중 하나에 단어를 추가한다.
 
-- A page-local `cSpell:ignore` list in the page front matter. For details, see
-  below.
-- Your locale-specific word list file
-- The general [all-words.txt](https://github.com/open-telemetry/opentelemetry.io/blob/main/.cspell/all-words.txt) word list
+- 페이지 front matter의 페이지 로컬 `cSpell:ignore` 목록. 자세한 내용은 아래를
+  참고한다.
+- 로케일별 단어 목록 파일
+- 공통 [all-words.txt](https://github.com/open-telemetry/opentelemetry.io/blob/main/.cspell/all-words.txt) 단어 목록
 
-### Page-local `cSpell:ignore` list
+### 페이지 로컬 `cSpell:ignore` 목록
 
-If the unknown word appears only on a single or a few pages, add it to a
-page-local `cSpell:ignore` list in the page front matter:
+모르는 단어가 한 페이지나 몇 페이지에만 나오면, 페이지 front matter의 페이지 로컬 `cSpell:ignore` 목록에 추가한다.
 
 ```markdown
 ---
@@ -159,43 +126,37 @@ cSpell:ignore: <word>
 ---
 ```
 
-For non-Markdown files, add `cSpell:ignore <word>` in a comment line appropriate
-for the file. For example, in a [registry](/ecosystem/registry/) entry YAML
-file, it might look like this:
+Markdown이 아닌 파일에는 파일에 맞는 주석 줄에 `cSpell:ignore <word>`를 추가한다. 예를 들어 [레지스트리](/ecosystem/registry/) 항목 YAML 파일에서는 다음과 같은 모습이다.
 
 ```yaml
 # cSpell:ignore <word>
 title: registryEntryTitle
 ```
 
-### Word list files
+### 단어 목록 파일
 
-If the unknown word appears in multiple pages or is a technical term, add it to
-your locale-specific word list file. Word list files are located in the
-[.cspell/](https://github.com/open-telemetry/opentelemetry.io/blob/main/.cspell/) directory.
+모르는 단어가 여러 페이지에 나오거나 기술 용어라면 로케일별 단어 목록 파일에 추가한다. 단어 목록 파일은 [.cspell/](https://github.com/open-telemetry/opentelemetry.io/blob/main/.cspell/) 디렉터리에 있다.
 
-If the word is spelled correctly in all locales, such as `opamp`, add it to the
-[all-words.txt](https://github.com/open-telemetry/opentelemetry.io/blob/main/.cspell/all-words.txt) file.
+`opamp`처럼 모든 로케일에서 철자가 올바른 단어는 [all-words.txt](https://github.com/open-telemetry/opentelemetry.io/blob/main/.cspell/all-words.txt) 파일에 추가한다.
 
 <a id="file-format"></a>
 
-## File format
+## 파일 형식
 
-We use [Prettier](https://prettier.io) to enforce file formatting. Invoke it using:
+파일 서식은 [Prettier](https://prettier.io)로 강제한다. 다음과 같이 실행한다.
 
-- `npm run fix:format` to format all files
-- `npm run fix:format:diff` to format only the files that have changed since the
-  last commit
-- `npm run fix:format:staged` to format only the files that are staged for the
-  next commit
+- 모든 파일의 서식을 맞추려면 `npm run fix:format`
+- 마지막 커밋 이후 변경된 파일만 서식을 맞추려면
+  `npm run fix:format:diff`
+- 다음 커밋을 위해 스테이징한 파일만 서식을 맞추려면
+  `npm run fix:format:staged`
 
 <a id="file-names"></a>
 
-## File names
+## 파일 이름
 
-All file names should be in
-[kebab case](https://en.wikipedia.org/wiki/Letter_case#Kebab_case).
+모든 파일 이름은 [케밥 케이스(kebab case)](https://en.wikipedia.org/wiki/Letter_case#Kebab_case)여야 한다.
 
-## Fixing validation issues
+## 유효성 검사 문제 고치기
 
-To learn how to fix validation issues, see [Pull request checks](/docs/contributing/pr-checks/).
+유효성 검사 문제를 고치는 방법은 [풀 리퀘스트 검사](/docs/contributing/pr-checks/)를 참고한다.

@@ -1,200 +1,106 @@
 ---
-title: Infrastructure and Processes in Non-K8s Environments
+title: 비 K8s 환경의 인프라와 프로세스
 ---
 
-## Summary
+## 요약
 
-This blueprint outlines a strategic reference for Platform Engineering and SRE
-teams operating in traditional virtual machine (VM), bare metal, and on-premises
-environments, including scenarios where containers are run directly on an
-operating system without an orchestrator like Kubernetes.
+이 블루프린트는 전통적인 가상 머신(VM), 베어 메탈, 온프레미스 환경에서 일하는 플랫폼 엔지니어링 팀과 SRE 팀을 위한 전략적 참조를 정리한다. Kubernetes 같은 오케스트레이터 없이 운영 체제에서 컨테이너를 직접 실행하는 시나리오도 포함한다.
 
-It addresses the friction often found when attempting to establish consistent
-observability across heterogeneous infrastructure, legacy processes, and
-containerized workloads.
+이 문서는 이기종 인프라, 레거시 프로세스, 컨테이너화된 워크로드 전반에 일관된 옵저버빌리티를 갖추려 할 때 흔히 마주치는 마찰을 다룬다.
 
-By implementing the patterns in this blueprint, organizations can expect to
-achieve the following outcomes:
+조직은 이 블루프린트의 패턴을 구현해 다음과 같은 결과를 기대할 수 있다.
 
-- Out-of-the-box, high-quality telemetry for applications and services running
-  in non-Kubernetes environments, including directly managed containers.
-- Consistent lifecycle management for OpenTelemetry agents, together with
-  standardized bootstrap and configuration patterns for SDK-based
-  instrumentation.
-- Unified observability across mixed infrastructure: VMs, bare metal, and
-  containers without an orchestrator.
-- Improved governance over telemetry signal quality, data enrichment, routing,
-  and export pipelines.
-- Reduced manual toil and cognitive load for developers and operators.
+- 직접 관리하는 컨테이너를 포함해 Kubernetes가 아닌 환경에서 실행되는 애플리케이션과 서비스의 고품질 텔레메트리를 바로 확보한다.
+- OpenTelemetry 에이전트의 수명 주기를 일관되게 관리하고, SDK 기반 계측을 위한 부트스트랩과 구성 패턴을 표준화한다.
+- VM, 베어 메탈, 오케스트레이터 없는 컨테이너가 섞인 인프라 전반에 통합된 옵저버빌리티를 확보한다.
+- 텔레메트리 시그널 품질, 데이터 보강, 라우팅, 내보내기 파이프라인의 거버넌스를 개선한다.
+- 개발자와 운영자의 반복 수작업과 인지 부하를 줄인다.
 
-## Background
+## 배경
 
-Many organizations maintain a blend of legacy infrastructure, VMs, bare metal
-servers, and direct-to-runtime container deployments, in addition to or instead
-of Kubernetes. These environments can be complex and often lack the automation
-and standardization provided by orchestrators. Ensuring consistent, high-quality
-observability in these scenarios is critical, yet frequently hampered by
-fragmented tooling and manual processes.
+많은 조직이 Kubernetes에 더해, 또는 Kubernetes 대신 레거시 인프라, VM, 베어 메탈 서버, 런타임에 직접 배포하는 컨테이너를 혼용한다. 이런 환경은 복잡할 수 있고, 오케스트레이터가 제공하는 자동화와 표준화가 없는 경우가 많다. 이런 시나리오에서는 일관된 고품질 옵저버빌리티를 확보하는 일이 매우 중요하지만, 파편화된 도구와 수작업 프로세스 때문에 자주 어려움을 겪는다.
 
-[Open Agent Management Protocol (OpAMP)](/docs/specs/opamp/) provides a
-standardized way to remotely manage, configure, and monitor OpenTelemetry agents
-across diverse infrastructure where supported. At the time of writing, the OpAMP
-specification is in Beta, so organizations should evaluate implementation
-maturity and operational support before standardizing on a specific solution.
-Where OpAMP is not yet suitable, shared libraries, pre-baked images, centrally
-maintained configuration artifacts, and existing deployment or configuration
-management tooling can still provide consistent lifecycle management for SDK-
-and agent-based instrumentation.
+[Open Agent Management Protocol(OpAMP)](/docs/specs/opamp/)은 지원되는 환경에서 다양한 인프라에 걸친 OpenTelemetry 에이전트를 원격으로 관리, 구성, 모니터링하는 표준 방법을 제공한다. 이 글을 쓰는 시점에 OpAMP 명세는 베타이므로, 조직은 특정 솔루션을 표준으로 정하기 전에 구현의 성숙도와 운영 지원을 평가해야 한다. OpAMP가 아직 적합하지 않은 곳에서는 공유 라이브러리, 미리 구워 둔 이미지, 중앙에서 관리하는 구성 산출물, 기존 배포 도구나 구성 관리 도구로도 SDK 기반 및 에이전트 기반 계측의 수명 주기를 일관되게 관리할 수 있다.
 
-## Common challenges
+## 공통 과제
 
-Organizations operating in non-Kubernetes environments typically face a set of
-challenges that hinder effective observability. Without built-in automation,
-standardization, and centralized management, these environments often find it
-difficult to ensure consistent, high-quality telemetry across a diverse
-landscape of infrastructure and applications. Many of these observability
-challenges are not unique to non-Kubernetes environments. In non-Kubernetes
-environments, however, teams often have fewer built-in platform mechanisms for
-rollout management, service discovery, metadata enrichment, and centralized
-policy distribution.
+Kubernetes가 아닌 환경을 운영하는 조직은 대개 효과적인 옵저버빌리티를 가로막는 일련의 과제에 직면한다. 내장 자동화, 표준화, 중앙 관리가 없으면 다양한 인프라와 애플리케이션 전반에서 일관된 고품질 텔레메트리를 확보하기 어려운 경우가 많다. 이런 옵저버빌리티 과제 상당수는 비 Kubernetes 환경에만 있는 것은 아니다. 다만 비 Kubernetes 환경에서는 롤아웃 관리, 서비스 디스커버리, 메타데이터 보강, 중앙 정책 배포를 위한 내장 플랫폼 메커니즘이 더 적은 경우가 많다.
 
-### 1. Limited automation for telemetry deployment and management
+### 1. 텔레메트리 배포와 관리의 제한적인 자동화
 
-Instrumentation and agent deployment on VMs, bare metal, and directly managed
-containers is often manual or script-based, and ongoing configuration is
-difficult to manage at scale. This decentralized, ad hoc approach typically
-requires operators or developers to install, configure, and update OpenTelemetry
-agents individually on each host or workload.
+VM, 베어 메탈, 직접 관리하는 컨테이너에서 계측과 에이전트 배포는 수작업이나 스크립트에 의존하는 경우가 많고, 지속적인 구성 관리는 대규모로 하기 어렵다. 이런 분산되고 임시방편적인 방식에서는 대개 운영자나 개발자가 호스트나 워크로드마다 OpenTelemetry 에이전트를 직접 설치, 구성, 업데이트해야 한다.
 
-This leads to:
+그 결과는 다음과 같다.
 
-- **High toil:** New workloads or hosts require repeated, error-prone
-  configuration steps.
-- **Slow rollout and update cycles:** Updates to instrumentation or
-  configuration are slow and difficult to propagate fleet-wide.
-- **Operational risk:** Rollbacks, version control, and health monitoring are
-  harder to perform consistently across the estate.
+- **많은 반복 수작업:** 새 워크로드나 호스트마다 오류가 생기기 쉬운 구성 단계를 반복해야 한다.
+- **느린 롤아웃과 업데이트 주기:** 계측이나 구성 업데이트가 느리고 전체 플릿에 반영하기 어렵다.
+- **운영 위험:** 전체 환경에서 롤백, 버전 관리, 상태 모니터링을 일관되게 수행하기가 더 어렵다.
 
-This automation gap also sets the stage for the fragmentation described in
-Challenge 2: when each host or workload is configured manually, teams tend to
-make independent choices about agents, SDKs, and exporters that are then
-difficult to reconcile.
+이 자동화 공백은 과제 2에서 설명하는 파편화의 배경이 된다. 호스트나 워크로드를 수작업으로 구성하면 팀마다 에이전트, SDK, 익스포터를 제각각 선택하게 되고, 나중에 이를 조율하기 어려워진다.
 
-### 2. Fragmented instrumentation approaches
+### 2. 파편화된 계측 방식
 
-Building on the lack of automation described in Challenge 1, the absence of
-standardized deployment and management patterns leads teams to adopt different
-OpenTelemetry agents, SDKs, or exporters for host-based and containerized
-workloads.
+과제 1의 자동화 부족에 더해, 표준화된 배포와 관리 패턴이 없으면 팀은 호스트 기반 워크로드와 컨테이너 워크로드에 서로 다른 OpenTelemetry 에이전트, SDK, 익스포터를 도입하게 된다.
 
-This leads to:
+그 결과는 다음과 같다.
 
-- **Inconsistent semantic conventions:** Telemetry signals may lack standard
-  resource attributes such as `service.name`, `host.id`, `host.name`,
-  `container.id`, and `deployment.environment`, making cross-system correlation
-  difficult.
-- **Divergent instrumentation behavior:** Different teams may apply different
-  defaults for sampling, propagation, resource detection, or export, producing
-  uneven telemetry quality.
-- **Manual configuration drift:** Host- and container-based agents frequently
-  require manual configuration, resulting in drift and an increased risk of
-  errors.
+- **일관성 없는 시맨틱 컨벤션:** 텔레메트리 시그널에 `service.name`, `host.id`, `host.name`, `container.id`, `deployment.environment` 같은 표준 리소스 속성이 없어 시스템 간 상관 분석이 어려울 수 있다.
+- **서로 다른 계측 동작:** 팀마다 샘플링, 전파, 리소스 감지, 내보내기의 기본값을 다르게 적용해 텔레메트리 품질이 고르지 않을 수 있다.
+- **수동 구성 드리프트:** 호스트 기반 및 컨테이너 기반 에이전트는 수동 구성이 필요한 경우가 많아, 드리프트가 생기고 오류 위험이 커진다.
 
-### 3. Siloed data processing and export
+### 3. 사일로화된 데이터 처리와 내보내기
 
-The automation gap (Challenge 1) and the resulting fragmentation (Challenge 2)
-compound at the data pipeline layer: data collection and export pipelines are
-often set up per application, per host, or per team. In the absence of
-centralized management, individual teams may independently configure telemetry
-agents, exporters, and data processing logic for each workload or environment.
+자동화 공백(과제 1)과 그로 인한 파편화(과제 2)는 데이터 파이프라인 계층에서 더 심해진다. 데이터 수집과 내보내기 파이프라인을 애플리케이션, 호스트, 팀 단위로 따로 구축하는 경우가 많다. 중앙 관리가 없으면 팀마다 워크로드나 환경별로 텔레메트리 에이전트, 익스포터, 데이터 처리 로직을 독자적으로 구성할 수 있다.
 
-This leads to:
+그 결과는 다음과 같다.
 
-- **Duplicated effort:** Teams may duplicate data enrichment, filtering, and
-  routing logic across environments.
-- **Inconsistent policy enforcement:** Redaction, retry behavior, batching, and
-  routing policies may vary between teams.
-- **Lack of visibility:** Operations and governance teams lack unified control
-  over what telemetry is collected and how it is processed or exported.
+- **중복 작업:** 팀들이 데이터 보강, 필터링, 라우팅 로직을 환경마다 중복해서 만들 수 있다.
+- **일관성 없는 정책 적용:** 마스킹(redaction), 재시도 동작, 배치, 라우팅 정책이 팀마다 다를 수 있다.
+- **가시성 부족:** 운영 팀과 거버넌스 팀은 어떤 텔레메트리를 수집하고 어떻게 처리하거나 내보내는지를 통합해서 통제할 수 없다.
 
-## General guidelines
+## 일반 지침
 
-To address the challenges described above, organizations should adopt a set of
-strategic guidelines designed to streamline observability practices across
-diverse environments. These guidelines provide a foundation for standardizing
-instrumentation, automating agent management, and ensuring consistent data
-quality.
+위에서 설명한 과제를 해결하려면, 조직은 다양한 환경의 옵저버빌리티 관행을 간소화하는 전략 지침을 채택해야 한다. 이 지침은 계측을 표준화하고, 에이전트 관리를 자동화하고, 일관된 데이터 품질을 확보하는 토대가 된다.
 
-### 1. Centrally manage agent lifecycle while allowing controlled customization
+### 1. 에이전트 수명 주기를 중앙에서 관리하되 통제된 맞춤 설정을 허용한다
 
-**Challenges addressed:** 1, 2
+**해결하는 과제:** 1, 2
 
-Use OpAMP, where supported and operationally suitable, to centrally manage
-OpenTelemetry agents running as system services or service containers.
+지원되고 운영에 적합한 곳에서는 OpAMP를 사용해 시스템 서비스나 서비스 컨테이너로 실행되는 OpenTelemetry 에이전트를 중앙에서 관리한다.
 
-Because the OpAMP specification is currently in Beta, organizations should
-evaluate the maturity and supportability of the implementations available in
-their environment before standardizing on a specific solution. Where OpAMP is
-not supported or not yet suitable, organizations should use other centralized
-management mechanisms, such as configuration management tools, golden images, or
-standardized deployment artifacts, to maintain consistent agent deployment,
-configuration, and lifecycle management.
+OpAMP 명세는 현재 베타이므로, 조직은 특정 솔루션을 표준으로 정하기 전에 자신의 환경에서 쓸 수 있는 구현의 성숙도와 지원 가능성을 평가해야 한다. OpAMP를 지원하지 않거나 아직 적합하지 않은 곳에서는 구성 관리 도구, 골든 이미지, 표준화된 배포 산출물 같은 다른 중앙 관리 메커니즘을 사용해 에이전트의 배포, 구성, 수명 주기를 일관되게 관리해야 한다.
 
-Regardless of the management mechanism, platform teams should own the baseline
-agent distribution, required processors and exporters, security settings, health
-reporting, and default resource detection behavior.
+관리 메커니즘과 관계없이 플랫폼 팀은 기준 에이전트 배포판, 필수 프로세서와 익스포터, 보안 설정, 상태 보고, 기본 리소스 감지 동작을 소유해야 한다.
 
-At the same time, organizations should explicitly define how
-environment-specific or workload-specific customization is allowed. A practical
-model is to use a **layered configuration approach**:
+동시에 조직은 환경별 또는 워크로드별 맞춤 설정을 어떻게 허용할지 명시적으로 정의해야 한다. 실용적인 모델은 **계층형 구성 방식**이다.
 
-- A **platform-owned baseline**, typically owned by **platform engineering**,
-  for mandatory defaults, security controls, and organization-wide
-  processors/exporters.
-- An **environment overlay**, typically owned by **infrastructure or environment
-  operators**, for differences such as endpoints, tenancy, deployment
-  environment, site-specific metadata, or network-specific settings.
-- A **workload overlay**, typically owned by **application teams** within
-  platform-defined guardrails, for approved variations such as opt-in receivers,
-  additional resource attributes, or safe tuning parameters.
+- **플랫폼 소유 기준 구성**: 대개 **플랫폼 엔지니어링**이 소유하며, 필수 기본값, 보안 통제, 조직 전체의 프로세서와 익스포터를 담는다.
+- **환경 오버레이**: 대개 **인프라 또는 환경 운영자**가 소유하며, 엔드포인트, 테넌시, 배포 환경, 사이트별 메타데이터, 네트워크별 설정 같은 차이를 담는다.
+- **워크로드 오버레이**: 대개 플랫폼이 정한 가드레일 안에서 **애플리케이션 팀**이 소유하며, 옵트인 리시버, 추가 리소스 속성, 안전한 튜닝 파라미터처럼 승인된 변형을 담는다.
 
-This creates a clear boundary between standardization and flexibility: teams can
-extend approved parts of the configuration without creating one-off, unmanaged
-deployments.
+이렇게 하면 표준화와 유연성의 경계가 분명해진다. 팀은 일회성의 관리되지 않는 배포를 만들지 않고도 승인된 구성 부분을 확장할 수 있다.
 
-By implementing this guideline, organizations can expect to achieve:
+조직은 이 지침을 구현해 다음을 기대할 수 있다.
 
-- Automated, consistent telemetry configuration across all environments.
-- Reduced manual errors and simplified onboarding for new workloads.
-- Faster, safer upgrades and rollbacks of agent configurations.
-- A controlled mechanism for local customization without sacrificing central
-  governance.
+- 모든 환경에서 자동화되고 일관된 텔레메트리 구성.
+- 수동 오류 감소와 새 워크로드 온보딩 간소화.
+- 더 빠르고 안전한 에이전트 구성 업그레이드와 롤백.
+- 중앙 거버넌스를 희생하지 않는 통제된 로컬 맞춤 설정 메커니즘.
 
-### 2. Centralize telemetry collection and processing through an OpenTelemetry Collector gateway layer
+### 2. OpenTelemetry 컬렉터 게이트웨이 계층으로 텔레메트리 수집과 처리를 중앙화한다
 
-**Challenges addressed:** 2, 3
+**해결하는 과제:** 2, 3
 
-Deploy one or more
-[OpenTelemetry Collector gateways](/docs/collector/deploy/gateway/) as
-aggregation points for telemetry data from hosts and directly managed
-containers. In this context, “centralized” does not necessarily mean a single
-global deployment. Depending on organizational structure, network boundaries,
-isolation requirements, and traffic patterns, the gateway layer may be
-implemented at different levels, such as per region, per site, per environment,
-or per cloud account, while still providing centralized policy enforcement
-within that scope.
+호스트와 직접 관리하는 컨테이너의 텔레메트리 데이터를 모으는 집계 지점으로 [OpenTelemetry 컬렉터(Collector) 게이트웨이](/docs/collector/deploy/gateway/)를 하나 이상 배포한다. 여기서 "중앙화"가 반드시 전역 배포 하나를 뜻하지는 않는다. 조직 구조, 네트워크 경계, 격리 요구 사항, 트래픽 패턴에 따라 게이트웨이 계층은 리전별, 사이트별, 환경별, 클라우드 계정별 등 여러 수준에서 구현할 수 있으며, 각 범위 안에서는 중앙에서 정책을 적용할 수 있다.
 
-In non-Kubernetes environments, these gateways can be deployed using several
-patterns, depending on scale and operational model, including:
+비 Kubernetes 환경에서는 규모와 운영 모델에 따라 다음과 같은 여러 패턴으로 게이트웨이를 배포할 수 있다.
 
-- Dedicated gateway VMs or bare metal hosts.
-- A service pool behind a load balancer.
-- Containerized gateway services running on general-purpose compute.
-- Regional or site-local gateways for distributed environments.
+- 전용 게이트웨이 VM 또는 베어 메탈 호스트.
+- 로드 밸런서 뒤의 서비스 풀.
+- 범용 컴퓨팅에서 실행하는 컨테이너 게이트웨이 서비스.
+- 분산 환경을 위한 리전별 또는 사이트 로컬 게이트웨이.
 
-The diagram below shows the gateway tier with its alternative deployment
-patterns. Each box represents a separate way to implement the gateway role; an
-organization typically picks one pattern, or combines patterns across sites:
+아래 다이어그램은 게이트웨이 계층과 대체 배포 패턴을 보여 준다. 각 상자는 게이트웨이 역할을 구현하는 서로 다른 방식이다. 조직은 대개 한 가지 패턴을 고르거나 사이트별로 패턴을 조합한다.
 
 ```mermaid
 flowchart TD
@@ -223,175 +129,98 @@ flowchart TD
     S --> G4 --> B
 ```
 
-By implementing this guideline, organizations can expect to achieve:
+조직은 이 지침을 구현해 다음을 기대할 수 있다.
 
-- Unified control over data processing, enrichment, and export pipelines.
-- Simplified governance and easier implementation of organization-wide policies.
-- Fewer direct connections from hosts or applications to external observability
-  backends, which can simplify firewall and network policy management.
-- Better resilience and scalability than per-host or per-application export
-  topologies.
-- Clear separation between local collection and centralized policy enforcement.
+- 데이터 처리, 보강, 내보내기 파이프라인의 통합 제어.
+- 거버넌스 단순화와 조직 전체 정책의 손쉬운 구현.
+- 호스트나 애플리케이션에서 외부 옵저버빌리티 백엔드로 직접 연결하는 수가 줄어, 방화벽과 네트워크 정책 관리가 단순해질 수 있다.
+- 호스트별 또는 애플리케이션별 내보내기 토폴로지보다 나은 복원력과 확장성.
+- 로컬 수집과 중앙 정책 적용의 명확한 분리.
 
-### 3. Standardize resource attribution and distribute reusable instrumentation building blocks
+### 3. 리소스 속성 부여를 표준화하고 재사용 가능한 계측 구성 요소를 배포한다
 
-**Challenges addressed:** 2
+**해결하는 과제:** 2
 
-Define an organization-wide telemetry standard for resource attribution and
-ensure it is applied consistently across all workloads. This should not rely
-only on documentation; it should be delivered through reusable building blocks
-such as:
+조직 전체의 리소스 속성 부여 텔레메트리 표준을 정의하고 모든 워크로드에 일관되게 적용되도록 한다. 문서에만 의존해서는 안 되며, 다음과 같은 재사용 가능한 구성 요소로 제공해야 한다.
 
-- Pre-baked agent images.
-- Packaged language agents and auto-instrumentation artifacts where applicable.
-- Standardized OpenTelemetry Collector binaries or distributions.
-- Shared libraries or starter packages for SDK-based instrumentation.
-- Standard startup wrappers or environment-variable conventions.
-- Centrally maintained configuration snippets or templates.
+- 미리 구워 둔 에이전트 이미지.
+- 해당되는 경우, 패키징한 언어 에이전트와 자동 계측 산출물.
+- 표준화된 OpenTelemetry 컬렉터 바이너리 또는 배포판.
+- SDK 기반 계측을 위한 공유 라이브러리나 스타터 패키지.
+- 표준 시작 래퍼나 환경 변수 규칙.
+- 중앙에서 관리하는 구성 조각이나 템플릿.
 
-The recommended resource model for non-Kubernetes environments should align with
-[OpenTelemetry resource semantic conventions](/docs/specs/semconv/resource/) and
-rely on automatic resource detection wherever possible. In OpenTelemetry, a
-resource identifies the entity that produced the telemetry, such as a host, VM,
-process, container, or service instance. In practice, organizations should
-ensure that telemetry can be correlated across the following resource domains,
-using automatically detected attributes where supported:
+비 Kubernetes 환경에 권장하는 리소스 모델은 [OpenTelemetry 리소스 시맨틱 컨벤션](/docs/specs/semconv/resource/)에 맞추고, 가능한 곳에서는 자동 리소스 감지를 활용해야 한다. OpenTelemetry에서 리소스는 호스트, VM, 프로세스, 컨테이너, 서비스 인스턴스처럼 텔레메트리를 생성한 주체를 식별한다. 실제로 조직은 지원되는 곳에서 자동 감지한 속성을 사용해, 다음 리소스 영역에 걸쳐 텔레메트리를 연관 지을 수 있어야 한다.
 
-- **[Host](/docs/specs/semconv/resource/host/)**
-- **[Device](/docs/specs/semconv/registry/device/)** (where applicable)
-- **[Process](/docs/specs/semconv/resource/process/)**
-- **[Process runtime](/docs/specs/semconv/resource/process/#process-runtimes)**
-- **[Operating system](/docs/specs/semconv/resource/os/)**
-- **[Container](/docs/specs/semconv/resource/container/)** (where applicable)
-- **[Service identity](/docs/specs/semconv/resource/#service)**
+- **[호스트](/docs/specs/semconv/resource/host/)**
+- **[디바이스](/docs/specs/semconv/registry/device/)** (해당되는 경우)
+- **[프로세스](/docs/specs/semconv/resource/process/)**
+- **[프로세스 런타임](/docs/specs/semconv/resource/process/#process-runtimes)**
+- **[운영 체제](/docs/specs/semconv/resource/os/)**
+- **[컨테이너](/docs/specs/semconv/resource/container/)** (해당되는 경우)
+- **[서비스 식별 정보](/docs/specs/semconv/resource/#service)**
 
-Rather than manually maintaining all of the corresponding attributes,
-organizations should prefer existing instrumentation and resource detection for
-host, process, runtime, OS, and container metadata, and use shared configuration
-or bootstrap artifacts to keep that detection enabled consistently.
+해당 속성을 모두 수동으로 관리하기보다, 호스트, 프로세스, 런타임, OS, 컨테이너 메타데이터에는 기존 계측과 리소스 감지를 우선 사용하고, 공유 구성이나 부트스트랩 산출물로 감지가 일관되게 활성화되도록 유지해야 한다.
 
-The area that usually requires the most deliberate standardization is **service
-identity**. Organizations should ensure that service telemetry uses the
-appropriate
-[service semantic conventions](/docs/specs/semconv/registry/service/), with
-attributes such as `service.name`, and, where relevant, `service.version`,
-`service.namespace`, `service.instance.id`, and `deployment.environment`.
+대개 가장 의도적인 표준화가 필요한 영역은 **서비스 식별 정보**다. 조직은 서비스 텔레메트리가 적절한 [서비스 시맨틱 컨벤션](/docs/specs/semconv/registry/service/)을 사용하도록 해야 하며, `service.name` 같은 속성과, 해당되는 경우 `service.version`, `service.namespace`, `service.instance.id`, `deployment.environment`를 사용한다.
 
-Which service attributes should be present depends on how workloads are deployed
-and identified in the environment. For example, `service.namespace` may be
-useful to distinguish services across organizational or platform boundaries,
-while `service.instance.id` may be needed to distinguish replicated instances of
-the same service.
+어떤 서비스 속성이 있어야 하는지는 환경에서 워크로드를 배포하고 식별하는 방식에 따라 다르다. 예를 들어 `service.namespace`는 조직이나 플랫폼 경계를 넘어 서비스를 구분할 때 유용할 수 있고, `service.instance.id`는 같은 서비스의 복제 인스턴스를 구분할 때 필요할 수 있다.
 
-Application telemetry should include enough service and infrastructure context
-to support correlation with host- and infrastructure-level telemetry, using
-semantic conventions as the source of truth for which identifying attributes
-apply to each resource type.
+애플리케이션 텔레메트리에는 호스트 및 인프라 수준 텔레메트리와 연관 지을 수 있을 만큼 서비스와 인프라 컨텍스트가 담겨야 한다. 각 리소스 유형에 어떤 식별 속성을 적용할지는 시맨틱 컨벤션을 기준으로 삼는다.
 
-By implementing this guideline, organizations can expect to achieve:
+조직은 이 지침을 구현해 다음을 기대할 수 있다.
 
-- Improved correlation and searchability of telemetry data across systems.
-- Easier analysis and troubleshooting regardless of infrastructure type.
-- Consistent metadata quality without requiring every team to reinvent
-  instrumentation patterns.
-- Faster adoption through reusable, supported building blocks.
+- 시스템 전반에서 텔레메트리 데이터의 상관 분석과 검색성 향상.
+- 인프라 유형과 관계없이 더 쉬운 분석과 문제 해결.
+- 팀마다 계측 패턴을 새로 만들지 않아도 일관된 메타데이터 품질.
+- 재사용 가능하고 지원되는 구성 요소를 통한 더 빠른 도입.
 
-## Implementation
+## 구현
 
-Translating these guidelines into practice requires a combination of automation,
-standardized tooling, and centralized management. The implementation steps below
-are written as roadmap items, with checklist-style actions that organizations
-can plan and execute in sequence.
+이 지침을 실천으로 옮기려면 자동화, 표준화된 도구, 중앙 관리를 함께 갖춰야 한다. 아래 구현 단계는 로드맵 항목으로 작성했으며, 조직이 순서대로 계획하고 실행할 수 있는 체크리스트 형태의 작업을 담고 있다.
 
-### 1. Define a baseline telemetry standard and layered configuration model
+### 1. 기준 텔레메트리 표준과 계층형 구성 모델 정의하기
 
-**Guidelines supported:** 1, 3
+**지원하는 지침:** 1, 3
 
-Define the minimum required telemetry standard for the organization and document
-which parts of telemetry configuration are centrally owned versus locally
-customizable. This includes the supported configuration for host or service
-agents, language agents where applicable, SDK-based instrumentation, and
-OpenTelemetry Collectors used for local collection or forwarding. Where OpAMP is
-used, it should be aligned with this model so centrally managed agent
-configuration follows the same baseline and approved overlays. This is the
-foundation for consistency at scale.
+조직에 필요한 최소 텔레메트리 표준을 정의하고, 텔레메트리 구성 중 어느 부분을 중앙에서 소유하고 어느 부분을 로컬에서 맞춤 설정할 수 있는지 문서화한다. 여기에는 호스트 또는 서비스 에이전트, 해당되는 경우 언어 에이전트, SDK 기반 계측, 로컬 수집이나 전달에 사용하는 OpenTelemetry 컬렉터의 지원 구성이 포함된다. OpAMP를 사용하는 곳에서는 중앙 관리 에이전트 구성이 같은 기준 구성과 승인된 오버레이를 따르도록 이 모델에 맞춰야 한다. 이것이 대규모 일관성의 토대다.
 
-Checklist:
+체크리스트:
 
-- Define the mandatory resource attributes and signal conventions that all
-  workloads must emit.
-- Define the baseline configuration for supported telemetry components,
-  including agents, language agents where applicable, SDKs, and OpenTelemetry
-  Collectors.
-- Standardize exporters, authentication, TLS, health reporting, and default
-  processors according to the role of each component.
-- Define the allowed extension points for environment-specific and
-  workload-specific customization.
-- Version all baseline and overlay configurations so they can be rolled out and
-  rolled back safely.
-- Publish ownership boundaries so teams know what they can and cannot modify.
+- 모든 워크로드가 생성해야 하는 필수 리소스 속성과 시그널 규칙을 정의한다.
+- 에이전트, 해당되는 경우 언어 에이전트, SDK, OpenTelemetry 컬렉터를 포함해 지원하는 텔레메트리 컴포넌트의 기준 구성을 정의한다.
+- 각 컴포넌트의 역할에 따라 익스포터, 인증, TLS, 상태 보고, 기본 프로세서를 표준화한다.
+- 환경별 및 워크로드별 맞춤 설정에 허용하는 확장 지점을 정의한다.
+- 안전하게 롤아웃하고 롤백할 수 있도록 모든 기준 구성과 오버레이 구성에 버전을 매긴다.
+- 팀이 수정할 수 있는 것과 없는 것을 알 수 있도록 소유 경계를 공개한다.
 
-Documentation:
+문서:
 
-- [OpAMP Specification](/docs/specs/opamp/)
-- [OpenTelemetry Semantic Conventions](/docs/specs/semconv/)
+- [OpAMP 명세](/docs/specs/opamp/)
+- [OpenTelemetry 시맨틱 컨벤션](/docs/specs/semconv/)
 
-### 2. Stand up an OpAMP management plane for agents
+### 2. 에이전트용 OpAMP 관리 플레인 구축하기
 
-**Guidelines supported:** 1
+**지원하는 지침:** 1
 
-Provide a central OpAMP management capability to manage agent configuration,
-status reporting, health monitoring, and controlled rollouts for supported
-agents. This blueprint recommends the management pattern, not any specific
-example server implementation; organizations should use a production-ready
-solution appropriate for their environment.
+지원하는 에이전트의 구성 관리, 상태 보고, 상태 모니터링, 통제된 롤아웃을 위한 중앙 OpAMP 관리 기능을 제공한다. 이 블루프린트는 특정 예제 서버 구현이 아니라 관리 패턴을 권장한다. 조직은 자신의 환경에 적합한 프로덕션 수준 솔루션을 사용해야 한다.
 
-Checklist:
+체크리스트:
 
-- Decide which agents or OpenTelemetry Collector deployments will be managed
-  through OpAMP, based on the capabilities of the distributions used in your
-  environment (for example, whether they are upstream or vendor-specific,
-  whether they embed an OpAMP client, whether they use an
-  [OpAMP Supervisor for the OpenTelemetry Collector](https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/cmd/opampsupervisor),
-  and whether OpAMP is compiled in or packaged separately), and the components
-  you want to manage centrally.
-- Stand up or adopt a production-ready OpAMP server or management endpoint,
-  following the
-  [Collector management documentation](/docs/collector/management/#opamp), with
-  appropriate authentication, authorization, and transport security.
-- Configure agents or supervisors to enroll with the management service and
-  report their identity, capabilities, health, and effective configuration
-  status, as defined by the [OpAMP specification](/docs/specs/opamp/).
-- Organize agents into logical groups such as development, staging, production,
-  region, or environment so configuration changes can be rolled out in stages.
-- Define how configuration updates are promoted between rollout groups and how
-  failed changes are detected and reverted.
-- Monitor management-plane health, agent connectivity, update status, and
-  configuration drift to ensure the fleet remains under control.
+- 환경에서 사용하는 배포판의 기능(예: 업스트림인지 벤더 전용인지, OpAMP 클라이언트를 내장하는지, [OpenTelemetry 컬렉터용 OpAMP Supervisor](https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/cmd/opampsupervisor)를 사용하는지, OpAMP가 함께 컴파일되었는지 별도 패키지인지)과 중앙에서 관리하려는 컴포넌트를 바탕으로, 어떤 에이전트나 OpenTelemetry 컬렉터 배포를 OpAMP로 관리할지 정한다.
+- [컬렉터 관리 문서](/docs/collector/management/#opamp)에 따라 적절한 인증, 권한 부여, 전송 보안을 갖춘 프로덕션 수준의 OpAMP 서버나 관리 엔드포인트를 구축하거나 도입한다.
+- 에이전트나 Supervisor가 관리 서비스에 등록하고, [OpAMP 명세](/docs/specs/opamp/)에 정의된 대로 식별 정보, 기능, 상태, 실제 적용 구성(effective configuration) 상태를 보고하도록 구성한다.
+- 구성 변경을 단계적으로 롤아웃할 수 있도록 에이전트를 개발, 스테이징, 프로덕션, 리전, 환경 같은 논리 그룹으로 구성한다.
+- 롤아웃 그룹 사이에서 구성 업데이트를 승격하는 방법과, 실패한 변경을 감지하고 되돌리는 방법을 정의한다.
+- 플릿을 계속 통제할 수 있도록 관리 플레인 상태, 에이전트 연결 상태, 업데이트 상태, 구성 드리프트를 모니터링한다.
 
-OpAMP can be integrated with the OpenTelemetry Collector in two ways, with
-different scopes of capability:
+OpAMP는 기능 범위가 다른 두 가지 방식으로 OpenTelemetry 컬렉터에 통합할 수 있다.
 
-- Using an **OpAMP Supervisor** — a separate host-local process that manages the
-  Collector lifecycle and applies remote configuration in addition to reporting
-  status, health, and capabilities. This is the most capable integration and is
-  suitable when OpAMP is the primary mechanism for configuration and lifecycle
-  management.
+- **OpAMP Supervisor** 사용: 상태, 헬스, 기능 보고에 더해 컬렉터 수명 주기를 관리하고 원격 구성을 적용하는 별도의 호스트 로컬 프로세스다. 가장 기능이 많은 통합 방식이며, OpAMP가 구성과 수명 주기 관리의 주 메커니즘일 때 적합하다.
 
-- Using the **Collector's built-in OpAMP extension** — a lightweight integration
-  that reports status, health, and capabilities to the management service, but
-  does not handle remote configuration delivery or lifecycle management. This is
-  suitable when configuration and lifecycle are already handled by other tooling
-  (for example, configuration management, golden images, or packaged
-  distributions) and OpAMP is used primarily for centralized observability of
-  the agent fleet.
+- **컬렉터의 내장 OpAMP 익스텐션** 사용: 관리 서비스에 상태, 헬스, 기능을 보고하는 가벼운 통합 방식이며, 원격 구성 전달이나 수명 주기 관리는 처리하지 않는다. 구성과 수명 주기를 다른 도구(예: 구성 관리, 골든 이미지, 패키징한 배포판)가 이미 처리하고, OpAMP를 주로 에이전트 플릿의 중앙 옵저버빌리티에 사용할 때 적합하다.
 
-In a Supervisor-based deployment, the management service communicates with the
-host-local Supervisor, which then manages the lifecycle and configuration of the
-local agent or Collector. The diagram below illustrates the Supervisor pattern;
-the extension-only pattern looks similar but with the Supervisor box removed and
-the management service communicating directly with the Collector for status
-reporting only.
+Supervisor 기반 배포에서는 관리 서비스가 호스트 로컬 Supervisor와 통신하고, Supervisor가 로컬 에이전트나 컬렉터의 수명 주기와 구성을 관리한다. 아래 다이어그램은 Supervisor 패턴을 보여 준다. 익스텐션만 사용하는 패턴은 비슷하지만 Supervisor 상자가 없고, 관리 서비스가 상태 보고 용도로만 컬렉터와 직접 통신한다.
 
 ```mermaid
 flowchart TB
@@ -428,82 +257,56 @@ flowchart TB
     A3 --> O
 ```
 
-Documentation:
+문서:
 
-- [OpAMP Specification](/docs/specs/opamp/)
-- [OpAMP getting started guide](/docs/collector/management/)
-- [OpenTelemetry Collector configuration](/docs/collector/configuration/)
+- [OpAMP 명세](/docs/specs/opamp/)
+- [OpAMP 시작하기 가이드](/docs/collector/management/)
+- [OpenTelemetry 컬렉터 구성](/docs/collector/configuration/)
 
-### 3. Package and deploy standardized agents and SDK bootstrap artifacts
+### 3. 표준화된 에이전트와 SDK 부트스트랩 산출물 패키징하고 배포하기
 
-**Guidelines supported:** 1, 3
+**지원하는 지침:** 1, 3
 
-Use configuration management and image packaging to deliver supported telemetry
-components consistently across hosts and containerized workloads. Prefer
-[declarative configuration](/docs/specs/otel/configuration/#declarative-configuration)
-for SDK-based instrumentation where it is supported. Where it is not available,
-standardize environment variables, startup options, or
-[SDK-specific configuration](/docs/languages/sdk-configuration/) patterns so
-teams inherit consistent defaults with minimal manual setup.
+구성 관리와 이미지 패키징을 사용해 지원하는 텔레메트리 컴포넌트를 호스트와 컨테이너 워크로드에 일관되게 전달한다. SDK 기반 계측에는 지원되는 곳에서 [선언적 구성](/docs/specs/otel/configuration/#declarative-configuration)을 우선 사용한다. 사용할 수 없는 곳에서는 팀이 수동 설정을 최소화하고 일관된 기본값을 물려받도록 환경 변수, 시작 옵션, [SDK별 구성](/docs/languages/sdk-configuration/) 패턴을 표준화한다.
 
-Common packaging patterns include standard system-service packages for
-host-based agents, pre-baked container images for Collector or agent
-deployments, and shared SDK bootstrap artifacts such as starter packages or
-startup wrappers. For example:
+일반적인 패키징 패턴에는 호스트 기반 에이전트용 표준 시스템 서비스 패키지, 컬렉터나 에이전트 배포용 미리 구워 둔 컨테이너 이미지, 스타터 패키지나 시작 래퍼 같은 공유 SDK 부트스트랩 산출물이 있다. 예를 들면 다음과 같다.
 
-- A host-based Collector can be installed as a standard system service with a
-  centrally managed configuration file and environment file.
-- A containerized deployment can use a pre-baked image that includes the
-  approved Collector binary, extensions, and default configuration.
-- SDK-based instrumentation can be distributed through shared startup wrappers,
-  [language agents](/docs/zero-code/), or starter packages that apply
-  organization-approved defaults automatically.
+- 호스트 기반 컬렉터는 중앙에서 관리하는 구성 파일 및 환경 파일과 함께 표준 시스템 서비스로 설치할 수 있다.
+- 컨테이너 배포에는 승인된 컬렉터 바이너리, 익스텐션, 기본 구성이 포함된 미리 구워 둔 이미지를 사용할 수 있다.
+- SDK 기반 계측은 조직이 승인한 기본값을 자동으로 적용하는 공유 시작 래퍼, [언어 에이전트](/docs/zero-code/), 스타터 패키지로 배포할 수 있다.
 
-Checklist:
+체크리스트:
 
-- Package host-based agents as standard system services.
-- Provide pre-baked images or service-container definitions for containerized
-  deployments.
-- Publish shared libraries, starter packages, or bootstrap wrappers for
-  supported SDK languages.
-- Prefer declarative SDK configuration where supported, and otherwise
-  standardize environment variable, startup, and configuration file conventions
-  across environments.
-- Validate that new workloads inherit the baseline configuration by default.
+- 호스트 기반 에이전트를 표준 시스템 서비스로 패키징한다.
+- 컨테이너 배포용 미리 구워 둔 이미지나 서비스 컨테이너 정의를 제공한다.
+- 지원하는 SDK 언어용 공유 라이브러리, 스타터 패키지, 부트스트랩 래퍼를 공개한다.
+- 지원되는 곳에서는 선언적 SDK 구성을 우선 사용하고, 그렇지 않으면 환경 간에 환경 변수, 시작 방식, 구성 파일 규칙을 표준화한다.
+- 새 워크로드가 기본적으로 기준 구성을 물려받는지 검증한다.
 
-Documentation:
+문서:
 
-- [OpenTelemetry Collector configuration](/docs/collector/configuration/)
-- [OpenTelemetry language SDKs and APIs](/docs/languages/)
-- [OpenTelemetry zero-code instrumentation](/docs/zero-code/)
-- [Java zero-code instrumentation](/docs/zero-code/java/)
-- [Java agent configuration](/docs/zero-code/java/agent/configuration/)
+- [OpenTelemetry 컬렉터 구성](/docs/collector/configuration/)
+- [OpenTelemetry 언어 SDK와 API](/docs/languages/)
+- [OpenTelemetry 제로 코드 계측](/docs/zero-code/)
+- [Java 제로 코드 계측](/docs/zero-code/java/)
+- [Java 에이전트 구성](/docs/zero-code/java/agent/configuration/)
 
-### 4. Deploy an OpenTelemetry Collector gateway layer
+### 4. OpenTelemetry 컬렉터 게이트웨이 계층 배포하기
 
-**Guidelines supported:** 2
+**지원하는 지침:** 2
 
-Deploy one or more OpenTelemetry Collector gateways as the central processing
-and export tier. Choose a topology appropriate for the environment, such as
-dedicated VMs, service pools behind a load balancer, or regional gateway nodes.
+중앙 처리 및 내보내기 계층으로 OpenTelemetry 컬렉터 게이트웨이를 하나 이상 배포한다. 전용 VM, 로드 밸런서 뒤의 서비스 풀, 리전 게이트웨이 노드처럼 환경에 적합한 토폴로지를 선택한다.
 
-Checklist:
+체크리스트:
 
-- Select the gateway deployment topology for each environment.
-- Define how local agents discover and connect to gateways.
-- Configure processors for batching, memory protection, enrichment, retry, and
-  routing.
-- Separate lightweight ingest from heavier centralized processing where scale
-  requires it.
-- Define high-availability and failover behavior for gateways.
-- Validate end-to-end routing to observability backends.
+- 환경별 게이트웨이 배포 토폴로지를 선택한다.
+- 로컬 에이전트가 게이트웨이를 찾고 연결하는 방법을 정의한다.
+- 배치, 메모리 보호, 보강, 재시도, 라우팅을 위한 프로세서를 구성한다.
+- 규모상 필요한 곳에서는 가벼운 수집과 더 무거운 중앙 처리를 분리한다.
+- 게이트웨이의 고가용성 및 장애 조치 동작을 정의한다.
+- 옵저버빌리티 백엔드까지의 엔드 투 엔드 라우팅을 검증한다.
 
-A common pattern in non-Kubernetes environments is to run host-level Collectors
-on individual hosts and forward telemetry to a site-local or region-local
-Collector gateway. That gateway layer should be horizontally scalable and highly
-available, using appropriate load-balancing and failover mechanisms for the
-environment, such as cloud native scaling patterns or equivalent HA setups in
-non-cloud infrastructure.
+비 Kubernetes 환경의 일반적인 패턴은 개별 호스트에서 호스트 수준 컬렉터를 실행하고, 텔레메트리를 사이트 로컬 또는 리전 로컬 컬렉터 게이트웨이로 전달하는 것이다. 이 게이트웨이 계층은 클라우드 네이티브 스케일링 패턴이나 비클라우드 인프라의 이에 상응하는 HA 구성처럼 환경에 적합한 로드 밸런싱과 장애 조치 메커니즘을 사용해, 수평 확장이 가능하고 가용성이 높아야 한다.
 
 ```mermaid
 flowchart TB
@@ -545,75 +348,55 @@ flowchart TB
     P2 --> O
 ```
 
-Documentation:
+문서:
 
-- [OpenTelemetry Collector deployment patterns](/docs/collector/deploy/)
-- [OpenTelemetry Collector configuration](/docs/collector/configuration/)
+- [OpenTelemetry 컬렉터 배포 패턴](/docs/collector/deploy/)
+- [OpenTelemetry 컬렉터 구성](/docs/collector/configuration/)
 
-### 5. Enforce resource attribution and correlation standards
+### 5. 리소스 속성 부여와 상관 분석 표준 적용하기
 
-**Guidelines supported:** 1, 3
+**지원하는 지침:** 1, 3
 
-Ensure that all telemetry includes the required metadata for correlation across
-infrastructure and application layers.
+모든 텔레메트리에 인프라 계층과 애플리케이션 계층을 연관 짓는 데 필요한 메타데이터가 포함되도록 한다.
 
-Checklist:
+체크리스트:
 
-- Define which host, process, runtime, operating system, and container resources
-  should be detected and correlated, and enable automatic resource detection for
-  them consistently through shared configuration, bootstrap artifacts, or
-  centrally maintained templates.
-- Ensure application telemetry includes sufficient infrastructure context for
-  correlation, such as `host.id` or `host.name` where appropriate, for example
-  through SDK configuration, language agents, startup wrappers, or automatic
-  resource detection where supported.
-- Enable and validate resource detectors wherever supported so host, OS,
-  process, runtime, and container metadata is populated automatically and
-  consistently, and supplement detector output with centrally defined attributes
-  where needed.
-- Validate emitted telemetry against the defined attribute standard by checking
-  representative telemetry from hosts and applications before broad rollout.
-- Add conformance checks to deployment pipelines or post-deployment validation
-  steps so new workloads can be verified against the expected attribute set.
+- 어떤 호스트, 프로세스, 런타임, 운영 체제, 컨테이너 리소스를 감지하고 연관 지어야 하는지 정의하고, 공유 구성, 부트스트랩 산출물, 중앙 관리 템플릿을 통해 자동 리소스 감지를 일관되게 활성화한다.
+- 예를 들어 SDK 구성, 언어 에이전트, 시작 래퍼, 지원되는 경우 자동 리소스 감지를 통해, 애플리케이션 텔레메트리에 상관 분석에 충분한 인프라 컨텍스트(적절한 경우 `host.id`나 `host.name` 등)가 포함되도록 한다.
+- 호스트, OS, 프로세스, 런타임, 컨테이너 메타데이터가 자동으로 일관되게 채워지도록 지원되는 곳에서는 리소스 감지기를 활성화하고 검증하며, 필요한 곳에서는 중앙에서 정의한 속성으로 감지기 출력을 보완한다.
+- 광범위하게 롤아웃하기 전에 호스트와 애플리케이션의 대표 텔레메트리를 확인해, 생성되는 텔레메트리를 정의한 속성 표준에 비추어 검증한다.
+- 새 워크로드를 예상 속성 집합에 비추어 검증할 수 있도록 배포 파이프라인이나 배포 후 검증 단계에 적합성 검사를 추가한다.
 
-This blueprint focuses on the attribute requirements and workload-level
-practices needed to emit them consistently. More detailed centralized
-enforcement and normalization patterns are out of scope for this section and may
-be covered separately.
+이 블루프린트는 속성 요구 사항과, 이를 일관되게 생성하는 데 필요한 워크로드 수준의 관행에 초점을 둔다. 더 상세한 중앙 적용 및 정규화 패턴은 이 섹션의 범위를 벗어나며 별도로 다룰 수 있다.
 
-Documentation:
+문서:
 
-- [OpenTelemetry Semantic Conventions](/docs/specs/semconv/)
-- [OpenTelemetry Resource Semantic Conventions](/docs/specs/semconv/resource/)
+- [OpenTelemetry 시맨틱 컨벤션](/docs/specs/semconv/)
+- [OpenTelemetry 리소스 시맨틱 컨벤션](/docs/specs/semconv/resource/)
 
-### 6. Centralize governance, policy enforcement, and change management
+### 6. 거버넌스, 정책 적용, 변경 관리를 중앙화하기
 
-**Guidelines supported:** 2, 3
+**지원하는 지침:** 2, 3
 
-Use the Collector gateway layer and centrally owned configuration to enforce
-organization-wide rules for processing, routing, and exporting telemetry.
+컬렉터 게이트웨이 계층과 중앙에서 소유하는 구성을 사용해 텔레메트리의 처리, 라우팅, 내보내기에 관한 조직 전체 규칙을 적용한다.
 
-Checklist:
+체크리스트:
 
-- Define approved exporters and backend destinations.
-- Centralize redaction, filtering, enrichment, and routing policies.
-- Define standard retry, batching, and sampling policies.
-- Establish an exception process for workloads that need non-default behavior.
-- Review telemetry quality and policy compliance regularly.
+- 승인된 익스포터와 백엔드 대상을 정의한다.
+- 마스킹, 필터링, 보강, 라우팅 정책을 중앙화한다.
+- 표준 재시도, 배치, 샘플링 정책을 정의한다.
+- 기본값이 아닌 동작이 필요한 워크로드를 위한 예외 절차를 마련한다.
+- 텔레메트리 품질과 정책 준수를 정기적으로 검토한다.
 
-Documentation:
+문서:
 
-- [OpenTelemetry Collector configuration](/docs/collector/configuration/)
-- [OpenTelemetry Collector gateway deployments](/docs/collector/deploy/gateway/)
+- [OpenTelemetry 컬렉터 구성](/docs/collector/configuration/)
+- [OpenTelemetry 컬렉터 게이트웨이 배포](/docs/collector/deploy/gateway/)
 
-## Reference architectures
+## 참조 아키텍처
 
-The patterns described in this blueprint have been successfully implemented by
-the following end-users:
+이 블루프린트에서 설명한 패턴은 다음 최종 사용자가 성공적으로 구현했다.
 
-_Coming soon!_
+_곧 추가 예정!_
 
-Have you implemented an architecture for this blueprint? Share your experience
-or a link to your article by opening an issue in the
-[End User SIG](https://github.com/open-telemetry/sig-end-user/issues) GitHub
-repository.
+이 블루프린트의 아키텍처를 구현한 적이 있는가? [End User SIG](https://github.com/open-telemetry/sig-end-user/issues) GitHub 리포지터리에 이슈를 열어 경험이나 글 링크를 공유해 주기 바란다.

@@ -1,22 +1,17 @@
 ---
-title: Traces
-description: The path of a request through your application.
+title: 트레이스
+description: 요청이 애플리케이션을 거쳐 가는 경로.
 ---
 
-**Traces** give us the big picture of what happens when a request is made to an
-application. Whether your application is a monolith with a single database or a
-sophisticated mesh of services, traces are essential to understanding the full
-"path" a request takes in your application.
+**트레이스**는 애플리케이션에 요청이 들어왔을 때 일어나는 일의 큰 그림을 보여준다. 애플리케이션이 데이터베이스 하나를 쓰는 모놀리스든 복잡한 서비스 메시든, 요청이 애플리케이션에서 거치는 전체 "경로"를 이해하려면 트레이스가 반드시 필요하다.
 
-Let's explore this with three units of work, represented as [Spans](#spans):
+[스팬](#spans)으로 표현한 작업 단위 세 개로 살펴본다.
 
 :::note
-The following JSON examples do not represent a specific format, and especially
-not [OTLP/JSON](/docs/specs/otlp/#json-protobuf-encoding), which is more
-verbose.
+다음 JSON 예시는 특정 형식을 나타내지 않으며, 특히 더 장황한 [OTLP/JSON](/docs/specs/otlp/#json-protobuf-encoding)이 아니다.
 :::
 
-`hello` span:
+`hello` 스팬:
 
 ```json
 {
@@ -43,11 +38,9 @@ verbose.
 }
 ```
 
-This is the root span, denoting the beginning and end of the entire operation.
-Note that it has a `trace_id` field indicating the trace, but has no
-`parent_id`. That's how you know it's the root span.
+이것은 루트 스팬이며, 전체 작업의 시작과 끝을 나타낸다. 트레이스를 가리키는 `trace_id` 필드는 있지만 `parent_id`는 없다는 점에 주목한다. 이것으로 루트 스팬임을 알 수 있다.
 
-`hello-greetings` span:
+`hello-greetings` 스팬:
 
 ```json
 {
@@ -81,12 +74,9 @@ Note that it has a `trace_id` field indicating the trace, but has no
 }
 ```
 
-This span encapsulates specific tasks, like saying greetings, and its parent is
-the `hello` span. Note that it shares the same `trace_id` as the root span,
-indicating it's a part of the same trace. Additionally, it has a `parent_id`
-that matches the `span_id` of the `hello` span.
+이 스팬은 인사말을 건네는 것 같은 특정 작업을 담으며, 부모는 `hello` 스팬이다. 루트 스팬과 `trace_id`가 같아 같은 트레이스의 일부임을 나타낸다. 또한 `parent_id`가 `hello` 스팬의 `span_id`와 일치한다.
 
-`hello-salutations` span:
+`hello-salutations` 스팬:
 
 ```json
 {
@@ -113,74 +103,52 @@ that matches the `span_id` of the `hello` span.
 }
 ```
 
-This span represents the third operation in this trace and, like the previous
-one, it's a child of the `hello` span. That also makes it a sibling of the
-`hello-greetings` span.
+이 스팬은 이 트레이스의 세 번째 작업을 나타내며, 앞의 스팬과 마찬가지로 `hello` 스팬의 자식이다. 따라서 `hello-greetings` 스팬과는 형제 관계다.
 
-These three blocks of JSON all share the same `trace_id`, and the `parent_id`
-field represents a hierarchy. That makes it a Trace!
+이 JSON 블록 세 개는 모두 같은 `trace_id`를 공유하고, `parent_id` 필드는 계층 구조를 나타낸다. 이것이 바로 트레이스다!
 
-Another thing you'll note is that each Span looks like a structured log. That's
-because it kind of is! One way to think of Traces is that they're a collection
-of structured logs with context, correlation, hierarchy, and more baked in.
-However, these "structured logs" can come from different processes, services,
-VMs, data centers, and so on. This is what allows tracing to represent an
-end-to-end view of any system.
+또 하나 눈여겨볼 점은 각 스팬이 구조화 로그처럼 보인다는 것이다. 실제로 그런 면이 있기 때문이다! 트레이스는 컨텍스트, 연관 관계, 계층 구조 등이 내장된 구조화 로그의 모음이라고 생각할 수 있다. 다만 이 "구조화 로그"는 서로 다른 프로세스, 서비스, VM, 데이터 센터 등에서 올 수 있다. 그래서 트레이싱으로 어떤 시스템이든 종단 간 모습을 나타낼 수 있다.
 
-To understand how tracing in OpenTelemetry works, let's look at a list of
-components that will play a part in instrumenting our code.
+OpenTelemetry의 트레이싱이 어떻게 동작하는지 이해하기 위해, 코드를 계측할 때 관여하는 컴포넌트를 살펴본다.
 
 <a id="tracer-provider"></a>
 
-## Tracer Provider
+## 트레이서 프로바이더
 
-A Tracer Provider (sometimes called `TracerProvider`) is a factory for
-`Tracer`s. In most applications, a Tracer Provider is initialized once and its
-lifecycle matches the application's lifecycle. Tracer Provider initialization
-also includes Resource and Exporter initialization. It is typically the first
-step in tracing with OpenTelemetry. In some language SDKs, a global Tracer
-Provider is already initialized for you.
+트레이서 프로바이더(`TracerProvider`라고 부르기도 한다)는 `Tracer`를 만드는 팩토리다. 대부분의 애플리케이션에서 트레이서 프로바이더는 한 번 초기화되며 수명 주기가 애플리케이션의 수명 주기와 같다. 트레이서 프로바이더를 초기화할 때 리소스와 익스포터도 초기화한다. 일반적으로 OpenTelemetry로 트레이싱할 때 첫 번째 단계다. 일부 언어 SDK에는 전역 트레이서 프로바이더가 미리 초기화되어 있다.
 
 <a id="tracer"></a>
 
-## Tracer
+## 트레이서
 
-A Tracer creates spans containing more information about what is happening for a
-given operation, such as a request in a service. Tracers are created from Tracer
-Providers.
+트레이서는 서비스의 요청 같은 특정 작업에서 무슨 일이 일어나는지에 대한 더 많은 정보를 담은 스팬을 생성한다. 트레이서는 트레이서 프로바이더에서 만든다.
 
-## Trace Exporters
+## 트레이스 익스포터
 
-Trace Exporters send traces to a consumer. This consumer can be standard output
-for debugging and development-time, the OpenTelemetry Collector, or any open
-source or vendor backend of your choice.
+트레이스 익스포터는 트레이스를 소비자에게 보낸다. 소비자는 디버깅과 개발 중에 쓰는 표준 출력, OpenTelemetry 컬렉터, 또는 원하는 오픈 소스나 벤더 백엔드일 수 있다.
 
 <a id="context-propagation"></a>
 
-## Context Propagation
+## 컨텍스트 전파
 
-Context Propagation is the core concept that enables Distributed Tracing. With
-Context Propagation, Spans can be correlated with each other and assembled into
-a trace, regardless of where Spans are generated. To learn more about this
-topic, see the concept page on [Context Propagation](/docs/concepts/context-propagation/).
+컨텍스트 전파는 분산 트레이싱을 가능하게 하는 핵심 개념이다. 컨텍스트 전파를 사용하면 스팬이 어디에서 생성되었는지와 관계없이 스팬을 서로 연관 지어 하나의 트레이스로 조립할 수 있다. 이 주제를 더 알아보려면 [컨텍스트 전파](/docs/concepts/context-propagation/) 개념 페이지를 참고한다.
 
 <a id="spans"></a>
 
-## Spans
+## 스팬
 
-A **span** represents a unit of work or operation. Spans are the building blocks
-of Traces. In OpenTelemetry, they include the following information:
+**스팬**은 작업 또는 연산의 단위를 나타낸다. 스팬은 트레이스를 이루는 기본 요소다. OpenTelemetry의 스팬은 다음 정보를 포함한다.
 
-- Name
-- Parent span ID (empty for root spans)
-- Start and End Timestamps
-- [Span Context](#span-context)
-- [Attributes](#attributes)
-- [Span Events](#span-events)
-- [Span Links](#span-links)
-- [Span Status](#span-status)
+- 이름
+- 부모 스팬 ID(루트 스팬은 비어 있음)
+- 시작 및 종료 타임스탬프
+- [스팬 컨텍스트](#span-context)
+- [속성](#attributes)
+- [스팬 이벤트](#span-events)
+- [스팬 링크](#span-links)
+- [스팬 상태](#span-status)
 
-Sample span:
+스팬 예시:
 
 ```json
 {
@@ -219,184 +187,127 @@ Sample span:
 }
 ```
 
-Spans can be nested, as is implied by the presence of a parent span ID: child
-spans represent sub-operations. This allows spans to more accurately capture the
-work done in an application.
+부모 스팬 ID가 있다는 데서 알 수 있듯 스팬은 중첩할 수 있으며, 자식 스팬은 하위 작업을 나타낸다. 덕분에 스팬은 애플리케이션에서 수행한 작업을 더 정확하게 담을 수 있다.
 
 <a id="span-context"></a>
 
-### Span Context
+### 스팬 컨텍스트
 
-Span context is an immutable object on every span that contains the following:
+스팬 컨텍스트는 모든 스팬에 있는 불변 객체로 다음을 포함한다.
 
-- The Trace ID representing the trace that the span is a part of
-- The span's Span ID
-- Trace Flags, a binary encoding containing information about the trace
-- Trace State, a list of key-value pairs that can carry vendor-specific trace
-  information
+- 스팬이 속한 트레이스를 나타내는 Trace ID
+- 스팬의 Span ID
+- 트레이스 정보를 담은 바이너리 인코딩인 Trace Flags
+- 벤더별 트레이스 정보를 담을 수 있는 키-값 쌍 목록인 Trace
+  State
 
-Span context is the part of a span that is serialized and propagated alongside
-[Distributed Context](#context-propagation) and [Baggage](/docs/concepts/signals/baggage/).
+스팬 컨텍스트는 스팬에서 [분산 컨텍스트](#context-propagation) 및 [배기지(baggage)](/docs/concepts/signals/baggage/)와 함께 직렬화되어 전파되는 부분이다.
 
-Because Span Context contains the Trace ID, it is used when creating
-[Span Links](#span-links).
+스팬 컨텍스트에는 Trace ID가 들어 있으므로 [스팬 링크](#span-links)를 만들 때 사용한다.
 
 <a id="attributes"></a>
 
-### Attributes
+### 속성
 
-Attributes are key-value pairs that contain metadata that you can use to
-annotate a Span to carry information about the operation it is tracking.
+속성은 메타데이터를 담는 키-값 쌍이다. 스팬에 주석을 달아 추적 중인 작업의 정보를 담는 데 사용한다.
 
-For example, if a span tracks an operation that adds an item to a user's
-shopping cart in an eCommerce system, you can capture the user's ID, the ID of
-the item to add to the cart, and the cart ID.
+예를 들어 전자상거래 시스템에서 사용자의 장바구니에 상품을 담는 작업을 스팬으로 추적한다면, 사용자 ID, 장바구니에 담을 상품 ID, 장바구니 ID를 수집할 수 있다.
 
-You can add attributes to spans during or after span creation. Prefer adding
-attributes at span creation to make the attributes available to SDK sampling. If
-you have to add a value after span creation, update the span with the value.
+속성은 스팬을 생성할 때나 생성한 뒤에 추가할 수 있다. SDK 샘플링에서 속성을 쓸 수 있도록 스팬 생성 시점에 추가하는 편이 좋다. 스팬 생성 후에 값을 추가해야 한다면 해당 값으로 스팬을 갱신한다.
 
-Attributes have the following rules that each language SDK implements:
+속성에는 각 언어 SDK가 구현하는 다음 규칙이 있다.
 
-- Keys must be non-null string values
-- Values must be a non-null string, boolean, floating point value, integer, or
-  an array of these values
+- 키는 null이 아닌 문자열 값이어야 한다
+- 값은 null이 아닌 문자열, 불리언, 부동 소수점 값, 정수 또는 이러한
+  값의 배열이어야 한다
 
-Additionally, there are
-[Semantic Attributes](/docs/specs/semconv/general/trace/), which are known
-naming conventions for metadata that is typically present in common operations.
-It's helpful to use semantic attribute naming wherever possible so that common
-kinds of metadata are standardized across systems.
+이 밖에 [시맨틱 속성](/docs/specs/semconv/general/trace/)이 있다. 일반적인 작업에 흔히 나타나는 메타데이터의 알려진 명명 규칙이다. 흔한 종류의 메타데이터가 시스템 전반에서 표준화되도록 가능하면 시맨틱 속성 이름을 사용하는 것이 좋다.
 
 <a id="span-events"></a>
 
-### Span Events
+### 스팬 이벤트
 
-A Span Event can be thought of as a structured log message (or annotation) on a
-Span, typically used to denote a meaningful, singular point in time during the
-Span's duration.
+스팬 이벤트는 스팬에 붙는 구조화 로그 메시지(또는 주석)로 생각할 수 있으며, 보통 스팬 지속 시간 중 의미 있는 특정 시점 하나를 나타내는 데 쓴다.
 
-For example, consider two scenarios in a web browser:
+예를 들어 웹 브라우저의 두 시나리오를 생각해 본다.
 
-1. Tracking a page load
-2. Denoting when a page becomes interactive
+1. 페이지 로드 추적
+2. 페이지가 상호작용 가능해지는 시점 표시
 
-A Span is best used to track the first scenario because it's an operation with a
-start and an end.
+첫 번째 시나리오는 시작과 끝이 있는 작업이므로 스팬으로 추적하는 것이 가장 적합하다.
 
-A Span Event is best used to track the second scenario because it represents a
-meaningful, singular point in time.
+두 번째 시나리오는 의미 있는 단일 시점을 나타내므로 스팬 이벤트로 추적하는 것이 가장 적합하다.
 
-#### When to use span events versus span attributes
+#### 스팬 이벤트와 스팬 속성의 사용 시점
 
-Since span events also contain attributes, the question of when to use events
-instead of attributes might not always have an obvious answer. To inform your
-decision, consider whether a specific timestamp is meaningful.
+스팬 이벤트도 속성을 담기 때문에, 속성 대신 이벤트를 써야 할 때가 언제인지 답이 늘 분명하지는 않다. 판단할 때는 특정 타임스탬프가 의미 있는지 따져 본다.
 
-For example, when you're tracking an operation with a span and the operation
-completes, you might want to add data from the operation to your telemetry.
+예를 들어 스팬으로 작업을 추적하다가 작업이 완료되면, 그 작업의 데이터를 텔레메트리에 추가하고 싶을 수 있다.
 
-- If the timestamp in which the operation completes is meaningful or relevant,
-  attach the data to a span event.
-- If the timestamp isn't meaningful, attach the data as span attributes.
+- 작업이 완료된 타임스탬프가 의미 있거나 관련이 있으면
+  데이터를 스팬 이벤트에 첨부한다.
+- 타임스탬프에 의미가 없으면 데이터를 스팬 속성으로 첨부한다.
 
 <a id="span-links"></a>
 
-### Span Links
+### 스팬 링크
 
-Links exist so that you can associate one span with one or more spans, implying
-a causal relationship. For example, let’s say we have a distributed system where
-some operations are tracked by a trace.
+링크는 한 스팬을 하나 이상의 스팬과 연결해 인과 관계를 나타내기 위해 있다. 예를 들어 일부 작업을 트레이스로 추적하는 분산 시스템이 있다고 가정한다.
 
-In response to some of these operations, an additional operation is queued to be
-executed, but its execution is asynchronous. We can track this subsequent
-operation with a trace as well.
+이 작업 중 일부에 대한 응답으로 추가 작업이 실행 대기열에 들어가지만 비동기로 실행된다. 이 후속 작업도 트레이스로 추적할 수 있다.
 
-We would like to associate the trace for the subsequent operations with the
-first trace, but we cannot predict when the subsequent operations will start. We
-need to associate these two traces, so we will use a span link.
+후속 작업의 트레이스를 첫 번째 트레이스와 연결하고 싶지만, 후속 작업이 언제 시작될지는 예측할 수 없다. 두 트레이스를 연결해야 하므로 스팬 링크를 사용한다.
 
-You can link the last span from the first trace to the first span in the second
-trace. Now, they are causally associated with one another.
+첫 번째 트레이스의 마지막 스팬을 두 번째 트레이스의 첫 번째 스팬에 연결할 수 있다. 그러면 두 스팬은 인과적으로 연결된다.
 
-Links are optional but serve as a good way to associate trace spans with one
-another.
+링크는 선택 사항이지만 트레이스 스팬을 서로 연결하는 좋은 방법이다.
 
-For more information see [Span Links](/docs/specs/otel/trace/api/#link).
+자세한 내용은 [스팬 링크](/docs/specs/otel/trace/api/#link)를 참고한다.
 
 <a id="span-status"></a>
 
-### Span Status
+### 스팬 상태
 
-Each span has a status. The three possible values are:
+각 스팬에는 상태가 있다. 가능한 값은 세 가지다.
 
 - `Unset`
 - `Error`
 - `Ok`
 
-The default value is `Unset`. A span status that is `Unset` means that the
-operation it tracked successfully completed without an error.
+기본값은 `Unset`이다. 스팬 상태가 `Unset`이면 추적한 작업이 오류 없이 성공적으로 완료되었다는 뜻이다.
 
-When a span status is `Error`, then that means some error occurred in the
-operation it tracks. For example, this could be due to an HTTP 500 error on a
-server handling a request.
+스팬 상태가 `Error`이면 추적하는 작업에서 어떤 오류가 발생했다는 뜻이다. 예를 들어 요청을 처리하는 서버에서 발생한 HTTP 500 오류 때문일 수 있다.
 
-When a span status is `Ok`, then that means the span was explicitly marked as
-error-free by the developer of an application. Although this is unintuitive,
-it's not required to set a span status as `Ok` when a span is known to have
-completed without error, as this is covered by `Unset`. What `Ok` does is
-represent an unambiguous "final call" on the status of a span that has been
-explicitly set by a user. This is helpful in any situation where a developer
-wishes for there to be no other interpretation of a span other than
-"successful".
+스팬 상태가 `Ok`이면 애플리케이션 개발자가 스팬에 오류가 없다고 명시적으로 표시했다는 뜻이다. 직관에 어긋나 보이지만, 스팬이 오류 없이 완료된 것을 알 때 상태를 `Ok`로 설정할 필요는 없다. 이는 `Unset`으로 충분하기 때문이다. `Ok`는 사용자가 명시적으로 설정한 스팬 상태에 대한 명확한 "최종 판정"을 나타낸다. 개발자가 스팬이 "성공" 외에 다르게 해석되지 않기를 원하는 상황에서 유용하다.
 
-To reiterate: `Unset` represents a span that completed without an error. `Ok`
-represents when a developer explicitly marks a span as successful. In most
-cases, it is not necessary to explicitly mark a span as `Ok`.
+다시 정리하면, `Unset`은 오류 없이 완료된 스팬을 나타낸다. `Ok`는 개발자가 스팬을 명시적으로 성공으로 표시한 경우를 나타낸다. 대부분은 스팬을 명시적으로 `Ok`로 표시할 필요가 없다.
 
-### Span Kind
+### 스팬 종류
 
-When a span is created, it is one of `Client`, `Server`, `Internal`, `Producer`,
-or `Consumer`. This span kind provides a hint to the tracing backend as to how
-the trace should be assembled. According to the OpenTelemetry specification, the
-parent of a server span is often a remote client span, and the child of a client
-span is usually a server span. Similarly, the parent of a consumer span is
-always a producer and the child of a producer span is always a consumer. If not
-provided, the span kind is assumed to be internal.
+스팬을 생성하면 `Client`, `Server`, `Internal`, `Producer`, `Consumer` 중 하나가 된다. 이 스팬 종류는 트레이싱 백엔드에 트레이스를 어떻게 조립해야 하는지 알려주는 힌트다. OpenTelemetry 명세에 따르면 서버 스팬의 부모는 원격 클라이언트 스팬인 경우가 많고, 클라이언트 스팬의 자식은 대개 서버 스팬이다. 마찬가지로 컨슈머 스팬의 부모는 항상 프로듀서이고, 프로듀서 스팬의 자식은 항상 컨슈머다. 지정하지 않으면 스팬 종류는 internal로 간주한다.
 
-For more information regarding SpanKind, see
-[SpanKind](/docs/specs/otel/trace/api/#spankind).
+SpanKind의 자세한 내용은 [SpanKind](/docs/specs/otel/trace/api/#spankind)를 참고한다.
 
 #### Client
 
-A client span represents a synchronous outgoing remote call such as an outgoing
-HTTP request or database call. Note that in this context, "synchronous" does not
-refer to `async/await`, but to the fact that it is not queued for later
-processing.
+클라이언트 스팬은 나가는 HTTP 요청이나 데이터베이스 호출 같은 동기식 발신 원격 호출을 나타낸다. 여기서 "동기식"은 `async/await`를 말하는 것이 아니라, 나중에 처리하도록 대기열에 넣지 않는다는 뜻이다.
 
 #### Server
 
-A server span represents a synchronous incoming remote call such as an incoming
-HTTP request or remote procedure call.
+서버 스팬은 들어오는 HTTP 요청이나 원격 프로시저 호출 같은 동기식 수신 원격 호출을 나타낸다.
 
 #### Internal
 
-Internal spans represent operations which do not cross a process boundary.
-Things like instrumenting a function call or an Express middleware may use
-internal spans.
+내부(Internal) 스팬은 프로세스 경계를 넘지 않는 작업을 나타낸다. 함수 호출이나 Express 미들웨어를 계측하는 경우 등에 내부 스팬을 사용할 수 있다.
 
 #### Producer
 
-Producer spans represent the creation of a job which may be asynchronously
-processed later. It may be a remote job such as one inserted into a job queue or
-a local job handled by an event listener.
+프로듀서 스팬은 나중에 비동기로 처리될 수 있는 작업의 생성을 나타낸다. 작업 대기열에 넣는 원격 작업일 수도 있고, 이벤트 리스너가 처리하는 로컬 작업일 수도 있다.
 
 #### Consumer
 
-Consumer spans represent the processing of a job created by a producer and may
-start long after the producer span has already ended.
+컨슈머 스팬은 프로듀서가 만든 작업의 처리를 나타내며, 프로듀서 스팬이 끝나고 한참 뒤에 시작할 수도 있다.
 
-## Specification
+## 명세
 
-For more information, see the
-[traces specification](/docs/specs/otel/overview/#tracing-signal).
+자세한 내용은 [트레이스 명세](/docs/specs/otel/overview/#tracing-signal)를 참고한다.

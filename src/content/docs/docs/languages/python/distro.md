@@ -4,32 +4,21 @@ sidebar:
   label: Distro
 ---
 
-In order to make using OpenTelemetry and auto-instrumentation as quick as
-possible without sacrificing flexibility, OpenTelemetry distros provide a
-mechanism to automatically configure some of the more common options for users.
-By harnessing their power, users of OpenTelemetry can configure the components
-as they need. The `opentelemetry-distro` package provides some defaults to users
-looking to get started, it configures:
+유연성을 해치지 않으면서 OpenTelemetry와 자동 계측을 최대한 빠르게 사용할 수 있도록, OpenTelemetry 배포판은 흔히 쓰는 옵션 일부를 자동으로 구성하는 메커니즘을 제공한다. 사용자는 이를 활용해 필요에 맞게 컴포넌트를 구성할 수 있다. `opentelemetry-distro` 패키지는 처음 시작하는 사용자에게 몇 가지 기본값을 제공하며, 다음을 구성한다.
 
-- the SDK TracerProvider
-- a BatchSpanProcessor
-- the OTLP `SpanExporter` to send data to an OpenTelemetry Collector
+- SDK TracerProvider
+- BatchSpanProcessor
+- 데이터를 OpenTelemetry 컬렉터(Collector)로 보내는 OTLP `SpanExporter`
 
-The package also provides a starting point for anyone interested in producing an
-alternative distro. The interfaces implemented by the package are loaded by the
-auto-instrumentation via the `opentelemetry_distro` and
-`opentelemetry_configurator` entry points to configure the application before
-any other code is executed.
+이 패키지는 다른 배포판을 만들려는 사람에게 출발점도 제공한다. 자동 계측은 `opentelemetry_distro`와 `opentelemetry_configurator` 진입점을 통해 패키지가 구현한 인터페이스를 로드하고, 다른 코드가 실행되기 전에 애플리케이션을 구성한다.
 
-In order to automatically export data from OpenTelemetry to the OpenTelemetry
-collector, installing the package will set up all the required entry points.
+이 패키지를 설치하면 OpenTelemetry의 데이터를 OpenTelemetry 컬렉터로 자동으로 내보내는 데 필요한 진입점이 모두 설정된다.
 
 ```sh
 pip install opentelemetry-distro[otlp] opentelemetry-instrumentation
 ```
 
-Start the Collector locally to see data being exported. Write the following
-file:
+데이터가 내보내지는 것을 확인할 수 있도록 로컬에서 컬렉터를 시작한다. 다음 파일을 작성한다.
 
 ```yaml
 # /tmp/otel-collector-config.yaml
@@ -41,7 +30,7 @@ receivers:
       http:
         endpoint: 0.0.0.0:4318
 exporters:
-  # NOTE: Prior to v0.86.0 use `logging` instead of `debug`.
+  # 참고: v0.86.0 이전에는 `debug` 대신 `logging`을 사용한다.
   debug:
     verbosity: detailed
 service:
@@ -51,7 +40,7 @@ service:
       exporters: [debug]
 ```
 
-Then start the Docker container:
+그런 다음 도커 컨테이너를 시작한다.
 
 ```sh
 docker run -p 4317:4317 \
@@ -60,7 +49,7 @@ docker run -p 4317:4317 \
     --config=/etc/otel-collector-config.yaml
 ```
 
-The following code will create a span with no configuration.
+다음 코드는 아무 구성 없이 스팬을 만든다.
 
 ```python
 # no_configuration.py
@@ -71,14 +60,13 @@ with trace.get_tracer("my.tracer").start_as_current_span("foo"):
         print("baz")
 ```
 
-Lastly, run the `no_configuration.py` with the auto-instrumentation:
+마지막으로 자동 계측과 함께 `no_configuration.py`를 실행한다.
 
 ```sh
 opentelemetry-instrument python no_configuration.py
 ```
 
-The resulting span will appear in the output from the collector and look similar
-to this:
+결과 스팬은 컬렉터 출력에 나타나며 다음과 비슷한 모습이다.
 
 ```text
 Resource labels:

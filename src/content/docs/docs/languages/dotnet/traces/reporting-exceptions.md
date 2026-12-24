@@ -1,25 +1,19 @@
 ---
-title: Reporting exceptions
-description: Learn how to report exceptions in OpenTelemetry .NET traces
+title: 예외 보고하기
+description: OpenTelemetry .NET 트레이스에서 예외를 보고하는 방법을 알아본다
 sidebar:
-  label: Exceptions
+  label: 예외
 ---
 
-This guide describes how to report exceptions to OpenTelemetry tracing when
-manually creating activities (spans). If you're using one of the
-[instrumentation libraries](/docs/languages/dotnet/instrumentation/), it may
-provide these functionalities automatically.
+이 가이드는 액티비티(스팬)를 수동으로 만들 때 OpenTelemetry 트레이싱에 예외를 보고하는 방법을 설명한다. [계측 라이브러리](/docs/languages/dotnet/instrumentation/)를 사용한다면 이러한 기능을 자동으로 제공할 수 있다.
 
-## Understanding exception handling in traces
+## 트레이스의 예외 처리 이해하기
 
-In OpenTelemetry, it's important to report exceptions in your traces to provide
-context about errors that occur in your application. There are several ways to
-handle this, from basic status reporting to full exception details.
+OpenTelemetry에서는 애플리케이션에서 발생하는 오류의 맥락을 제공하기 위해 트레이스에 예외를 보고하는 것이 중요하다. 기본적인 상태 보고부터 전체 예외 세부 정보까지 여러 처리 방법이 있다.
 
-## User-handled exceptions
+## 사용자가 처리한 예외
 
-User-handled exceptions are exceptions that are caught and handled by the
-application:
+사용자가 처리한 예외는 애플리케이션이 잡아서 처리하는 예외다.
 
 ```csharp
 try
@@ -37,13 +31,11 @@ catch (Exception ex)
 }
 ```
 
-OpenTelemetry .NET provides several options for reporting these exceptions in
-your traces.
+OpenTelemetry .NET은 이런 예외를 트레이스에 보고하는 여러 방법을 제공한다.
 
-### Option 1: Set activity status manually
+### 방법 1: 액티비티 상태를 수동으로 설정
 
-The most basic option is to set the Activity status to Error to indicate that an
-exception has occurred:
+가장 기본적인 방법은 액티비티 상태를 Error로 설정해 예외가 발생했음을 나타내는 것이다.
 
 ```csharp
 using (var activity = MyActivitySource.StartActivity("Foo"))
@@ -65,11 +57,9 @@ using (var activity = MyActivitySource.StartActivity("Foo"))
 }
 ```
 
-### Option 2: Use SetErrorStatusOnException feature
+### 방법 2: SetErrorStatusOnException 기능 사용
 
-If you have deeply nested activities or activities created in third-party
-libraries, manually setting the status can be difficult. Instead, you can
-configure the SDK to automatically detect exceptions and set activity status:
+깊게 중첩된 액티비티나 서드파티 라이브러리에서 만든 액티비티가 있으면 상태를 수동으로 설정하기 어려울 수 있다. 대신 SDK가 예외를 자동으로 감지해 액티비티 상태를 설정하도록 구성할 수 있다.
 
 ```csharp
 Sdk.CreateTracerProviderBuilder()
@@ -78,18 +68,15 @@ Sdk.CreateTracerProviderBuilder()
     .Build();
 ```
 
-With this configuration, any exception that occurs while an activity is active
-will automatically set that activity's status to Error.
+이렇게 구성하면 액티비티가 활성 상태일 때 발생하는 모든 예외가 해당 액티비티의 상태를 자동으로 Error로 설정한다.
 
 :::note
-This feature is platform-dependent as it relies on
-`System.Runtime.InteropServices.Marshal.GetExceptionPointers`.
+이 기능은 `System.Runtime.InteropServices.Marshal.GetExceptionPointers`에 의존하므로 플랫폼에 따라 다르다.
 :::
 
-### Option 3: Include error description
+### 방법 3: 오류 설명 포함
 
-You can include the exception message as the status description for more
-context:
+맥락을 더 제공하기 위해 예외 메시지를 상태 설명으로 포함할 수 있다.
 
 ```csharp
 using (var activity = MyActivitySource.StartActivity("Foo"))
@@ -105,10 +92,9 @@ using (var activity = MyActivitySource.StartActivity("Foo"))
 }
 ```
 
-### Option 4: Record the full exception
+### 방법 4: 전체 예외 기록
 
-For the richest debugging experience, use `Activity.RecordException()` to store
-the exception in the activity as an event:
+가장 풍부한 디버깅 경험을 원한다면 `Activity.RecordException()`으로 예외를 액티비티에 이벤트로 저장한다.
 
 ```csharp
 using (var activity = MyActivitySource.StartActivity("Foo"))
@@ -125,16 +111,13 @@ using (var activity = MyActivitySource.StartActivity("Foo"))
 }
 ```
 
-This will capture the exception type, message, and stack trace in the activity,
-making it available in your tracing backend.
+이렇게 하면 예외 유형, 메시지, 스택 트레이스가 액티비티에 수집되어 트레이싱 백엔드에서 볼 수 있다.
 
-## Unhandled exceptions
+## 처리되지 않은 예외
 
-Unhandled exceptions are exceptions that are not caught and handled by the
-application. They typically cause the process to crash or terminate the thread.
+처리되지 않은 예외는 애플리케이션이 잡아서 처리하지 않는 예외다. 보통 프로세스가 비정상 종료되거나 스레드가 종료된다.
 
-You can capture unhandled exceptions and record them in your active activities
-by using the `AppDomain.UnhandledException` event handler:
+`AppDomain.UnhandledException` 이벤트 핸들러를 사용하면 처리되지 않은 예외를 잡아 활성 액티비티에 기록할 수 있다.
 
 ```csharp
 using System;
@@ -183,30 +166,29 @@ public class Program
 ```
 
 :::caution
-Use `AppDomain.UnhandledException` with care. Throwing an exception in this
-handler puts the process into an unrecoverable state.
+`AppDomain.UnhandledException`은 주의해서 사용한다. 이 핸들러에서 예외를 던지면 프로세스가 복구할 수 없는 상태가 된다.
 :::
 
-## Best practices
+## 모범 사례
 
-When reporting exceptions in OpenTelemetry traces:
+OpenTelemetry 트레이스에 예외를 보고할 때는 다음을 따른다.
 
-1. **Always set status to Error**: At a minimum, set the activity status to
-   Error when an exception occurs.
+1. **항상 상태를 Error로 설정**: 예외가 발생하면 최소한 액티비티 상태를
+   Error로 설정한다.
 
-2. **Include exception details**: Use `RecordException()` to capture full
-   exception information when possible.
+2. **예외 세부 정보 포함**: 가능하면 `RecordException()`으로 전체 예외 정보를
+   수집한다.
 
-3. **Handle unhandled exceptions**: Consider setting up a global handler for
-   unhandled exceptions to ensure they're captured in your traces.
+3. **처리되지 않은 예외 처리**: 처리되지 않은 예외가 트레이스에 확실히
+   수집되도록 전역 핸들러 설정을 검토한다.
 
-4. **Consider automation**: Use the `SetErrorStatusOnException()` SDK option to
-   automate status setting for exceptions.
+4. **자동화 검토**: `SetErrorStatusOnException()` SDK 옵션으로 예외의 상태
+   설정을 자동화한다.
 
-5. **Watch cardinality**: Be cautious about including highly variable exception
-   messages directly in status descriptions, as they can increase the
-   cardinality of your spans.
+5. **카디널리티 주의**: 변동이 매우 큰 예외 메시지를 상태 설명에 직접 포함하면
+   스팬의 카디널리티가 높아질 수 있으므로
+   주의한다.
 
-## Learn more
+## 더 알아보기
 
-- [Activity API Reference](https://learn.microsoft.com/dotnet/core/diagnostics/distributed-tracing-concepts)
+- [Activity API 참조](https://learn.microsoft.com/dotnet/core/diagnostics/distributed-tracing-concepts)

@@ -1,29 +1,25 @@
 ---
-title: Getting started
-description: Capture telemetry from a Go application without writing any instrumentation code.
+title: 시작하기
+description: 계측 코드를 작성하지 않고 Go 애플리케이션의 텔레메트리를 수집한다.
 ---
 
-This page shows you how to build a Go application with compile-time
-instrumentation and see the telemetry it produces.
+이 페이지는 컴파일 타임 계측으로 Go 애플리케이션을 빌드하고 생성되는 텔레메트리를 확인하는 방법을 보여 준다.
 
-## Prerequisites
+## 사전 요구 사항
 
-- [Go](https://go.dev/) 1.25 or newer
+- [Go](https://go.dev/) 1.25 이상
 
-## Install otelc
+## otelc 설치
 
-The project ships a command-line tool called `otelc` that wraps the standard Go
-toolchain. Install it with `go install`:
+이 프로젝트는 표준 Go 툴체인을 감싸는 `otelc`라는 커맨드라인 툴을 제공한다. `go install`로 설치한다.
 
 ```sh
 go install go.opentelemetry.io/otelc/tool/cmd/otelc@latest
 ```
 
-This places the `otelc` binary in your Go bin directory (`$(go env GOPATH)/bin`
-by default). The following steps assume `otelc` is on your `PATH`.
+그러면 `otelc` 바이너리가 Go bin 디렉터리(기본값 `$(go env GOPATH)/bin`)에 놓인다. 다음 단계는 `otelc`가 `PATH`에 있다고 가정한다.
 
-Alternatively, you can build the tool from source, for example to try unreleased
-changes. This requires `git` and `make`:
+또는 아직 릴리스되지 않은 변경 사항을 시험하는 경우처럼, 소스에서 도구를 빌드할 수도 있다. 이때는 `git`과 `make`가 필요하다.
 
 ```sh
 git clone https://github.com/open-telemetry/opentelemetry-go-compile-instrumentation.git
@@ -31,36 +27,27 @@ cd opentelemetry-go-compile-instrumentation
 make build
 ```
 
-This produces an `otelc` binary in the repository root, which you can add to
-your `PATH`:
+그러면 리포지터리 루트에 `otelc` 바이너리가 생성되며, 이를 `PATH`에 추가할 수 있다.
 
 ```sh
 export PATH=$PATH:$(pwd)
 ```
 
-## Instrument your application
+## 애플리케이션 계측하기
 
-The change to your build is a single line: run `otelc go build` where you used
-to run `go build`. From your application's module directory:
+빌드에서 바꿀 것은 한 줄뿐이다. `go build`를 실행하던 곳에서 `otelc go build`를 실행한다. 애플리케이션의 모듈 디렉터리에서 다음을 실행한다.
 
 ```sh
 otelc go build -o myapp .
 ```
 
-Everything after `go` is forwarded to the toolchain, so the rest of your build
-stays the same. The tool intercepts the build, applies the instrumentation rules
-that match your application and its dependencies, and produces an instrumented
-binary. Everything else about the build — flags, package arguments, output paths
-— works exactly as it does with plain `go build`.
+`go` 뒤의 모든 것은 툴체인에 전달되므로 나머지 빌드는 그대로다. 도구는 빌드를 가로채 애플리케이션과 의존성에 맞는 계측 규칙을 적용하고 계측한 바이너리를 만든다. 플래그, 패키지 인자, 출력 경로 등 빌드의 나머지 부분은 일반 `go build`와 똑같이 동작한다.
 
-By default, `otelc` discovers the supported libraries in your module and
-instruments them automatically, with no configuration and no code changes.
+기본적으로 `otelc`는 모듈에서 지원하는 라이브러리를 검색해 구성이나 코드 변경 없이 자동으로 계측한다.
 
-### Keep using go build
+### go build 계속 사용하기
 
-If you'd rather not change your build command, run `otelc setup` once to prepare
-the module, then point the Go toolchain at `otelc` through `GOFLAGS` and keep
-running `go build` as usual:
+빌드 명령을 바꾸고 싶지 않다면 `otelc setup`을 한 번 실행해 모듈을 준비한 다음, `GOFLAGS`로 Go 툴체인이 `otelc`를 가리키게 하고 평소처럼 `go build`를 실행한다.
 
 ```sh
 otelc setup
@@ -68,13 +55,11 @@ export GOFLAGS="${GOFLAGS} '-toolexec=otelc toolexec'"
 go build -o myapp .
 ```
 
-This is a good fit when the `go build` command is fixed by an existing build
-system or script that you don't want to change.
+기존 빌드 시스템이나 스크립트가 `go build` 명령을 고정하고 있어 바꾸고 싶지 않을 때 적합하다.
 
-## Instrument a container build
+## 컨테이너 빌드 계측
 
-The same swap works in a container build: install `otelc` in your build stage
-and replace the `go build` line in your `Dockerfile` with `otelc go build`:
+컨테이너 빌드에서도 같은 방식으로 바꾼다. 빌드 스테이지에 `otelc`를 설치하고 `Dockerfile`의 `go build` 줄을 `otelc go build`로 교체한다.
 
 ```dockerfile
 # Build stage
@@ -90,14 +75,11 @@ COPY --from=build /out/myapp /myapp
 ENTRYPOINT ["/myapp"]
 ```
 
-The instrumentation is compiled into the binary, so the runtime stage needs
-nothing extra — no agent to attach and no additional startup steps.
+계측은 바이너리에 컴파일되어 들어가므로 런타임 스테이지에는 추가로 필요한 것이 없다. 연결할 에이전트도, 추가 시작 단계도 없다.
 
-## Run the application and export telemetry
+## 애플리케이션 실행과 텔레메트리 내보내기
 
-Instrumented applications are configured through the standard OpenTelemetry
-environment variables. For example, to send telemetry to a local
-[Collector](/docs/collector/) over OTLP:
+계측한 애플리케이션은 표준 OpenTelemetry 환경 변수로 구성한다. 예를 들어 OTLP로 로컬 [컬렉터(Collector)](/docs/collector/)에 텔레메트리를 보내려면 다음과 같이 한다.
 
 ```sh
 export OTEL_SERVICE_NAME=myapp
@@ -105,28 +87,20 @@ export OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4317
 ./myapp
 ```
 
-See [Configuration](/docs/zero-code/go/compile-time/configuration/) for the full list of environment variables
-the instrumentation recognizes.
+계측이 인식하는 환경 변수 전체 목록은 [구성](/docs/zero-code/go/compile-time/configuration/)을 참고한다.
 
-## Try the demo
+## 데모 사용해 보기
 
-The repository ships demo applications and a complete observability stack
-(Collector, Jaeger, Prometheus, and Grafana) so you can see the produced
-telemetry end to end. The stack runs on [Docker](https://www.docker.com/), so
-make sure Docker is available first. From the repository root, run:
+리포지터리는 생성된 텔레메트리를 처음부터 끝까지 볼 수 있도록 데모 애플리케이션과 전체 옵저버빌리티 스택(컬렉터, Jaeger, Prometheus, Grafana)을 제공한다. 스택은 [Docker](https://www.docker.com/)에서 실행되므로 먼저 Docker를 사용할 수 있는지 확인한다. 리포지터리 루트에서 다음을 실행한다.
 
 ```sh
 cd demo/infrastructure/docker-compose
 make start
 ```
 
-See the
-[demo directory](https://github.com/open-telemetry/opentelemetry-go-compile-instrumentation/tree/main/demo)
-for details on the demo applications and infrastructure.
+데모 애플리케이션과 인프라의 자세한 내용은 [demo 디렉터리](https://github.com/open-telemetry/opentelemetry-go-compile-instrumentation/tree/main/demo)를 참고한다.
 
-## Next steps
+## 다음 단계
 
-- Check which [libraries are instrumented](/docs/zero-code/go/compile-time/supported-libraries/) out of the
-  box.
-- Learn how to [configure](/docs/zero-code/go/compile-time/configuration/) the tool and the telemetry it
-  produces.
+- 기본으로 [계측되는 라이브러리](/docs/zero-code/go/compile-time/supported-libraries/)를 확인한다.
+- 도구와 도구가 생성하는 텔레메트리를 [구성](/docs/zero-code/go/compile-time/configuration/)하는 방법을 알아본다.

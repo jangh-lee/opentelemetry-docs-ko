@@ -1,26 +1,19 @@
 ---
-title: Zero-Code Instrumentation Configuration
-description: Learn how to configure Zero-Code Instrumentation for Node.js
+title: 제로 코드 계측 구성
+description: Node.js의 제로 코드 계측을 구성하는 방법을 알아본다
 sidebar:
-  label: Configuration
+  label: 구성
 ---
 
-This module is highly configurable by setting
-[environment variables](/docs/specs/otel/configuration/sdk-environment-variables/).
-Many aspects of the auto instrumentation's behavior can be configured for your
-needs, such as resource detectors, exporters, trace context propagation headers,
-and more.
+이 모듈은 [환경 변수](/docs/specs/otel/configuration/sdk-environment-variables/)를 설정해 다양하게 구성할 수 있다. 리소스 감지기, 익스포터, 트레이스 컨텍스트 전파 헤더 등 자동 계측 동작의 여러 측면을 필요에 맞게 구성할 수 있다.
 
-## SDK and exporter configuration
+## SDK 및 익스포터 구성
 
-[SDK and exporter configuration](/docs/languages/sdk-configuration/) can be set
-using environment variables.
+[SDK 및 익스포터 구성](/docs/languages/sdk-configuration/)은 환경 변수로 설정할 수 있다.
 
-## SDK resource detector configuration
+## SDK 리소스 감지기 구성
 
-By default, the module will enable all SDK resource detectors. You can use the
-`OTEL_NODE_RESOURCE_DETECTORS` environment variable to enable only certain
-detectors, or completely disable them:
+기본적으로 이 모듈은 모든 SDK 리소스 감지기를 활성화한다. `OTEL_NODE_RESOURCE_DETECTORS` 환경 변수로 특정 감지기만 활성화하거나 모두 비활성화할 수 있다.
 
 - `env`
 - `host`
@@ -32,10 +25,10 @@ detectors, or completely disable them:
 - `aws`
 - `azure`
 - `gcp`
-- `all` - enables all resource detectors
-- `none` - disables resource detection
+- `all` - 모든 리소스 감지기를 활성화한다
+- `none` - 리소스 감지를 비활성화한다
 
-For example, to only enable the `env` and `host` detectors, you can set:
+예를 들어 `env`와 `host` 감지기만 활성화하려면 다음과 같이 설정한다.
 
 ```shell
 OTEL_NODE_RESOURCE_DETECTORS=env,host
@@ -43,50 +36,30 @@ OTEL_NODE_RESOURCE_DETECTORS=env,host
 
 <a id="excluding-instrumentation-libraries"></a>
 
-## Excluding instrumentation libraries
+## 계측 라이브러리 제외
 
-By default, all
-[supported instrumentation libraries](https://github.com/open-telemetry/opentelemetry-js-contrib/blob/main/packages/auto-instrumentations-node/README.md#supported-instrumentations)
-are enabled, but you can use environment variables to enable or disable specific
-instrumentations.
+기본적으로 [지원하는 모든 계측 라이브러리](https://github.com/open-telemetry/opentelemetry-js-contrib/blob/main/packages/auto-instrumentations-node/README.md#supported-instrumentations)가 활성화되지만, 환경 변수로 특정 계측을 활성화하거나 비활성화할 수 있다.
 
-### Enable specific instrumentations
+### 특정 계측 활성화
 
-Use the environment variable `OTEL_NODE_ENABLED_INSTRUMENTATIONS` to enable only
-certain instrumentations by providing a comma-separated list of the
-instrumentation library names without the `@opentelemetry/instrumentation-`
-prefix.
+`OTEL_NODE_ENABLED_INSTRUMENTATIONS` 환경 변수에 `@opentelemetry/instrumentation-` 접두사를 뺀 계측 라이브러리 이름을 쉼표로 구분해 지정하면 특정 계측만 활성화할 수 있다.
 
-For example, to enable only
-[@opentelemetry/instrumentation-http](https://github.com/open-telemetry/opentelemetry-js/tree/main/experimental/packages/opentelemetry-instrumentation-http)
-and
-[@opentelemetry/instrumentation-express](https://github.com/open-telemetry/opentelemetry-js-contrib/tree/main/packages/instrumentation-express)
-instrumentations:
+예를 들어 [@opentelemetry/instrumentation-http](https://github.com/open-telemetry/opentelemetry-js/tree/main/experimental/packages/opentelemetry-instrumentation-http)와 [@opentelemetry/instrumentation-express](https://github.com/open-telemetry/opentelemetry-js-contrib/tree/main/packages/instrumentation-express) 계측만 활성화하려면 다음과 같이 한다.
 
 ```shell
 OTEL_NODE_ENABLED_INSTRUMENTATIONS="http,express"
 ```
 
-### Disable specific instrumentations
+### 특정 계측 비활성화
 
-Use the environment variable `OTEL_NODE_DISABLED_INSTRUMENTATIONS` to keep the
-fully enabled list and only disable certain instrumentations by providing a
-comma-separated list of the instrumentation library names without the
-`@opentelemetry/instrumentation-` prefix.
+`OTEL_NODE_DISABLED_INSTRUMENTATIONS` 환경 변수에 `@opentelemetry/instrumentation-` 접두사를 뺀 계측 라이브러리 이름을 쉼표로 구분해 지정하면, 전체 활성화 목록은 유지하면서 특정 계측만 비활성화할 수 있다.
 
-For example, to disable only
-[@opentelemetry/instrumentation-fs](https://github.com/open-telemetry/opentelemetry-js-contrib/tree/main/packages/instrumentation-fs)
-and
-[@opentelemetry/instrumentation-grpc](https://github.com/open-telemetry/opentelemetry-js/tree/main/experimental/packages/opentelemetry-instrumentation-grpc)
-instrumentations:
+예를 들어 [@opentelemetry/instrumentation-fs](https://github.com/open-telemetry/opentelemetry-js-contrib/tree/main/packages/instrumentation-fs)와 [@opentelemetry/instrumentation-grpc](https://github.com/open-telemetry/opentelemetry-js/tree/main/experimental/packages/opentelemetry-instrumentation-grpc) 계측만 비활성화하려면 다음과 같이 한다.
 
 ```shell
 OTEL_NODE_DISABLED_INSTRUMENTATIONS="fs,grpc"
 ```
 
 :::note
-If both environment variables are set, `OTEL_NODE_ENABLED_INSTRUMENTATIONS` is
-applied first, and then `OTEL_NODE_DISABLED_INSTRUMENTATIONS` is applied to
-that list. Therefore, if the same instrumentation is included in both lists,
-that instrumentation will be disabled.
+두 환경 변수를 모두 설정하면 `OTEL_NODE_ENABLED_INSTRUMENTATIONS`를 먼저 적용한 다음, 그 목록에 `OTEL_NODE_DISABLED_INSTRUMENTATIONS`를 적용한다. 따라서 같은 계측이 두 목록에 모두 있으면 그 계측은 비활성화된다.
 :::

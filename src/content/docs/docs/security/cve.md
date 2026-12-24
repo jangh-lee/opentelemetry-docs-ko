@@ -1,21 +1,16 @@
 ---
-title: Common Vulnerabilities and Exposures
+title: 일반 취약점 및 노출(CVE)
 ---
 
-This is a list of reported Common Vulnerabilities and Exposures (CVEs) across
-all repositories in the
-[OpenTelemetry organization on GitHub](https://github.com/open-telemetry/). The
-raw data is stored in the
-[sig-security](https://github.com/open-telemetry/sig-security) repository, and
-it is refreshed daily.
+다음은 [GitHub의 OpenTelemetry 조직](https://github.com/open-telemetry/)에 속한 모든 리포지터리에서 보고된 일반 취약점 및 노출(CVE) 목록이다. 원시 데이터는 [sig-security](https://github.com/open-telemetry/sig-security) 리포지터리에 저장되며 매일 갱신된다.
 
 <table id="cve-table">
   <thead>
     <tr>
       <th>CVE ID</th>
-      <th>Issue Summary</th>
-      <th>Severity</th>
-      <th>Repository</th>
+      <th>문제 요약</th>
+      <th>심각도</th>
+      <th>리포지터리</th>
     </tr>
   </thead>
   <tbody>

@@ -1,32 +1,28 @@
 ---
-title: Metric instruments
-description: Learn about the different types of metric instruments available in OpenTelemetry .NET
+title: 메트릭 측정 도구
+description: OpenTelemetry .NET에서 제공하는 여러 메트릭 측정 도구 유형을 알아본다
 sidebar:
-  label: Instruments
+  label: 측정 도구
 ---
 
-This guide explains the different types of metric instruments available in
-OpenTelemetry .NET and how to use them effectively.
+이 가이드는 OpenTelemetry .NET에서 제공하는 여러 메트릭 측정 도구 유형과 효과적인 사용법을 설명한다.
 
-## Understanding metric instruments
+## 메트릭 측정 도구 이해하기
 
-OpenTelemetry provides several types of instruments to measure different kinds
-of data:
+OpenTelemetry는 서로 다른 종류의 데이터를 측정하는 여러 유형의 측정 도구를 제공한다.
 
-| Instrument Type | Behavior                                           | Typical Use Cases                 |
+| 측정 도구 유형 | 동작 | 일반적인 유스케이스 |
 | --------------- | -------------------------------------------------- | --------------------------------- |
-| Counter         | Monotonically increasing value                     | Request counts, error counts      |
-| UpDownCounter   | Value that can increase or decrease                | Queue size, active connections    |
-| Histogram       | Distribution of recorded values                    | Request durations, response sizes |
-| Gauge           | Observation of a value at a specific point in time | CPU usage, memory usage           |
+| Counter | 단조 증가하는 값 | 요청 수, 오류 수 |
+| UpDownCounter | 증가하거나 감소할 수 있는 값 | 큐 크기, 활성 연결 수 |
+| Histogram | 기록된 값의 분포 | 요청 처리 시간, 응답 크기 |
+| Gauge | 특정 시점에 관측한 값 | CPU 사용량, 메모리 사용량 |
 
-## Counter
+## 카운터
 
-A Counter records a value that is summed over time and never decreases. It's
-ideal for metrics that only increase, such as request counts, completed
-operations, or error counts.
+Counter는 시간에 따라 합산되며 절대 감소하지 않는 값을 기록한다. 요청 수, 완료된 작업 수, 오류 수처럼 증가만 하는 메트릭에 적합하다.
 
-### Creating a counter
+### 카운터 만들기
 
 ```csharp
 using System.Diagnostics.Metrics;
@@ -38,30 +34,28 @@ var meter = new Meter("MyCompany.MyProduct", "1.0.0");
 var requestCounter = meter.CreateCounter<long>("request_counter", "requests", "Counts the number of requests");
 ```
 
-### Recording measurements
+### 측정값 기록
 
 ```csharp
 // Increment by 1
 requestCounter.Add(1);
 
-// Increment with attributes
+// 속성과 함께 증가
 requestCounter.Add(1, new("endpoint", "/api/users"), new("method", "GET"));
 ```
 
 ## UpDownCounter
 
-An UpDownCounter records a value that can both increase and decrease,
-representing a current value at a given time. It's useful for tracking values
-like queue sizes, active connections, or resource pool usage.
+UpDownCounter는 증가와 감소가 모두 가능한 값을 기록하며, 특정 시점의 현재 값을 나타낸다. 큐 크기, 활성 연결 수, 리소스 풀 사용량 같은 값을 추적하는 데 유용하다.
 
-### Creating an UpDownCounter
+### UpDownCounter 만들기
 
 ```csharp
-// Create an up-down counter
+// 업다운 카운터 생성
 var activeConnectionsCounter = meter.CreateUpDownCounter<int>("active_connections", "connections", "Number of active connections");
 ```
 
-### Recording UpDownCounter measurements
+### UpDownCounter 측정값 기록하기
 
 ```csharp
 // Increment by 1
@@ -74,20 +68,18 @@ activeConnectionsCounter.Add(-1);
 activeConnectionsCounter.Add(1, new("pool", "worker"), new("region", "west"));
 ```
 
-## Histogram
+## 히스토그램
 
-A Histogram records a distribution of values, capturing statistics like count,
-sum, min, max, and percentiles. It's ideal for measuring durations, sizes, and
-other distributed values.
+Histogram은 값의 분포를 기록하며 개수, 합계, 최솟값, 최댓값, 백분위수 같은 통계를 수집한다. 처리 시간, 크기, 그 밖의 분포를 가진 값을 측정하는 데 적합하다.
 
-### Creating a histogram
+### 히스토그램 만들기
 
 ```csharp
 // Create a histogram
 var requestDurationHistogram = meter.CreateHistogram<double>("request_duration", "ms", "Request duration in milliseconds");
 ```
 
-### Recording histogram measurements
+### 히스토그램 측정값 기록하기
 
 ```csharp
 // Record a duration
@@ -97,30 +89,28 @@ requestDurationHistogram.Record(213.5);
 requestDurationHistogram.Record(42.3, new("endpoint", "/api/users"), new("method", "GET"));
 ```
 
-## Observable instruments
+## 관찰 가능 측정 도구
 
-Observable instruments allow you to collect measurements on-demand when metrics
-are collected rather than recording them directly in your code. This is useful
-for metrics that are better sampled periodically.
+관찰 가능 측정 도구는 코드에서 측정값을 직접 기록하는 대신 메트릭을 수집할 때 필요에 따라 측정값을 수집한다. 주기적으로 샘플링하는 것이 더 나은 메트릭에 유용하다.
 
-### Observable counter
+### 관찰 가능 카운터
 
 ```csharp
-// Create an observable counter
+// 관찰 가능 카운터 생성
 meter.CreateObservableCounter("processed_items_total", () =>
 {
-    // Return the current count from some internal state
+    // 내부 상태에서 현재 개수를 반환
     return new Measurement<long>(GetCurrentProcessedCount(), new("queue", "default"));
 }, "items", "Total number of processed items");
 ```
 
-### Observable UpDownCounter
+### 관찰 가능 UpDownCounter
 
 ```csharp
-// Create an observable up-down counter
+// 관찰 가능 업다운 카운터 생성
 meter.CreateObservableUpDownCounter("active_tasks", () =>
 {
-    // Return current values from internal state
+    // 내부 상태에서 현재 값을 반환
     return new[]
     {
         new Measurement<int>(GetHighPriorityTaskCount(), new("priority", "high")),
@@ -129,24 +119,23 @@ meter.CreateObservableUpDownCounter("active_tasks", () =>
 }, "tasks", "Current number of active tasks");
 ```
 
-### Observable gauge
+### 관찰 가능 게이지
 
 ```csharp
-// Create an observable gauge
+// 관찰 가능 게이지 생성
 meter.CreateObservableGauge("cpu_usage", () =>
 {
-    // Get current CPU usage percentage
+    // 현재 CPU 사용률 가져오기
     return new Measurement<double>(GetCurrentCpuUsage());
 }, "%", "Current CPU usage percentage");
 ```
 
-## Unit and description
+## 단위와 설명
 
-When creating instruments, it's a good practice to specify the unit and
-description:
+측정 도구를 만들 때는 단위와 설명을 지정하는 것이 좋다.
 
 ```csharp
-// Specify unit and description
+// 단위와 설명 지정
 var requestSizeHistogram = meter.CreateHistogram<long>(
     name: "http.request.size",
     unit: "By",  // bytes
@@ -154,28 +143,28 @@ var requestSizeHistogram = meter.CreateHistogram<long>(
 );
 ```
 
-Common units include:
+흔히 쓰는 단위는 다음과 같다.
 
-- Time: `ms` (milliseconds), `s` (seconds), `min` (minutes)
-- Bytes: `By` (bytes), `KiBy` (kibibytes), `MiBy` (mebibytes)
-- Count: Typically unitless, or use specific units like `requests`
+- 시간: `ms`(밀리초), `s`(초), `min`(분)
+- 바이트: `By`(바이트), `KiBy`(키비바이트), `MiBy`(메비바이트)
+- 개수: 보통 단위가 없으며, `requests` 같은 특정 단위를 쓰기도 한다
 
-## Best practices
+## 모범 사례
 
-1. **Choose the right instrument** - Select the instrument type that best
-   matches the behavior of the metric you're measuring
-2. **Use meaningful names** - Follow
-   [semantic conventions](/docs/specs/semconv/) for metric names
-3. **Add descriptive attributes** - Use attributes to distinguish between
-   different aspects of what you're measuring
-4. **Be mindful of cardinality** - Too many unique attribute combinations can
-   cause performance issues
-5. **Reuse instruments** - Create instruments once and reuse them throughout
-   your application
-6. **Provide units and descriptions** - Always specify units and descriptions
-   for better observability
+1. **알맞은 측정 도구 선택** - 측정하려는 메트릭의 동작에 가장 잘 맞는
+   측정 도구 유형을 고른다
+2. **의미 있는 이름 사용** - 메트릭 이름은
+   [시맨틱 컨벤션](/docs/specs/semconv/)을 따른다
+3. **설명이 되는 속성 추가** - 속성으로 측정 대상의 서로 다른 측면을
+   구분한다
+4. **카디널리티에 유의** - 고유한 속성 조합이 너무 많으면 성능 문제가
+   생길 수 있다
+5. **측정 도구 재사용** - 측정 도구는 한 번만 만들어 애플리케이션 전체에서
+   재사용한다
+6. **단위와 설명 제공** - 더 나은 옵저버빌리티를 위해 항상 단위와 설명을
+   지정한다
 
-## Learn more
+## 더 알아보기
 
-- [OpenTelemetry Metric Instruments Specification](/docs/specs/otel/metrics/api/#instrument)
-- [.NET Metrics API](https://learn.microsoft.com/en-us/dotnet/core/diagnostics/metrics-instrumentation)
+- [OpenTelemetry 메트릭 측정 도구 명세](/docs/specs/otel/metrics/api/#instrument)
+- [.NET 메트릭 API](https://learn.microsoft.com/en-us/dotnet/core/diagnostics/metrics-instrumentation)

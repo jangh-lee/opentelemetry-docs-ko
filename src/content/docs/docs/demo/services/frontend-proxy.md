@@ -1,20 +1,16 @@
 ---
-title: Frontend Proxy (Envoy)
+title: Frontend Proxy(Envoy)
 sidebar:
   label: Frontend Proxy
 ---
 
-The frontend proxy is used as a reverse proxy for user-facing web interfaces
-such as the frontend, Jaeger, Grafana, load generator, feature flag service,
-OpAMP server UI, and chatbot. It also forwards browser telemetry to the
-OpenTelemetry Collector.
+frontend proxy는 frontend, Jaeger, Grafana, load generator, 기능 플래그 서비스, OpAMP 서버 UI, chatbot 같은 사용자 대상 웹 인터페이스의 리버스 프록시로 사용한다. 브라우저 텔레메트리를 OpenTelemetry 컬렉터(Collector)로 전달하는 역할도 한다.
 
-[Frontend proxy configuration source](https://github.com/open-telemetry/opentelemetry-demo/blob/main/src/frontend-proxy/)
+[Frontend proxy 구성 소스](https://github.com/open-telemetry/opentelemetry-demo/blob/main/src/frontend-proxy/)
 
-## Enabling OpenTelemetry
+## OpenTelemetry 활성화하기
 
-In order to enable Envoy to produce spans whenever receiving a request, the
-following configuration is required:
+Envoy가 요청을 받을 때마다 스팬을 생성하게 하려면 다음 구성이 필요하다.
 
 ```yaml
 static_resources:
@@ -62,15 +58,11 @@ static_resources:
                       port_value: ${OTEL_COLLECTOR_PORT_HTTP}
 ```
 
-Envoy exports spans to the OpenTelemetry Collector over OTLP/HTTP, where
-`OTEL_COLLECTOR_HOST` and `OTEL_COLLECTOR_PORT_HTTP` are passed via environment
-variables. The environment resource detector adds the resource attributes set in
-`OTEL_RESOURCE_ATTRIBUTES` to the spans.
+Envoy는 OTLP/HTTP로 스팬을 OpenTelemetry 컬렉터에 내보내며, `OTEL_COLLECTOR_HOST`와 `OTEL_COLLECTOR_PORT_HTTP`는 환경 변수로 전달한다. 환경 리소스 감지기는 `OTEL_RESOURCE_ATTRIBUTES`에 설정한 리소스 속성을 스팬에 추가한다.
 
-## Access logs
+## 액세스 로그
 
-Envoy also exports its access logs to the OpenTelemetry Collector over
-OTLP/HTTP, using the same `opentelemetry_collector_http` cluster:
+Envoy는 같은 `opentelemetry_collector_http` 클러스터를 사용해 액세스 로그도 OTLP/HTTP로 OpenTelemetry 컬렉터에 내보낸다.
 
 ```yaml
 access_log:
@@ -102,11 +94,9 @@ access_log:
               string_value: '%REQ(:PATH)%'
 ```
 
-## Browser telemetry
+## 브라우저 텔레메트리
 
-The frontend's browser instrumentation exports traces and logs over OTLP/HTTP to
-the `/otlp-http/` path of the frontend proxy. The proxy strips that prefix and
-forwards the requests to the OpenTelemetry Collector's OTLP/HTTP port:
+frontend의 브라우저 계측은 트레이스와 로그를 OTLP/HTTP로 frontend proxy의 `/otlp-http/` 경로에 내보낸다. 프록시는 이 접두사를 제거하고 요청을 OpenTelemetry 컬렉터의 OTLP/HTTP 포트로 전달한다.
 
 ```yaml
 routes:
@@ -114,9 +104,4 @@ routes:
     route: { cluster: opentelemetry_collector_http, prefix_rewrite: '/' }
 ```
 
-The browser exporter endpoints are set with the
-`PUBLIC_OTEL_EXPORTER_OTLP_TRACES_ENDPOINT` and
-`PUBLIC_OTEL_EXPORTER_OTLP_LOGS_ENDPOINT` environment variables of the frontend
-service. In the Docker Compose deployment, they are set to
-`http://localhost:8080/otlp-http/v1/traces` and
-`http://localhost:8080/otlp-http/v1/logs`.
+브라우저 익스포터 엔드포인트는 frontend 서비스의 `PUBLIC_OTEL_EXPORTER_OTLP_TRACES_ENDPOINT`와 `PUBLIC_OTEL_EXPORTER_OTLP_LOGS_ENDPOINT` 환경 변수로 설정한다. Docker Compose 배포에서는 `http://localhost:8080/otlp-http/v1/traces`와 `http://localhost:8080/otlp-http/v1/logs`로 설정한다.

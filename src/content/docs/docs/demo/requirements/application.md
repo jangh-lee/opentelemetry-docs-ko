@@ -1,29 +1,27 @@
 ---
-title: Application Requirements
+title: 애플리케이션 요구 사항
 sidebar:
-  label: Application
+  label: 애플리케이션
 ---
 
-The following requirements were decided upon to define what OpenTelemetry (OTel)
-signals the application will produce & when support for future SDKs should be
-added:
+애플리케이션이 어떤 OpenTelemetry(OTel) 시그널을 생성할지와 향후 SDK 지원을 언제 추가할지 정하기 위해 다음 요구 사항을 결정했다.
 
-1. Every supported language that has a GA Traces or Metrics SDK must have at
-   least 1 service example.
-   - Mobile support (Swift) is not an initial priority and not included in the
-     above requirement.
+1. GA 트레이스 또는 메트릭 SDK가 있는 모든 지원 언어는 서비스 예제가 최소
+   1개 있어야 한다.
+   - 모바일 지원(Swift)은 초기 우선순위가 아니며 위 요구 사항에 포함하지
+     않는다.
 
-2. Application processes must be language independent.
-   - gRPC is preferred where available and HTTP is to be used where it is not.
+2. 애플리케이션 프로세스는 언어에 독립적이어야 한다.
+   - 가능하면 gRPC를 우선하고, 그렇지 않은 곳에서는 HTTP를 사용한다.
 
-3. Services should be architected to be modular components that can be switched
-   out.
-   - Individual services can and should be encouraged to have multiple language
-     options available.
+3. 서비스는 교체할 수 있는 모듈식 컴포넌트로 설계해야
+   한다.
+   - 개별 서비스는 여러 언어 선택지를 제공할 수 있으며, 그렇게 하도록
+     권장해야 한다.
 
-4. The architecture must allow for the possible integration of platform generic
-   components like a database, queue, or blob storage.
-   - There is no requirement for a particular component type - at least 1
-     generic component should be present in general.
+4. 아키텍처는 데이터베이스, 큐, blob 저장소 같은 플랫폼 공통 컴포넌트를
+   통합할 수 있어야 한다.
+   - 특정 컴포넌트 유형에 대한 요구 사항은 없다. 일반적인 컴포넌트가 최소
+     1개 있으면 된다.
 
-5. A load generator must be provided to simulate user load against the demo.
+5. 데모에 대한 사용자 부하를 시뮬레이션하는 부하 생성기를 제공해야 한다.

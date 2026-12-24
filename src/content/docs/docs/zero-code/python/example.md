@@ -1,39 +1,24 @@
 ---
-title: Auto-Instrumentation Example
+title: 자동 계측 예시
 sidebar:
-  label: Example
+  label: 예시
 ---
 
-This page demonstrates how to use Python auto-instrumentation in OpenTelemetry.
-The example is based on an [OpenTracing example](https://github.com/yurishkuro/opentracing-tutorial/tree/master/python). You can download or view the
-[source files](https://github.com/open-telemetry/opentelemetry-python/tree/main/docs/examples/auto-instrumentation) used in this page from the `opentelemetry-python` repository.
+이 페이지는 OpenTelemetry에서 Python 자동 계측을 사용하는 방법을 보여 준다. 예시는 [OpenTracing 예시](https://github.com/yurishkuro/opentracing-tutorial/tree/master/python)를 바탕으로 한다. 이 페이지에서 사용하는 [소스 파일](https://github.com/open-telemetry/opentelemetry-python/tree/main/docs/examples/auto-instrumentation)은 `opentelemetry-python` 리포지터리에서 내려받거나 볼 수 있다.
 
-This example uses three different scripts. The main difference between them is
-how they are instrumented:
+이 예시는 세 가지 스크립트를 사용한다. 주된 차이는 계측 방식이다.
 
-1. `server_manual.py` is instrumented _manually_.
-2. `server_automatic.py` is instrumented _automatically_.
-3. `server_programmatic.py` is instrumented _programmatically_.
+1. `server_manual.py`는 _수동으로_ 계측한다.
+2. `server_automatic.py`는 _자동으로_ 계측한다.
+3. `server_programmatic.py`는 _프로그래밍 방식으로_ 계측한다.
 
-[_Programmatic_ instrumentation](#execute-the-programmatically-instrumented-server)
-is a kind of instrumentation that requires minimal instrumentation code to be
-added to the application. Only some instrumentation libraries offer additional
-capabilities that give you greater control over the instrumentation process when
-used programmatically.
+[_프로그래밍 방식_ 계측](#execute-the-programmatically-instrumented-server)은 애플리케이션에 최소한의 계측 코드를 추가해야 하는 계측 방식이다. 일부 계측 라이브러리만 프로그래밍 방식으로 사용할 때 계측 과정을 더 세밀하게 제어하는 추가 기능을 제공한다.
 
-Run the first script without the automatic instrumentation agent and second with
-the agent. They should both produce the same results, demonstrating that the
-automatic instrumentation agent does exactly the same thing as manual
-instrumentation.
+첫 번째 스크립트는 자동 계측 에이전트 없이 실행하고 두 번째는 에이전트와 함께 실행한다. 둘은 같은 결과를 만들어야 하며, 이는 자동 계측 에이전트가 수동 계측과 정확히 같은 일을 한다는 것을 보여 준다.
 
-Automatic instrumentation utilizes [monkey-patching](https://stackoverflow.com/questions/5626193/what-is-monkey-patching?link-check=no&last-validated=2026-08-02) to dynamically rewrite
-methods and classes at runtime through [instrumentation
-libraries](https://github.com/open-telemetry/opentelemetry-python-contrib/tree/main/opentelemetry-instrumentation). This reduces the amount of work required to
-integrate OpenTelemetry into your application code. Below, you will see the
-difference between a Flask route instrumented manually, automatically and
-programmatically.
+자동 계측은 [monkey-patching](https://stackoverflow.com/questions/5626193/what-is-monkey-patching?link-check=no&last-validated=2026-08-02)을 사용해 [계측 라이브러리](https://github.com/open-telemetry/opentelemetry-python-contrib/tree/main/opentelemetry-instrumentation)를 통해 런타임에 메서드와 클래스를 동적으로 다시 작성한다. 덕분에 OpenTelemetry를 애플리케이션 코드에 통합하는 작업량이 줄어든다. 아래에서 수동, 자동, 프로그래밍 방식으로 계측한 Flask 라우트의 차이를 볼 수 있다.
 
-## Manually instrumented server
+## 수동 계측 서버
 
 `server_manual.py`
 
@@ -50,7 +35,7 @@ def server_request():
         return "served"
 ```
 
-## Automatically-instrumented server
+## 자동 계측 서버
 
 `server_automatic.py`
 
@@ -61,7 +46,7 @@ def server_request():
     return "served"
 ```
 
-## Programmatically-instrumented server
+## 프로그래밍 방식 계측 서버
 
 `server_programmatic.py`
 
@@ -78,10 +63,9 @@ def server_request():
     return "served"
 ```
 
-## Prepare
+## 준비
 
-Execute the following example in a separate virtual environment. Run the
-following commands to prepare for auto-instrumentation:
+다음 예시는 별도의 가상 환경에서 실행한다. 다음 명령을 실행해 자동 계측을 준비한다.
 
 ```sh
 mkdir auto_instrumentation
@@ -90,47 +74,38 @@ python -m venv venv
 source ./venv/bin/activate
 ```
 
-## Install
+## 설치
 
-Run the following commands to install the appropriate packages. The
-`opentelemetry-distro` package depends on a few others, like `opentelemetry-sdk`
-for custom instrumentation of your own code and `opentelemetry-instrumentation`
-which provides several commands that help automatically instrument a program.
+다음 명령을 실행해 필요한 패키지를 설치한다. `opentelemetry-distro` 패키지는 몇 가지 다른 패키지에 의존한다. 예를 들어 직접 작성한 코드의 사용자 정의 계측을 위한 `opentelemetry-sdk`와, 프로그램을 자동 계측하는 데 도움이 되는 여러 명령을 제공하는 `opentelemetry-instrumentation`이 있다.
 
 ```sh
 pip install opentelemetry-distro
 pip install flask requests
 ```
 
-Run the `opentelemetry-bootstrap` command:
+`opentelemetry-bootstrap` 명령을 실행한다.
 
 ```shell
 opentelemetry-bootstrap -a install
 ```
 
-The examples that follow send instrumentation results to the console. Learn more
-about installing and configuring the
-[OpenTelemetry Distro](/docs/languages/python/distro/) to send telemetry to other
-destinations, like an OpenTelemetry Collector.
+이어지는 예시는 계측 결과를 콘솔로 보낸다. OpenTelemetry 컬렉터 같은 다른 대상으로 텔레메트리를 보내려면 [OpenTelemetry Distro](/docs/languages/python/distro/) 설치와 구성 방법을 알아본다.
 
-> **Note**: To use automatic instrumentation through `opentelemetry-instrument`,
-> you must configure it via environment variables or the command line. The agent
-> creates a telemetry pipeline that cannot be modified other than through these
-> means. If you need more customization for your telemetry pipelines, then you
-> need to forego the agent and import the OpenTelemetry SDK and instrumentation
-> libraries into your code and configure them there. You may also extend
-> automatic instrumentation by importing the OpenTelemetry API. For more
-> details, see the [API reference](https://opentelemetry-python.readthedocs.io/en/latest/index.html).
+> **참고**: `opentelemetry-instrument`로 자동 계측을 사용하려면 환경 변수나
+> 커맨드라인으로 구성해야 한다. 에이전트는 이 방법 외에는 수정할 수 없는 텔레메트리
+> 파이프라인을 만든다. 텔레메트리 파이프라인을 더 사용자 정의해야 하면 에이전트를
+> 쓰지 말고 OpenTelemetry SDK와 계측 라이브러리를 코드에 임포트해 거기에서
+> 구성해야 한다. OpenTelemetry API를 임포트해 자동 계측을 확장할 수도 있다. 자세한
+> 내용은 [API 레퍼런스](https://opentelemetry-python.readthedocs.io/en/latest/index.html)를
+> 참고한다.
 
-## Execute
+## 실행
 
-This section guides you through the manual process of instrumenting a server as
-well as the process of executing an automatically instrumented server.
+이 섹션에서는 서버를 수동으로 계측하는 과정과 자동 계측 서버를 실행하는 과정을 안내한다.
 
-## Execute the manually instrumented server
+## 수동 계측 서버 실행
 
-Execute the server in two separate consoles, one to run each of the scripts that
-make up this example:
+이 예시를 구성하는 스크립트를 각각 실행하도록 별도의 콘솔 두 개에서 서버를 실행한다.
 
 ```sh
 source ./venv/bin/activate
@@ -142,9 +117,7 @@ source ./venv/bin/activate
 python client.py
 ```
 
-The console running `server_manual.py` will display the spans generated by
-instrumentation as JSON. The spans should appear similar to the following
-example:
+`server_manual.py`를 실행하는 콘솔에는 계측으로 생성한 스팬이 JSON으로 표시된다. 스팬은 다음 예시와 비슷하게 보인다.
 
 ```json
 {
@@ -182,25 +155,21 @@ example:
 }
 ```
 
-## Execute the automatically-instrumented server
+## 자동 계측 서버 실행
 
-Stop the execution of `server_manual.py` by pressing <kbd>Control+C</kbd> and
-run the following command instead:
+<kbd>Control+C</kbd>를 눌러 `server_manual.py` 실행을 중지하고, 대신 다음 명령을 실행한다.
 
 ```sh
 opentelemetry-instrument --traces_exporter console --metrics_exporter none --logs_exporter none python server_automatic.py
 ```
 
-In the console where you previously executed `client.py`, run the following
-command again:
+이전에 `client.py`를 실행한 콘솔에서 다음 명령을 다시 실행한다.
 
 ```sh
 python client.py
 ```
 
-The console running `server_automatic.py` will display the spans generated by
-instrumentation as JSON. The spans should appear similar to the following
-example:
+`server_automatic.py`를 실행하는 콘솔에는 계측으로 생성한 스팬이 JSON으로 표시된다. 스팬은 다음 예시와 비슷하게 보인다.
 
 ```json
 {
@@ -242,21 +211,15 @@ example:
 }
 ```
 
-You can see that both outputs are the same because automatic instrumentation
-does exactly what manual instrumentation does.
+자동 계측이 수동 계측과 정확히 같은 일을 하므로 두 출력이 같은 것을 확인할 수 있다.
 
 <a id="execute-the-programmatically-instrumented-server"></a>
 
-## Execute the programmatically-instrumented server
+## 프로그래밍 방식 계측 서버 실행
 
-It is also possible to use the instrumentation libraries (such as
-`opentelemetry-instrumentation-flask`) by themselves which may have an advantage
-of customizing options. However, by choosing to do this it means you forego
-using auto-instrumentation by starting your application with
-`opentelemetry-instrument` as this is mutually exclusive.
+`opentelemetry-instrumentation-flask` 같은 계측 라이브러리를 단독으로 사용할 수도 있으며, 옵션을 사용자 정의할 수 있다는 장점이 있다. 다만 이 방식을 선택하면 `opentelemetry-instrument`로 애플리케이션을 시작하는 자동 계측은 사용하지 않아야 한다. 두 방식은 상호 배타적이다.
 
-Execute the server just like you would do for manual instrumentation, in two
-separate consoles, one to run each of the scripts that make up this example:
+수동 계측과 마찬가지로, 이 예시를 구성하는 스크립트를 각각 실행하도록 별도의 콘솔 두 개에서 서버를 실행한다.
 
 ```sh
 source ./venv/bin/activate
@@ -268,57 +231,46 @@ source ./venv/bin/activate
 python client.py
 ```
 
-The results should be the same as running with manual instrumentation.
+결과는 수동 계측으로 실행한 것과 같아야 한다.
 
-### Using programmatic-instrumentation features
+### 프로그래밍 방식 계측 기능 사용
 
-Some instrumentation libraries include features that allow for more precise
-control while instrumenting programmatically, the instrumentation library for
-Flask is one of them.
+일부 계측 라이브러리에는 프로그래밍 방식으로 계측할 때 더 정밀하게 제어하는 기능이 있으며, Flask 계측 라이브러리가 그중 하나이다.
 
-This example has a line commented out, change it like this:
+이 예시에는 주석 처리된 줄이 있다. 다음과 같이 바꾼다.
 
 ```python
 # instrumentor.instrument_app(app)
 instrumentor.instrument_app(app, excluded_urls="/server_request")
 ```
 
-After running the example again, no instrumentation should appear on the server
-side. This is because of the `excluded_urls` option passed to `instrument_app`
-that effectively stops the `server_request` function from being instrumented as
-its URL matches the regular expression passed to `excluded_urls`.
+예시를 다시 실행하면 서버 측에는 계측 결과가 나타나지 않아야 한다. `instrument_app`에 전달한 `excluded_urls` 옵션 때문에, URL이 `excluded_urls`에 전달한 정규 표현식과 일치하는 `server_request` 함수의 계측이 사실상 중지되기 때문이다.
 
-## Instrumentation while debugging
+## 디버깅 중 계측
 
-The debug mode can be enabled in the Flask app like this:
+Flask 앱에서는 다음과 같이 디버그 모드를 활성화할 수 있다.
 
 ```python
 if __name__ == "__main__":
     app.run(port=8082, debug=True)
 ```
 
-The debug mode can break instrumentation from happening because it enables a
-reloader. To run instrumentation while the debug mode is enabled, set the
-`use_reloader` option to `False`:
+디버그 모드는 reloader를 활성화하므로 계측이 동작하지 않게 만들 수 있다. 디버그 모드를 활성화한 상태에서 계측하려면 `use_reloader` 옵션을 `False`로 설정한다.
 
 ```python
 if __name__ == "__main__":
     app.run(port=8082, debug=True, use_reloader=False)
 ```
 
-## Configure
+## 구성
 
-The auto instrumentation can consume configuration from environment variables.
+자동 계측은 환경 변수의 구성을 사용할 수 있다.
 
-## Capture HTTP request and response headers
+## HTTP 요청 및 응답 헤더 캡처
 
-You can capture predefined HTTP headers as span attributes, according to the
-[semantic convention](/docs/specs/semconv/http/http-spans/).
+[시맨틱 컨벤션](/docs/specs/semconv/http/http-spans/)에 따라 미리 정의한 HTTP 헤더를 스팬 속성으로 캡처할 수 있다.
 
-To define which HTTP headers you want to capture, provide a comma-separated list
-of HTTP header names via the environment variables
-`OTEL_INSTRUMENTATION_HTTP_CAPTURE_HEADERS_SERVER_REQUEST` and
-`OTEL_INSTRUMENTATION_HTTP_CAPTURE_HEADERS_SERVER_RESPONSE`, e.g.:
+캡처할 HTTP 헤더를 정의하려면 환경 변수 `OTEL_INSTRUMENTATION_HTTP_CAPTURE_HEADERS_SERVER_REQUEST`와 `OTEL_INSTRUMENTATION_HTTP_CAPTURE_HEADERS_SERVER_RESPONSE`에 HTTP 헤더 이름을 쉼표로 구분해 지정한다. 예:
 
 ```sh
 export OTEL_INSTRUMENTATION_HTTP_CAPTURE_HEADERS_SERVER_REQUEST="Accept-Encoding,User-Agent,Referer"
@@ -326,8 +278,7 @@ export OTEL_INSTRUMENTATION_HTTP_CAPTURE_HEADERS_SERVER_RESPONSE="Last-Modified,
 opentelemetry-instrument --traces_exporter console --metrics_exporter none --logs_exporter none python app.py
 ```
 
-These configuration options are supported by the following HTTP
-instrumentations:
+이 구성 옵션은 다음 HTTP 계측에서 지원한다.
 
 - Aiohttp-server
 - ASGI
@@ -340,7 +291,7 @@ instrumentations:
 - Tornado
 - WSGI
 
-If those headers are available, they will be included in your span:
+이 헤더가 있으면 스팬에 포함된다.
 
 ```json
 {
@@ -355,19 +306,14 @@ If those headers are available, they will be included in your span:
 }
 ```
 
-### Sanitization of captured headers
+### 캡처한 헤더 새니타이징
 
-In order to prevent storing sensitive data such as personally identifiable
-information (PII), session keys, passwords, etc, set the environment variable
-`OTEL_INSTRUMENTATION_HTTP_CAPTURE_HEADERS_SANITIZE_FIELDS` to a comma delimited
-list of HTTP header names to be sanitized. Regexes may be used, and all header
-names will be matched in a case-insensitive manner.
+개인 식별 정보(PII), 세션 키, 비밀번호 같은 민감 데이터가 저장되지 않도록, 새니타이징할 HTTP 헤더 이름을 쉼표로 구분한 목록으로 `OTEL_INSTRUMENTATION_HTTP_CAPTURE_HEADERS_SANITIZE_FIELDS` 환경 변수에 설정한다. 정규 표현식을 사용할 수 있으며, 모든 헤더 이름은 대소문자를 구분하지 않고 일치시킨다.
 
-For example,
+예를 들어,
 
 ```sh
 export OTEL_INSTRUMENTATION_HTTP_CAPTURE_HEADERS_SANITIZE_FIELDS=".*session.*,set-cookie"
 ```
 
-will replace the value of headers such as `session-id` and `set-cookie` with
-`[REDACTED]` in the span.
+위 설정은 스팬에서 `session-id`와 `set-cookie` 같은 헤더의 값을 `[REDACTED]`로 바꾼다.

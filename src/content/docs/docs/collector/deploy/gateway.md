@@ -1,53 +1,34 @@
 ---
-title: Gateway deployment pattern
-description: Learn why and how to send signals first to a single OTLP endpoint and then to backends
+title: 게이트웨이 배포 패턴
+description: 시그널을 먼저 단일 OTLP 엔드포인트로 보낸 뒤 백엔드로 보내는 이유와 방법
 sidebar:
-  label: Gateway pattern
+  label: 게이트웨이 패턴
 ---
 
-The gateway Collector deployment pattern consists of applications or other
-Collectors sending telemetry signals to a single [OTLP](/docs/specs/otlp/)
-endpoint. This endpoint is provided by one or more Collector instances running
-as a standalone service, for example, in a Kubernetes deployment. Typically, an
-endpoint is provided per cluster, per data center, or per region.
+게이트웨이 컬렉터 배포 패턴은 애플리케이션이나 다른 컬렉터가 텔레메트리 시그널을 단일 [OTLP](/docs/specs/otlp/) 엔드포인트로 보내는 구성이다. 이 엔드포인트는 쿠버네티스 디플로이먼트(Deployment)처럼 독립 실행 서비스로 동작하는 하나 이상의 컬렉터 인스턴스가 제공한다. 보통 클러스터, 데이터 센터, 리전마다 엔드포인트를 하나씩 둔다.
 
-In general, you can use an out-of-the-box load balancer to distribute the load
-among the Collectors. In this single-tier pattern, the load balancer is external
-to the Collector instances:
+일반적으로는 기성 로드 밸런서를 사용해 컬렉터 간에 부하를 분산할 수 있다. 이 단일 계층 패턴에서 로드 밸런서는 컬렉터 인스턴스 외부에 있다.
 
-![Single-tier gateway where an application sends OTLP through an external load balancer to Collector replicas and then a backend](../../../../../assets/docs/collector/img/otel-gateway-sdk.svg)
+![애플리케이션이 외부 로드 밸런서를 거쳐 컬렉터 레플리카로, 다시 백엔드로 OTLP를 보내는 단일 계층 게이트웨이](../../../../../assets/docs/collector/img/otel-gateway-sdk.svg)
 
-For use cases where telemetry data must be processed in a specific Collector,
-use a two-tiered setup. The first tier Collector has a pipeline configured with
-the [Trace ID/service-name-aware load-balancing exporter](https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/exporter/loadbalancingexporter). In the
-second tier, each Collector receives and processes telemetry that can be
-directed specifically to it. For example, you can use the load-balancing
-exporter in your first tier to send data to a second-tier Collector configured
-with the [tail sampling processor](https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/processor/tailsamplingprocessor) so all spans for a
-given trace reach the same Collector instance where the tail sampling policy is
-applied.
+텔레메트리 데이터를 특정 컬렉터에서 처리해야 하는 유스케이스에는 2계층 구성을 사용한다. 첫 번째 계층 컬렉터에는 [트레이스 ID/서비스 이름을 인식하는 로드 밸런싱 익스포터](https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/exporter/loadbalancingexporter)를 사용하는 파이프라인을 구성한다. 두 번째 계층의 각 컬렉터는 자신에게 지정해 보낼 수 있는 텔레메트리를 받아 처리한다. 예를 들어 첫 번째 계층에서 로드 밸런싱 익스포터를 사용해 [테일 샘플링 프로세서](https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/processor/tailsamplingprocessor)를 구성한 두 번째 계층 컬렉터로 데이터를 보내면, 한 트레이스의 모든 스팬이 테일 샘플링 정책을 적용하는 같은 컬렉터 인스턴스에 도달한다.
 
-The following diagram shows this two-tier setup. Unlike the external load
-balancer in the preceding diagram, the component labeled **Load Balancer** here
-is a first-tier Collector running the load-balancing exporter:
+다음 다이어그램은 이 2계층 구성을 보여준다. 앞 다이어그램의 외부 로드 밸런서와 달리, 여기서 **Load Balancer**로 표시된 컴포넌트는 로드 밸런싱 익스포터를 실행하는 첫 번째 계층 컬렉터다.
 
-![Two-tier gateway where an application sends OTLP to a first-tier Collector using the load-balancing exporter, which routes to second-tier Collector replicas and then a backend](../../../../../assets/docs/collector/img/otel-gateway-lb-sdk.svg)
+![애플리케이션이 로드 밸런싱 익스포터를 사용하는 첫 번째 계층 컬렉터로 OTLP를 보내고, 이 컬렉터가 두 번째 계층 컬렉터 레플리카를 거쳐 백엔드로 라우팅하는 2계층 게이트웨이](../../../../../assets/docs/collector/img/otel-gateway-lb-sdk.svg)
 
-1. In the app, the SDK is configured to send OTLP data to a central location.
-2. A first-tier Collector is configured to use the load-balancing exporter to
-   distribute signals to a group of second-tier Collectors.
-3. The second-tier Collectors send telemetry data to one or more backends.
+1. 앱에서 SDK는 OTLP 데이터를 중앙 위치로 보내도록 구성한다.
+2. 첫 번째 계층 컬렉터는 로드 밸런싱 익스포터를 사용해 두 번째 계층 컬렉터
+   그룹에 시그널을 분산하도록 구성한다.
+3. 두 번째 계층 컬렉터는 텔레메트리 데이터를 하나 이상의 백엔드로 보낸다.
 
-## Examples
+## 예시
 
-The following examples show how to configure a gateway Collector with common
-components.
+다음 예시는 일반적인 컴포넌트로 게이트웨이 컬렉터를 구성하는 방법을 보여준다.
 
-### NGINX as an "out-of-the-box" load balancer
+### "기성" 로드 밸런서로 NGINX 사용하기
 
-Assuming you have three collectors (`collector1`, `collector2`, and
-`collector3`) configured and you want to load balance traffic across them using
-NGINX, you can use the following configuration:
+컬렉터 세 개(`collector1`, `collector2`, `collector3`)가 구성되어 있고 NGINX로 트래픽 부하를 분산하려면 다음 구성을 사용할 수 있다.
 
 ```nginx
 server {
@@ -92,26 +73,23 @@ upstream collector4318 {
 }
 ```
 
-### Load-balancing exporter
+### 로드 밸런싱 익스포터
 
-For a concrete example of the centralized Collector deployment pattern, first
-look at the load-balancing exporter. It has two main configuration fields:
+중앙 집중식 컬렉터 배포 패턴의 구체적인 예로 먼저 로드 밸런싱 익스포터를 살펴본다. 이 익스포터에는 두 가지 주요 구성 필드가 있다.
 
-- The `resolver` determines where to find the downstream Collectors or backends.
-  If you use the `static` subkey here, you must manually enumerate the Collector
-  URLs. The other supported resolver is the DNS resolver, which periodically
-  checks for updates and resolves IP addresses. For this resolver type, the
-  `hostname` subkey specifies the hostname to query to obtain the list of IP
-  addresses.
-- The `routing_key` field routes spans to specific downstream Collectors. If you
-  set this field to `traceID`, the load-balancing exporter exports spans based
-  on their `traceID`. Otherwise, if you use `service` for `routing_key`, it
-  exports spans based on their service name. This routing is useful when using
-  connectors like the [span metrics connector](https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/connector/spanmetricsconnector) because
-  all spans of a service are sent to the same downstream Collector for metric
-  collection, guaranteeing accurate aggregations.
+- `resolver`는 다운스트림 컬렉터나 백엔드를 찾는 위치를 결정한다. 여기서
+  `static` 하위 키를 사용하면 컬렉터 URL을 직접 나열해야 한다. 지원하는 다른
+  리졸버는 DNS 리졸버로, 주기적으로 변경 사항을 확인하고 IP 주소를 해석한다.
+  이 리졸버 유형에서는 `hostname` 하위 키에 IP 주소 목록을 얻기 위해 조회할
+  호스트 이름을 지정한다.
+- `routing_key` 필드는 스팬을 특정 다운스트림 컬렉터로 라우팅한다. 이 필드를
+  `traceID`로 설정하면 로드 밸런싱 익스포터는 `traceID`를 기준으로 스팬을
+  내보낸다. 그렇지 않고 `routing_key`에 `service`를 사용하면 서비스 이름을
+  기준으로 스팬을 내보낸다. 이 라우팅은 [스팬 메트릭 커넥터](https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/connector/spanmetricsconnector) 같은
+  커넥터를 사용할 때 유용하다. 한 서비스의 모든 스팬이 메트릭 수집을 위해 같은
+  다운스트림 컬렉터로 전송되어 정확한 집계가 보장되기 때문이다.
 
-The first-tier Collector that serves the OTLP endpoint is configured as follows:
+OTLP 엔드포인트를 제공하는 첫 번째 계층 컬렉터는 다음과 같이 구성한다.
 
 <div class="otel-tabs">
 <input type="radio" name="tabs-2" id="tab-2-1" checked /><label for="tab-2-1">Static</label>
@@ -205,70 +183,53 @@ service:
 </section>
 </div>
 
-The load-balancing exporter emits
-[metrics](https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/exporter/loadbalancingexporter#metrics)
-including `otelcol_loadbalancer_num_backends` and
-`otelcol_loadbalancer_backend_latency` that you can use to monitor the health
-and performance of the Collector serving the OTLP endpoint.
+로드 밸런싱 익스포터는 `otelcol_loadbalancer_num_backends`와 `otelcol_loadbalancer_backend_latency`를 포함한 [메트릭](https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/exporter/loadbalancingexporter#metrics)을 내보낸다. 이 메트릭으로 OTLP 엔드포인트를 제공하는 컬렉터의 상태와 성능을 모니터링할 수 있다.
 
-## Trade-offs
+## 장단점
 
-Pros:
+장점:
 
-- Separation of concerns such as centrally managed credentials
-- Centralized policy management (for example, filtering certain logs or
-  sampling)
+- 자격 증명의 중앙 관리 같은 관심사 분리
+- 중앙 집중식 정책 관리(예: 특정 로그 필터링이나
+  샘플링)
 
-Cons:
+단점:
 
-- It's one more thing to maintain and that can fail (complexity)
-- Added latency in case of cascaded collectors
-- Higher overall resource usage (costs)
+- 유지 관리해야 하고 장애가 날 수 있는 대상이 하나 늘어난다(복잡성)
+- 컬렉터를 여러 단으로 연결하면 지연 시간이 늘어난다
+- 전체 리소스 사용량이 늘어난다(비용)
 
 <a id="multiple-collectors-and-the-single-writer-principle"></a>
 
-## Multiple Collectors and the single-writer principle
+## 여러 컬렉터와 단일 작성자 원칙
 
-All metric data streams within OTLP must have a
-[single writer](/docs/specs/otel/metrics/data-model/#single-writer). When
-deploying multiple Collectors in a gateway configuration, ensure that all metric
-data streams have a single writer and a globally unique identity.
+OTLP의 모든 메트릭 데이터 스트림에는 [단일 작성자](/docs/specs/otel/metrics/data-model/#single-writer)가 있어야 한다. 여러 컬렉터를 게이트웨이 구성으로 배포할 때는 모든 메트릭 데이터 스트림에 단일 작성자와 전역적으로 고유한 식별자가 있게 한다.
 
-### Potential problems
+### 발생할 수 있는 문제
 
-Concurrent access from multiple applications that modify or report on the same
-data can lead to data loss or degraded data quality. For example, you might see
-inconsistent data from multiple sources on the same resource, where the
-different sources can overwrite each other because the resource is not uniquely
-identified.
+여러 애플리케이션이 같은 데이터를 동시에 수정하거나 보고하면 데이터가 손실되거나 품질이 떨어질 수 있다. 예를 들어 같은 리소스에 대해 여러 소스에서 온 데이터가 일관되지 않게 보일 수 있다. 리소스가 고유하게 식별되지 않아 서로 다른 소스가 덮어쓸 수 있기 때문이다.
 
-There are patterns in the data that may provide some insight into whether this
-is happening or not. For example, upon visual inspection, a series with
-unexplained gaps or jumps in the same series may be a clue that multiple
-collectors are sending the same samples. You might also see errors in your
-backend. For example, with a Prometheus backend:
+데이터에 나타나는 패턴으로 이런 일이 벌어지고 있는지 어느 정도 파악할 수 있다. 예를 들어 눈으로 확인했을 때 같은 시계열에 설명할 수 없는 공백이나 급변이 있으면 여러 컬렉터가 같은 샘플을 보내고 있다는 단서일 수 있다. 백엔드에서 오류가 나타날 수도 있다. 예를 들어 Prometheus 백엔드에서는 다음과 같다.
 
 `Error on ingesting out-of-order samples`
 
-This error could indicate that identical targets exist in two jobs, and the
-order of the timestamps is incorrect. For example:
+이 오류는 두 잡(job)에 동일한 타깃이 있고 타임스탬프 순서가 잘못되었음을 나타낼 수 있다. 예를 들면 다음과 같다.
 
-- Metric `M1` received at `T1` with a timestamp 13:56:04 with value `100`
-- Metric `M1` received at `T2` with a timestamp 13:56:24 with value `120`
-- Metric `M1` received at `T3` with a timestamp 13:56:04 with value `110`
-- Metric `M1` received at time 13:56:24 with value `120`
-- Metric `M1` received at time 13:56:04 with value `110`
+- 메트릭 `M1`을 `T1`에 타임스탬프 13:56:04, 값 `100`으로 수신
+- 메트릭 `M1`을 `T2`에 타임스탬프 13:56:24, 값 `120`으로 수신
+- 메트릭 `M1`을 `T3`에 타임스탬프 13:56:04, 값 `110`으로 수신
+- 메트릭 `M1`을 13:56:24 시각, 값 `120`으로 수신
+- 메트릭 `M1`을 13:56:04 시각, 값 `110`으로 수신
 
-### Best practices
+### 모범 사례
 
-- Use the
-  [Kubernetes attributes processor](https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/processor/k8sattributesprocessor)
-  to add labels to different Kubernetes resources.
-- Use the
-  [resource detector processor](https://github.com/open-telemetry/opentelemetry-collector-contrib/blob/main/processor/resourcedetectionprocessor/README.md)
-  to detect resource information from the host and collect resource metadata.
+- [Kubernetes attributes processor](https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/processor/k8sattributesprocessor)를
+  사용해 여러 쿠버네티스 리소스에 레이블을
+  추가한다.
+- [resource detector processor](https://github.com/open-telemetry/opentelemetry-collector-contrib/blob/main/processor/resourcedetectionprocessor/README.md)를
+  사용해 호스트에서 리소스 정보를 감지하고 리소스 메타데이터를
+  수집한다.
 
-## Next steps
+## 다음 단계
 
-Learn how to [combine](/docs/collector/deploy/other/agent-to-gateway/) the agent
-and gateway patterns to create a robust, scalable Collector architecture.
+에이전트 패턴과 게이트웨이 패턴을 [결합](/docs/collector/deploy/other/agent-to-gateway/)해 견고하고 확장 가능한 컬렉터 아키텍처를 만드는 방법을 알아본다.

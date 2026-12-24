@@ -1,44 +1,44 @@
 ---
-title: Getting Started
-description: Get telemetry for your app in less than 5 minutes!
+title: 시작하기
+description: 5분 안에 앱의 텔레메트리를 얻는다!
 ---
 
-This page will show you how to get started with OpenTelemetry in .NET.
+이 페이지에서는 .NET에서 OpenTelemetry를 시작하는 방법을 설명한다.
 
-If you are looking for a way to automatically instrument your application, check
-out [this guide](/docs/zero-code/dotnet/getting-started/).
+애플리케이션을 자동으로 계측하는 방법을 찾는다면
+[이 가이드](/docs/zero-code/dotnet/getting-started/)를 참고한다.
 
-You will learn how you can instrument a simple .NET application, in such a way
-that [traces](/docs/concepts/signals/traces/), [metrics](/docs/concepts/signals/metrics/) and [logs](/docs/concepts/signals/logs/) are emitted to the console.
+[트레이스](/docs/concepts/signals/traces/), [메트릭](/docs/concepts/signals/metrics/), [로그](/docs/concepts/signals/logs/)를 콘솔에 내보내도록 간단한 .NET 애플리케이션을
+계측하는 방법을 배운다.
 
-## Prerequisites
+## 사전 요구 사항
 
-Ensure that you have the following installed locally:
+다음이 로컬에 설치되어 있는지 확인한다.
 
-- [.NET SDK](https://dotnet.microsoft.com/download/dotnet) 8+
+- [.NET SDK](https://dotnet.microsoft.com/download/dotnet) 8 이상
 
-## Example Application
+## 예제 애플리케이션
 
-The following example uses a basic
-[Minimal API with ASP.NET Core](https://learn.microsoft.com/aspnet/core/tutorials/min-web-api)
-application. If you are not using a minimal API with ASP.NET Core, that's OK —
-you can use OpenTelemetry .NET with other frameworks as well. For a complete
-list of libraries for supported frameworks, see the
-[registry](/ecosystem/registry/?component=instrumentation&language=dotnet).
+다음 예제는 기본적인
+[ASP.NET Core Minimal API](https://learn.microsoft.com/aspnet/core/tutorials/min-web-api)
+애플리케이션을 사용한다. ASP.NET Core의 minimal API를 사용하지 않아도 괜찮다.
+OpenTelemetry .NET은 다른 프레임워크와도 함께 사용할 수 있다. 지원하는
+프레임워크용 라이브러리의 전체 목록은
+[레지스트리](/ecosystem/registry/?component=instrumentation&language=dotnet)를
+참고한다.
 
-For more elaborate examples, see [examples](https://github.com/open-telemetry/opentelemetry-dotnet/tree/main/examples).
+더 자세한 예제는 [examples](https://github.com/open-telemetry/opentelemetry-dotnet/tree/main/examples)를 참고한다.
 
-### Create and launch an HTTP Server
+### HTTP 서버 만들고 실행하기
 
-To begin, set up an environment in a new directory called `dotnet-simple`.
-Within that directory, execute following command:
+먼저 `dotnet-simple`이라는 새 디렉터리에 환경을 설정한다. 그 디렉터리에서 다음
+명령을 실행한다.
 
 ```sh
 dotnet new web
 ```
 
-In the same directory, replace the content of `Program.cs` with the following
-code:
+같은 디렉터리에서 `Program.cs`의 내용을 다음 코드로 바꾼다.
 
 ```csharp
 using System.Globalization;
@@ -74,8 +74,7 @@ app.MapGet("/rolldice/{player?}", HandleRollDice);
 app.Run();
 ```
 
-In the `Properties` subdirectory, replace the content of `launchSettings.json`
-with the following:
+`Properties` 하위 디렉터리에서 `launchSettings.json`의 내용을 다음으로 바꾼다.
 
 ```json
 {
@@ -94,21 +93,21 @@ with the following:
 }
 ```
 
-Build and run the application with the following command, then open
-<http://localhost:8080/rolldice> in your web browser to ensure it is working.
+다음 명령으로 애플리케이션을 빌드하고 실행한 다음, 웹 브라우저에서
+<http://localhost:8080/rolldice>를 열어 동작하는지 확인한다.
 
 ```sh
 dotnet build
 dotnet run
 ```
 
-## Instrumentation
+## 계측
 
-Next we'll install the instrumentation
-[NuGet packages from OpenTelemetry](https://www.nuget.org/profiles/OpenTelemetry)
-that will generate the telemetry, and set them up.
+다음으로, 텔레메트리를 생성할 계측
+[OpenTelemetry의 NuGet 패키지](https://www.nuget.org/profiles/OpenTelemetry)를
+설치하고 설정한다.
 
-1. Add the packages
+1. 패키지를 추가한다
 
    ```sh
    dotnet add package OpenTelemetry.Extensions.Hosting
@@ -116,16 +115,16 @@ that will generate the telemetry, and set them up.
    dotnet add package OpenTelemetry.Exporter.Console
    ```
 
-2. Setup the OpenTelemetry code
+2. OpenTelemetry 코드를 설정한다
 
-   In Program.cs, replace the following lines:
+   Program.cs에서 다음 줄을
 
    ```csharp
    var builder = WebApplication.CreateBuilder(args);
    var app = builder.Build();
    ```
 
-   With:
+   아래와 같이 바꾼다.
 
    ```csharp
    using OpenTelemetry.Logs;
@@ -157,27 +156,27 @@ that will generate the telemetry, and set them up.
    var app = builder.Build();
    ```
 
-3. Run your **application** once again:
+3. **애플리케이션**을 다시 실행한다.
 
    ```sh
    dotnet run
    ```
 
-   Note the output from the `dotnet run`.
+   `dotnet run`의 출력을 확인한다.
 
-4. From _another_ terminal, send a request using `curl`:
+4. _다른_ 터미널에서 `curl`로 요청을 보낸다.
 
    ```sh
    curl localhost:8080/rolldice
    ```
 
-5. After about 30 sec, stop the server process.
+5. 약 30초 뒤에 서버 프로세스를 중지한다.
 
-At this point, you should see trace and log output from the server and client
-that looks something like this (output is line-wrapped for readability):
+이 시점에는 서버와 클라이언트에서 다음과 비슷한 트레이스와 로그 출력이 보여야
+한다(읽기 쉽도록 출력의 줄을 바꿨다).
 
 <details>
-<summary>Traces and Logs</summary>
+<summary>트레이스와 로그</summary>
 
 ```log
 LogRecord.Timestamp:               2023-10-23T12:13:30.2704325Z
@@ -227,11 +226,10 @@ Resource associated with Activity:
 
 </details>
 
-Also when stopping the server, you should see an output of all the metrics
-collected (sample excerpt shown):
+서버를 중지할 때는 수집한 모든 메트릭의 출력도 보여야 한다(일부 발췌).
 
 <details>
-<summary>Metrics</summary>
+<summary>메트릭</summary>
 
 ```log
 Export http.client.duration, Measures the duration of outbound HTTP requests., Unit: ms, Meter: OpenTelemetry.Instrumentation.Http/1.0.0.0
@@ -257,16 +255,16 @@ Value: Sum: 1330.4766000000002 Count: 5 Min: 50.0333 Max: 465.7936
 
 </details>
 
-## What next?
+## 다음 단계
 
-For more:
+더 알아보려면 다음을 참고한다.
 
-- Run this example with another [exporter](https://github.com/open-telemetry/opentelemetry-dotnet-instrumentation/blob/main/docs/config.md#exporters) for telemetry data.
-- Try [automatic instrumentation](/docs/zero-code/dotnet/) on one of your own
-  apps.
-- Learn about [manual instrumentation](/docs/languages/dotnet/instrumentation/) and try out more
-  [examples](https://github.com/open-telemetry/opentelemetry-dotnet/tree/main/examples).
-- Take a look at the [OpenTelemetry Demo](/docs/demo/), which includes .NET
-  based [Cart Service](/docs/demo/services/cart/).
-- If telemetry doesn't show up as expected, see
-  [Troubleshooting](/docs/languages/dotnet/troubleshooting/).
+- 텔레메트리 데이터에 다른 [익스포터](https://github.com/open-telemetry/opentelemetry-dotnet-instrumentation/blob/main/docs/config.md#exporters)를 사용해 이 예제를 실행해 본다.
+- 직접 만든 앱에 [자동 계측](/docs/zero-code/dotnet/)을 적용해 본다.
+- [수동 계측](/docs/languages/dotnet/instrumentation/)을 알아보고 더 많은
+  [예제](https://github.com/open-telemetry/opentelemetry-dotnet/tree/main/examples)를
+  시험해 본다.
+- .NET 기반 [Cart Service](/docs/demo/services/cart/)가 포함된
+  [OpenTelemetry 데모](/docs/demo/)를 살펴본다.
+- 텔레메트리가 예상대로 나타나지 않으면
+  [문제 해결](/docs/languages/dotnet/troubleshooting/)을 참고한다.

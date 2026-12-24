@@ -1,77 +1,55 @@
 ---
-title: Handling sensitive data
-description: Best practices and guidance for handling sensitive data in OpenTelemetry
+title: 민감한 데이터 처리
+description: OpenTelemetry에서 민감한 데이터를 처리하는 모범 사례와 지침
 ---
 
-When implementing OpenTelemetry, it's crucial to be mindful of sensitive data
-handling. The collection of telemetry data always carries the risk of
-inadvertently capturing sensitive or personal information that may be subject to
-various privacy regulations and compliance requirements.
+OpenTelemetry를 구현할 때는 민감한 데이터 처리에 주의를 기울이는 것이 매우 중요하다. 텔레메트리 데이터를 수집하면 각종 개인정보 보호 규정과 규정 준수 요구 사항의 적용을 받을 수 있는 민감 정보나 개인 정보를 의도치 않게 수집할 위험이 항상 따른다.
 
-## Your responsibility
+## 사용자의 책임
 
-OpenTelemetry collects telemetry data, but it can't determine what data is
-sensitive in your specific context on its own. As the implementer, you are
-responsible for:
+OpenTelemetry는 텔레메트리 데이터를 수집하지만, 특정 상황에서 어떤 데이터가 민감한지 스스로 판단할 수는 없다. 구현하는 사람은 다음을 책임진다.
 
-- Ensuring compliance with applicable privacy laws and regulations.
-- Protecting sensitive information in your telemetry data.
-- Obtaining necessary consents for data collection.
-- Implementing appropriate data handling and storage practices.
+- 적용되는 개인정보 보호 법률과 규정 준수 보장
+- 텔레메트리 데이터의 민감 정보 보호
+- 데이터 수집에 필요한 동의 확보
+- 적절한 데이터 처리 및 저장 관행 구현
 
-Additionally, you are responsible for understanding and reviewing the telemetry
-data emitted by any instrumentation libraries you use, as these libraries may
-collect and expose sensitive information as well.
+또한 사용하는 계측 라이브러리가 내보내는 텔레메트리 데이터를 이해하고 검토할 책임도 있다. 이런 라이브러리도 민감한 정보를 수집하고 노출할 수 있기 때문이다.
 
-## Sensitive data considerations
+## 민감한 데이터 고려 사항
 
-What data is sensitive varies from situation to situation. Examples include:
+어떤 데이터가 민감한지는 상황마다 다르다. 예를 들면 다음과 같다.
 
-- Personal Identifiable Information (PII)
-- Authentication credentials
-- Session tokens
-- Financial information
-- Health-related data
-- User behavior data
+- 개인 식별 정보(PII)
+- 인증 자격 증명
+- 세션 토큰
+- 금융 정보
+- 건강 관련 데이터
+- 사용자 행동 데이터
 
-## Data minimization
+## 데이터 최소화
 
-When collecting potentially sensitive data through telemetry, follow the
-principle of
-[data minimization](https://en.wikipedia.org/wiki/Data_minimization). This
-means:
+텔레메트리로 민감할 수 있는 데이터를 수집할 때는 [데이터 최소화](https://en.wikipedia.org/wiki/Data_minimization) 원칙을 따른다. 즉 다음과 같이 한다.
 
-- Only collect data that serves an observability purpose.
-- Avoid collecting personal information unless absolutely necessary.
-- Consider whether aggregated or anonymized data could serve the same purpose.
-- Regularly review collected attributes to ensure they remain necessary.
+- 옵저버빌리티 목적에 쓰이는 데이터만 수집한다.
+- 꼭 필요하지 않으면 개인 정보를 수집하지 않는다.
+- 집계하거나 익명화한 데이터로 같은 목적을 달성할 수 있는지 검토한다.
+- 수집하는 속성이 여전히 필요한지 정기적으로 검토한다.
 
-## Protecting sensitive data
+## 민감한 데이터 보호
 
-As outlined in the previous section, the best way to prevent the collection of
-sensitive data is not to collect data that might be sensitive. However, you
-might want to collect this data under certain circumstances, or perhaps have no
-full control over the data being collected, and need ways to scrape the data in
-post processing. The following suggestions can help you with that.
+앞 섹션에서 설명했듯이 민감한 데이터의 수집을 막는 가장 좋은 방법은 민감할 수 있는 데이터를 수집하지 않는 것이다. 하지만 특정 상황에서는 이런 데이터를 수집하고 싶거나, 수집되는 데이터를 완전히 통제할 수 없어 후처리에서 데이터를 걷어 낼 방법이 필요할 수 있다. 다음 제안이 도움이 된다.
 
-The [OpenTelemetry Collector](/docs/collector/) provides several processors that
-can help manage sensitive data:
+[OpenTelemetry 컬렉터](/docs/collector/)는 민감한 데이터 관리에 도움이 되는 여러 프로세서를 제공한다.
 
-- [`attribute` processor](https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/processor/attributesprocessor):
-  Remove or modify specific attributes.
-- [`filter` processor](https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/processor/filterprocessor):
-  Filter out entire spans or metrics containing sensitive data.
-- [`redaction` processor](https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/processor/redactionprocessor):
-  Delete span, log, and metric datapoint attributes that don’t match a list of
-  allowed attributes.
-- [`transform` processor](https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/processor/transformprocessor):
-  Transform data using regular expressions.
+- [`attribute` 프로세서](https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/processor/attributesprocessor): 특정 속성을 제거하거나 수정한다.
+- [`filter` 프로세서](https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/processor/filterprocessor): 민감한 데이터가 포함된 스팬이나 메트릭 전체를 걸러 낸다.
+- [`redaction` 프로세서](https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/processor/redactionprocessor): 허용 속성 목록에 없는 스팬, 로그, 메트릭 데이터 포인트 속성을 삭제한다.
+- [`transform` 프로세서](https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/processor/transformprocessor): 정규 표현식으로 데이터를 변환한다.
 
-### Deleting and hashing user information
+### 사용자 정보 삭제 및 해싱
 
-The following configuration for the `attribute` processor is hashing the
-`user.email` and deleting `user.full_name` from sensitive
-[`user`](/docs/specs/semconv/registry/user/) information:
+다음 `attribute` 프로세서 구성은 민감한 [`user`](/docs/specs/semconv/registry/user/) 정보 중 `user.email`을 해싱하고 `user.full_name`을 삭제한다.
 
 ```yaml
 processors:
@@ -83,10 +61,9 @@ processors:
         action: delete
 ```
 
-### Replacing `user.id` with `user.hash`
+### `user.id`를 `user.hash`로 교체
 
-The following configuration for the `transform` processor can be used to remove
-the `user.id` and replace it with a `user.hash`:
+다음 `transform` 프로세서 구성은 `user.id`를 제거하고 `user.hash`로 교체하는 데 사용할 수 있다.
 
 ```yaml
 transform:
@@ -97,25 +74,19 @@ transform:
         - delete_key(attributes, "user.id")
 ```
 
-:::caution[Risk and limitations of hashing for anonymization]
-Hashing the ID or name of a user may not provide the level of anonymization
-you need, since hashes are reversible in practice if the input space is small
-and predictable (e.g. numeric user IDs).
+:::caution[익명화를 위한 해싱의 위험과 한계]
+입력 공간이 작고 예측 가능하면(예: 숫자로 된 사용자 ID) 해시는 사실상 되돌릴 수 있으므로, 사용자의 ID나 이름을 해싱해도 필요한 수준의 익명화가 이루어지지 않을 수 있다.
 :::
 
-### Truncating IP addresses
+### IP 주소 자르기
 
-As an alternative to hashing you can truncate data, or group it by a common
-prefix or suffix. This for example applies to
+해싱의 대안으로 데이터를 자르거나 공통 접두사 또는 접미사로 묶을 수 있다. 예를 들어 다음에 적용할 수 있다.
 
-- dates, where you keep only the year or the year and the month, but drop the
-  day.
-- email addresses, where you drop the local part and only keep the domain.
-- IP addresses, where you drop drop the last octet of IPv4 or the last 80 bits
-  of IPv6.
+- 날짜: 연도 또는 연도와 월만 남기고 일은 버린다.
+- 이메일 주소: 로컬 부분을 버리고 도메인만 남긴다.
+- IP 주소: IPv4는 마지막 옥텟, IPv6는 마지막 80비트를 버린다.
 
-The following configuration for the `transform` processor drops the last octet
-of a `client.address` attribute:
+다음 `transform` 프로세서 구성은 `client.address` 속성의 마지막 옥텟을 버린다.
 
 ```yaml
 transform:
@@ -125,9 +96,6 @@ transform:
         - replace_pattern(attributes["client.address"], "\\.\\d+$", ".0")
 ```
 
-### Delete attributes with redaction processor
+### redaction 프로세서로 속성 삭제
 
-Finally, an example for the `redaction` processor to delete certain attributes
-can be found in the section
-["Scrub sensitive data"](/docs/security/config-best-practices/#scrub-sensitive-data)
-of the security best practices page for Collector configurations.
+마지막으로 `redaction` 프로세서로 특정 속성을 삭제하는 예제는 컬렉터 구성 보안 모범 사례 페이지의 ["민감한 데이터 제거"](/docs/security/config-best-practices/#scrub-sensitive-data) 섹션에서 볼 수 있다.

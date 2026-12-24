@@ -1,106 +1,86 @@
 ---
-title: Management
-description: How to manage your OpenTelemetry Collector deployment at scale
+title: 관리
+description: 대규모 OpenTelemetry 컬렉터 배포를 관리하는 방법
 ---
 
-This document describes how you can manage your OpenTelemetry Collector
-deployment at scale.
+이 문서는 대규모 OpenTelemetry 컬렉터(Collector) 배포를 관리하는 방법을 설명한다.
 
-To get the most out of this page you should know how to install and configure
-the collector. These topics are covered elsewhere:
+이 페이지를 최대한 활용하려면 컬렉터를 설치하고 구성하는 방법을 알아야 한다. 이 주제는 다른 곳에서 다룬다.
 
-- [Quick Start](/docs/collector/quick-start/) to understand how to install the
-  OpenTelemetry Collector.
-- [Configuration](/docs/collector/configuration/) for how to configure the OpenTelemetry Collector, setting up
-  telemetry pipelines.
+- [빠른 시작](/docs/collector/quick-start/): OpenTelemetry 컬렉터를
+  설치하는 방법.
+- [구성](/docs/collector/configuration/): OpenTelemetry 컬렉터를 구성하고
+  텔레메트리 파이프라인을 설정하는 방법.
 
-## Basics
+## 기본 사항
 
-Telemetry collection at scale requires a structured approach to manage agents.
-Typical agent management tasks include:
+대규모 텔레메트리 수집에서 에이전트를 관리하려면 체계적인 접근이 필요하다. 일반적인 에이전트 관리 작업은 다음과 같다.
 
-1. Querying the agent information and configuration. The agent information can
-   include its version, operating system related information, or capabilities.
-   The configuration of the agent refers to its telemetry collection setup, for
-   example, the OpenTelemetry Collector [configuration](/docs/collector/configuration/).
-1. Upgrading/downgrading agents and management of agent-specific packages,
-   including the base agent functionality and plugins.
-1. Applying new configurations to agents. This might be required because of
-   changes in the environment or due to policy changes.
-1. Health and performance monitoring of the agents, typically CPU and memory
-   usage and also agent-specific metrics, for example, the rate of processing or
-   backpressure-related information.
-1. Connection management between a control plane and the agent such as handling
-   of TLS certificates (revocation and rotation).
+1. 에이전트 정보와 구성 조회. 에이전트 정보에는 버전, 운영 체제 관련 정보,
+   기능 등이 포함될 수 있다. 에이전트의 구성은 텔레메트리 수집 설정을 말하며,
+   OpenTelemetry 컬렉터 [구성](/docs/collector/configuration/)이 그 예다.
+1. 에이전트 업그레이드/다운그레이드와 에이전트 전용 패키지(기본 에이전트
+   기능과 플러그인 포함) 관리.
+1. 에이전트에 새 구성 적용. 환경 변화나 정책 변경 때문에 필요할 수 있다.
+1. 에이전트의 상태 및 성능 모니터링. 일반적으로 CPU와 메모리 사용량, 그리고
+   처리 속도나 백프레셔 관련 정보 같은 에이전트 전용 메트릭을 본다.
+1. TLS 인증서 처리(폐기와 교체) 같은 컨트롤 플레인과 에이전트 사이의 연결
+   관리.
 
-Not every use case requires support for all of the above agent management tasks.
-In the context of OpenTelemetry task _4. Health and performance monitoring_ is
-ideally done using OpenTelemetry.
+모든 유스케이스에 위의 에이전트 관리 작업을 전부 지원해야 하는 것은 아니다. OpenTelemetry에서 작업 *4. 상태 및 성능 모니터링*은 OpenTelemetry를 사용해 수행하는 것이 이상적이다.
 
 <a id="opamp"></a>
 
 ## OpAMP
 
-Observability vendors and cloud providers offer proprietary solutions for agent
-management. In the open source observability space, there is an emerging
-standard that you can use for agent management: [Open Agent Management
-Protocol](https://github.com/open-telemetry/opamp-spec) (OpAMP).
+옵저버빌리티 벤더와 클라우드 제공업체는 에이전트 관리를 위한 독점 솔루션을 제공한다. 오픈 소스 옵저버빌리티 분야에는 에이전트 관리에 사용할 수 있는 새로운 표준인 [Open Agent Management
+Protocol](https://github.com/open-telemetry/opamp-spec)(OpAMP)이 있다.
 
-The [OpAMP specification](/docs/specs/opamp/) defines how to manage a fleet of telemetry data
-agents. These agents can be [OpenTelemetry Collectors](/docs/collector/), Fluent
-Bit or other agents in any arbitrary combination.
+[OpAMP 명세](/docs/specs/opamp/)는 텔레메트리 데이터 에이전트 무리를 관리하는 방법을 정의한다. 이 에이전트는 [OpenTelemetry 컬렉터](/docs/collector/), Fluent Bit 또는 다른 에이전트를 임의로 조합한 것일 수 있다.
 
 :::note
-The term "agent" is used here as a catch-all term for OpenTelemetry components
-that respond to OpAMP, this could be the collector but also SDK components.
+여기서 "에이전트"라는 용어는 OpAMP에 응답하는 OpenTelemetry 컴포넌트를 통칭한다. 컬렉터일 수도 있고 SDK 컴포넌트일 수도 있다.
 :::
 
-OpAMP is a client/server protocol that supports communication over HTTP and over
-WebSockets:
+OpAMP는 HTTP와 WebSocket 통신을 지원하는 클라이언트/서버 프로토콜이다.
 
-- The **OpAMP server** is part of the control plane and acts as the
-  orchestrator, managing a fleet of telemetry agents.
-- The **OpAMP client** is part of the data plane. The client side of OpAMP can
-  be implemented in-process, for example, as the case in [OpAMP support in the
-  OpenTelemetry Collector](https://github.com/open-telemetry/opentelemetry-collector-contrib/blob/main/cmd/opampsupervisor/specification/README.md). The client side of OpAMP
-  could alternatively be implemented out-of-process. For this latter option, you
-  can use a supervisor that takes care of the OpAMP specific communication with
-  the OpAMP server and at the same time controls the telemetry agent, for
-  example to apply a configuration or to upgrade it. Note that the
-  supervisor/telemetry communication is not part of OpAMP.
+- **OpAMP 서버**는 컨트롤 플레인의 일부이며 오케스트레이터 역할을 하면서
+  텔레메트리 에이전트 무리를 관리한다.
+- **OpAMP 클라이언트**는 데이터 플레인의 일부다. OpAMP의 클라이언트 측은
+  [OpenTelemetry 컬렉터의 OpAMP
+  지원](https://github.com/open-telemetry/opentelemetry-collector-contrib/blob/main/cmd/opampsupervisor/specification/README.md)처럼 프로세스 내부에 구현할 수 있다. 또는 프로세스
+  외부에 구현할 수도 있다. 이 방식에서는 슈퍼바이저를 사용한다. 슈퍼바이저는
+  OpAMP 서버와의 OpAMP 통신을 담당하고, 동시에 구성 적용이나 업그레이드 같은
+  텔레메트리 에이전트 제어도 맡는다. 슈퍼바이저와 텔레메트리 에이전트 사이의
+  통신은 OpAMP에 속하지 않는다.
 
-Let's have a look at a concrete setup:
+구체적인 구성 예를 살펴보자.
 
-![OpAMP example setup](../../../../assets/docs/collector/img/opamp.svg)
+![OpAMP 구성 예](../../../../assets/docs/collector/img/opamp.svg)
 
-1. The OpenTelemetry Collector, configured with pipeline(s) to:
-   - (A) receive signals from downstream sources
-   - (B) export signals to upstream destinations, potentially including
-     telemetry about the collector itself (represented by the OpAMP `own_xxx`
-     connection settings).
-1. The bi-directional OpAMP control flow between the control plane implementing
-   the server-side OpAMP part and the collector (or a supervisor controlling the
-   collector) implementing OpAMP client-side.
+1. 다음을 수행하는 파이프라인으로 구성된 OpenTelemetry 컬렉터:
+   - (A) 다운스트림 소스에서 시그널을 수신한다
+   - (B) 업스트림 대상으로 시그널을 내보낸다. 컬렉터 자체에 대한
+     텔레메트리(OpAMP `own_xxx` 연결 설정으로 표현)도 포함할 수 있다.
+1. 서버 측 OpAMP를 구현하는 컨트롤 플레인과 클라이언트 측 OpAMP를 구현하는
+   컬렉터(또는 컬렉터를 제어하는 슈퍼바이저) 사이의 양방향 OpAMP 제어 흐름.
 
-### Try it out
+### 직접 해 보기
 
-You can try out a simple OpAMP setup yourself by using the [OpAMP protocol
-implementation in Go](https://github.com/open-telemetry/opamp-go). For the following walkthrough you will need Go
-1.22+.
+[Go로 구현한 OpAMP 프로토콜](https://github.com/open-telemetry/opamp-go)을 사용해 간단한 OpAMP 구성을 직접 시험해 볼 수 있다. 다음 연습에는 Go 1.22 이상이 필요하다.
 
-We will set up a simple OpAMP control plane consisting of an example OpAMP
-server and let an OpenTelemetry Collector connect to it using the [OpAMP
-Supervisor](https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/cmd/opampsupervisor).
+예제 OpAMP 서버로 간단한 OpAMP 컨트롤 플레인을 구성하고, [OpAMP
+Supervisor](https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/cmd/opampsupervisor)를 사용해 OpenTelemetry 컬렉터를 여기에 연결한다.
 
-#### Step 1 - Start the OpAMP server
+#### 1단계 - OpAMP 서버 시작
 
-Clone the `open-telemetry/opamp-go` repository:
+`open-telemetry/opamp-go` 리포지터리를 클론한다.
 
 ```sh
 git clone https://github.com/open-telemetry/opamp-go.git
 ```
 
-In the `./opamp-go/internal/examples/server` directory, launch the OpAMP server:
+`./opamp-go/internal/examples/server` 디렉터리에서 OpAMP 서버를 실행한다.
 
 ```console
 $ go run .
@@ -108,19 +88,13 @@ $ go run .
 2025/04/20 15:10:35.308201 [MAIN] OpAMP Server running...
 ```
 
-#### Step 2 - Install the OpenTelemetry Collector
+#### 2단계 - OpenTelemetry 컬렉터 설치
 
-We need an OpenTelemetry Collector binary that the OpAMP Supervisor can manage.
-For that, install the [OpenTelemetry Collector Contrib](https://github.com/open-telemetry/opentelemetry-collector-releases/releases) distro.
-The path where you installed the Collector binary is referred to as
-`$OTEL_COLLECTOR_BINARY` in the following configuration.
+OpAMP Supervisor가 관리할 OpenTelemetry 컬렉터 바이너리가 필요하다. 이를 위해 [OpenTelemetry Collector Contrib](https://github.com/open-telemetry/opentelemetry-collector-releases/releases) 배포판을 설치한다. 컬렉터 바이너리를 설치한 경로는 아래 구성에서 `$OTEL_COLLECTOR_BINARY`로 지칭한다.
 
-#### Step 3 - Install the OpAMP Supervisor
+#### 3단계 - OpAMP Supervisor 설치
 
-The `opampsupervisor` binary is available as a downloadable asset from
-OpenTelemetry Collector [releases with `cmd/opampsupervisor` tags](https://github.com/open-telemetry/opentelemetry-collector-releases/tags). You
-will find a list of assets named based on OS and chipset, so download the one
-that fits your configuration:
+`opampsupervisor` 바이너리는 OpenTelemetry 컬렉터의 [`cmd/opampsupervisor` 태그가 붙은 릴리스](https://github.com/open-telemetry/opentelemetry-collector-releases/tags)에서 내려받을 수 있다. OS와 칩셋에 따라 이름이 붙은 에셋 목록이 있으므로 환경에 맞는 것을 내려받는다.
 
 <div class="otel-tabs">
 <input type="radio" name="tabs-11" id="tab-11-1" checked /><label for="tab-11-1">Linux (AMD 64)</label>
@@ -184,9 +158,9 @@ Unblock-File -Path "opampsupervisor.exe"
 </section>
 </div>
 
-#### Step 4 - Create an OpAMP Supervisor configuration file
+#### 4단계 - OpAMP Supervisor 구성 파일 생성
 
-Create a file named `supervisor.yaml` with the following content:
+다음 내용으로 `supervisor.yaml` 파일을 만든다.
 
 ```yaml
 server:
@@ -210,16 +184,12 @@ storage:
 ```
 
 :::note
-Make sure to replace `$OTEL_COLLECTOR_BINARY` with the actual file path. For
-example, in Linux or macOS, if you installed the Collector in
-`/usr/local/bin/`, then you would replace `$OTEL_COLLECTOR_BINARY` with
-`/usr/local/bin/otelcol`.
+`$OTEL_COLLECTOR_BINARY`를 반드시 실제 파일 경로로 바꾼다. 예를 들어 Linux나 macOS에서 컬렉터를 `/usr/local/bin/`에 설치했다면 `$OTEL_COLLECTOR_BINARY`를 `/usr/local/bin/otelcol`로 바꾼다.
 :::
 
-#### Step 5 - Run the OpAMP Supervisor
+#### 5단계 - OpAMP Supervisor 실행
 
-Now it's time to launch the supervisor, which in turn launches your
-OpenTelemetry Collector:
+이제 슈퍼바이저를 실행한다. 슈퍼바이저는 OpenTelemetry 컬렉터를 실행한다.
 
 ```console
 $ ./opampsupervisor --config=./supervisor.yaml
@@ -227,16 +197,13 @@ $ ./opampsupervisor --config=./supervisor.yaml
 {"level":"info","ts":1745154644.74608,"logger":"supervisor","caller":"supervisor/supervisor.go:1086","msg":"No last received remote config found"}
 ```
 
-If everything worked out, you should now be able to go to
-[http://localhost:4321/](http://localhost:4321/) and access the OpAMP server UI.
-You should see your Collector listed among the agents managed by the Supervisor:
+모든 것이 정상이면 [http://localhost:4321/](http://localhost:4321/)에 접속해 OpAMP 서버 UI를 볼 수 있다. Supervisor가 관리하는 에이전트 목록에 컬렉터가 표시된다.
 
-![OpAMP example setup](../../../../assets/docs/collector/img/opamp-server-ui.png)
+![OpAMP 구성 예](../../../../assets/docs/collector/img/opamp-server-ui.png)
 
-#### Step 6 - Configure the OpenTelemetry Collector remotely
+#### 6단계 - OpenTelemetry 컬렉터를 원격으로 구성
 
-Click on the Collector in the server UI and paste the following content to the
-`Additional Configuration` box:
+서버 UI에서 컬렉터를 클릭하고 다음 내용을 `Additional Configuration` 상자에 붙여 넣는다.
 
 ```yaml
 receivers:
@@ -246,7 +213,7 @@ receivers:
       cpu:
 
 exporters:
-  # NOTE: Prior to v0.86.0 use `logging` instead of `debug`.
+  # 참고: v0.86.0 이전에는 `debug` 대신 `logging`을 사용한다.
   debug:
     verbosity: detailed
 
@@ -257,15 +224,15 @@ service:
       exporters: [debug]
 ```
 
-Click `Save and Send to Agent`:
+`Save and Send to Agent`를 클릭한다.
 
-![OpAMP additional configuration](../../../../assets/docs/collector/img/opamp-server-additional-config.png)
+![OpAMP 추가 구성](../../../../assets/docs/collector/img/opamp-server-additional-config.png)
 
-Reload the page and verify that the Agent status shows `Up: true`:
+페이지를 새로 고쳐 에이전트 상태가 `Up: true`로 표시되는지 확인한다.
 
-![OpAMP agent](../../../../assets/docs/collector/img/opamp-server-agent.png)
+![OpAMP 에이전트](../../../../assets/docs/collector/img/opamp-server-agent.png)
 
-You can query the Collector for the metrics exported (note the label values):
+컬렉터에서 내보낸 메트릭을 조회할 수 있다(레이블 값에 주목한다).
 
 ```console
 $ curl localhost:8888/metrics
@@ -281,7 +248,7 @@ otelcol_process_cpu_seconds{service_instance_id="01965352-9958-72da-905c-e40329c
 ...
 ```
 
-You can also inspect the Collector's logs:
+컬렉터의 로그도 확인할 수 있다.
 
 ```console
 $ cat ./storage/agent.log
@@ -299,18 +266,18 @@ $ cat ./storage/agent.log
 {"level":"info","ts":"2025-04-20T15:11:14.025+0200","msg":"Metrics","resource metrics":1,"metrics":1,"data points":44}
 ```
 
-## Other information
+## 기타 정보
 
-- Blog posts:
-  - [Open Agent Management Protocol (OpAMP) State of the Nation
+- 블로그 게시물:
+  - [Open Agent Management Protocol (OpAMP) 현황
     2023](/blog/2023/opamp-status/)
-  - [Using OpenTelemetry OpAMP to modify service telemetry on the
-    go](/blog/2022/opamp/)
-- YouTube videos:
-  - [Smooth Scaling With the OpAMP Supervisor: Managing Thousands of
-    OpenTelemetry Collectors](https://www.youtube.com/watch?v=g8rtqqNTL9Q)
-  - [Remote Control for Observability Using the Open Agent Management
-    Protocol](https://www.youtube.com/watch?v=t550FzDi054)
-  - [What is OpAMP & What is BindPlane](https://www.youtube.com/watch?v=N18z2dOJSd8)
-  - [Lightning Talk: Managing OpenTelemetry Through the OpAMP
-    Protocol](https://www.youtube.com/watch?v=LUsfZFRM4yo)
+  - [OpenTelemetry OpAMP로 실행 중에 서비스 텔레메트리
+    수정하기](/blog/2022/opamp/)
+- YouTube 영상:
+  - [OpAMP Supervisor로 매끄럽게 확장하기: 수천 개의 OpenTelemetry 컬렉터
+    관리](https://www.youtube.com/watch?v=g8rtqqNTL9Q)
+  - [Open Agent Management Protocol을 사용한 옵저버빌리티 원격
+    제어](https://www.youtube.com/watch?v=t550FzDi054)
+  - [OpAMP란 무엇이고 BindPlane이란 무엇인가](https://www.youtube.com/watch?v=N18z2dOJSd8)
+  - [라이트닝 토크: OpAMP 프로토콜로 OpenTelemetry
+    관리하기](https://www.youtube.com/watch?v=LUsfZFRM4yo)

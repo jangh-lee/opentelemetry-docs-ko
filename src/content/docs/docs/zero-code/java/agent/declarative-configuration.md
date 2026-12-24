@@ -1,37 +1,30 @@
 ---
-title: Java Agent Declarative configuration
+title: Java 에이전트 선언적 구성
 sidebar:
-  label: Declarative configuration
+  label: 선언적 구성
 ---
 
-Declarative configuration uses a YAML file instead of environment variables or
-system properties.
+선언적 구성은 환경 변수나 시스템 속성 대신 YAML 파일을 사용한다.
 
-This approach is useful when:
+이 방식은 다음과 같은 경우에 유용하다.
 
-- You have many configuration options to set
-- You want to use configuration options that are not available as environment
-  variables or system properties
+- 설정할 구성 옵션이 많다
+- 환경 변수나 시스템 속성으로 제공되지 않는 구성 옵션을 사용하려 한다
 
-Just like environment variables, the configuration syntax is language-agnostic
-and works for all OpenTelemetry Java SDKs that support declarative
-configuration, including the OpenTelemetry Java agent.
+환경 변수처럼 이 구성 구문은 언어에 구애받지 않으며, OpenTelemetry Java 에이전트를 포함해 선언적 구성을 지원하는 모든 OpenTelemetry Java SDK에서 동작한다.
 
 :::caution
-The declarative configuration schema is stable. The parts of it that are still
-experimental are suffixed with `/development`. Java agent support for
-declarative configuration is still experimental.
+선언적 구성 스키마는 안정 상태다. 아직 실험적인 부분에는 `/development` 접미사가 붙는다. Java 에이전트의 선언적 구성 지원은 아직 실험적이다.
 :::
 
-## Supported versions
+## 지원 버전
 
-Declarative configuration is supported in the **OpenTelemetry Java agent version
-2.26.0 and later**.
+선언적 구성은 **OpenTelemetry Java 에이전트 2.26.0 이상 버전**에서 지원한다.
 
-## Getting started
+## 시작하기
 
-1. Save the configuration file below as `otel-config.yaml`.
-2. Add the following to your JVM startup arguments:<br>
+1. 아래 구성 파일을 `otel-config.yaml`로 저장한다.
+2. JVM 시작 인자에 다음을 추가한다:<br>
    `-Dotel.config.file=/path/to/otel-config.yaml`
 
 ```yaml
@@ -70,44 +63,25 @@ logger_provider:
             endpoint: ${OTEL_EXPORTER_OTLP_LOGS_ENDPOINT:-http://localhost:4318/v1/logs}
 ```
 
-Reference the [SDK Declarative configuration](/docs/languages/sdk-configuration/declarative-configuration/) documentation for a more general
-getting started guide for declarative configuration.
+선언적 구성의 더 일반적인 시작 가이드는 [SDK 선언적 구성](/docs/languages/sdk-configuration/declarative-configuration/) 문서를 참고한다.
 
-This page focuses on specifics for the
-[OpenTelemetry Java agent](https://github.com/open-telemetry/opentelemetry-java-instrumentation).
-For the Spring Boot starter, see
-[Spring Boot starter declarative configuration](/docs/zero-code/java/spring-boot-starter/declarative-configuration/).
+이 페이지는 [OpenTelemetry Java 에이전트](https://github.com/open-telemetry/opentelemetry-java-instrumentation) 고유의 내용에 집중한다. Spring Boot starter는 [Spring Boot starter 선언적 구성](/docs/zero-code/java/spring-boot-starter/declarative-configuration/)을 참고한다.
 
-## Convert your existing configuration
+## 기존 구성 변환
 
-[Open the configuration converter on the OpenTelemetry website](/docs/zero-code/java/agent/declarative-configuration/)
+[OpenTelemetry 웹사이트에서 구성 변환기 열기](/docs/zero-code/java/agent/declarative-configuration/)
 
-## Mapping of configuration options
+## 구성 옵션 매핑
 
-When you want to map your existing environment variables or system properties
-configuration to declarative configuration, use the following rules:
+기존 환경 변수나 시스템 속성 구성을 선언적 구성에 매핑하려면 다음 규칙을 사용한다.
 
-1. If the configuration option starts with `otel.javaagent.` (e.g.
-   `otel.javaagent.logging`), then it's most likely a property that can only be
-   set via environment variable or system property (see the
-   [Environment variables and system properties only options](#environment-variables-and-system-properties-only-options)
-   section below for details). Otherwise, strip the `otel.javaagent.` prefix and
-   place it under the `agent` section below.
-2. If the configuration option starts with `otel.instrumentation.` (e.g.
-   `otel.instrumentation.spring-batch.experimental.chunk.new-trace`), then strip
-   the `otel.instrumentation.` prefix and place it under the `instrumentation`
-   section below.
-3. Otherwise, the option most likely belongs to the SDK configuration. Find the
-   right section in the
-   [migration config](https://github.com/open-telemetry/opentelemetry-configuration/blob/main/examples/otel-sdk-migration-config.yaml).
-   If you have a system property like `otel.bsp.schedule.delay`, then look for
-   the corresponding environment variable `OTEL_BSP_SCHEDULE_DELAY` in the
-   migration config.
-4. Use `.` to create an indentation level.
-5. Convert `-` to `_`.
-6. Use YAML boolean and integer types where appropriate (e.g. `true` instead of
-   `"true"`, `5000` instead of `"5000"`).
-7. Options that have special mapping are called out below.
+1. 구성 옵션이 `otel.javaagent.`로 시작하면(예: `otel.javaagent.logging`), 환경 변수나 시스템 속성으로만 설정할 수 있는 속성일 가능성이 높다(자세한 내용은 아래의 [환경 변수와 시스템 속성 전용 옵션](#environment-variables-and-system-properties-only-options) 섹션 참고). 그렇지 않으면 `otel.javaagent.` 접두사를 떼고 아래의 `agent` 섹션에 넣는다.
+2. 구성 옵션이 `otel.instrumentation.`으로 시작하면(예: `otel.instrumentation.spring-batch.experimental.chunk.new-trace`), `otel.instrumentation.` 접두사를 떼고 아래의 `instrumentation` 섹션에 넣는다.
+3. 그 밖의 옵션은 SDK 구성에 속할 가능성이 높다. [마이그레이션 구성](https://github.com/open-telemetry/opentelemetry-configuration/blob/main/examples/otel-sdk-migration-config.yaml)에서 알맞은 섹션을 찾는다. `otel.bsp.schedule.delay` 같은 시스템 속성이 있다면 마이그레이션 구성에서 대응하는 환경 변수 `OTEL_BSP_SCHEDULE_DELAY`를 찾는다.
+4. `.`는 들여쓰기 수준을 만드는 데 사용한다.
+5. `-`는 `_`로 바꾼다.
+6. 적절한 곳에서는 YAML 불리언 타입과 정수 타입을 사용한다(예: `"true"` 대신 `true`, `"5000"` 대신 `5000`).
+7. 특별한 매핑이 있는 옵션은 아래에 따로 표시한다.
 
 ```yaml
 instrumentation/development:
@@ -137,7 +111,7 @@ instrumentation/development:
           service_name: BarService
 
     agent:
-      # was otel.instrumentation.common.default-enabled
+      # 이전 이름: otel.instrumentation.common.default-enabled
       # instrumentation_mode: none  # was false
       instrumentation_mode: default # was true
     spring_batch:
@@ -146,8 +120,7 @@ instrumentation/development:
           new_trace: true
 ```
 
-Agent-specific options (starting with `otel.javaagent.`) are placed under the
-`distribution` section:
+에이전트 전용 옵션(`otel.javaagent.`로 시작)은 `distribution` 섹션 아래에 둔다.
 
 ```yaml
 distribution:
@@ -167,13 +140,11 @@ distribution:
 
 <a id="environment-variables-and-system-properties-only-options"></a>
 
-## Environment variables and system properties only options
+## 환경 변수와 시스템 속성 전용 옵션
 
-The following configuration options are supported by declarative configuration,
-but only available via environment variables or system properties:
+다음 구성 옵션은 선언적 구성에서 지원하지만 환경 변수나 시스템 속성으로만 설정할 수 있다.
 
-- `otel.javaagent.configuration-file` (but that should not be needed with
-  declarative configuration)
+- `otel.javaagent.configuration-file`(다만 선언적 구성에서는 필요 없을 것이다)
 - `otel.javaagent.debug`
 - `otel.javaagent.enabled`
 - `otel.javaagent.experimental.field-injection.enabled`
@@ -182,17 +153,14 @@ but only available via environment variables or system properties:
 - `otel.javaagent.logging.application.logs-buffer-max-records`
 - `otel.javaagent.logging`
 
-These options are needed at agent startup, before the declarative configuration
-file is read.
+이 옵션은 선언적 구성 파일을 읽기 전인 에이전트 시작 시점에 필요하다.
 
-## Duration format
+## 기간 형식
 
-- Declarative configuration **only supports durations in milliseconds** (e.g.
-  `5000` for 5 seconds).
-- You will get an error if you use `OTEL_BSP_SCHEDULE_DELAY=5s` (valid for
-  environment variables, but not for declarative configuration).
+- 선언적 구성은 **밀리초 단위의 기간만 지원한다**(예: 5초는 `5000`).
+- `OTEL_BSP_SCHEDULE_DELAY=5s`를 사용하면 오류가 발생한다(환경 변수로는 유효하지만 선언적 구성에서는 유효하지 않다).
 
-Example:
+예:
 
 ```yaml
 tracer_provider:
@@ -201,47 +169,35 @@ tracer_provider:
         schedule_delay: ${OTEL_BSP_SCHEDULE_DELAY:-5000}
 ```
 
-## Behavior differences
+## 동작 차이
 
-- The resource attribute `telemetry.distro.name` (that is added by default by
-  the Java agent) has the value `opentelemetry-javaagent` instead of
-  `opentelemetry-java-instrumentation` (will be aligned again with 3.0 release).
+- 리소스 속성 `telemetry.distro.name`(Java 에이전트가 기본으로 추가)의 값이 `opentelemetry-java-instrumentation`이 아니라 `opentelemetry-javaagent`다(3.0 릴리스에서 다시 맞춘다).
 
-## Not yet supported features
+## 아직 지원하지 않는 기능
 
-### Features that still need environment variables or system properties
+### 여전히 환경 변수나 시스템 속성이 필요한 기능
 
-Some features that are supported by environment variables and system properties
-are not yet supported by declarative configuration:
+환경 변수와 시스템 속성에서 지원하는 일부 기능은 아직 선언적 구성에서 지원하지 않는다.
 
-The following settings still need to be set via environment variables or system
-properties:
+다음 설정은 여전히 환경 변수나 시스템 속성으로 지정해야 한다.
 
 - `otel.javaagent.experimental.thread-propagation-debugger.enabled`
 
-### Features not yet supported at all
+### 아직 전혀 지원하지 않는 기능
 
-Java agent features that are not yet supported by declarative configuration:
+아직 선언적 구성에서 지원하지 않는 Java 에이전트 기능:
 
 - `otel.javaagent.add-thread-details`
 
-Contrib features that are not yet supported by declarative configuration:
+아직 선언적 구성에서 지원하지 않는 contrib 기능:
 
 - [AWS X-Ray](https://github.com/open-telemetry/opentelemetry-java-contrib/tree/main/aws-xray)
-- [GCP authentication](https://github.com/open-telemetry/opentelemetry-java-contrib/tree/main/gcp-auth-extension)
+- [GCP 인증](https://github.com/open-telemetry/opentelemetry-java-contrib/tree/main/gcp-auth-extension)
 - [Inferred Spans](https://github.com/open-telemetry/opentelemetry-java-contrib/blob/main/inferred-spans)
 
-## Extension API
+## 익스텐션 API
 
-Extensions use a new declarative configuration API.
+익스텐션은 새로운 선언적 구성 API를 사용한다.
 
-- Extensions that use `AutoConfigurationCustomizerProvider` will need to migrate
-  to the new `DeclarativeConfigurationCustomizerProvider` API. Check out how the
-  old
-  [AgentTracerProviderConfigurer](https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/main/javaagent-tooling/src/main/java/io/opentelemetry/javaagent/tooling/AgentTracerProviderConfigurer.java)
-  maps to the new
-  [SpanLoggingCustomizerProvider](https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/main/javaagent-tooling/src/main/java/io/opentelemetry/javaagent/tooling/SpanLoggingCustomizerProvider.java).
-- Components, such as span exporters, need to use the `ComponentProvider` API
-  now. Check out the
-  [Baggage Processor](https://github.com/open-telemetry/opentelemetry-java-contrib/tree/main/baggage-processor),
-  which supports both the old and new APIs, as an example.
+- `AutoConfigurationCustomizerProvider`를 사용하는 익스텐션은 새로운 `DeclarativeConfigurationCustomizerProvider` API로 마이그레이션해야 한다. 기존 [AgentTracerProviderConfigurer](https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/main/javaagent-tooling/src/main/java/io/opentelemetry/javaagent/tooling/AgentTracerProviderConfigurer.java)가 새 [SpanLoggingCustomizerProvider](https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/main/javaagent-tooling/src/main/java/io/opentelemetry/javaagent/tooling/SpanLoggingCustomizerProvider.java)에 어떻게 대응하는지 살펴본다.
+- 스팬 익스포터 같은 컴포넌트는 이제 `ComponentProvider` API를 사용해야 한다. 예로, 이전 API와 새 API를 모두 지원하는 [배기지 프로세서](https://github.com/open-telemetry/opentelemetry-java-contrib/tree/main/baggage-processor)를 살펴본다.

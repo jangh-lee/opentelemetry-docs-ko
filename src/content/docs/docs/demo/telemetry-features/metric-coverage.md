@@ -1,10 +1,10 @@
 ---
-title: Metric Coverage by Service
+title: 서비스별 메트릭 지원 현황
 sidebar:
-  label: Metric Coverage
+  label: 메트릭 지원 현황
 ---
 
-| Service         | Language   | Instrumentation Libraries | Manual Instrumentation | Multiple Instruments | Views | Custom Attributes | Resource Detection | Exemplars |
+| 서비스 | 언어 | 계측 라이브러리 | 수동 계측 | 여러 측정 도구 | 뷰 | 사용자 정의 속성 | 리소스 감지 | 이그젬플러 |
 | --------------- | ---------- | ------------------------- | ---------------------- | -------------------- | ----- | ----------------- | ------------------ | --------- |
 | Accounting      | .NET       | ✅                        | 🚧                     | 🚧                   | 🚧    | 🚧                | 🚧                 | 🚧        |
 | Ad              | Java       | ✅                        | ✅                     | 🚧                   | 🚧    | ✅                | ✅                 | ✅        |
@@ -25,8 +25,8 @@ sidebar:
 | Recommendation  | Java       | ✅                        | ✅                     | 🚧                   | 🚧    | ✅                | 🚧                 | 🚧        |
 | Shipping        | Rust       | ✅                        | ✅                     | 🚧                   | 🚧    | 🚧                | ✅                 | 🚧        |
 
-Emoji Legend:
+이모지 범례:
 
-- Completed: ✅
-- Not Applicable: 🔕
-- Not Present (Yet): 🚧
+- 완료: ✅
+- 해당 없음: 🔕
+- (아직) 없음: 🚧

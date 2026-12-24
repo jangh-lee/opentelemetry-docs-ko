@@ -1,46 +1,38 @@
 ---
-title: Quote Service
+title: Quote 서비스
 sidebar:
   label: Quote
 ---
 
-This service is responsible for calculating shipping costs, based on the number
-of items to be shipped. The quote service is called from Shipping Service via
-HTTP.
+이 서비스는 배송할 품목 수를 바탕으로 배송비를 계산한다. quote 서비스는 Shipping 서비스가 HTTP로 호출한다.
 
-The Quote Service is implemented using the Slim framework and php-di for
-managing the Dependency Injection.
+Quote 서비스는 Slim 프레임워크와, 의존성 주입(Dependency Injection)을 관리하는 php-di로 구현한다.
 
-The PHP instrumentation may vary when using a different framework.
+다른 프레임워크를 사용하면 PHP 계측 방법이 다를 수 있다.
 
-[Quote service source](https://github.com/open-telemetry/opentelemetry-demo/blob/main/src/quote/)
+[Quote 서비스 소스](https://github.com/open-telemetry/opentelemetry-demo/blob/main/src/quote/)
 
-## Traces
+## 트레이스
 
-### Initializing Tracing
+### 트레이싱 초기화하기
 
-In this demo, the OpenTelemetry SDK has been automatically created as part of
-SDK autoloading, which happens as part of composer autoloading.
+이 데모에서 OpenTelemetry SDK는 composer 오토로딩의 일부로 수행되는 SDK 오토로딩 과정에서 자동으로 생성된다.
 
-This is enabled by setting the environment variable
-`OTEL_PHP_AUTOLOAD_ENABLED=true`.
+이 기능은 환경 변수 `OTEL_PHP_AUTOLOAD_ENABLED=true`를 설정해 활성화한다.
 
 ```php
 require __DIR__ . '/../vendor/autoload.php';
 ```
 
-There are multiple ways to create or obtain a `Tracer`, in this example we
-obtain one from the global tracer provider which was initialized above, as part
-of SDK autoloading:
+`Tracer`를 생성하거나 가져오는 방법은 여러 가지다. 이 예시에서는 위에서 SDK 오토로딩의 일부로 초기화한 전역 트레이서 프로바이더에서 가져온다.
 
 ```php
 $tracer = Globals::tracerProvider()->getTracer('manual-instrumentation');
 ```
 
-### Manually creating spans
+### 스팬 직접 생성하기
 
-Creating a span manually can be done via a `Tracer`. The span will be default be
-a child of the active span in the current execution context:
+스팬은 `Tracer`로 직접 생성할 수 있다. 이렇게 만든 스팬은 기본적으로 현재 실행 컨텍스트의 활성 스팬의 자식이 된다.
 
 ```php
 $span = Globals::tracerProvider()
@@ -52,36 +44,32 @@ $span = Globals::tracerProvider()
 $span->end();
 ```
 
-### Add span attributes
+### 스팬 속성 추가하기
 
-You can obtain the current span using `OpenTelemetry\API\Trace\Span`.
+`OpenTelemetry\API\Trace\Span`을 사용해 현재 스팬을 가져올 수 있다.
 
 ```php
 $span = Span::getCurrent();
 ```
 
-Adding attributes to a span is accomplished using `setAttribute` on the span
-object. In the `calculateQuote` function 2 attributes are added to the
-`childSpan`.
+스팬에 속성을 추가하려면 스팬 객체의 `setAttribute`를 사용한다. `calculateQuote` 함수에서는 `childSpan`에 속성 2개를 추가한다.
 
 ```php
 $childSpan->setAttribute('app.quote.items.count', $numberOfItems);
 $childSpan->setAttribute('app.quote.cost.total', $quote);
 ```
 
-### Add span events
+### 스팬 이벤트 추가하기
 
-Adding span events is accomplished using `addEvent` on the span object. In the
-`getquote` route span events are added. Some events have additional attributes,
-others do not.
+스팬 이벤트를 추가하려면 스팬 객체의 `addEvent`를 사용한다. `getquote` 라우트에서 스팬 이벤트를 추가한다. 일부 이벤트에는 추가 속성이 있고, 일부에는 없다.
 
-Adding a span event without attributes:
+속성 없이 스팬 이벤트를 추가하는 예시는 다음과 같다.
 
 ```php
 $span->addEvent('Received get quote request, processing it');
 ```
 
-Adding a span event with additional attributes:
+추가 속성과 함께 스팬 이벤트를 추가하는 예시는 다음과 같다.
 
 ```php
 $span->addEvent('Quote processed, response sent back', [
@@ -89,20 +77,15 @@ $span->addEvent('Quote processed, response sent back', [
 ]);
 ```
 
-## Metrics
+## 메트릭
 
-In this demo, metrics are emitted by the batch trace and logs processors. The
-metrics describe the internal state of the processor, such as number of exported
-spans or logs, the queue limit, and queue usage.
+이 데모에서는 배치 트레이스 프로세서와 로그 프로세서가 메트릭을 생성한다. 이 메트릭은 내보낸 스팬이나 로그 수, 큐 한도, 큐 사용량 같은 프로세서의 내부 상태를 나타낸다.
 
-You can enable metrics by setting the environment variable
-`OTEL_PHP_INTERNAL_METRICS_ENABLED` to `true`.
+환경 변수 `OTEL_PHP_INTERNAL_METRICS_ENABLED`를 `true`로 설정하면 메트릭을 활성화할 수 있다.
 
-A manual metric is also emitted, which counts the number of quotes generated,
-including an attribute for the number of items.
+생성한 견적 수를 세는 수동 메트릭도 생성하며, 여기에는 품목 수 속성이 포함된다.
 
-A counter is created from the globally configured Meter Provider, and is
-incremented each time a quote is generated:
+카운터는 전역으로 구성한 Meter Provider에서 생성하며, 견적을 생성할 때마다 증가한다.
 
 ```php
 static $counter;
@@ -112,13 +95,8 @@ $counter ??= Globals::meterProvider()
 $counter->add(1, ['number_of_items' => $numberOfItems]);
 ```
 
-Metrics accumulate and are exported periodically based on the value configured
-in `OTEL_METRIC_EXPORT_INTERVAL`.
+메트릭은 누적되며 `OTEL_METRIC_EXPORT_INTERVAL`에 설정한 값에 따라 주기적으로 내보낸다.
 
-## Logs
+## 로그
 
-The quote service emits a log message after a quote is calculated. The Monolog
-logging package is configured with a
-[Logs Bridge](/docs/concepts/signals/logs/#log-appender--bridge) which converts
-Monolog logs into the OpenTelemetry format. Logs sent to this logger will be
-exported via the globally configured OpenTelemetry logger.
+quote 서비스는 견적을 계산한 뒤 로그 메시지를 남긴다. Monolog 로깅 패키지는 Monolog 로그를 OpenTelemetry 형식으로 변환하는 [로그 브리지](/docs/concepts/signals/logs/#log-appender--bridge)로 구성되어 있다. 이 로거로 보낸 로그는 전역으로 구성한 OpenTelemetry 로거를 통해 내보내진다.

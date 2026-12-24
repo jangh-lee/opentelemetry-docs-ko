@@ -1,32 +1,28 @@
 ---
-title: Forking the demo repository
+title: 데모 리포지터리 포크
 sidebar:
-  label: Forking
+  label: 포크
 ---
 
-The [demo repository](https://github.com/open-telemetry/opentelemetry-demo) is designed to be forked and used as a tool to show off
-what you are doing with OpenTelemetry.
+[데모 리포지터리](https://github.com/open-telemetry/opentelemetry-demo)는 포크해서 OpenTelemetry로 하는 작업을 보여주는 도구로 쓰도록 설계되었다.
 
-Setting up a fork or a demo usually only requires overriding some environment
-variables and possibly replacing some container images.
+포크나 데모를 설정할 때는 대개 몇 가지 환경 변수를 재정의하고, 경우에 따라 일부 컨테이너 이미지를 교체하기만 하면 된다.
 
-Live demos can be added to the demo
-[README](https://github.com/open-telemetry/opentelemetry-demo/blob/main/README.md?plain=1).
+라이브 데모는 데모 [README](https://github.com/open-telemetry/opentelemetry-demo/blob/main/README.md?plain=1)에 추가할 수 있다.
 
-## Suggestions for Fork Maintainers
+## 포크 메인테이너를 위한 제안
 
-- If you'd like to enhance the telemetry data emitted or collected by the demo,
-  then we strongly encourage you to backport your changes to this repository.
-  For vendor or implementation specific changes, a strategy of modifying
-  telemetry in the pipeline via config is preferable to underlying code changes.
-- Extend rather than replace. Adding net-new services that interface with the
-  existing API is a great way to add vendor-specific or tool-specific features
-  that can't be accomplished through telemetry modification.
-- To support extensibility, please use repository or facade patterns around
-  resources like queues, databases, caches, etc. This will allow for different
-  implementations of these services to be shimmed in for different platforms.
-- Please do not attempt to backport vendor or tool-specific enhancements to this
-  repository.
+- 데모가 방출하거나 수집하는 텔레메트리 데이터를 개선하고 싶다면, 변경
+  사항을 이 리포지터리에 백포트하기를 강력히 권장한다. 벤더나 구현에 특화된
+  변경은 기저 코드를 바꾸는 것보다 구성을 통해 파이프라인에서 텔레메트리를
+  수정하는 전략이 낫다.
+- 대체하지 말고 확장한다. 기존 API와 연동하는 새 서비스를 추가하는 것은
+  텔레메트리 수정으로는 할 수 없는 벤더별 또는 도구별 기능을 추가하는 좋은
+  방법이다.
+- 확장성을 지원하려면 큐, 데이터베이스, 캐시 같은 리소스 주위에 repository
+  또는 facade 패턴을 사용한다. 그러면 플랫폼마다 이 서비스의 다른 구현을 끼워
+  넣을 수 있다.
+- 벤더나 도구 전용 개선 사항은 이 리포지터리에 백포트하려 하지
+  않는다.
 
-If you have any questions or would like to suggest ways that we can make your
-life easier as a fork maintainer, please open an issue.
+질문이 있거나 포크 메인테이너로서 작업을 더 수월하게 할 방법을 제안하고 싶다면 이슈를 연다.

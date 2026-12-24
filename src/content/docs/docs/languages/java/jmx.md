@@ -1,42 +1,34 @@
 ---
-title: JMX Metrics
-description: Collect metrics from JMX MBeans using OpenTelemetry
+title: JMX 메트릭
+description: OpenTelemetry로 JMX MBean에서 메트릭을 수집한다
 ---
 
-This page describes how to collect metrics from
-[JMX](https://docs.oracle.com/javase/8/docs/technotes/guides/management/agent.html)
-(Java Management Extensions) MBeans and export them to OpenTelemetry.
+이 페이지에서는 [JMX](https://docs.oracle.com/javase/8/docs/technotes/guides/management/agent.html)(Java Management Extensions) MBean에서 메트릭을 수집해 OpenTelemetry로 내보내는 방법을 설명한다.
 
-## Overview
+## 개요
 
-JMX (Java Management Extensions) is a Java technology that provides tools for
-managing and monitoring applications via JMX MBeans (Managed Beans). These
-MBeans expose management attributes and operations that can be externally
-observed.
+JMX(Java Management Extensions)는 JMX MBean(Managed Bean)으로 애플리케이션을 관리하고 모니터링하는 도구를 제공하는 Java 기술이다. MBean은 외부에서 관찰할 수 있는 관리 속성과 작업을 노출한다.
 
-The OpenTelemetry JMX Metric Insight module allows you to bridge JMX metrics
-into OpenTelemetry, enabling you to:
+OpenTelemetry JMX Metric Insight 모듈을 사용하면 JMX 메트릭을 OpenTelemetry로 이어 다음 작업을 할 수 있다.
 
-- Monitor JVM metrics (memory, garbage collection, threads, etc.)
-- Collect metrics from application-specific MBeans
-- Export JMX data alongside other OpenTelemetry telemetry signals
-- Use predefined metric mappings for popular target systems (Tomcat, Jetty,
-  WebLogic, Wildfly, ...)
+- JVM 메트릭(메모리, 가비지 컬렉션, 스레드 등)을 모니터링한다
+- 애플리케이션 전용 MBean에서 메트릭을 수집한다
+- JMX 데이터를 다른 OpenTelemetry 텔레메트리 시그널과 함께 내보낸다
+- 널리 쓰는 대상 시스템(Tomcat, Jetty, WebLogic, Wildfly 등)의 사전 정의 메트릭 매핑을 사용한다
 
-## Installation
+## 설치
 
-### Using the Java agent
+### Java 에이전트 사용
 
-The easiest way to collect JMX metrics is using the OpenTelemetry Java agent
-with the JMX metrics extension:
+JMX 메트릭을 수집하는 가장 쉬운 방법은 JMX 메트릭 익스텐션이 있는 OpenTelemetry Java 에이전트를 사용하는 것이다.
 
-1. Download the OpenTelemetry Java agent (if not already installed):
+1. OpenTelemetry Java 에이전트를 내려받는다(아직 설치하지 않았다면).
 
    ```sh
    curl -L -O https://github.com/open-telemetry/opentelemetry-java-instrumentation/releases/latest/download/opentelemetry-javaagent.jar
    ```
 
-2. Run your application with the agent and enable JMX metrics:
+2. 에이전트와 함께 애플리케이션을 실행하고 JMX 메트릭을 활성화한다.
 
    ```sh
    java -javaagent:opentelemetry-javaagent.jar \
@@ -45,74 +37,56 @@ with the JMX metrics extension:
      -jar myapp.jar
    ```
 
-Stable bundled JMX metrics are enabled by default (except for the JMX-based
-`jvm` definitions, which are captured through the `runtime-telemetry` module).
-You can customize JMX metric collection by setting either (or both) of the
-following configuration options:
+번들로 제공되는 안정 JMX 메트릭은 기본적으로 활성화된다(`runtime-telemetry` 모듈이 수집하는 JMX 기반 `jvm` 정의는 제외). 다음 구성 옵션 중 하나 또는 둘 다를 설정해 JMX 메트릭 수집을 사용자 정의할 수 있다.
 
-- `otel.jmx.metrics.experimental.included` to opt in to unstable predefined
-  metrics by metric name pattern
-- `otel.jmx.config` to provide a path to custom JMX rules
+- `otel.jmx.metrics.experimental.included`: 메트릭 이름 패턴으로 안정화되지 않은 사전 정의 메트릭을 선택해 활성화한다
+- `otel.jmx.config`: 사용자 정의 JMX 규칙의 경로를 지정한다
 
-When using the Java agent, the JVM runtime metrics (cpu, memory, ...) are
-captured through the `runtime-telemetry` module and are enabled by default
-without further configuration needed.
+Java 에이전트를 사용하면 JVM 런타임 메트릭(cpu, memory 등)은 `runtime-telemetry` 모듈이 수집하며, 별도 구성 없이 기본적으로 활성화된다.
 
-## Configuration
+## 구성
 
-JMX metrics can be collected in two ways:
+JMX 메트릭은 두 가지 방법으로 수집할 수 있다.
 
-- **From within the JVM** using the internal JMX interface with the Java agent
-- **From outside the JVM** using the remote JMX interface with the JMX Scraper
+- Java 에이전트의 내부 JMX 인터페이스를 사용해 **JVM 내부에서** 수집
+- JMX Scraper의 원격 JMX 인터페이스를 사용해 **JVM 외부에서** 수집
 
-### Java agent Configuration
+### Java 에이전트 구성
 
-When using the OpenTelemetry Java agent, configure JMX metrics using these
-properties:
+OpenTelemetry Java 에이전트를 사용할 때는 다음 속성으로 JMX 메트릭을 구성한다.
 
-| System Property                          | Environment Variable                     | Description                                                        | Default |
+| 시스템 속성 | 환경 변수 | 설명 | 기본값 |
 | ---------------------------------------- | ---------------------------------------- | ------------------------------------------------------------------ | ------- |
-| `otel.instrumentation.jmx.enabled`       | `OTEL_INSTRUMENTATION_JMX_ENABLED`       | Enable JMX metric collection                                       | `true`  |
-| `otel.jmx.metrics.experimental.included` | `OTEL_JMX_METRICS_EXPERIMENTAL_INCLUDED` | Comma-separated glob patterns for unstable bundled metrics to emit | none    |
-| `otel.jmx.metrics.included`              | `OTEL_JMX_METRICS_INCLUDED`              | Comma-separated glob patterns for metric names to collect          | all     |
-| `otel.jmx.metrics.excluded`              | `OTEL_JMX_METRICS_EXCLUDED`              | Comma-separated glob patterns for metric names not to collect      | none    |
-| `otel.jmx.config`                        | `OTEL_JMX_CONFIG`                        | Path to custom YAML for metric mapping                             | none    |
+| `otel.instrumentation.jmx.enabled` | `OTEL_INSTRUMENTATION_JMX_ENABLED` | JMX 메트릭 수집을 활성화한다 | `true` |
+| `otel.jmx.metrics.experimental.included` | `OTEL_JMX_METRICS_EXPERIMENTAL_INCLUDED` | 내보낼 안정화되지 않은 번들 메트릭의 glob 패턴(쉼표 구분) | 없음 |
+| `otel.jmx.metrics.included` | `OTEL_JMX_METRICS_INCLUDED` | 수집할 메트릭 이름의 glob 패턴(쉼표 구분) | 전체 |
+| `otel.jmx.metrics.excluded` | `OTEL_JMX_METRICS_EXCLUDED` | 수집하지 않을 메트릭 이름의 glob 패턴(쉼표 구분) | 없음 |
+| `otel.jmx.config` | `OTEL_JMX_CONFIG` | 메트릭 매핑용 사용자 정의 YAML 경로 | 없음 |
 
-### JMX Scraper Configuration
+### JMX Scraper 구성
 
-When using the standalone JMX Scraper to collect metrics from a remote JVM,
-configure using these properties.
+독립형 JMX Scraper로 원격 JVM의 메트릭을 수집할 때는 다음 속성으로 구성한다.
 
-| System Property          | Environment Variable     | Description                                           | Default    |
+| 시스템 속성 | 환경 변수 | 설명 | 기본값 |
 | ------------------------ | ------------------------ | ----------------------------------------------------- | ---------- |
-| `otel.jmx.service.url`   | `OTEL_JMX_SERVICE_URL`   | JMX service URL for remote JVM connection             | (required) |
-| `otel.jmx.target.system` | `OTEL_JMX_TARGET_SYSTEM` | Comma-separated list of predefined metric sets to use | none       |
-| `otel.jmx.config`        | `OTEL_JMX_CONFIG`        | Path to custom YAML for metric mapping                | none       |
+| `otel.jmx.service.url` | `OTEL_JMX_SERVICE_URL` | 원격 JVM 접속용 JMX 서비스 URL | (필수) |
+| `otel.jmx.target.system` | `OTEL_JMX_TARGET_SYSTEM` | 사용할 사전 정의 메트릭 세트 목록(쉼표 구분) | 없음 |
+| `otel.jmx.config` | `OTEL_JMX_CONFIG` | 메트릭 매핑용 사용자 정의 YAML 경로 | 없음 |
 
-Set at least one of `otel.jmx.target.system` or `otel.jmx.config`.
+`otel.jmx.target.system`과 `otel.jmx.config` 중 적어도 하나를 설정한다.
 
-For complete configuration reference, see the
-[JMX Scraper documentation](https://github.com/open-telemetry/opentelemetry-java-contrib/tree/main/jmx-scraper#configuration-reference).
+전체 구성 레퍼런스는 [JMX Scraper 문서](https://github.com/open-telemetry/opentelemetry-java-contrib/tree/main/jmx-scraper#configuration-reference)를 참고한다.
 
-Please note that the remote JVM must be configured to accept remote JMX
-connections, being able to connect using `jconsole` or `visualvm` tools is a
-recommended first step to ensure configuration and optional authentication is
-working as expected.
+원격 JVM이 원격 JMX 연결을 받아들이도록 구성해야 한다. 먼저 `jconsole`이나 `visualvm` 도구로 접속되는지 확인해 구성과 선택적 인증이 예상대로 동작하는지 점검하기를 권장한다.
 
-### Predefined Target Systems
+### 사전 정의 대상 시스템
 
-OpenTelemetry provides predefined metric mappings for popular Java frameworks
-and application servers. The Java agent and JMX Scraper select them differently:
+OpenTelemetry는 널리 쓰는 Java 프레임워크와 애플리케이션 서버를 위한 사전 정의 메트릭 매핑을 제공한다. Java 에이전트와 JMX Scraper는 선택 방식이 다르다.
 
-- **Java agent:** Stable bundled JMX metrics are enabled by default, except for
-  the JMX-based `jvm` definitions covered by `runtime-telemetry`. To opt in to
-  unstable bundled metrics, set `otel.jmx.metrics.experimental.included` to a
-  comma-separated list of metric name patterns.
-- **JMX Scraper:** Predefined metrics are not enabled by default. To enable
-  them, set `otel.jmx.target.system` to a comma-separated list of target
-  systems. The scraper does not support the Java agent's metric name filters.
+- **Java 에이전트:** `runtime-telemetry`가 담당하는 JMX 기반 `jvm` 정의를 제외하고, 번들로 제공되는 안정 JMX 메트릭은 기본적으로 활성화된다. 안정화되지 않은 번들 메트릭을 사용하려면 `otel.jmx.metrics.experimental.included`에 메트릭 이름 패턴을 쉼표로 구분해 설정한다.
+- **JMX Scraper:** 사전 정의 메트릭은 기본적으로 활성화되지 않는다. 활성화하려면 `otel.jmx.target.system`에 대상 시스템을 쉼표로 구분해 설정한다. 스크레이퍼는 Java 에이전트의 메트릭 이름 필터를 지원하지 않는다.
 
-**Example - Monitoring Tomcat (Java agent):**
+**예시 - Tomcat 모니터링(Java 에이전트):**
 
 ```sh
 java -javaagent:opentelemetry-javaagent.jar \
@@ -120,22 +94,21 @@ java -javaagent:opentelemetry-javaagent.jar \
   -jar myapp.jar
 ```
 
-For a complete list of available target systems, see:
+사용할 수 있는 대상 시스템의 전체 목록은 다음을 참고한다.
 
-- [Java agent predefined target systems](https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/main/instrumentation/jmx-metrics/README.md#predefined-metrics)
-- [JMX Scraper predefined target systems](https://github.com/open-telemetry/opentelemetry-java-contrib/tree/main/jmx-scraper#configuration-reference)
+- [Java 에이전트 사전 정의 대상 시스템](https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/main/instrumentation/jmx-metrics/README.md#predefined-metrics)
+- [JMX Scraper 사전 정의 대상 시스템](https://github.com/open-telemetry/opentelemetry-java-contrib/tree/main/jmx-scraper#configuration-reference)
 
-### Remote JMX Connections
+### 원격 JMX 연결
 
-To collect metrics from a remote JVM, you need to use the JMX Scraper. This
-involves two separate JVMs:
+원격 JVM에서 메트릭을 수집하려면 JMX Scraper를 사용해야 한다. 여기에는 별개의 두 JVM이 관여한다.
 
-1. **Target JVM** - The application being monitored
-2. **Scraper JVM** - The JMX metric scraper
+1. **대상 JVM** - 모니터링할 애플리케이션
+2. **스크레이퍼 JVM** - JMX 메트릭 스크레이퍼
 
-#### Step 1: Configure the Target JVM
+#### 1단계: 대상 JVM 구성
 
-First, start your target application with JMX remote enabled:
+먼저 JMX 원격을 활성화해 대상 애플리케이션을 시작한다.
 
 ```sh
 java -Dcom.sun.management.jmxremote \
@@ -145,18 +118,15 @@ java -Dcom.sun.management.jmxremote \
   -jar myapp.jar
 ```
 
-:::caution[The example above disables authentication and SSL for simplicity.]
-In production environments, always enable authentication and SSL for JMX
-connections.
+:::caution[위 예시는 단순화를 위해 인증과 SSL을 비활성화한다.]
+운영 환경에서는 JMX 연결에 항상 인증과 SSL을 활성화한다.
 :::
 
-#### Step 2: Run the JMX Scraper
+#### 2단계: JMX Scraper 실행
 
-Download the JMX Scraper from the
-[OpenTelemetry Java Contrib releases](https://github.com/open-telemetry/opentelemetry-java-contrib/releases)
-page (look for `opentelemetry-jmx-scraper-<version>-all.jar`).
+[OpenTelemetry Java Contrib 릴리스](https://github.com/open-telemetry/opentelemetry-java-contrib/releases) 페이지에서 JMX Scraper를 내려받는다(`opentelemetry-jmx-scraper-<version>-all.jar`를 찾는다).
 
-Then run the scraper, pointing it to your target JVM:
+그런 다음 대상 JVM을 지정해 스크레이퍼를 실행한다.
 
 ```sh
 java -Dotel.jmx.service.url=service:jmx:rmi:///jndi/rmi://tomcat.example.com:9999/jmxrmi \
@@ -164,28 +134,23 @@ java -Dotel.jmx.service.url=service:jmx:rmi:///jndi/rmi://tomcat.example.com:999
   -jar opentelemetry-jmx-scraper.jar
 ```
 
-The scraper shares common JMX properties with the Java agent (such as
-`otel.jmx.config` and collection interval), while selecting predefined metric
-sets with `otel.jmx.target.system`.
+스크레이퍼는 Java 에이전트와 공통 JMX 속성(`otel.jmx.config`, 수집 간격 등)을 공유하며, 사전 정의 메트릭 세트는 `otel.jmx.target.system`으로 선택한다.
 
-For more details, see the
-[JMX Scraper documentation](https://github.com/open-telemetry/opentelemetry-java-contrib/tree/main/jmx-scraper).
+자세한 내용은 [JMX Scraper 문서](https://github.com/open-telemetry/opentelemetry-java-contrib/tree/main/jmx-scraper)를 참고한다.
 
-:::note[If you're migrating from the deprecated JMX Metric Gatherer, see the]
-[migration guide](https://github.com/open-telemetry/opentelemetry-java-contrib/tree/main/jmx-scraper#migration-from-jmx-gatherer).
+:::note[사용 중단(deprecated)된 JMX Metric Gatherer에서 이전한다면 다음을 참고한다]
+[마이그레이션 가이드](https://github.com/open-telemetry/opentelemetry-java-contrib/tree/main/jmx-scraper#migration-from-jmx-gatherer).
 :::
 
-## Custom Metric Mappings
+## 사용자 정의 메트릭 매핑
 
-For application-specific MBeans or custom monitoring requirements, you can
-create custom metric mappings using a YAML configuration file.
+애플리케이션 전용 MBean이나 별도의 모니터링 요구 사항이 있으면 YAML 구성 파일로 사용자 정의 메트릭 매핑을 만들 수 있다.
 
-### Creating a Custom YAML Configuration
+### 사용자 정의 YAML 구성 만들기
 
-Create a YAML file that defines how to map JMX attributes to OpenTelemetry
-metrics:
+JMX 속성을 OpenTelemetry 메트릭으로 매핑하는 방법을 정의한 YAML 파일을 생성한다.
 
-**Example - `custom-jmx-metrics.yaml`:**
+**예시 - `custom-jmx-metrics.yaml`:**
 
 ```yaml
 rules:
@@ -208,7 +173,7 @@ rules:
         unit: '1'
 ```
 
-Use the file with your application:
+애플리케이션에서 이 파일을 사용한다.
 
 ```sh
 java -javaagent:opentelemetry-javaagent.jar \
@@ -216,23 +181,18 @@ java -javaagent:opentelemetry-javaagent.jar \
   -jar myapp.jar
 ```
 
-For a complete reference of the YAML syntax, see the
-[JMX Metrics configuration documentation](https://github.com/open-telemetry/opentelemetry-java-instrumentation/tree/main/instrumentation/jmx-metrics).
+YAML 문법 전체 레퍼런스는 [JMX Metrics 구성 문서](https://github.com/open-telemetry/opentelemetry-java-instrumentation/tree/main/instrumentation/jmx-metrics)를 참고한다.
 
-## Verification
+## 검증
 
-To verify that JMX metrics are being collected:
+JMX 메트릭이 수집되는지 확인하려면 다음과 같이 한다.
 
-1. **Check the logs** - Look for messages indicating JMX metric collection has
-   started
-2. **Use the logging exporter** - Configure the logging exporter to see metrics
-   in the console without needing a backend
-3. **Use a metrics backend** - Configure an OTLP exporter and view the metrics
-   in your observability platform
-4. **Use JConsole** - Connect to your application with JConsole to verify MBeans
-   are accessible
+1. **로그 확인** - JMX 메트릭 수집이 시작되었다는 메시지를 찾는다
+2. **로깅 익스포터 사용** - 로깅 익스포터를 구성해 백엔드 없이 콘솔에서 메트릭을 확인한다
+3. **메트릭 백엔드 사용** - OTLP 익스포터를 구성하고 옵저버빌리티 플랫폼에서 메트릭을 확인한다
+4. **JConsole 사용** - JConsole로 애플리케이션에 접속해 MBean에 접근할 수 있는지 확인한다
 
-**Example with logging exporter (Java agent):**
+**로깅 익스포터 예시(Java 에이전트):**
 
 ```sh
 java -javaagent:opentelemetry-javaagent.jar \
@@ -240,7 +200,7 @@ java -javaagent:opentelemetry-javaagent.jar \
   -jar myapp.jar
 ```
 
-**Example with OTLP exporter (Java agent):**
+**OTLP 익스포터 예시(Java 에이전트):**
 
 ```sh
 java -javaagent:opentelemetry-javaagent.jar \
@@ -249,7 +209,7 @@ java -javaagent:opentelemetry-javaagent.jar \
   -jar myapp.jar
 ```
 
-**Example with OTLP exporter (JMX Scraper):**
+**OTLP 익스포터 예시(JMX Scraper):**
 
 ```sh
 java -Dotel.jmx.service.url=service:jmx:rmi:///jndi/rmi://myapp.example.com:9999/jmxrmi \
@@ -259,24 +219,17 @@ java -Dotel.jmx.service.url=service:jmx:rmi:///jndi/rmi://myapp.example.com:9999
   -jar opentelemetry-jmx-scraper.jar
 ```
 
-## Additional Resources
+## 추가 자료
 
-- [JMX Scraper Documentation](https://github.com/open-telemetry/opentelemetry-java-contrib/tree/main/jmx-scraper) -
-  Complete configuration reference and examples
-- [JMX Scraper Migration Guide](https://github.com/open-telemetry/opentelemetry-java-contrib/tree/main/jmx-scraper#migration-from-jmx-gatherer) -
-  Migrating from the deprecated JMX Metric Gatherer
-- [JMX Metrics (Java agent)](https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/main/instrumentation/jmx-metrics/README.md) -
-  Java agent JMX metrics documentation
-- [Predefined Target Systems](https://github.com/open-telemetry/opentelemetry-java-contrib/tree/main/jmx-scraper#configuration-reference) -
-  Built-in metric sets for popular frameworks
-- [Java agent Documentation](/docs/zero-code/java/agent/) - General Java agent
-  configuration
-- [Configuration Guide](/docs/languages/java/configuration/) - OpenTelemetry SDK configuration
-  options
+- [JMX Scraper 문서](https://github.com/open-telemetry/opentelemetry-java-contrib/tree/main/jmx-scraper) - 전체 구성 레퍼런스와 예제
+- [JMX Scraper 마이그레이션 가이드](https://github.com/open-telemetry/opentelemetry-java-contrib/tree/main/jmx-scraper#migration-from-jmx-gatherer) - 사용 중단(deprecated)된 JMX Metric Gatherer에서 이전하기
+- [JMX 메트릭(Java 에이전트)](https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/main/instrumentation/jmx-metrics/README.md) - Java 에이전트 JMX 메트릭 문서
+- [사전 정의 대상 시스템](https://github.com/open-telemetry/opentelemetry-java-contrib/tree/main/jmx-scraper#configuration-reference) - 널리 쓰는 프레임워크의 내장 메트릭 세트
+- [Java 에이전트 문서](/docs/zero-code/java/agent/) - Java 에이전트 일반 구성
+- [구성 가이드](/docs/languages/java/configuration/) - OpenTelemetry SDK 구성 옵션
 
-## Related Topics
+## 관련 주제
 
-- [Instrumentation ecosystem](/docs/languages/java/instrumentation/) - Other instrumentation
-  options
-- [Shims](/docs/languages/java/instrumentation/#shims) - Bridging other observability libraries
-- [Metrics API](/docs/languages/java/api/#meterprovider) - Creating custom metrics
+- [계측 생태계](/docs/languages/java/instrumentation/) - 다른 계측 옵션
+- [심](/docs/languages/java/instrumentation/#shims) - 다른 옵저버빌리티 라이브러리 잇기
+- [Metrics API](/docs/languages/java/api/#meterprovider) - 사용자 정의 메트릭 만들기

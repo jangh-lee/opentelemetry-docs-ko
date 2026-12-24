@@ -1,42 +1,29 @@
 ---
-title: Best practices
-description: Learn about best practices for using OpenTelemetry .NET for tracing
+title: 모범 사례
+description: 트레이싱에 OpenTelemetry .NET을 사용할 때의 모범 사례를 알아본다
 ---
 
-Follow these best practices to get the most out of OpenTelemetry .NET for
-tracing.
+트레이싱에서 OpenTelemetry .NET을 최대한 활용하려면 다음 모범 사례를 따른다.
 
-## Package version
+## 패키지 버전
 
-Use the
-[System.Diagnostics.Activity](https://learn.microsoft.com/dotnet/api/system.diagnostics.activity)
-APIs from the latest stable version of
-[System.Diagnostics.DiagnosticSource](https://www.nuget.org/packages/System.Diagnostics.DiagnosticSource/)
-package, regardless of the .NET runtime version being used:
+사용 중인 .NET 런타임 버전과 관계없이 [System.Diagnostics.DiagnosticSource](https://www.nuget.org/packages/System.Diagnostics.DiagnosticSource/) 패키지 최신 안정 버전의 [System.Diagnostics.Activity](https://learn.microsoft.com/dotnet/api/system.diagnostics.activity) API를 사용한다.
 
-- If you are using the latest stable version of
-  [OpenTelemetry .NET SDK](/docs/languages/dotnet/), you do not have to worry
-  about the version of `System.Diagnostics.DiagnosticSource` package because it
-  is already taken care of for you via package dependency.
-- The .NET runtime team is holding a high bar for backward compatibility on
-  `System.Diagnostics.DiagnosticSource` even during major version bumps, so
-  compatibility is not a concern here.
+- [OpenTelemetry .NET SDK](/docs/languages/dotnet/)의 최신 안정 버전을
+  사용한다면 `System.Diagnostics.DiagnosticSource` 패키지 버전은 신경 쓰지
+  않아도 된다. 패키지 의존성으로 이미 처리되기
+  때문이다.
+- .NET 런타임 팀은 주 버전이 올라가도 `System.Diagnostics.DiagnosticSource`의
+  하위 호환성을 엄격하게 유지하므로, 호환성은 문제가 되지
+  않는다.
 
-## Tracing API
+## 트레이싱 API
 
 ### ActivitySource
 
-Avoid creating
-[`System.Diagnostics.ActivitySource`](https://learn.microsoft.com/dotnet/api/system.diagnostics.activitysource)
-too frequently. `ActivitySource` is fairly expensive and meant to be reused
-throughout the application. For most applications, it can be modeled as static
-readonly field or singleton via dependency injection.
+[`System.Diagnostics.ActivitySource`](https://learn.microsoft.com/dotnet/api/system.diagnostics.activitysource)를 너무 자주 만들지 않는다. `ActivitySource`는 비용이 꽤 크며 애플리케이션 전체에서 재사용하도록 만들어졌다. 대부분의 애플리케이션에서는 static readonly 필드나 의존성 주입을 통한 싱글턴으로 정의할 수 있다.
 
-Use dot-separated [UpperCamelCase](https://en.wikipedia.org/wiki/Camel_case) as
-the
-[`ActivitySource.Name`](https://learn.microsoft.com/dotnet/api/system.diagnostics.activitysource.name).
-In many cases, using the fully qualified class name might be a good option. For
-example:
+[`ActivitySource.Name`](https://learn.microsoft.com/dotnet/api/system.diagnostics.activitysource.name)에는 점으로 구분한 [UpperCamelCase](https://en.wikipedia.org/wiki/Camel_case)를 사용한다. 많은 경우 정규화된 클래스 이름을 쓰는 것이 좋다. 예를 들면 다음과 같다.
 
 ```csharp
 static readonly ActivitySource MyActivitySource = new("MyCompany.MyProduct.MyLibrary");
@@ -44,11 +31,7 @@ static readonly ActivitySource MyActivitySource = new("MyCompany.MyProduct.MyLib
 
 ### Activity
 
-Check
-[`Activity.IsAllDataRequested`](https://learn.microsoft.com/dotnet/api/system.diagnostics.activity.isalldatarequested)
-before
-[setting Tags](https://learn.microsoft.com/dotnet/api/system.diagnostics.activity.settag)
-for better performance.
+성능을 높이려면 [태그를 설정](https://learn.microsoft.com/dotnet/api/system.diagnostics.activity.settag)하기 전에 [`Activity.IsAllDataRequested`](https://learn.microsoft.com/dotnet/api/system.diagnostics.activity.isalldatarequested)를 확인한다.
 
 ```csharp
 using (var activity = MyActivitySource.StartActivity("SayHello"))
@@ -60,31 +43,18 @@ using (var activity = MyActivitySource.StartActivity("SayHello"))
 }
 ```
 
-Use
-[Activity.SetTag](https://learn.microsoft.com/dotnet/api/system.diagnostics.activity.settag)
-to [set attributes](/docs/specs/otel/trace/api/#set-attributes).
+[속성을 설정](/docs/specs/otel/trace/api/#set-attributes)할 때는 [Activity.SetTag](https://learn.microsoft.com/dotnet/api/system.diagnostics.activity.settag)를 사용한다.
 
-Finish or stop the activity properly. This can be done implicitly via a `using`
-statement, which is recommended. You can also explicitly call
-[Activity.Dispose](https://learn.microsoft.com/dotnet/api/system.diagnostics.activity.dispose)
-or
-[Activity.Stop](https://learn.microsoft.com/dotnet/api/system.diagnostics.activity.stop).
+액티비티를 올바르게 완료하거나 중지한다. `using` 문으로 암묵적으로 처리할 수 있으며 이 방식을 권장한다. [Activity.Dispose](https://learn.microsoft.com/dotnet/api/system.diagnostics.activity.dispose)나 [Activity.Stop](https://learn.microsoft.com/dotnet/api/system.diagnostics.activity.stop)을 명시적으로 호출할 수도 있다.
 
 :::note
-Activities which are not yet finished/stopped will not be exported.
+아직 완료되거나 중지되지 않은 액티비티는 내보내지 않는다.
 :::
 
-Avoid calling
-[Activity.AddEvent](https://learn.microsoft.com/dotnet/api/system.diagnostics.activity.addevent)
-in a loop. Activities are not designed to handle hundreds or thousands of
-events, a better model is to use
-[correlated logs](/docs/languages/dotnet/logs/correlation/) or
-[Activity.Links](https://learn.microsoft.com/dotnet/api/system.diagnostics.activity.links).
-For example:
+반복문에서 [Activity.AddEvent](https://learn.microsoft.com/dotnet/api/system.diagnostics.activity.addevent)를 호출하지 않는다. 액티비티는 수백, 수천 개의 이벤트를 처리하도록 설계되지 않았다. [상관관계가 연결된 로그](/docs/languages/dotnet/logs/correlation/)나 [Activity.Links](https://learn.microsoft.com/dotnet/api/system.diagnostics.activity.links)를 사용하는 것이 더 나은 모델이다. 예를 들면 다음과 같다.
 
 :::caution
-The following code is not modeling `Activity.Events` correctly, and is very
-likely to have usability and performance problems.
+다음 코드는 `Activity.Events`를 올바르게 모델링하지 않으며, 사용성과 성능 문제가 생길 가능성이 매우 높다.
 :::
 
 ```csharp
@@ -102,76 +72,55 @@ private static async Task Test()
 
 <a id="tracerprovider-management"></a>
 
-## TracerProvider management
+## TracerProvider 관리
 
-Avoid creating `TracerProvider` instances too frequently. `TracerProvider` is
-fairly expensive and meant to be reused throughout the application. For most
-applications, one `TracerProvider` instance per process would be sufficient.
+`TracerProvider` 인스턴스를 너무 자주 만들지 않는다. `TracerProvider`는 비용이 꽤 크며 애플리케이션 전체에서 재사용하도록 만들어졌다. 대부분의 애플리케이션에서는 프로세스당 `TracerProvider` 인스턴스 하나면 충분하다.
 
-Manage the lifecycle of `TracerProvider` instances if they are created by you.
+`TracerProvider` 인스턴스를 직접 만들었다면 라이프사이클을 관리한다.
 
-As a general rule:
+일반적인 규칙은 다음과 같다.
 
-- If you are building an application with
-  [dependency injection (DI)](https://learn.microsoft.com/dotnet/core/extensions/dependency-injection)
-  (e.g. [ASP.NET Core](https://learn.microsoft.com/aspnet/core) and
-  [.NET Worker](https://learn.microsoft.com/dotnet/core/extensions/workers)), in
-  most cases you should create the `TracerProvider` instance and let DI manage
-  its lifecycle. Refer to the
-  [Getting Started with OpenTelemetry .NET Traces in 5 Minutes - ASP.NET Core Application](/docs/languages/dotnet/traces/getting-started-aspnetcore/)
-  tutorial to learn more.
-- If you are building an application without DI, create a `TracerProvider`
-  instance and manage the lifecycle explicitly. Refer to the
-  [Getting Started with OpenTelemetry .NET Traces in 5 Minutes - Console Application](/docs/languages/dotnet/traces/getting-started-console/)
-  tutorial to learn more.
-- If you forget to dispose the `TracerProvider` instance before the application
-  ends, activities might get dropped due to the lack of proper flush.
-- If you dispose the `TracerProvider` instance too early, any subsequent
-  activities will not be collected.
+- [의존성 주입(DI)](https://learn.microsoft.com/dotnet/core/extensions/dependency-injection)을
+  사용하는 애플리케이션(예: [ASP.NET Core](https://learn.microsoft.com/aspnet/core),
+  [.NET Worker](https://learn.microsoft.com/dotnet/core/extensions/workers))을
+  만든다면, 대부분의 경우 `TracerProvider` 인스턴스를 생성하고 라이프사이클은
+  DI가 관리하게 해야 한다. 자세한 내용은
+  [OpenTelemetry .NET 트레이스 5분 시작하기 - ASP.NET Core 애플리케이션](/docs/languages/dotnet/traces/getting-started-aspnetcore/)
+  튜토리얼을 참고한다.
+- DI 없이 애플리케이션을 만든다면 `TracerProvider` 인스턴스를 생성하고
+  라이프사이클을 명시적으로 관리한다. 자세한 내용은
+  [OpenTelemetry .NET 트레이스 5분 시작하기 - 콘솔 애플리케이션](/docs/languages/dotnet/traces/getting-started-console/)
+  튜토리얼을 참고한다.
+- 애플리케이션이 끝나기 전에 `TracerProvider` 인스턴스를 해제(dispose)하지
+  않으면, 제대로 플러시되지 않아 액티비티가 유실될 수 있다.
+- `TracerProvider` 인스턴스를 너무 일찍 해제하면 이후의 액티비티는 수집되지
+  않는다.
 
-## Correlation
+## 상관관계
 
-In OpenTelemetry, traces are automatically
-[correlated to logs](/docs/languages/dotnet/logs/best-practices/#log-correlation)
-and can be
-[correlated to metrics](/docs/languages/dotnet/metrics/best-practices/#metrics-correlation)
-through [exemplars](/docs/languages/dotnet/metrics/exemplars/).
+OpenTelemetry에서 트레이스는 자동으로 [로그와 연관](/docs/languages/dotnet/logs/best-practices/#log-correlation)되며, [이그젬플러](/docs/languages/dotnet/metrics/exemplars/)를 통해 [메트릭과 연관](/docs/languages/dotnet/metrics/best-practices/#metrics-correlation)될 수 있다.
 
-### Manually creating Activities
+### 액티비티 수동 생성
 
-As shown in the
-[getting started](/docs/languages/dotnet/traces/getting-started-console/) guide,
-it is very easy to manually create `Activity`. Due to this, it can be tempting
-to create too many activities (for example, for each method call). In addition
-to being expensive, excessive activities can also make trace visualization
-harder. Instead of manually creating `Activity`, check if you can leverage
-instrumentation libraries, such as
-[ASP.NET Core](https://github.com/open-telemetry/opentelemetry-dotnet-contrib/tree/main/src/OpenTelemetry.Instrumentation.AspNetCore/README.md),
-[HttpClient](https://github.com/open-telemetry/opentelemetry-dotnet-contrib/tree/main/src/OpenTelemetry.Instrumentation.Http/README.md)
-which will not only create and populate `Activity` with tags(attributes), but
-also take care of propagating/restoring the context across process boundaries.
+[시작하기](/docs/languages/dotnet/traces/getting-started-console/) 가이드에서 보듯이 `Activity`를 수동으로 만드는 것은 매우 쉽다. 그래서 액티비티를 너무 많이 만들고 싶어질 수 있다(예: 메서드를 호출할 때마다). 액티비티가 지나치게 많으면 비용이 클 뿐 아니라 트레이스 시각화도 어려워진다. `Activity`를 수동으로 만드는 대신 [ASP.NET Core](https://github.com/open-telemetry/opentelemetry-dotnet-contrib/tree/main/src/OpenTelemetry.Instrumentation.AspNetCore/README.md), [HttpClient](https://github.com/open-telemetry/opentelemetry-dotnet-contrib/tree/main/src/OpenTelemetry.Instrumentation.Http/README.md) 같은 계측 라이브러리를 활용할 수 있는지 확인한다. 계측 라이브러리는 `Activity`를 만들고 태그(속성)를 채워줄 뿐 아니라, 프로세스 경계를 넘는 컨텍스트 전파/복원도 처리한다.
 
-If the `Activity` produced by the instrumentation library is missing some
-information you need, it is generally recommended to enrich the existing
-`Activity` with that information, as opposed to creating a new one.
+계측 라이브러리가 만든 `Activity`에 필요한 정보가 빠져 있다면, 일반적으로 새 액티비티를 만들기보다 기존 `Activity`에 해당 정보를 보강하는 것을 권장한다.
 
-### Modelling static tags as Resource
+### 정적 태그를 리소스로 모델링하기
 
-Tags such as `MachineName`, `Environment`, and so on, which are static
-throughout the process lifetime, should be modelled as `Resource`, instead of
-adding them to each `Activity`.
+`MachineName`, `Environment`처럼 프로세스 수명 동안 고정된 태그는 각 `Activity`에 추가하지 말고 `Resource`로 모델링해야 한다.
 
-## Common issues that lead to missing traces
+## 트레이스가 누락되는 흔한 원인
 
-The following are some common issues that lead to missing traces:
+트레이스가 누락되는 흔한 원인은 다음과 같다.
 
-- The `ActivitySource` used to create the `Activity` is not added to the
-  `TracerProvider`. Use `AddSource` method to enable the activity from a given
-  `ActivitySource`.
-- `TracerProvider` is disposed too early. You need to ensure that the
-  `TracerProvider` instance is kept active for traces to be collected. In a
-  typical application, a single TracerProvider is built at application startup,
-  and is disposed of at application shutdown. For an ASP.NET Core application,
-  use `AddOpenTelemetry` and `WithTraces` methods from the
-  `OpenTelemetry.Extensions.Hosting` package to correctly setup
-  `TracerProvider`.
+- `Activity`를 만드는 데 사용한 `ActivitySource`를 `TracerProvider`에
+  추가하지 않았다. `AddSource` 메서드로 해당 `ActivitySource`의 액티비티를
+  활성화한다.
+- `TracerProvider`가 너무 일찍 해제된다. 트레이스를 수집하려면
+  `TracerProvider` 인스턴스가 계속 활성 상태여야 한다. 일반적인
+  애플리케이션에서는 애플리케이션 시작 시 TracerProvider 하나를 만들고 종료
+  시 해제한다. ASP.NET Core 애플리케이션에서는
+  `OpenTelemetry.Extensions.Hosting` 패키지의 `AddOpenTelemetry`와
+  `WithTraces` 메서드를 사용해 `TracerProvider`를 올바르게
+  설정한다.

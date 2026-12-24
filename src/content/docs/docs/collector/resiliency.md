@@ -1,49 +1,38 @@
 ---
-title: Resiliency
-description: How to configure a resilient OTel Collector pipeline
+title: 복원력
+description: 복원력 있는 OTel 컬렉터 파이프라인을 구성하는 방법
 ---
 
-The OpenTelemetry Collector is designed with components and configurations to
-minimize data loss during telemetry processing and exporting. However,
-understanding the potential scenarios where data loss can occur and how to
-mitigate them is crucial for a resilient observability pipeline.
+OpenTelemetry 컬렉터는 텔레메트리를 처리하고 내보내는 동안 데이터 손실을 최소화하는 컴포넌트와 구성을 갖추도록 설계되었다. 하지만 복원력 있는 옵저버빌리티 파이프라인을 만들려면 데이터 손실이 발생할 수 있는 상황과 그 완화 방법을 이해해야 한다.
 
-## Understanding Collector resilience
+## 컬렉터 복원력 이해
 
-A resilient Collector maintains telemetry data flow and processing capabilities
-even when facing adverse conditions, ensuring the overall observability pipeline
-remains functional.
+복원력 있는 컬렉터는 불리한 조건에서도 텔레메트리 데이터 흐름과 처리 기능을 유지해 전체 옵저버빌리티 파이프라인이 계속 동작하게 한다.
 
-The Collector's resilience primarily revolves around how it handles data when
-the configured endpoint (the destination for traces, metrics, or logs) becomes
-unavailable or when the Collector instance itself experiences issues like
-crashes.
+컬렉터의 복원력은 주로 구성한 엔드포인트(트레이스, 메트릭, 로그의 대상)를 사용할 수 없게 되거나 컬렉터 인스턴스 자체에 크래시 같은 문제가 생겼을 때 데이터를 어떻게 처리하는가에 달려 있다.
 
-## Sending queue (in-memory buffering)
+## 전송 큐(인메모리 버퍼링)
 
-The most basic form of resilience built into the Collector's exporters is the
-sending queue.
+컬렉터 익스포터에 내장된 가장 기본적인 복원력은 전송 큐다.
 
-- How it works: When an exporter is configured, it usually includes a sending
-  queue that buffers data in memory before sending it to the downstream
-  endpoint. If the endpoint is available, data passes through quickly.
-- Handling Endpoint Unavailability: If the endpoint becomes unavailable, for
-  example due to network issues or a backend restart, the exporter cannot send
-  data immediately. Instead of dropping the data, it adds it to the in-memory
-  sending queue.
-- Retry Mechanism: The Collector employs a retry mechanism with exponential
-  backoff and jitter. It will repeatedly attempt to send the buffered data after
-  waiting intervals. By default, it retries for up to 5 minutes.
-- Data Loss Scenario:
-  - Queue Full: The in-memory queue has a configurable size (default is often
-    1000 batches/requests). If the endpoint remains unavailable and new data
-    keeps arriving, the queue can fill up. Once the queue is full, incoming data
-    is dropped to prevent the Collector from running out of memory.
-  - Retry Timeout: If the endpoint remains unavailable for longer than the
-    configured maximum retry duration (default 5 minutes), the Collector will
-    stop retrying for the oldest data in the queue and drop it.
-- Configuration: You can configure the queue size and retry behavior within the
-  exporter settings:
+- 동작 방식: 익스포터를 구성하면 보통 데이터를 다운스트림 엔드포인트로 보내기
+  전에 메모리에 버퍼링하는 전송 큐가 포함된다. 엔드포인트를 사용할 수 있으면
+  데이터는 빠르게 통과한다.
+- 엔드포인트를 사용할 수 없을 때의 처리: 네트워크 문제나 백엔드 재시작 등으로
+  엔드포인트를 사용할 수 없게 되면 익스포터는 데이터를 바로 보낼 수 없다. 이때
+  데이터를 버리지 않고 인메모리 전송 큐에 추가한다.
+- 재시도 메커니즘: 컬렉터는 지수 백오프와 지터를 적용한 재시도 메커니즘을
+  사용한다. 대기 간격을 두고 버퍼링한 데이터를 반복해서 전송한다. 기본적으로
+  최대 5분 동안 재시도한다.
+- 데이터 손실 시나리오:
+  - 큐 가득 참: 인메모리 큐의 크기는 구성할 수 있다(기본값은 흔히
+    1000개의 배치/요청). 엔드포인트를 계속 사용할 수 없고 새 데이터가 계속
+    들어오면 큐가 가득 찰 수 있다. 큐가 가득 차면 컬렉터의 메모리가 고갈되지
+    않도록 들어오는 데이터를 버린다.
+  - 재시도 타임아웃: 엔드포인트를 구성한 최대 재시도 시간(기본 5분)보다 오래
+    사용할 수 없으면 컬렉터는 큐에서 가장 오래된 데이터의 재시도를 중단하고
+    버린다.
+- 구성: 익스포터 설정에서 큐 크기와 재시도 동작을 구성할 수 있다.
 
   ```yaml
   exporters:
@@ -58,31 +47,25 @@ sending queue.
         max_elapsed_time: 10m # Increase max retry time (default 300s)
   ```
 
-:::tip[Tip: Use sending queues for remote exporters]
-Enable sending queues for any exporter sending data over a network. Adjust
-`queue_size` and `max_elapsed_time` based on expected data volume, available
-Collector memory, and acceptable downtime for the endpoint. Monitor queue
-metrics (`otelcol_exporter_queue_size`, `otelcol_exporter_queue_capacity`).
+:::tip[팁: 원격 익스포터에는 전송 큐를 사용한다]
+네트워크로 데이터를 보내는 모든 익스포터에 전송 큐를 활성화한다. 예상 데이터양, 컬렉터의 가용 메모리, 허용할 수 있는 엔드포인트 중단 시간에 따라 `queue_size`와 `max_elapsed_time`을 조정한다. 큐 메트릭(`otelcol_exporter_queue_size`, `otelcol_exporter_queue_capacity`)을 모니터링한다.
 :::
 
-## Persistent storage (write-ahead log - WAL)
+## 영구 저장소(write-ahead log, WAL)
 
-To protect against data loss if the Collector instance itself crashes or
-restarts, you can enable persistent storage for the sending queue using the
-`file_storage` extension.
+컬렉터 인스턴스 자체가 크래시하거나 재시작할 때 데이터 손실을 막으려면 `file_storage` 익스텐션을 사용해 전송 큐의 영구 저장소를 활성화한다.
 
-- How it works: Instead of just buffering in memory, the sending queue writes
-  data to a Write-Ahead Log (WAL) on disk before attempting to export it.
-- Handling Collector Crashes: If the Collector crashes while data is in its
-  queue, the data is persisted on disk. When the Collector restarts, it reads
-  the data from the WAL and resumes attempts to send it to the endpoint.
-- Data Loss Scenario: Data loss can still occur if the disk fails or runs out of
-  space, or if the endpoint remains unavailable beyond the retry limits even
-  after the Collector restarts. Guarantees might not be as strong as dedicated
-  message queues.
-- Configuration:
-  1.  Define the `file_storage` extension.
-  2.  Reference the storage ID in the exporter's `sending_queue` configuration.
+- 동작 방식: 전송 큐는 메모리에만 버퍼링하지 않고, 데이터를 내보내기 전에
+  디스크의 Write-Ahead Log(WAL)에 기록한다.
+- 컬렉터 크래시 처리: 큐에 데이터가 있는 상태에서 컬렉터가 크래시해도 데이터는
+  디스크에 남는다. 컬렉터가 재시작하면 WAL에서 데이터를 읽어 엔드포인트로
+  전송을 다시 시도한다.
+- 데이터 손실 시나리오: 디스크가 고장 나거나 공간이 부족하면, 또는 컬렉터가
+  재시작한 뒤에도 재시도 한도를 넘도록 엔드포인트를 사용할 수 없으면 데이터가
+  손실될 수 있다. 전용 메시지 큐만큼 보장이 강하지 않을 수 있다.
+- 구성:
+  1.  `file_storage` 익스텐션을 정의한다.
+  2.  익스포터의 `sending_queue` 구성에서 저장소 ID를 참조한다.
 
   ```yaml
   extensions:
@@ -103,36 +86,30 @@ restarts, you can enable persistent storage for the sending queue using the
         exporters: [otlp]
   ```
 
-:::tip[Tip: Use WALs for selected Collectors]
-Use persistent storage for critical Collectors (like Gateway instances or
-Agents collecting crucial data) where data loss due to Collector crashes is
-unacceptable. Ensure the chosen directory has sufficient disk space and
-appropriate permissions.
+:::tip[팁: 선택한 컬렉터에 WAL을 사용한다]
+컬렉터 크래시로 인한 데이터 손실을 허용할 수 없는 중요한 컬렉터(게이트웨이 인스턴스나 중요 데이터를 수집하는 에이전트 등)에는 영구 저장소를 사용한다. 선택한 디렉터리에 디스크 공간이 충분하고 권한이 적절한지 확인한다.
 :::
 
-## Message queues
+## 메시지 큐
 
-For the highest level of resilience, especially between different Collector
-tiers (like Agent to Gateway) or between your infrastructure and a vendor
-backend, you can introduce a dedicated message queue like Kafka.
+특히 서로 다른 컬렉터 계층(에이전트에서 게이트웨이 등) 사이나 인프라와 벤더 백엔드 사이에서 가장 높은 수준의 복원력이 필요하면 Kafka 같은 전용 메시지 큐를 도입할 수 있다.
 
-- How it works: One Collector instance (Agent) exports data to a Kafka topic
-  using the Kafka exporter. Another Collector instance (Gateway) consumes data
-  from that Kafka topic using the Kafka receiver.
-- Handling Endpoint/Collector Unavailability:
-  - If the consuming Collector (Gateway) is down, messages simply accumulate in
-    the Kafka topic (up to Kafka's retention limits). The producing Collector
-    (Agent) is unaffected as long as Kafka is up.
-  - If the producing Collector (Agent) is down, no new data enters the queue,
-    but the consumer can continue processing existing messages.
-  - If Kafka itself is down, the producing Collector needs its own resilience
-    mechanism (like a sending queue, potentially with WAL) to buffer data
-    destined for Kafka.
-- Data Loss Scenario: Data loss is primarily tied to Kafka itself (cluster
-  failure, topic misconfiguration, data expiration) or failure of the producer
-  to send to Kafka without adequate local buffering.
-- Configuration:
-  - _Agent Collector Config (Producer):_
+- 동작 방식: 한 컬렉터 인스턴스(에이전트)가 Kafka 익스포터로 Kafka 토픽에
+  데이터를 내보낸다. 다른 컬렉터 인스턴스(게이트웨이)가 Kafka 리시버로 그
+  Kafka 토픽의 데이터를 소비한다.
+- 엔드포인트/컬렉터를 사용할 수 없을 때의 처리:
+  - 소비하는 컬렉터(게이트웨이)가 중단되면 메시지는 Kafka 토픽에 쌓일
+    뿐이다(Kafka의 보존 한도까지). Kafka가 정상이면 생산하는
+    컬렉터(에이전트)는 영향을 받지 않는다.
+  - 생산하는 컬렉터(에이전트)가 중단되면 새 데이터는 큐에 들어오지 않지만,
+    컨슈머는 기존 메시지를 계속 처리할 수 있다.
+  - Kafka 자체가 중단되면 생산하는 컬렉터에는 Kafka로 보낼 데이터를 버퍼링할
+    자체 복원력 메커니즘(WAL을 함께 쓸 수 있는 전송 큐 등)이 필요하다.
+- 데이터 손실 시나리오: 데이터 손실은 주로 Kafka 자체(클러스터 장애, 토픽 구성
+  오류, 데이터 만료)나, 적절한 로컬 버퍼링 없이 프로듀서가 Kafka 전송에 실패하는
+  경우와 관련된다.
+- 구성:
+  - _에이전트 컬렉터 구성(프로듀서):_
 
     ```yaml
     exporters:
@@ -152,7 +129,7 @@ backend, you can introduce a dedicated message queue like Kafka.
           exporters: [kafka]
     ```
 
-  - _Gateway Collector Config (Consumer):_
+  - _게이트웨이 컬렉터 구성(컨슈머):_
 
     ```yaml
     receivers:
@@ -164,7 +141,7 @@ backend, you can introduce a dedicated message queue like Kafka.
     exporters:
       otlp:
         endpoint: otlp.example.com:4317
-        # Consider queue/retry for exporting *from* Gateway to Backend
+        # Gateway에서 백엔드로 *내보낼 때* 큐/재시도를 고려한다
 
     service:
       pipelines:
@@ -173,66 +150,54 @@ backend, you can introduce a dedicated message queue like Kafka.
           exporters: [otlp]
     ```
 
-:::tip[Tip: Use message queues for critical hops]
-Use a message queue for critical data paths requiring high durability,
-especially across network boundaries (e.g., between data centers, availability
-zones, or to a cloud vendor). This approach leverages the robust, built-in
-resilience of systems like Kafka but adds operational complexity and requires
-expertise in managing the message queue system.
+:::tip[팁: 중요한 구간에는 메시지 큐를 사용한다]
+높은 내구성이 필요한 중요한 데이터 경로, 특히 네트워크 경계를 넘는 경로(데이터 센터 간, 가용 영역 간, 클라우드 벤더 방향 등)에는 메시지 큐를 사용한다. 이 방식은 Kafka 같은 시스템에 내장된 강력한 복원력을 활용하지만, 운영 복잡도가 늘고 메시지 큐 시스템을 관리할 전문 지식이 필요하다.
 :::
 
-## Circumstances of data loss
+## 데이터 손실이 발생하는 상황
 
-Data loss can occur under these circumstances:
+다음 상황에서 데이터가 손실될 수 있다.
 
-1.  Network Unavailability + Timeout: The downstream endpoint is unavailable for
-    longer than the configured `max_elapsed_time` in the `retry_on_failure`
-    settings.
-2.  Network Unavailability + Queue Overflow: The downstream endpoint is
-    unavailable, and the sending queue (in-memory or persistent) fills to
-    capacity before the endpoint recovers. New data is dropped.
-3.  Collector Crash (No Persistence): The Collector instance crashes or is
-    terminated, and it was only using an in-memory sending queue. Data in memory
-    is lost.
-4.  Persistent Storage Failure: The disk used by the `file_storage` extension
-    fails or runs out of space.
-5.  Message Queue Failure: The external message queue (like Kafka) experiences
-    an outage or data loss event, and the producing collector doesn't have
-    adequate local buffering.
-6.  Misconfiguration: Exporters or receivers are incorrectly configured,
-    preventing data flow.
-7.  Disabled Resilience: Sending queues or retry mechanisms are explicitly
-    disabled in the configuration.
+1.  네트워크 단절 + 타임아웃: 다운스트림 엔드포인트를 `retry_on_failure`
+    설정의 `max_elapsed_time`보다 오래 사용할 수 없다.
+2.  네트워크 단절 + 큐 오버플로: 다운스트림 엔드포인트를 사용할 수 없고,
+    엔드포인트가 복구되기 전에 전송 큐(인메모리 또는 영구)가 가득 찬다. 새
+    데이터는 버려진다.
+3.  컬렉터 크래시(영속성 없음): 인메모리 전송 큐만 사용하던 컬렉터 인스턴스가
+    크래시하거나 종료된다. 메모리의 데이터는 사라진다.
+4.  영구 저장소 장애: `file_storage` 익스텐션이 사용하는 디스크가 고장 나거나
+    공간이 부족하다.
+5.  메시지 큐 장애: 외부 메시지 큐(Kafka 등)에 장애나 데이터 손실이 발생했고,
+    생산하는 컬렉터에 적절한 로컬 버퍼링이 없다.
+6.  구성 오류: 익스포터나 리시버를 잘못 구성해 데이터가 흐르지 않는다.
+7.  복원력 비활성화: 구성에서 전송 큐나 재시도 메커니즘을 명시적으로
+    비활성화했다.
 
-## Recommendations for preventing data loss
+## 데이터 손실 방지 권장 사항
 
-Follow these recommendations to minimize data loss and ensure reliable telemetry
-data collection:
+데이터 손실을 최소화하고 텔레메트리 데이터를 안정적으로 수집하려면 다음 권장 사항을 따른다.
 
-1.  Always Use Sending Queues: Enable `sending_queue` for exporters sending data
-    over the network.
-2.  Monitor Collector Metrics: Actively monitor `otelcol_exporter_queue_size`,
-    `otelcol_exporter_queue_capacity`, `otelcol_exporter_send_failed_spans` (and
-    equivalents for metrics/logs) to detect potential issues early.
-3.  Tune Queue Size & Retries: Adjust `queue_size` and `retry_on_failure`
-    parameters based on your expected load, memory/disk resources, and
-    acceptable endpoint downtime.
-4.  Use Persistent Storage (WAL): For Agents or Gateways where data loss during
-    a Collector restart is unacceptable, configure the `file_storage` extension
-    for the sending queue.
-5.  Consider Message Queues: For maximum durability across network segments or
-    to decouple Collector tiers, use a managed message queue like Kafka if the
-    operational overhead is acceptable.
-6.  Use Appropriate Deployment Patterns:
-    - Employ an Agent + Gateway architecture. Agents handle local collection,
-      Gateways handle processing, batching, and resilient export.
-    - Focus resilience efforts (queues, WAL, Kafka) on network hops: Agent ->
-      Gateway and Gateway -> Backend.
-    - Resilience between the application (SDK) and a local Agent
-      (Sidecar/DaemonSet) is often less critical due to reliable local
-      networking; adding queues here can sometimes negatively impact the
-      application if the agent is unavailable.
+1.  항상 전송 큐를 사용한다: 네트워크로 데이터를 보내는 익스포터에는
+    `sending_queue`를 활성화한다.
+2.  컬렉터 메트릭을 모니터링한다: `otelcol_exporter_queue_size`,
+    `otelcol_exporter_queue_capacity`, `otelcol_exporter_send_failed_spans`(및
+    메트릭/로그의 대응 항목)를 적극적으로 모니터링해 잠재 문제를 일찍
+    감지한다.
+3.  큐 크기와 재시도를 조정한다: 예상 부하, 메모리/디스크 리소스, 허용할 수
+    있는 엔드포인트 중단 시간에 따라 `queue_size`와 `retry_on_failure`
+    파라미터를 조정한다.
+4.  영구 저장소(WAL)를 사용한다: 컬렉터 재시작 중 데이터 손실을 허용할 수 없는
+    에이전트나 게이트웨이에는 전송 큐에 `file_storage` 익스텐션을 구성한다.
+5.  메시지 큐를 고려한다: 네트워크 구간을 넘어 최대한의 내구성이 필요하거나
+    컬렉터 계층을 분리하려면, 운영 부담을 감당할 수 있는 경우 Kafka 같은
+    관리형 메시지 큐를 사용한다.
+6.  적절한 배포 패턴을 사용한다:
+    - 에이전트 + 게이트웨이 아키텍처를 적용한다. 에이전트는 로컬 수집을,
+      게이트웨이는 처리, 배치, 복원력 있는 내보내기를 담당한다.
+    - 복원력 조치(큐, WAL, Kafka)는 에이전트 -> 게이트웨이, 게이트웨이 ->
+      백엔드의 네트워크 구간에 집중한다.
+    - 애플리케이션(SDK)과 로컬 에이전트(사이드카/데몬셋) 사이의 복원력은 로컬
+      네트워크가 안정적이어서 덜 중요한 경우가 많다. 여기에 큐를 추가하면
+      에이전트를 사용할 수 없을 때 오히려 애플리케이션에 악영향을 줄 수 있다.
 
-By understanding these mechanisms and applying the appropriate configurations,
-you can significantly enhance the resilience of your OpenTelemetry Collector
-deployment and minimize data loss.
+이 메커니즘을 이해하고 적절한 구성을 적용하면 OpenTelemetry 컬렉터 배포의 복원력을 크게 높이고 데이터 손실을 최소화할 수 있다.

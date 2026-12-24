@@ -1,85 +1,45 @@
 ---
-title: Links-based sampling
+title: 링크 기반 샘플링
 ---
 
-Certain scenarios such as a producer consumer scenario can be modeled using
-"span links" to express causality between activities. An activity (span) in a
-trace can link to any number of activities in other traces. When using a parent
-based sampler, the sampling decision is made at the level of a single trace.
-This implies that the sampling decision across such linked traces is taken
-independently without any consideration to the links. This can result in
-incomplete information to reason about a system. Ideally, it would be desirable
-to sample all linked traces together.
+생산자-소비자 시나리오 같은 특정 시나리오는 "스팬 링크"로 액티비티 간의 인과 관계를 표현해 모델링할 수 있다. 트레이스의 액티비티(스팬)는 다른 트레이스의 액티비티를 몇 개든 링크할 수 있다. 부모 기반 샘플러를 사용하면 샘플링 결정은 단일 트레이스 수준에서 내려진다. 즉 이렇게 링크된 트레이스들의 샘플링 결정은 링크를 전혀 고려하지 않고 각각 독립적으로 이루어진다. 그러면 시스템을 분석하기에 정보가 불완전해질 수 있다. 이상적으로는 링크된 모든 트레이스를 함께 샘플링하는 것이 바람직하다.
 
-As one possible way to address this, this example shows how we can increase the
-likelihood of having complete traces across linked traces.
+이 예시는 이를 해결하는 한 가지 방법으로, 링크된 트레이스 전반에서 완전한 트레이스를 얻을 가능성을 높이는 방법을 보여준다.
 
-## How does this sampling example work?
+## 이 샘플링 예시는 어떻게 동작하는가?
 
-We use a composite sampler that makes use of two samplers:
+두 샘플러를 사용하는 복합 샘플러를 사용한다.
 
-1. A parent based sampler.
-2. A links based sampler.
+1. 부모 기반 샘플러.
+2. 링크 기반 샘플러.
 
-This composite sampler first delegates to the parent based sampler. If the
-parent based sampler decides to sample, then the composite sampler decides to
-sample. However, if the parent based sampler decides to drop, the composite
-sampler delegates to the links based sampler. The links based sampler decides to
-sample if the activity has any linked activities and if at least ONE of those
-linked activities is sampled.
+이 복합 샘플러는 먼저 부모 기반 샘플러에 위임한다. 부모 기반 샘플러가 샘플링하기로 결정하면 복합 샘플러도 샘플링하기로 결정한다. 하지만 부모 기반 샘플러가 버리기로 결정하면 복합 샘플러는 링크 기반 샘플러에 위임한다. 링크 기반 샘플러는 액티비티에 링크된 액티비티가 있고 그중 하나 이상이 샘플링되었으면 샘플링하기로 결정한다.
 
-The links based sampler is not a probabilistic sampler. It is a biased sampler
-that decides to sample an activity if any of the linked contexts are sampled.
+링크 기반 샘플러는 확률적 샘플러가 아니다. 링크된 컨텍스트 중 하나라도 샘플링되었으면 액티비티를 샘플링하기로 결정하는 편향 샘플러다.
 
-## When should you consider such an option? What are the tradeoffs?
+## 언제 이 방법을 검토해야 하는가? 어떤 절충점이 있는가?
 
-This may be a good option to consider if you want to get more complete traces
-across linked traces. However, there are a few tradeoffs to consider:
+링크된 트레이스 전반에서 더 완전한 트레이스를 얻고 싶다면 검토할 만한 방법이다. 다만 고려해야 할 절충점이 몇 가지 있다.
 
-### Not guaranteed to give consistent sampling in all situations
+### 모든 상황에서 일관된 샘플링을 보장하지는 않는다
 
-This approach doesn't guarantee that you will get complete traces across linked
-traces in all situations.
+이 방식은 모든 상황에서 링크된 트레이스 전반의 완전한 트레이스를 보장하지는 않는다.
 
-Let's look at a couple of cases using the same producer-consumer example
-scenario. Let's say we have a producer activity (say with ID S1 in Trace T1)
-that produces a message and a consumer activity (say with ID S2 in Trace T2)
-that consumes the message.
+같은 생산자-소비자 시나리오로 몇 가지 경우를 살펴보자. 메시지를 생산하는 생산자 액티비티(트레이스 T1의 ID S1이라고 하자)와 그 메시지를 소비하는 소비자 액티비티(트레이스 T2의 ID S2라고 하자)가 있다고 하자.
 
-Now, let's say that the producing activity S1 in trace T1 is sampled, say using
-the decision of a parent based sampler. Let's say that the activity S2 in trace
-T2 is not sampled based on the parent based sampler decision for T2. However,
-since this activity S2 in T2 is linked to the producing activity (S1 in T1) that
-is sampled, this mechanism ensures that the consuming activity (S2 in T2) will
-also get sampled.
+이제 트레이스 T1의 생산 액티비티 S1이 샘플링되었다고 하자. 예를 들어 부모 기반 샘플러의 결정에 따른 것이다. 트레이스 T2의 액티비티 S2는 T2에 대한 부모 기반 샘플러의 결정에 따라 샘플링되지 않았다고 하자. 하지만 T2의 액티비티 S2는 샘플링된 생산 액티비티(T1의 S1)에 링크되어 있으므로, 이 메커니즘에 의해 소비 액티비티(T2의 S2)도 샘플링된다.
 
-Alternatively, let's consider what happens if the producing activity S1 in trace
-T1 is not sampled, say using the decision of a parent based sampler. Now, let's
-say that the consuming activity S2 in trace T2 is sampled, based on the decision
-of a parent based sampler. In this case, we can see that activity S2 in trace T2
-is sampled even though activity S1 in trace T1 is not sampled. This is an
-example of a situation where this approach is not helpful.
+반대로 트레이스 T1의 생산 액티비티 S1이 샘플링되지 않은 경우를 생각해 보자. 예를 들어 부모 기반 샘플러의 결정에 따른 것이다. 이때 트레이스 T2의 소비 액티비티 S2는 부모 기반 샘플러의 결정에 따라 샘플링되었다고 하자. 그러면 트레이스 T1의 액티비티 S1은 샘플링되지 않았는데도 트레이스 T2의 액티비티 S2는 샘플링된다. 이 방식이 도움이 되지 않는 상황의 예다.
 
-Another example of a situation where you would get a partial trace is if the
-consuming activity S2 in trace T2 is not the root activity in trace T2. In this
-case, let's say there's a different activity S3 in trace T2 that is the root
-activity. Let's say that the sampling decision for activity S3 was to drop it.
-Now, since S2 in trace T2 links to S1 in trace T1, with this approach S2 will be
-sampled (based on the linked context). Hence, the produced trace T2 will be a
-partial trace as it will not include activity S3 but will include activity S2.
+부분 트레이스가 생기는 또 다른 상황은 트레이스 T2의 소비 액티비티 S2가 트레이스 T2의 루트 액티비티가 아닌 경우다. 트레이스 T2에 루트 액티비티인 다른 액티비티 S3이 있다고 하자. 액티비티 S3의 샘플링 결정은 버리는 것이었다고 하자. 트레이스 T2의 S2는 트레이스 T1의 S1에 링크되어 있으므로, 이 방식에서는 S2가 (링크된 컨텍스트를 근거로) 샘플링된다. 따라서 생성된 트레이스 T2는 액티비티 S3은 빠지고 액티비티 S2만 포함하는 부분 트레이스가 된다.
 
-### Can lead to higher volume of data
+### 데이터 양이 늘어날 수 있다
 
-Since this approach will sample in activities even if one of the linked
-activities is sampled, it can lead to higher volumes of data, as compared to
-regular head based sampling. This is because we are making a non-probabilistic
-sampling decision here based on the sampling decisions of linked activities. For
-example, if there are 20 linked activities and even if only one of them is
-sampled, then the linking activity will be sampled.
+이 방식은 링크된 액티비티 중 하나만 샘플링되어도 액티비티를 샘플링하므로, 일반 헤드 기반 샘플링보다 데이터 양이 많아질 수 있다. 링크된 액티비티의 샘플링 결정을 근거로 비확률적 샘플링 결정을 내리기 때문이다. 예를 들어 링크된 액티비티가 20개이고 그중 하나만 샘플링되어도, 링크하는 액티비티는 샘플링된다.
 
-## Sample output
+## 샘플 출력
 
-You should see output such as the below when you run this example.
+이 예시를 실행하면 아래와 같은 출력이 표시된다.
 
 ```text
 af448bc1cb3e5be4e4b56a8b6650785c: ParentBasedSampler decision: Drop

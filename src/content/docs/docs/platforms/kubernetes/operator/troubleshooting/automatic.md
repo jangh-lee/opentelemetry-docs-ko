@@ -1,28 +1,22 @@
 ---
-title: Auto-instrumentation
+title: 자동 계측
 ---
 
-If you're using the
-[OpenTelemetry Operator](/docs/platforms/kubernetes/operator/)'s capability to
-inject [auto-instrumentation](/docs/platforms/kubernetes/operator/automatic/) and
-you're not seeing any traces or metrics, follow these troubleshooting steps to
-understand what’s going on.
+[OpenTelemetry Operator](/docs/platforms/kubernetes/operator/)의 [자동 계측](/docs/platforms/kubernetes/operator/automatic/) 주입 기능을 사용하는데 트레이스나 메트릭이 보이지 않으면, 다음 문제 해결 단계를 따라 원인을 파악한다.
 
-## Troubleshooting steps
+## 문제 해결 단계
 
-### Check installation status
+### 설치 상태 확인
 
-After installing the `Instrumentation` resource, make sure that it is installed
-correctly by running this command:
+`Instrumentation` 리소스를 설치한 뒤 다음 명령을 실행해 올바르게 설치되었는지 확인한다.
 
 ```shell
 kubectl describe otelinst -n <namespace>
 ```
 
-Where `<namespace>` is the namespace in which the `Instrumentation` resource is
-deployed.
+여기서 `<namespace>`는 `Instrumentation` 리소스가 배포된 네임스페이스다.
 
-Your output should look like this:
+출력은 다음과 비슷해야 한다.
 
 ```yaml
 Name:         python-instrumentation
@@ -69,45 +63,36 @@ Spec:
 Events:  <none>
 ```
 
-### Check the OpenTelemetry Operator logs
+### OpenTelemetry Operator 로그 확인
 
-Check the OpenTelemetry Operator logs for errors by running this command:
+다음 명령을 실행해 OpenTelemetry Operator 로그에 오류가 있는지 확인한다.
 
 ```shell
 kubectl logs -l app.kubernetes.io/name=opentelemetry-operator --container manager -n opentelemetry-operator-system --follow
 ```
 
-The logs should not show any errors related to auto-instrumentation errors.
+로그에는 자동 계측 오류와 관련된 오류가 없어야 한다.
 
-### Check deployment order
+### 배포 순서 확인
 
-Make sure the deployment order is correct. The `Instrumentation` resource must
-be deployed before deploying the corresponding `Deployment` resources that are
-auto-instrumented.
+배포 순서가 올바른지 확인한다. `Instrumentation` 리소스는 자동 계측 대상인 `Deployment` 리소스를 배포하기 전에 먼저 배포해야 한다.
 
-Consider the following auto-instrumentation annotation snippet:
+다음 자동 계측 어노테이션 스니펫을 살펴본다.
 
 ```yaml
 annotations:
   instrumentation.opentelemetry.io/inject-python: 'true'
 ```
 
-When the pod starts up, the annotation tells the Operator to look for an
-`Instrumentation` resource in the pod’s namespace, and to inject Python
-auto-instrumentation into the pod. It adds an
-[init-container](https://kubernetes.io/docs/concepts/workloads/pods/init-containers/)
-called `opentelemetry-auto-instrumentation` to the application’s pod, which is
-then used to inject the auto-instrumentation into the app container.
+파드가 시작될 때 이 어노테이션은 Operator에게 파드의 네임스페이스에서 `Instrumentation` 리소스를 찾아 파드에 Python 자동 계측을 주입하도록 알린다. 애플리케이션 파드에 `opentelemetry-auto-instrumentation`이라는 [초기화 컨테이너](https://kubernetes.io/docs/concepts/workloads/pods/init-containers/)를 추가하며, 이 컨테이너가 앱 컨테이너에 자동 계측을 주입한다.
 
-Which you can see when you run:
+다음을 실행하면 확인할 수 있다.
 
 ```shell
 kubectl describe pod <your_pod_name> -n <namespace>
 ```
 
-Where `<namespace>` is the namespace in which your pod is deployed. The
-resulting output should look like the following example, which shows what the
-pod spec may look like after auto-instrumentation injection:
+여기서 `<namespace>`는 파드가 배포된 네임스페이스다. 출력은 다음 예제와 비슷해야 하며, 이 예제는 자동 계측이 주입된 뒤 파드 스펙이 어떤 모습인지 보여 준다.
 
 ```text
 Name:             py-otel-server-f89fdbc4f-mtsps
@@ -217,122 +202,79 @@ Events:
   Normal  Started    92s   kubelet            Started container py-otel-server
 ```
 
-If the `Instrumentation` resource isn’t present by the time the `Deployment` is
-deployed, the `init-container` can’t be created. This means that if the
-`Deployment` resource is deployed before you deploy the `Instrumentation`
-resource, the auto-instrumentation fails to initialize.
+`Deployment`가 배포되는 시점에 `Instrumentation` 리소스가 없으면 `init-container`를 생성할 수 없다. 즉 `Instrumentation` 리소스보다 `Deployment` 리소스를 먼저 배포하면 자동 계측 초기화가 실패한다.
 
-Check that the `opentelemetry-auto-instrumentation` `init-container` has started
-up correctly (or has even started up at all), by running the following command:
+다음 명령을 실행해 `opentelemetry-auto-instrumentation` `init-container`가 올바르게 시작되었는지(또는 시작되기는 했는지) 확인한다.
 
 ```shell
 kubectl get events -n <namespace>
 ```
 
-Where `<namespace>` is the namespace in which your pod is deployed. The
-resulting output should look like the following example:
+여기서 `<namespace>`는 파드가 배포된 네임스페이스다. 출력은 다음 예제와 비슷해야 한다.
 
 ```text
 53s         Normal   Created             pod/py-otel-server-7f54bf4cbc-p8wmj    Created container opentelemetry-auto-instrumentation
 53s         Normal   Started             pod/py-otel-server-7f54bf4cbc-p8wmj    Started container opentelemetry-auto-instrumentation
 ```
 
-If the output is missing `Created` or `Started` entries for
-`opentelemetry-auto-instrumentation`, there might be an issue with your
-auto-instrumentation configuration. This can be the result of any of the
-following:
+출력에 `opentelemetry-auto-instrumentation`의 `Created` 또는 `Started` 항목이 없으면 자동 계측 구성에 문제가 있을 수 있다. 다음 중 하나가 원인일 수 있다.
 
-- The `Instrumentation` resource wasn’t installed or wasn’t installed properly.
-- The `Instrumentation` resource was installed after the application was
-  deployed.
-- There’s an error in the auto-instrumentation annotation, or the annotation is
-  in the wrong spot. See the next section.
+- `Instrumentation` 리소스가 설치되지 않았거나 올바르게 설치되지 않았다.
+- `Instrumentation` 리소스가 애플리케이션이 배포된 뒤에 설치되었다.
+- 자동 계측 어노테이션에 오류가 있거나 어노테이션이 잘못된 위치에 있다. 다음 섹션을 참고한다.
 
-You might also want to check the output of the events command for any errors, as
-these might help point to your issue.
+events 명령의 출력에 오류가 있는지도 확인하면 문제를 찾는 데 도움이 될 수 있다.
 
-### Check the auto-instrumentation annotation
+### 자동 계측 어노테이션 확인
 
-Consider the following auto-instrumentation annotation snippet:
+다음 자동 계측 어노테이션 스니펫을 살펴본다.
 
 ```yaml
 annotations:
   instrumentation.opentelemetry.io/inject-python: 'true'
 ```
 
-If your `Deployment` resource is deployed to a namespace called `application`
-and you have an `Instrumentation` resource called `my-instrumentation` which is
-deployed to a namespace called `opentelemetry`, then the above annotation will
-not work.
+`Deployment` 리소스가 `application`이라는 네임스페이스에 배포되어 있고, `opentelemetry`라는 네임스페이스에 배포된 `my-instrumentation`이라는 `Instrumentation` 리소스가 있다면, 위 어노테이션은 동작하지 않는다.
 
-Instead, the annotation should be:
+대신 어노테이션은 다음과 같아야 한다.
 
 ```yaml
 annotations:
   instrumentation.opentelemetry.io/inject-python: 'opentelemetry/my-instrumentation'
 ```
 
-Where `opentelemetry` is the namespace of the `Instrumentation` resource, and
-`my-instrumentation` is the name of the `Instrumentation` resource.
+여기서 `opentelemetry`는 `Instrumentation` 리소스의 네임스페이스이고, `my-instrumentation`은 `Instrumentation` 리소스의 이름이다.
 
-[The possible values for the annotation can be](https://github.com/open-telemetry/opentelemetry-operator/blob/main/docs/collector/sidecar-injection.md?plain=1#L54-L59):
+[어노테이션에 사용할 수 있는 값](https://github.com/open-telemetry/opentelemetry-operator/blob/main/docs/collector/sidecar-injection.md?plain=1#L54-L59)은 다음과 같다.
 
-- "true" - inject `OpenTelemetryCollector` resource from the namespace.
-- "sidecar-for-my-app" - name of `OpenTelemetryCollector` CR instance in the
-  current namespace.
-- "my-other-namespace/my-instrumentation" - name and namespace of
-  `OpenTelemetryCollector` CR instance in another namespace.
-- "false" - do not inject
+- "true" - 네임스페이스의 `OpenTelemetryCollector` 리소스를 주입한다.
+- "sidecar-for-my-app" - 현재 네임스페이스에 있는 `OpenTelemetryCollector` CR 인스턴스의 이름이다.
+- "my-other-namespace/my-instrumentation" - 다른 네임스페이스에 있는 `OpenTelemetryCollector` CR 인스턴스의 이름과 네임스페이스다.
+- "false" - 주입하지 않는다.
 
-### Check the auto-instrumentation configuration
+### 자동 계측 구성 확인
 
-The auto-instrumentation annotation might have not been added correctly. Check
-for the following:
+자동 계측 어노테이션이 올바르게 추가되지 않았을 수 있다. 다음을 확인한다.
 
-- Are you auto-instrumenting for the right language? For example, did you try to
-  auto-instrument a Python application by adding a JavaScript
-  auto-instrumentation annotation instead?
-- Did you put the auto-instrumentation annotation in the right location? When
-  you’re defining a `Deployment` resource, there are two locations where you
-  could add annotations: `spec.metadata.annotations`, and
-  `spec.template.metadata.annotations`. The auto-instrumentation annotation
-  needs to be added to `spec.template.metadata.annotations`, otherwise it
-  doesn't work.
+- 올바른 언어를 자동 계측하고 있는가? 예를 들어 Python 애플리케이션을 자동 계측하면서 JavaScript 자동 계측 어노테이션을 추가하지는 않았는가?
+- 자동 계측 어노테이션을 올바른 위치에 넣었는가? `Deployment` 리소스를 정의할 때 어노테이션을 추가할 수 있는 위치는 `spec.metadata.annotations`와 `spec.template.metadata.annotations` 두 곳이다. 자동 계측 어노테이션은 `spec.template.metadata.annotations`에 추가해야 하며, 그렇지 않으면 동작하지 않는다.
 
-### Check auto-instrumentation endpoint configuration
+### 자동 계측 엔드포인트 구성 확인
 
-The `spec.exporter.endpoint` configuration in the `Instrumentation` resource
-allows you to define the destination for your telemetry data. If you omit it, it
-defaults to `http://localhost:4317`, which causes the data to be dropped.
+`Instrumentation` 리소스의 `spec.exporter.endpoint` 구성은 텔레메트리 데이터의 전송 대상을 정의한다. 생략하면 기본값이 `http://localhost:4317`이 되어 데이터가 유실된다.
 
-If you’re sending out your telemetry to a [Collector](/docs/collector/), the
-value of `spec.exporter.endpoint` must reference the name of your Collector
-[`Service`](https://kubernetes.io/docs/concepts/services-networking/service/).
+텔레메트리를 [컬렉터](/docs/collector/)로 보내는 경우 `spec.exporter.endpoint` 값은 컬렉터 [`Service`](https://kubernetes.io/docs/concepts/services-networking/service/)의 이름을 참조해야 한다.
 
-For example: `http://otel-collector.opentelemetry.svc.cluster.local:4318`.
+예: `http://otel-collector.opentelemetry.svc.cluster.local:4318`
 
-Where `otel-collector` is the name of the OTel Collector Kubernetes
-[`Service`](https://kubernetes.io/docs/concepts/services-networking/service/).
+여기서 `otel-collector`는 OTel 컬렉터 쿠버네티스 [`Service`](https://kubernetes.io/docs/concepts/services-networking/service/)의 이름이다.
 
-In addition, if the Collector is running in a different namespace, you must
-append `opentelemetry.svc.cluster.local` to the Collector’s service name, where
-`opentelemetry` is the namespace in which the Collector resides. It can be any
-namespace of your choosing.
+또한 컬렉터가 다른 네임스페이스에서 실행 중이면 컬렉터의 서비스 이름 뒤에 `opentelemetry.svc.cluster.local`을 붙여야 한다. 여기서 `opentelemetry`는 컬렉터가 있는 네임스페이스다. 원하는 어떤 네임스페이스든 될 수 있다.
 
-Finally, make sure that you are using the right Collector port. Normally, you
-can choose either `4317` (gRPC) or `4318` (HTTP); however, for
-[Python auto-instrumentation, you can only use `4318`](/docs/platforms/kubernetes/operator/automatic/#python).
+마지막으로 올바른 컬렉터 포트를 사용하는지 확인한다. 일반적으로 `4317`(gRPC)이나 `4318`(HTTP) 중 하나를 선택할 수 있지만, [Python 자동 계측에서는 `4318`만 사용할 수 있다](/docs/platforms/kubernetes/operator/automatic/#python).
 
-### Check configuration sources
+### 구성 소스 확인
 
-Auto-instrumentation currently overrides Java's `JAVA_TOOL_OPTIONS`, Python's
-`PYTHONPATH`, and Node.js's `NODE_OPTIONS` for Node.js when set in a Docker
-image or when defined in a `ConfigMap`. This is a known issue, and as a result,
-these methods of setting these environment variables should be avoided until the
-issue is resolved.
+현재 자동 계측은 Java의 `JAVA_TOOL_OPTIONS`, Python의 `PYTHONPATH`, Node.js의 `NODE_OPTIONS`가 Docker 이미지에 설정되어 있거나 `ConfigMap`에 정의되어 있으면 이를 덮어쓴다. 이는 알려진 문제이므로, 해결될 때까지는 이 방법으로 해당 환경 변수를 설정하지 않아야 한다.
 
-See reference issues for
-[Java](https://github.com/open-telemetry/opentelemetry-operator/issues/1814),
-[Python](https://github.com/open-telemetry/opentelemetry-operator/issues/1884),
-and
-[Node.js](https://github.com/open-telemetry/opentelemetry-operator/issues/1393).
+[Java](https://github.com/open-telemetry/opentelemetry-operator/issues/1814), [Python](https://github.com/open-telemetry/opentelemetry-operator/issues/1884), [Node.js](https://github.com/open-telemetry/opentelemetry-operator/issues/1393) 관련 이슈를 참고한다.

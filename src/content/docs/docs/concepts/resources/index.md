@@ -1,65 +1,40 @@
 ---
-title: Resources
+title: 리소스
 ---
 
-## Introduction
+## 소개
 
-A [resource](/docs/specs/otel/resource/sdk/) represents the entity producing telemetry as
-resource attributes. For example, a process producing telemetry that is
-running in a container on Kubernetes has a process name, a pod name, a
-namespace, and possibly a deployment name. All four of these attributes can be
-included in the resource.
+[리소스](/docs/specs/otel/resource/sdk/)는 텔레메트리를 생성하는 개체를 리소스 속성으로 나타낸다. 예를 들어 쿠버네티스의 컨테이너에서 실행되며 텔레메트리를 생성하는 프로세스에는 프로세스 이름, 파드 이름, 네임스페이스, 그리고 디플로이먼트 이름이 있을 수 있다. 이 네 속성을 모두 리소스에 포함할 수 있다.
 
-In your observability backend, you can use resource information to better
-investigate interesting behavior. For example, if your trace or metrics data
-indicate latency in your system, you can narrow it down to a specific container,
-pod, or Kubernetes deployment.
+옵저버빌리티 백엔드에서 리소스 정보를 사용하면 흥미로운 동작을 더 잘 조사할 수 있다. 예를 들어 트레이스나 메트릭 데이터가 시스템의 지연을 나타내면 특정 컨테이너, 파드, 쿠버네티스 디플로이먼트로 범위를 좁힐 수 있다.
 
-If you use [Jaeger](https://www.jaegertracing.io/) as your observability
-backend, resource attributes are grouped under the **Process** tab:
+옵저버빌리티 백엔드로 [Jaeger](https://www.jaegertracing.io/)를 사용하면 리소스 속성은 **Process** 탭에 묶여 표시된다.
 
-![A screenshot from Jaeger showing an example output of resource attributes associated to a trace](../../../../../assets/docs/concepts/resources/screenshot-jaeger-resources.png)
+![트레이스에 연결된 리소스 속성의 출력 예를 보여 주는 Jaeger 스크린샷](../../../../../assets/docs/concepts/resources/screenshot-jaeger-resources.png)
 
-A resource is added to the `TracerProvider` or `MetricProvider` when they are
-created during initialization. This association cannot be changed later. After a
-resource is added, all spans and metrics produced from a `Tracer` or `Meter`
-from the provider will have the resource associated with them.
+리소스는 초기화 중 `TracerProvider`나 `MetricProvider`를 만들 때 추가한다. 이 연결은 나중에 바꿀 수 없다. 리소스를 추가하면 해당 프로바이더의 `Tracer`나 `Meter`에서 생성하는 모든 스팬과 메트릭에 그 리소스가 연결된다.
 
-## Semantic Attributes with SDK-provided Default Value
+## SDK가 기본값을 제공하는 시맨틱 속성
 
-There are attributes provided by the OpenTelemetry SDK. One of them is the
-`service.name`, which represents the logical name of the service. By default,
-SDKs will assign the value `unknown_service` for this value, so it is
-recommended to set it explicitly, either in code or via setting the environment
-variable `OTEL_SERVICE_NAME`.
+OpenTelemetry SDK가 제공하는 속성이 있다. 그중 하나가 서비스의 논리적 이름을 나타내는 `service.name`이다. 기본적으로 SDK는 이 값에 `unknown_service`를 할당하므로, 코드에서 또는 `OTEL_SERVICE_NAME` 환경 변수를 설정해 명시적으로 지정하는 것이 좋다.
 
-Additionally, the SDK will also provide the following resource attributes to
-identify itself: `telemetry.sdk.name`, `telemetry.sdk.language` and
-`telemetry.sdk.version`.
+또한 SDK는 자신을 식별하기 위해 `telemetry.sdk.name`, `telemetry.sdk.language`, `telemetry.sdk.version` 리소스 속성도 제공한다.
 
-## Resource Detectors
+## 리소스 감지기
 
-Most language-specific SDKs provide a set of resource detectors that can be used
-to automatically detect resource information from the environment. Common
-resource detectors include:
+대부분의 언어별 SDK는 환경에서 리소스 정보를 자동으로 감지하는 데 사용할 수 있는 리소스 감지기 모음을 제공한다. 흔한 리소스 감지기는 다음과 같다.
 
-- [Operating System](/docs/specs/semconv/resource/os/)
-- [Host](/docs/specs/semconv/resource/host/)
-- [Process and Process Runtime](/docs/specs/semconv/resource/process/)
-- [Container](/docs/specs/semconv/resource/container/)
-- [Kubernetes](/docs/specs/semconv/resource/k8s/)
-- [Cloud-Provider-Specific Attributes](/docs/specs/semconv/resource/#cloud-provider-specific-attributes)
-- [and more](/docs/specs/semconv/resource/)
+- [운영 체제](/docs/specs/semconv/resource/os/)
+- [호스트](/docs/specs/semconv/resource/host/)
+- [프로세스 및 프로세스 런타임](/docs/specs/semconv/resource/process/)
+- [컨테이너](/docs/specs/semconv/resource/container/)
+- [쿠버네티스](/docs/specs/semconv/resource/k8s/)
+- [클라우드 제공업체별 속성](/docs/specs/semconv/resource/#cloud-provider-specific-attributes)
+- [그 밖의 항목](/docs/specs/semconv/resource/)
 
-## Custom resources
+## 사용자 정의 리소스
 
-You can also provide your own resource attributes. You can either provide them
-in code or via populating the environment variable `OTEL_RESOURCE_ATTRIBUTES`.
-If applicable, use the
-[semantic conventions for your resource attributes](/docs/specs/semconv/resource/).
-For example, you can provide the name of your
-[deployment environment](/docs/specs/semconv/resource/deployment-environment/)
-using `deployment.environment.name`:
+자체 리소스 속성을 제공할 수도 있다. 코드에서 제공하거나 `OTEL_RESOURCE_ATTRIBUTES` 환경 변수에 값을 채워 제공한다. 해당하는 경우 [리소스 속성의 시맨틱 컨벤션](/docs/specs/semconv/resource/)을 사용한다. 예를 들어 `deployment.environment.name`으로 [배포 환경](/docs/specs/semconv/resource/deployment-environment/)의 이름을 제공할 수 있다.
 
 ```shell
 env OTEL_RESOURCE_ATTRIBUTES=deployment.environment.name=production yourApp

@@ -1,105 +1,65 @@
 ---
-title: Baggage
-description: Contextual information that is passed between signals.
+title: 배기지
+description: 시그널 사이에 전달되는 컨텍스트 정보.
 ---
 
-In OpenTelemetry, Baggage is contextual information that resides next to
-context. Baggage is a key-value store, which means it lets you
-[propagate](/docs/concepts/context-propagation/#propagation) any data you like alongside
-[context](/docs/concepts/context-propagation/#context).
+OpenTelemetry에서 배기지(baggage)는 컨텍스트 옆에 존재하는 컨텍스트 정보다. 배기지는 키-값 저장소로, 원하는 데이터를 [컨텍스트](/docs/concepts/context-propagation/#context)와 함께 [전파](/docs/concepts/context-propagation/#propagation)할 수 있게 한다.
 
-Baggage means you can pass data across services and processes, making it
-available to add to [traces](/docs/concepts/signals/traces/), [metrics](/docs/concepts/signals/metrics/), or
-[logs](/docs/concepts/signals/logs/) in those services.
+배기지를 사용하면 서비스와 프로세스를 넘어 데이터를 전달해, 그 서비스의 [트레이스](/docs/concepts/signals/traces/), [메트릭](/docs/concepts/signals/metrics/), [로그](/docs/concepts/signals/logs/)에 추가할 수 있다.
 
-## Example
+## 예시
 
-Baggage is often used in tracing to propagate additional data across services.
+배기지는 트레이싱에서 서비스 간에 추가 데이터를 전파하는 데 자주 사용한다.
 
-For example, imagine you have a `clientId` at the start of a request, but you'd
-like for that ID to be available on all spans in a trace, some metrics in
-another service, and some logs along the way. Because the trace may span
-multiple services, you need some way to propagate that data without copying the
-`clientId` across many places in your codebase.
+예를 들어 요청 시작 시점에 `clientId`가 있는데, 이 ID를 트레이스의 모든 스팬, 다른 서비스의 일부 메트릭, 그 사이의 일부 로그에서 사용하고 싶다고 하자. 트레이스는 여러 서비스에 걸칠 수 있으므로, 코드베이스 여러 곳에 `clientId`를 복사하지 않고 이 데이터를 전파할 방법이 필요하다.
 
-By using [Context Propagation](/docs/concepts/signals/traces/#context-propagation) to pass baggage
-across these services, the `clientId` is available to add to any additional
-spans, metrics, or logs. Additionally, instrumentations automatically propagate
-baggage for you.
+[컨텍스트 전파](/docs/concepts/signals/traces/#context-propagation)를 사용해 이 서비스들에 배기지를 전달하면, `clientId`를 추가 스팬, 메트릭, 로그에 넣을 수 있다. 또한 계측이 배기지를 자동으로 전파해 준다.
 
-![OTel Baggage](../../../../../assets/docs/concepts/signals/otel-baggage.svg)
+![OTel 배기지](../../../../../assets/docs/concepts/signals/otel-baggage.svg)
 
-## What should OTel Baggage be used for?
+## OTel 배기지는 어디에 써야 하는가?
 
-Baggage is best used to include information typically available only at the
-start of a request further downstream. This can include things like Account
-Identification, User IDs, Product IDs, and origin IPs, for example. User IDs and
-origin IPs can be personal data. Check the
-[Baggage security considerations](#baggage-security-considerations) before you
-add them.
+배기지는 보통 요청 시작 시점에만 사용할 수 있는 정보를 더 다운스트림에 포함시키는 데 가장 적합하다. 예를 들어 계정 식별 정보, 사용자 ID, 제품 ID, 원본 IP가 있다. 사용자 ID와 원본 IP는 개인 데이터일 수 있다. 추가하기 전에 [배기지 보안 고려 사항](#baggage-security-considerations)을 확인한다.
 
-Propagating this information using baggage allows for deeper analysis of
-telemetry in a backend. For example, if you include information like a User ID
-on a span that tracks a database call, you can much more easily answer questions
-like "which users are experiencing the slowest database calls?" You can also log
-information about a downstream operation and include that same User ID in the
-log data.
+이 정보를 배기지로 전파하면 백엔드에서 텔레메트리를 더 깊이 분석할 수 있다. 예를 들어 데이터베이스 호출을 추적하는 스팬에 사용자 ID 같은 정보를 포함하면 "어느 사용자가 가장 느린 데이터베이스 호출을 겪고 있는가?" 같은 질문에 훨씬 쉽게 답할 수 있다. 다운스트림 작업에 관한 정보를 로그에 남기면서 같은 사용자 ID를 로그 데이터에 포함할 수도 있다.
 
-![OTel Baggage](../../../../../assets/docs/concepts/signals/otel-baggage-2.svg)
+![OTel 배기지](../../../../../assets/docs/concepts/signals/otel-baggage-2.svg)
 
 <a id="baggage-security-considerations"></a>
 
-## Baggage security considerations
+## 배기지 보안 고려 사항
 
-Instrumentation propagates Baggage automatically. Entries you add can reach
-services you don't control, and Baggage you receive can come from them.
+계측은 배기지를 자동으로 전파한다. 추가한 항목은 제어할 수 없는 서비스에 도달할 수 있고, 받는 배기지는 그런 서비스에서 온 것일 수 있다.
 
-### Sending Baggage
+### 배기지 보내기
 
-Automatic instrumentation can add Baggage to outgoing HTTP headers. Any service
-or proxy that receives those headers can read them. Downstream services can also
-pass Baggage on to third-party APIs, even when your own request stays inside
-your network.
+자동 계측은 나가는 HTTP 헤더에 배기지를 추가할 수 있다. 그 헤더를 받는 모든 서비스나 프록시는 이를 읽을 수 있다. 자체 요청이 네트워크 안에 머물더라도 다운스트림 서비스가 배기지를 서드 파티 API로 전달할 수 있다.
 
-- Don't put credentials in Baggage.
-- Avoid personal data unless every service and telemetry backend that can
-  receive it is allowed to see it.
-- Remove Baggage, or the entries that shouldn't leave, from requests to
-  third-party APIs and other external services. You can do this in the code that
-  makes the request, or in a proxy or gateway at the edge of your network.
+- 배기지에 자격 증명을 넣지 않는다.
+- 배기지를 받을 수 있는 모든 서비스와 텔레메트리 백엔드가 볼 수 있도록 허용된
+  것이 아니라면 개인 데이터를 피한다.
+- 서드 파티 API와 그 밖의 외부 서비스로 가는 요청에서는 배기지 또는 나가면 안
+  되는 항목을 제거한다. 요청을 만드는 코드나 네트워크 경계의 프록시나
+  게이트웨이에서 할 수 있다.
 
-### Reading incoming Baggage
+### 들어오는 배기지 읽기
 
-Baggage has no built-in integrity checks. Any service along the way can add,
-change, or remove entries. Treat Baggage that arrives with a request like any
-other request input, and don't use Baggage values for authentication,
-authorization, or other security decisions, wherever the request comes from. Use
-these checks for requests from outside your network.
+배기지에는 내장된 무결성 검사가 없다. 경로상의 어떤 서비스든 항목을 추가, 변경, 제거할 수 있다. 요청과 함께 도착한 배기지는 다른 요청 입력과 똑같이 취급하고, 요청의 출처가 어디든 배기지 값을 인증, 인가, 그 밖의 보안 결정에 사용하지 않는다. 네트워크 외부에서 온 요청에는 이 검사를 적용한다.
 
-- Read only the keys you expect, and drop the rest.
-- Validate values before you use them. For example, check the format and length
-  of a `clientId` before you add it as an attribute.
-- If you copy Baggage entries to attributes, for example with a Baggage Span
-  Processor, limit it to the keys you expect. Otherwise a caller can add
-  arbitrary attributes to your telemetry.
+- 예상한 키만 읽고 나머지는 버린다.
+- 사용하기 전에 값을 검증한다. 예를 들어 `clientId`를 속성으로 추가하기 전에
+  형식과 길이를 확인한다.
+- 배기지 스팬 프로세서 등으로 배기지 항목을 속성에 복사한다면 예상한 키로
+  제한한다. 그렇지 않으면 호출자가 텔레메트리에 임의의 속성을 추가할 수 있다.
 
-For more on trust boundaries, see the
-[security](https://www.w3.org/TR/baggage/#security-considerations) and
-[privacy](https://www.w3.org/TR/baggage/#privacy-considerations) considerations
-in the W3C Baggage specification.
+신뢰 경계에 대한 자세한 내용은 W3C Baggage 명세의 [보안](https://www.w3.org/TR/baggage/#security-considerations) 및 [개인정보 보호](https://www.w3.org/TR/baggage/#privacy-considerations) 고려 사항을 참고한다.
 
-## Baggage is not the same as attributes
+## 배기지는 속성과 같지 않다
 
-An important thing to note about baggage is that it is a separate key-value
-store and is unassociated with attributes on spans, metrics, or logs without
-explicitly adding them.
+배기지에서 유의할 중요한 점은, 배기지는 별도의 키-값 저장소이며 명시적으로 추가하지 않는 한 스팬, 메트릭, 로그의 속성과 연결되지 않는다는 것이다.
 
-To add baggage entries to attributes, you need to explicitly read the data from
-baggage and add it as attributes to your spans, metrics, or logs.
+배기지 항목을 속성에 추가하려면 배기지에서 데이터를 명시적으로 읽어 스팬, 메트릭, 로그의 속성으로 추가해야 한다.
 
-Because a common use cases for Baggage is to add data to
-[Span Attributes](/docs/concepts/signals/traces/#attributes) across a whole trace, several languages
-have Baggage Span Processors that add data from baggage as attributes on span
-creation.
+배기지의 흔한 유스케이스는 트레이스 전체의 [스팬 속성](/docs/concepts/signals/traces/#attributes)에 데이터를 추가하는 것이므로, 여러 언어에는 스팬 생성 시 배기지의 데이터를 속성으로 추가하는 배기지 스팬 프로세서가 있다.
 
-> For more information, see the [baggage specification](/docs/specs/otel/overview/#baggage-signal).
+> 자세한 내용은 [배기지 명세](/docs/specs/otel/overview/#baggage-signal)를 참고한다.

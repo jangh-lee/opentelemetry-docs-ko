@@ -2,13 +2,11 @@
 title: SDK
 ---
 
-The OpenTelemetry SDK provides a working implementation of the API, and can be
-set up and configured in a number of ways.
+OpenTelemetry SDK는 API의 동작하는 구현을 제공하며, 여러 방법으로 설정하고 구성할 수 있다.
 
-## Manual setup
+## 수동 설정
 
-Setting up an SDK manually gives you the most control over the SDK's
-configuration:
+SDK를 직접 설정하면 SDK 구성을 가장 세밀하게 제어할 수 있다.
 
 ```php
 <?php
@@ -28,10 +26,9 @@ $tracerProvider =  new TracerProvider(
 );
 ```
 
-## SDK Builder
+## SDK 빌더
 
-The SDK builder provides a convenient interface to configure parts of the SDK.
-However, it doesn't support all of the features that manual setup does.
+SDK 빌더는 SDK의 일부를 구성할 수 있는 편리한 인터페이스를 제공한다. 다만 수동 설정이 지원하는 기능을 모두 지원하지는 않는다.
 
 ```php
 <?php
@@ -70,20 +67,15 @@ Sdk::builder()
     ->buildAndRegisterGlobal();
 ```
 
-## Autoloading
+## 자동 로딩
 
-The SDK can be automatically configured and globally registered as part of
-composer autoloading. The only requirement for this is that you set
-`OTEL_PHP_AUTOLOAD_ENABLED=true`. The configuration can be provided in different
-ways:
+SDK는 composer 자동 로딩의 일부로 자동 구성하고 전역 등록할 수 있다. 이를 위한 유일한 요구 사항은 `OTEL_PHP_AUTOLOAD_ENABLED=true`를 설정하는 것이다. 구성은 여러 방법으로 제공할 수 있다.
 
-### Environment configuration
+### 환경 구성
 
-Environment variables (or the corresponding `php.ini` setting) can provide any
-required/non-standard configuration as set out in
-[SDK configuration](/docs/languages/sdk-configuration/).
+[SDK 구성](/docs/languages/sdk-configuration/)에 정리된 필수 구성이나 기본값이 아닌 구성은 환경 변수(또는 대응하는 `php.ini` 설정)로 제공할 수 있다.
 
-For example:
+예를 들면 다음과 같다.
 
 ```shell
 OTEL_PHP_AUTOLOAD_ENABLED=true \
@@ -100,14 +92,11 @@ $tracer = OpenTelemetry\API\Globals::tracerProvider()->getTracer('name', 'versio
 $meter = OpenTelemetry\API\Globals::meterProvider()->getMeter('name', 'version', 'schema.url', [/*attributes*/]);
 ```
 
-### Declarative configuration
+### 선언적 구성
 
-PHP supports OpenTelemetry's experimental
-[Declarative Configuration](/docs/specs/otel/configuration/#declarative-configuration),
-where the SDK can be configured through a YAML file.
+PHP는 OpenTelemetry의 실험적 기능인 [선언적 구성](/docs/specs/otel/configuration/#declarative-configuration)을 지원하므로 YAML 파일로 SDK를 구성할 수 있다.
 
-To enable this, set `OTEL_CONFIG_FILE=/path/to/config.yaml` where `config.yaml`
-is a file which conforms to the declarative configuration schema, for example:
+이 기능을 활성화하려면 `OTEL_CONFIG_FILE=/path/to/config.yaml`을 설정한다. 여기서 `config.yaml`은 선언적 구성 스키마를 따르는 파일이며, 예를 들면 다음과 같다.
 
 `config.yaml`:
 
@@ -133,19 +122,13 @@ OTEL_CONFIG_FILE=/path/to/config.yaml
 php example.php
 ```
 
-The existence of `OTEL_CONFIG_FILE` will cause the autoloader to attempt to
-configure with the provided config file, and other environment variables will be
-ignored.
+`OTEL_CONFIG_FILE`이 있으면 오토로더는 지정한 구성 파일로 구성을 시도하며, 다른 환경 변수는 무시한다.
 
-### Excluded URLs
+### 제외 URL
 
-You can disable SDK autoloading if the request URL matches a regular expression.
-Matching an excluded URL prevents any telemetry from being generated or
-exported. You can use this feature in a shared-nothing PHP runtime like Apache
-or NGINX, for requests such as health checks.
+요청 URL이 정규 표현식과 일치하면 SDK 자동 로딩을 끌 수 있다. 제외 URL과 일치하면 텔레메트리를 생성하거나 내보내지 않는다. Apache나 NGINX 같은 shared-nothing PHP 런타임에서 헬스 체크 같은 요청에 이 기능을 사용할 수 있다.
 
-For example, the following configuration turns off telemetry for requests such
-as `https://site/client/123/info` and `https://site/xyz/healthcheck`:
+예를 들어 다음 구성은 `https://site/client/123/info`, `https://site/xyz/healthcheck` 같은 요청의 텔레메트리를 끈다.
 
 ```shell
 OTEL_PHP_EXCLUDED_URLS="client/.*/info,healthcheck"
@@ -153,33 +136,28 @@ OTEL_PHP_EXCLUDED_URLS="client/.*/info,healthcheck"
 
 <a id="configuration"></a>
 
-## Configuration
+## 구성
 
-The PHP SDK supports most of the available
-[configuration options](/docs/languages/sdk-configuration/). For conformance
-details, see the
-[compliance matrix](https://github.com/open-telemetry/opentelemetry-specification/blob/main/spec-compliance-matrix.md).
+PHP SDK는 사용할 수 있는 [구성 옵션](/docs/languages/sdk-configuration/) 대부분을 지원한다. 준수 현황은 [준수 현황표](https://github.com/open-telemetry/opentelemetry-specification/blob/main/spec-compliance-matrix.md)를 참고한다.
 
-There are also a number of PHP-specific configurations:
+PHP 전용 구성도 몇 가지 있다.
 
-| Name                                   | Default value | Values                                                                                | Example                      | Description                                                                                                                         |
+| 이름 | 기본값 | 값 | 예시 | 설명 |
 | -------------------------------------- | ------------- | ------------------------------------------------------------------------------------- | ---------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| `OTEL_PHP_TRACES_PROCESSOR`            | `batch`       | `batch`, `simple`                                                                     | `simple`                     | Span processor selection                                                                                                            |
-| `OTEL_PHP_DETECTORS`                   | `all`         | `env`, `host`, `os`, `process`, `process_runtime`, `sdk`, `sdk_provided`, `container` | `env,os,process`             | Resource detector selection                                                                                                         |
-| `OTEL_PHP_AUTOLOAD_ENABLED`            | `false`       | `true`, `false`                                                                       | `true`                       | Enable/disable SDK autoloading                                                                                                      |
-| `OTEL_PHP_LOG_DESTINATION`             | `default`     | `error_log`, `trigger_error`, `stderr`, `stdout`, `psr3`, `none`                      | `stderr`                     | Where internal errors and warnings will be sent. `error_log` and `trigger_error` correspond to the PHP functions with the same name |
-| `OTEL_PHP_INTERNAL_METRICS_ENABLED`    | `false`       | `true`, `false`                                                                       | `true`                       | Whether the SDK should emit metrics about its internal state (for example, batch processors)                                        |
-| `OTEL_PHP_DISABLED_INSTRUMENTATIONS`   | `[]`          | Instrumentation names, or `all`                                                       | `psr15,psr18`                | Disable one or more installed auto-instrumentations                                                                                 |
-| `OTEL_PHP_EXCLUDED_URLS`               | ``            | Comma-delimited regular expression patterns                                           | `client/.*/info,healthcheck` | Do not load the SDK if request URL matches one of the supplied regular expressions                                                  |
-| `OTEL_PHP_DEBUG_SCOPES_DISABLED`       | `false`       | `true`, `false`                                                                       | `true`                       | Turn on or off scope detachment debugging.                                                                                          |
-| `OTEL_PHP_EXPERIMENTAL_AUTO_ROOT_SPAN` | `false`       | `true`, `false`                                                                       | `true`                       | Start a root span during composer autoloading                                                                                       |
+| `OTEL_PHP_TRACES_PROCESSOR` | `batch` | `batch`, `simple` | `simple` | 스팬 프로세서 선택 |
+| `OTEL_PHP_DETECTORS` | `all` | `env`, `host`, `os`, `process`, `process_runtime`, `sdk`, `sdk_provided`, `container` | `env,os,process` | 리소스 감지기 선택 |
+| `OTEL_PHP_AUTOLOAD_ENABLED` | `false` | `true`, `false` | `true` | SDK 자동 로딩 활성화/비활성화 |
+| `OTEL_PHP_LOG_DESTINATION` | `default` | `error_log`, `trigger_error`, `stderr`, `stdout`, `psr3`, `none` | `stderr` | 내부 오류와 경고를 보낼 대상. `error_log`와 `trigger_error`는 같은 이름의 PHP 함수에 해당 |
+| `OTEL_PHP_INTERNAL_METRICS_ENABLED` | `false` | `true`, `false` | `true` | SDK가 내부 상태에 관한 메트릭을 내보낼지 여부(예: 배치 프로세서) |
+| `OTEL_PHP_DISABLED_INSTRUMENTATIONS` | `[]` | 계측 이름 또는 `all` | `psr15,psr18` | 설치된 자동 계측을 하나 이상 비활성화 |
+| `OTEL_PHP_EXCLUDED_URLS` | `` | 쉼표로 구분한 정규 표현식 패턴 | `client/.*/info,healthcheck` | 요청 URL이 지정한 정규 표현식 중 하나와 일치하면 SDK를 로드하지 않음 |
+| `OTEL_PHP_DEBUG_SCOPES_DISABLED` | `false` | `true`, `false` | `true` | 스코프 분리 디버깅을 켜거나 끔 |
+| `OTEL_PHP_EXPERIMENTAL_AUTO_ROOT_SPAN` | `false` | `true`, `false` | `true` | composer 자동 로딩 중에 루트 스팬 시작 |
 
-Configurations can be provided as environment variables, or via `php.ini` (or a
-file included by `php.ini`)
+구성은 환경 변수나 `php.ini`(또는 `php.ini`가 포함하는 파일)로 제공할 수 있다.
 
-:::note[Boolean values in `php.ini`]
-Boolean values in `php.ini` should be protected by double-quoting them, for
-example `"true"` or `"false"`, so that PHP doesn't convert them to numbers
+:::note[`php.ini`의 불리언 값]
+`php.ini`의 불리언 값은 PHP가 숫자로 변환하지 않도록 `"true"`, `"false"`처럼 큰따옴표로 감싸야 한다.
 :::
 
 ```ini

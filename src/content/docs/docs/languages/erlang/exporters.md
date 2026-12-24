@@ -1,47 +1,29 @@
 ---
-title: Exporters
+title: 익스포터
 ---
 
-Send telemetry to the [OpenTelemetry Collector](/docs/collector/) to make sure
-it's exported correctly. Using the Collector in production environments is a
-best practice. To visualize your telemetry, export it to a backend such as
-[Jaeger](https://jaegertracing.io/), [Zipkin](https://zipkin.io/),
-[Prometheus](https://prometheus.io/), or a
-[vendor-specific](/ecosystem/vendors/) backend.
+텔레메트리를 [OpenTelemetry 컬렉터](/docs/collector/)로 보내 올바르게 내보내지는지 확인한다. 프로덕션 환경에서는 컬렉터를 사용하는 것이 모범 사례다. 텔레메트리를 시각화하려면 [Jaeger](https://jaegertracing.io/), [Zipkin](https://zipkin.io/), [Prometheus](https://prometheus.io/) 같은 백엔드나 [벤더 전용](/ecosystem/vendors/) 백엔드로 내보낸다.
 
-## Available exporters
+## 사용할 수 있는 익스포터
 
-The registry contains a [list of exporters for Erlang/Elixir](/ecosystem/registry/?component=exporter&language=erlang).
+레지스트리에는 [Erlang/Elixir용 익스포터 목록](/ecosystem/registry/?component=exporter&language=erlang)이 있다.
 
-Among exporters, [OpenTelemetry Protocol (OTLP)](/docs/specs/otlp/) exporters are designed
-with the OpenTelemetry data model in mind, emitting OTel data without any loss
-of information. Furthermore, many tools that operate on telemetry data support
-OTLP (such as [Prometheus](https://prometheus.io/docs/prometheus/2.55/feature_flags/#otlp-receiver), [Jaeger](/blog/2022/jaeger-native-otlp/), and most [vendors](/ecosystem/vendors/)), providing you
-with a high degree of flexibility when you need it. To learn more about OTLP,
-see [OTLP Specification](/docs/specs/otlp/).
+익스포터 가운데 [OpenTelemetry Protocol(OTLP)](/docs/specs/otlp/) 익스포터는 OpenTelemetry 데이터 모델을 염두에 두고 설계되어 정보 손실 없이 OTel 데이터를 내보낸다. 또한 텔레메트리 데이터를 다루는 많은 도구가 OTLP를 지원하므로([Prometheus](https://prometheus.io/docs/prometheus/2.55/feature_flags/#otlp-receiver), [Jaeger](/blog/2022/jaeger-native-otlp/), 대부분의 [벤더](/ecosystem/vendors/) 등) 필요할 때 높은 유연성을 얻을 수 있다. OTLP에 대해 더 알아보려면 [OTLP 명세](/docs/specs/otlp/)를 참고한다.
 
-This page covers the main OpenTelemetry Erlang/Elixir exporters and how to set
-them up.
+이 페이지는 주요 OpenTelemetry Erlang/Elixir 익스포터와 설정 방법을 다룬다.
 
-## Exporting to the OpenTelemetry Collector
+## OpenTelemetry 컬렉터로 내보내기
 
-The [Collector](/docs/collector/) provides a vendor agnostic way to receive,
-process and export telemetry data. The package
-[opentelemetry_exporter](https://hex.pm/packages/opentelemetry_exporter)
-provides support for both exporting over both HTTP (the default) and gRPC to the
-collector, which can then export Spans to a self-hosted service like Zipkin or
-Jaeger, as well as commercial services. For a full list of available exporters,
-see the [registry](/ecosystem/registry/?component=exporter).
+[컬렉터(Collector)](/docs/collector/)는 텔레메트리 데이터를 수신, 처리, 내보내는 벤더 중립적인 방법을 제공한다. [opentelemetry_exporter](https://hex.pm/packages/opentelemetry_exporter) 패키지는 HTTP(기본값)와 gRPC 두 방식으로 컬렉터에 내보내는 기능을 지원하며, 컬렉터는 스팬을 Zipkin이나 Jaeger 같은 자체 호스팅 서비스뿐 아니라 상용 서비스로도 내보낼 수 있다. 사용할 수 있는 익스포터의 전체 목록은 [레지스트리](/ecosystem/registry/?component=exporter)를 참고한다.
 
-## Setting up the Collector
+## 컬렉터 설정하기
 
-For testing purposes, you can start with the following Collector configuration
-at the root of your project:
+테스트 목적이라면 프로젝트 루트에 다음 컬렉터 구성을 두고 시작할 수 있다.
 
 ```yaml
 # otel-collector-config.yaml
 
-# OpenTelemetry Collector config that receives OTLP and exports to Jager
+# OTLP를 수신해 Jager로 내보내는 OpenTelemetry 컬렉터 구성
 receivers:
   otlp:
     protocols:
@@ -64,15 +46,11 @@ service:
       exporters: [debug, otlp/jaeger]
 ```
 
-For a more detailed example, you can view the
-[config](https://github.com/open-telemetry/opentelemetry-erlang/blob/main/config/otel-collector-config.yaml)
-that `opentelemetry-erlang` uses for testing.
+더 자세한 예시는 `opentelemetry-erlang`이 테스트에 사용하는 [구성](https://github.com/open-telemetry/opentelemetry-erlang/blob/main/config/otel-collector-config.yaml)을 참고한다.
 
-For the purposes of this tutorial, we'll start the Collector as a docker image
-along side our app. For this tutorial, we'll continue along with the Dice Roll
-example from the [Getting Started](/docs/languages/erlang/getting-started/) guide
+이 튜토리얼에서는 컬렉터를 앱과 함께 도커 이미지로 시작한다. [시작하기](/docs/languages/erlang/getting-started/) 가이드의 Dice Roll 예시를 이어서 사용한다
 
-Add this docker-compose file to the root of your app:
+앱 루트에 다음 docker-compose 파일을 추가한다.
 
 ```yaml
 # docker-compose.yml
@@ -95,13 +73,9 @@ services:
       - '16686:16686'
 ```
 
-This configuration is used in
-[docker-compose.yml](https://github.com/open-telemetry/opentelemetry-erlang/blob/main/docker-compose.yml)
-to start the Collector with receivers for both HTTP and gRPC that then export to
-Zipkin also run by [docker-compose](https://docs.docker.com/compose/).
+이 구성은 [docker-compose.yml](https://github.com/open-telemetry/opentelemetry-erlang/blob/main/docker-compose.yml)에서 HTTP와 gRPC 리시버를 가진 컬렉터를 시작하는 데 사용된다. 컬렉터는 [docker-compose](https://docs.docker.com/compose/)로 함께 실행하는 Zipkin으로 내보낸다.
 
-To export to the running Collector the `opentelemetry_exporter` package must be
-added to the project's dependencies before other `opentelemetry` dependencies:
+실행 중인 컬렉터로 내보내려면 `opentelemetry_exporter` 패키지를 다른 `opentelemetry` 의존성보다 앞에 프로젝트 의존성으로 추가해야 한다.
 
 <div class="otel-tabs">
 <input type="radio" name="tabs-34" id="tab-34-1" checked /><label for="tab-34-1">Erlang</label>
@@ -130,12 +104,9 @@ end
 </section>
 </div>
 
-It should then be added to the configuration of the Release before the SDK
-Application to ensure the exporter's dependencies are started before the SDK
-attempts to initialize and use the exporter.
+그런 다음 SDK Application보다 앞에 Release 구성에 추가해, SDK가 익스포터를 초기화해 사용하려 하기 전에 익스포터의 의존성이 시작되게 해야 한다.
 
-Example of Release configuration in `rebar.config` and for
-[mix's Release task](https://hexdocs.pm/mix/Mix.Tasks.Release.html):
+`rebar.config`와 [mix의 Release 태스크](https://hexdocs.pm/mix/Mix.Tasks.Release.html)용 Release 구성 예시:
 
 <div class="otel-tabs">
 <input type="radio" name="tabs-35" id="tab-35-1" checked /><label for="tab-35-1">Erlang</label>
@@ -173,15 +144,12 @@ end
 </section>
 </div>
 
-Finally, the runtime configuration of the `opentelemetry` and
-`opentelemetry_exporter` Applications are set to export to the Collector. The
-configurations below show the defaults that are used if none are set, which are
-the HTTP protocol with endpoint of `localhost` on port `4318`. Note:
+마지막으로 `opentelemetry`와 `opentelemetry_exporter` Application의 런타임 구성을 컬렉터로 내보내도록 설정한다. 아래 구성은 아무것도 설정하지 않았을 때 사용되는 기본값을 보여준다. 기본값은 HTTP 프로토콜과 `localhost`의 `4318` 포트 엔드포인트다. 참고:
 
-- If using `grpc` for the `otlp_protocol` the endpoint should be changed to
-  `http://localhost:4317`.
-- If you're using the docker compose file from above, you should replace
-  `localhost` with `otel`.
+- `otlp_protocol`에 `grpc`를 사용한다면 엔드포인트를
+  `http://localhost:4317`로 바꿔야 한다.
+- 위의 docker compose 파일을 사용한다면 `localhost`를 `otel`로 바꿔야
+  한다.
 
 <div class="otel-tabs">
 <input type="radio" name="tabs-36" id="tab-36-1" checked /><label for="tab-36-1">Erlang</label>
@@ -214,19 +182,14 @@ config :opentelemetry,
 config :opentelemetry_exporter,
   otlp_protocol: :http_protobuf,
   otlp_endpoint: "http://localhost:4318"
-  # otlp_endpoint: "http://otel:4318" if using docker compose file
+  # docker compose 파일을 사용하면 otlp_endpoint: "http://otel:4318"
 ```
 
 </section>
 </div>
 
-You can see your traces by running `docker compose up` in one terminal, then
-`mix phx.server` in another. After sending some requests through the app, go to
-`http://localhost:16686` and select `roll_dice_app` from the Service drop down,
-then click "Find Traces".
+터미널 하나에서 `docker compose up`을, 다른 터미널에서 `mix phx.server`를 실행하면 트레이스를 볼 수 있다. 앱에 요청을 몇 번 보낸 뒤 `http://localhost:16686`으로 가서 Service 드롭다운에서 `roll_dice_app`을 선택하고 "Find Traces"를 클릭한다.
 
-## Gotchas
+## 주의할 점
 
-Some environments do not allow containers to execute as root users. If you work
-in an environment like this, you can add `user: "1001"` as a top-level key/value
-to the `otel` service in the `docker-compose.yml` file used in this tutorial.
+일부 환경에서는 컨테이너를 root 사용자로 실행할 수 없다. 이런 환경에서 작업한다면 이 튜토리얼의 `docker-compose.yml` 파일에서 `otel` 서비스에 최상위 키/값으로 `user: "1001"`을 추가하면 된다.

@@ -1,45 +1,28 @@
 ---
-title: Internal telemetry
+title: 내부 텔레메트리
 ---
 
-You can inspect the health of any OpenTelemetry Collector instance by checking
-its own internal telemetry. Read on to learn about this telemetry and how to
-configure it to help you
-[monitor](#use-internal-telemetry-to-monitor-the-collector) and
-[troubleshoot](/docs/collector/troubleshooting/) the Collector.
+모든 OpenTelemetry 컬렉터 인스턴스의 상태는 자체 내부 텔레메트리를 확인해 점검할 수 있다. 이 텔레메트리와, 컬렉터를 [모니터링](#use-internal-telemetry-to-monitor-the-collector)하고 [문제를 해결](/docs/collector/troubleshooting/)하는 데 도움이 되도록 구성하는 방법을 알아본다.
 
 :::caution
-The Collector uses the OpenTelemetry SDK
-[declarative configuration schema](https://github.com/open-telemetry/opentelemetry-configuration)
-for configuring how to export its internal telemetry. This schema is still
-under [development](/docs/specs/otel/document-status/) and may undergo
-**breaking changes** in future releases. We intend to keep supporting older
-schemas until a 1.0 schema release is available, and offer a transition period
-for users to update their configurations before dropping pre-1.0 schemas. For
-details and to track progress see
-[issue #10808](https://github.com/open-telemetry/opentelemetry-collector/issues/10808).
+컬렉터는 내부 텔레메트리를 내보내는 방식을 구성하는 데 OpenTelemetry SDK의 [선언적 구성 스키마](https://github.com/open-telemetry/opentelemetry-configuration)를 사용한다. 이 스키마는 아직 [개발 중](/docs/specs/otel/document-status/)이며 향후 릴리스에서 **호환성이 깨지는 변경**이 있을 수 있다. 1.0 스키마 릴리스가 나올 때까지는 이전 스키마를 계속 지원하고, 1.0 이전 스키마를 제거하기 전에 사용자가 구성을 업데이트할 전환 기간을 제공할 예정이다. 자세한 내용과 진행 상황은 [이슈 #10808](https://github.com/open-telemetry/opentelemetry-collector/issues/10808)을 참고한다.
 :::
 
 <a id="activate-internal-telemetry-in-the-collector"></a>
 
-## Activate internal telemetry in the Collector
+## 컬렉터에서 내부 텔레메트리 활성화하기
 
-By default, the Collector exposes its own telemetry in two ways:
+기본적으로 컬렉터는 자체 텔레메트리를 두 가지 방식으로 노출한다.
 
-- Internal [metrics](#configure-internal-metrics) are exposed using a Prometheus
-  interface which defaults to port `8888`.
-- [Logs](#configure-internal-logs) are emitted to `stderr` by default.
+- 내부 [메트릭](#configure-internal-metrics)은 Prometheus 인터페이스로
+  노출되며 기본 포트는 `8888`이다.
+- [로그](#configure-internal-logs)는 기본적으로 `stderr`로 출력된다.
 
-### Configure resource attributes
+### 리소스 속성 구성하기
 
-The Collector's automatically attaches the `service.name`, `service.version`,
-and `service.instance.id` (randomly generated) resource attributes to its
-internal telemetry signals. These can be disabled by setting the attribute value
-to `null` (ex. `service.name: null`).
+컬렉터는 `service.name`, `service.version`, `service.instance.id`(무작위 생성) 리소스 속성을 내부 텔레메트리 시그널에 자동으로 붙인다. 속성 값을 `null`로 설정하면 비활성화할 수 있다(예: `service.name: null`).
 
-If you'd like to add additional resource attributes to the Collector's internal
-telemetry signals (traces, metrics, and logs) you can set them under
-`service::telemetry::resource`:
+컬렉터의 내부 텔레메트리 시그널(트레이스, 메트릭, 로그)에 리소스 속성을 추가하려면 `service::telemetry::resource` 아래에 설정한다.
 
 ```yaml
 service:
@@ -50,18 +33,13 @@ service:
 
 <a id="configure-internal-metrics"></a>
 
-### Configure internal metrics
+### 내부 메트릭 구성하기
 
-#### OTLP exporter for internal metrics
+#### 내부 메트릭용 OTLP 익스포터
 
-You can configure how internal metrics are generated and exposed by the
-Collector. By default, the Collector generates basic metrics about itself and
-exposes them using the OpenTelemetry Go
-[Prometheus exporter](https://github.com/open-telemetry/opentelemetry-go/tree/main/exporters/prometheus)
-for scraping at `http://127.0.0.1:8888/metrics`.
+컬렉터가 내부 메트릭을 생성하고 노출하는 방식을 구성할 수 있다. 기본적으로 컬렉터는 자신에 관한 기본 메트릭을 생성하고, OpenTelemetry Go [Prometheus 익스포터](https://github.com/open-telemetry/opentelemetry-go/tree/main/exporters/prometheus)를 사용해 스크레이프할 수 있도록 `http://127.0.0.1:8888/metrics`에 노출한다.
 
-The Collector can push its internal metrics to an OTLP backend via the following
-configuration:
+다음 구성으로 컬렉터가 내부 메트릭을 OTLP 백엔드로 푸시하게 할 수 있다.
 
 ```yaml
 service:
@@ -75,15 +53,13 @@ service:
                 endpoint: https://backend:4318
 ```
 
-For all available options, see [OTLP exporter options](#otlp-exporter-options).
+사용할 수 있는 모든 옵션은 [OTLP 익스포터 옵션](#otlp-exporter-options)을 참고한다.
 
-#### Prometheus endpoint for internal metrics
+#### 내부 메트릭용 Prometheus 엔드포인트
 
-Alternatively, you can expose the Prometheus endpoint to one specific or all
-network interfaces when needed. For containerized environments, you might want
-to expose this port on a public interface.
+또는 필요하면 Prometheus 엔드포인트를 특정 네트워크 인터페이스 하나나 모든 인터페이스에 노출할 수 있다. 컨테이너 환경에서는 이 포트를 공개 인터페이스에 노출해야 할 수 있다.
 
-Set the Prometheus config under `service::telemetry::metrics`:
+`service::telemetry::metrics` 아래에 Prometheus 구성을 설정한다.
 
 ```yaml
 service:
@@ -97,8 +73,7 @@ service:
                 port: 8888
 ```
 
-If you want to add additional labels to the Prometheus metrics, you can add them
-with `prometheus::with_resource_constant_labels`:
+Prometheus 메트릭에 레이블을 추가하려면 `prometheus::with_resource_constant_labels`로 추가할 수 있다.
 
 ```yaml
 prometheus:
@@ -109,18 +84,17 @@ prometheus:
       - label_key
 ```
 
-And then reference the labels in `service::telemetry::resource`:
+그런 다음 `service::telemetry::resource`에서 레이블을 참조한다.
 
 ```yaml
 resource:
   label_key: label_value
 ```
 
-#### Service address
+#### 서비스 주소
 
-:::note[Internal telemetry configuration changes]
-As of Collector [v0.123.0](https://github.com/open-telemetry/opentelemetry-collector/releases/tag/v0.123.0), the `service::telemetry::metrics::address`
-setting is ignored. In earlier versions, it could be configured with:
+:::note[내부 텔레메트리 구성 변경]
+컬렉터 [v0.123.0](https://github.com/open-telemetry/opentelemetry-collector/releases/tag/v0.123.0)부터 `service::telemetry::metrics::address` 설정은 무시된다. 이전 버전에서는 다음과 같이 구성할 수 있었다.
 
 ```yaml
 service:
@@ -130,22 +104,18 @@ service:
 ```
 :::
 
-#### Metric verbosity
+#### 메트릭 상세 레벨
 
-You can adjust the verbosity of the Collector metrics output by setting the
-`level` field to one of the following values:
+`level` 필드를 다음 값 중 하나로 설정해 컬렉터 메트릭 출력의 상세 레벨(verbosity)을 조정할 수 있다.
 
-- `none`: no telemetry is collected.
-- `basic`: essential service telemetry.
-- `normal`: the default level, adds standard indicators on top of basic.
-- `detailed`: the most verbose level, includes dimensions and views.
+- `none`: 텔레메트리를 수집하지 않는다.
+- `basic`: 필수 서비스 텔레메트리.
+- `normal`: 기본 레벨로, basic에 표준 지표를 더한다.
+- `detailed`: 가장 상세한 레벨로, 차원과 뷰를 포함한다.
 
-Each verbosity level represents a threshold at which certain metrics are
-emitted. For the complete list of metrics, with a breakdown by level, see
-[Lists of internal metrics](#lists-of-internal-metrics).
+각 상세 레벨은 특정 메트릭이 출력되는 기준선을 나타낸다. 레벨별로 분류한 전체 메트릭 목록은 [내부 메트릭 목록](#lists-of-internal-metrics)을 참고한다.
 
-The default level for metrics output is `normal`. To use another level, set
-`service::telemetry::metrics::level`:
+메트릭 출력의 기본 레벨은 `normal`이다. 다른 레벨을 사용하려면 `service::telemetry::metrics::level`을 설정한다.
 
 ```yaml
 service:
@@ -154,21 +124,12 @@ service:
       level: detailed
 ```
 
-#### Metric views
+#### 메트릭 뷰
 
-You can further configure how metrics from the Collector are emitted by using
-[`views`](/docs/specs/otel/metrics/sdk/#view). For example, the following
-configuration updates the metric named `otelcol_process_uptime` to emit a new
-name `process_uptime` and description:
+[`views`](/docs/specs/otel/metrics/sdk/#view)를 사용해 컬렉터의 메트릭이 출력되는 방식을 추가로 구성할 수 있다. 예를 들어 다음 구성은 `otelcol_process_uptime`이라는 메트릭이 새 이름 `process_uptime`과 새 설명으로 출력되도록 변경한다.
 
 :::note
-The Collector exports `otelcol_process_uptime` without Prometheus suffixes by
-default (for example, not as `otelcol_process_uptime_seconds_total`), because
-`without_type_suffix` and `without_units` default to `true`. This is true
-whether or not you configure the Prometheus exporter for internal metrics
-manually (using `readers`). Use the `instrument_name` value
-`otelcol_process_uptime` (the OTLP name) in views regardless. To control
-Prometheus-specific suffixes, see [Unit suffixes](#unit-suffixes).
+`without_type_suffix`와 `without_units`의 기본값이 `true`이므로, 컬렉터는 기본적으로 `otelcol_process_uptime`을 Prometheus 접미사 없이 내보낸다(예를 들어 `otelcol_process_uptime_seconds_total`로 내보내지 않는다). 내부 메트릭용 Prometheus 익스포터를 (`readers`를 사용해) 직접 구성하든 하지 않든 마찬가지다. 어느 경우든 뷰에서는 `instrument_name` 값으로 `otelcol_process_uptime`(OTLP 이름)을 사용한다. Prometheus 전용 접미사를 제어하려면 [단위 접미사](#unit-suffixes)를 참고한다.
 :::
 
 ```yaml
@@ -184,37 +145,30 @@ service:
             description: The amount of time the Collector has been up
 ```
 
-You can also use `views` to update the resulting aggregation, attributes, and
-cardinality limits. For the full list of options, see the examples in the
-OpenTelemetry Configuration schema
-[repository](https://github.com/open-telemetry/opentelemetry-configuration/blob/main/snippets/View_kitchen_sink.yaml).
+`views`를 사용해 결과 집계, 속성, 카디널리티 한도도 변경할 수 있다. 전체 옵션 목록은 OpenTelemetry Configuration 스키마 [리포지터리](https://github.com/open-telemetry/opentelemetry-configuration/blob/main/snippets/View_kitchen_sink.yaml)의 예시를 참고한다.
 
 <a id="configure-internal-logs"></a>
 
-### Configure internal logs
+### 내부 로그 구성하기
 
-Log output is found in `stderr`. You can configure logs in the config
-`service::telemetry::logs`. The
-[configuration options](https://github.com/open-telemetry/opentelemetry-collector/blob/main/service/telemetry/otelconftelemetry/config.go)
-are:
+로그 출력은 `stderr`에서 확인한다. 로그는 구성의 `service::telemetry::logs`에서 설정할 수 있다. [구성 옵션](https://github.com/open-telemetry/opentelemetry-collector/blob/main/service/telemetry/otelconftelemetry/config.go)은 다음과 같다.
 
-| Field name             | Default value | Description                                                                                                                                                                                                                                                                                       |
+| 필드 이름 | 기본값 | 설명 |
 | ---------------------- | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `level`                | `INFO`        | Sets the minimum enabled logging level. Other possible values are `DEBUG`, `WARN`, and `ERROR`.                                                                                                                                                                                                   |
-| `development`          | `false`       | Puts the logger in development mode.                                                                                                                                                                                                                                                              |
-| `encoding`             | `console`     | Sets the logger's encoding. The other possible value is `json`.                                                                                                                                                                                                                                   |
-| `disable_caller`       | `false`       | Stops annotating logs with the calling function's file name and line number. By default, all logs are annotated.                                                                                                                                                                                  |
-| `disable_stacktrace`   | `false`       | Disables automatic stacktrace capturing. Stacktraces are captured for logs at `WARN` level and above in development and at `ERROR` level and above in production.                                                                                                                                 |
-| `sampling::enabled`    | `true`        | Sets a sampling policy.                                                                                                                                                                                                                                                                           |
-| `sampling::tick`       | `10s`         | The interval in seconds that the logger applies to each sampling.                                                                                                                                                                                                                                 |
-| `sampling::initial`    | `10`          | The number of messages logged at the start of each `sampling::tick`.                                                                                                                                                                                                                              |
-| `sampling::thereafter` | `100`         | Sets the sampling policy for subsequent messages after `sampling::initial` messages are logged. When `sampling::thereafter` is set to `N`, every `Nth` message is logged and all others are dropped. If `N` is zero, the logger drops all messages after `sampling::initial` messages are logged. |
-| `output_paths`         | `["stderr"]`  | A list of URLs or file paths to write logging output to.                                                                                                                                                                                                                                          |
-| `error_output_paths`   | `["stderr"]`  | A list of URLs or file paths to write logger errors to.                                                                                                                                                                                                                                           |
-| `initial_fields`       |               | A collection of static key-value pairs added to all log entries to enrich logging context. By default, there is no initial field.                                                                                                                                                                 |
+| `level` | `INFO` | 활성화할 최소 로깅 레벨을 설정한다. 그 밖의 가능한 값은 `DEBUG`, `WARN`, `ERROR`다. |
+| `development` | `false` | 로거를 개발 모드로 전환한다. |
+| `encoding` | `console` | 로거의 인코딩을 설정한다. 다른 가능한 값은 `json`이다. |
+| `disable_caller` | `false` | 호출 함수의 파일 이름과 줄 번호를 로그에 표시하지 않는다. 기본적으로 모든 로그에 표시한다. |
+| `disable_stacktrace` | `false` | 스택 트레이스 자동 캡처를 비활성화한다. 스택 트레이스는 개발 모드에서는 `WARN` 레벨 이상의 로그에, 프로덕션에서는 `ERROR` 레벨 이상의 로그에 캡처된다. |
+| `sampling::enabled` | `true` | 샘플링 정책을 설정한다. |
+| `sampling::tick` | `10s` | 로거가 각 샘플링에 적용하는 간격(초). |
+| `sampling::initial` | `10` | 각 `sampling::tick`이 시작될 때 기록하는 메시지 수. |
+| `sampling::thereafter` | `100` | `sampling::initial` 개의 메시지를 기록한 뒤의 메시지에 적용할 샘플링 정책을 설정한다. `sampling::thereafter`를 `N`으로 설정하면 `Nth` 메시지(N번째)마다 기록하고 나머지는 모두 버린다. `N`이 0이면 로거는 `sampling::initial` 개의 메시지를 기록한 뒤 모든 메시지를 버린다. |
+| `output_paths` | `["stderr"]` | 로깅 출력을 기록할 URL 또는 파일 경로 목록. |
+| `error_output_paths` | `["stderr"]` | 로거 오류를 기록할 URL 또는 파일 경로 목록. |
+| `initial_fields` | | 로깅 컨텍스트를 보강하기 위해 모든 로그 항목에 추가하는 정적 키-값 쌍 모음. 기본적으로 초기 필드는 없다. |
 
-You can also see logs for the Collector on a Linux systemd system using
-`journalctl`:
+Linux systemd 시스템에서는 `journalctl`로도 컬렉터의 로그를 볼 수 있다.
 
 <div class="otel-tabs">
 <input type="radio" name="tabs-10" id="tab-10-1" checked /><label for="tab-10-1">All logs</label>
@@ -235,8 +189,7 @@ journalctl | grep otelcol | grep Error
 </section>
 </div>
 
-The following configuration can be used to emit internal logs from the Collector
-to an OTLP/HTTP backend:
+다음 구성으로 컬렉터의 내부 로그를 OTLP/HTTP 백엔드로 보낼 수 있다.
 
 ```yaml
 service:
@@ -250,19 +203,17 @@ service:
                 endpoint: https://backend:4318
 ```
 
-For all available options, see [OTLP exporter options](#otlp-exporter-options).
+사용할 수 있는 모든 옵션은 [OTLP 익스포터 옵션](#otlp-exporter-options)을 참고한다.
 
-### Configure internal traces
+### 내부 트레이스 구성하기
 
-The Collector does not expose traces by default, but it can be configured to.
+컬렉터는 기본적으로 트레이스를 노출하지 않지만, 노출하도록 구성할 수 있다.
 
 :::caution
-Internal tracing is an experimental feature, and no guarantees are made as to
-the stability of the emitted span names and attributes.
+내부 트레이싱은 실험적 기능이며, 출력되는 스팬 이름과 속성의 안정성은 보장하지 않는다.
 :::
 
-The following configuration can be used to emit internal traces from the
-Collector to an OTLP backend:
+다음 구성으로 컬렉터의 내부 트레이스를 OTLP 백엔드로 보낼 수 있다.
 
 ```yaml
 service:
@@ -276,148 +227,99 @@ service:
                 endpoint: https://backend:4318
 ```
 
-See the [example configuration](https://github.com/open-telemetry/opentelemetry-configuration/blob/v0.3.0/examples/kitchen-sink.yaml) for additional options;
-note that the `tracer_provider` section there corresponds to `traces` here. For
-details about the OTLP exporter options specifically, see
-[below](#otlp-exporter-options).
+추가 옵션은 [구성 예시](https://github.com/open-telemetry/opentelemetry-configuration/blob/v0.3.0/examples/kitchen-sink.yaml)를 참고한다. 예시의 `tracer_provider` 섹션은 여기의 `traces`에 해당한다. OTLP 익스포터 옵션에 관한 자세한 내용은 [아래](#otlp-exporter-options)를 참고한다.
 
 <a id="otlp-exporter-options"></a>
 
-### OTLP exporter options
+### OTLP 익스포터 옵션
 
-The following
-[options](https://github.com/open-telemetry/opentelemetry-go-contrib/blob/otelconf/v0.23.0/otelconf/v0.3.0/generated_config.go#L256)
-are available for the OTLP exporter for all three signals. Some additional
-options are available [for metrics](#otlp-exporter-options-metrics).
+세 시그널 모두의 OTLP 익스포터에 다음 [옵션](https://github.com/open-telemetry/opentelemetry-go-contrib/blob/otelconf/v0.23.0/otelconf/v0.3.0/generated_config.go#L256)을 사용할 수 있다. [메트릭용](#otlp-exporter-options-metrics) 추가 옵션도 있다.
 
 - `metrics::readers[*]::periodic::exporter::otlp`
 - `logs::processors[*]::batch::exporter::otlp`
 - `traces::processors[*]::batch::exporter::otlp`
 
-| Field name           | Default value                                             | Description                                                                                                                                                                                                                                                 |
+| 필드 이름 | 기본값 | 설명 |
 | -------------------- | --------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `endpoint`           | `localhost:4317` (gRPC), `localhost:4318` (http/protobuf) | Target URL to send telemetry to, for example `https://backend:4318`. For `http/protobuf`, any path in the URL is forwarded to the exporter; if no path is specified, the default signal-specific path is used (`/v1/traces`, `/v1/metrics`, or `/v1/logs`). |
-| `protocol`           | (required)                                                | Transport protocol. Supported values: `grpc`, `http/protobuf`.                                                                                                                                                                                              |
-| `compression`        |                                                           | Compression algorithm applied before sending. Supported values: `gzip`, `none`.                                                                                                                                                                             |
-| `timeout`            | `10000`                                                   | Timeout in milliseconds for each export attempt.                                                                                                                                                                                                            |
-| `headers`            |                                                           | List of key-value pairs sent as request headers. Each entry requires a `name` field and a `value` field.                                                                                                                                                    |
-| `headers_list`       |                                                           | Headers in [W3C Baggage](https://www.w3.org/TR/baggage/) format (for example, `key1=value1,key2=value2`). When both `headers` and `headers_list` are set, `headers` takes precedence on an individual header basis.                                         |
-| `certificate`        |                                                           | Path to a PEM-encoded CA certificate file used to verify the server's certificate.                                                                                                                                                                          |
-| `client_certificate` |                                                           | Path to a PEM-encoded client certificate file for mTLS. Required when `client_key` is set.                                                                                                                                                                  |
-| `client_key`         |                                                           | Path to a PEM-encoded private key file for the client certificate. Required when `client_certificate` is set.                                                                                                                                               |
-| `insecure`           | `false`                                                   | Only applies to the `grpc` protocol. When `true`, disables TLS for gRPC connections where the endpoint scheme is not `http` or `https`. For `http/protobuf`, TLS will be enabled unless the endpoint uses the `http` scheme, independently of this option.  |
+| `endpoint` | `localhost:4317` (gRPC), `localhost:4318` (http/protobuf) | 텔레메트리를 보낼 대상 URL. 예: `https://backend:4318`. `http/protobuf`에서는 URL의 경로가 익스포터에 그대로 전달된다. 경로를 지정하지 않으면 시그널별 기본 경로(`/v1/traces`, `/v1/metrics`, `/v1/logs`)를 사용한다. |
+| `protocol` | (필수) | 전송 프로토콜. 지원 값: `grpc`, `http/protobuf`. |
+| `compression` | | 전송 전에 적용하는 압축 알고리즘. 지원 값: `gzip`, `none`. |
+| `timeout` | `10000` | 내보내기 시도마다 적용하는 타임아웃(밀리초). |
+| `headers` | | 요청 헤더로 보낼 키-값 쌍 목록. 각 항목에는 `name` 필드와 `value` 필드가 필요하다. |
+| `headers_list` | | [W3C Baggage](https://www.w3.org/TR/baggage/) 형식의 헤더(예: `key1=value1,key2=value2`). `headers`와 `headers_list`를 모두 설정하면 개별 헤더 단위로 `headers`가 우선한다. |
+| `certificate` | | 서버 인증서를 검증하는 데 사용하는 PEM 인코딩 CA 인증서 파일의 경로. |
+| `client_certificate` | | mTLS용 PEM 인코딩 클라이언트 인증서 파일의 경로. `client_key`를 설정하면 필수다. |
+| `client_key` | | 클라이언트 인증서의 PEM 인코딩 개인 키 파일 경로. `client_certificate`를 설정하면 필수다. |
+| `insecure` | `false` | `grpc` 프로토콜에만 적용된다. `true`이면 엔드포인트 스킴이 `http`나 `https`가 아닌 gRPC 연결의 TLS를 비활성화한다. `http/protobuf`는 이 옵션과 관계없이, 엔드포인트가 `http` 스킴을 사용하지 않는 한 TLS가 활성화된다. |
 
 :::note
-The internal OTLP exporter is implemented in the Go SDK used by the Collector.
-While the Go SDK supports
-[environment variable-based configuration](/docs/languages/sdk-configuration/otlp-exporter/),
-programmatic configuration by the collector takes precedence, so it is
-recommended to use the collector's YAML configuration to avoid unexpected
-behavior.
+내부 OTLP 익스포터는 컬렉터가 사용하는 Go SDK에 구현되어 있다. Go SDK는 [환경 변수 기반 구성](/docs/languages/sdk-configuration/otlp-exporter/)을 지원하지만 컬렉터의 프로그래밍 방식 구성이 우선하므로, 예상치 못한 동작을 피하려면 컬렉터의 YAML 구성을 사용하는 것을 권장한다.
 :::
 
 <a id="otlp-exporter-options-metrics"></a>
 
-#### Additional options for metrics
+#### 메트릭 추가 옵션
 
-The following
-[options](https://github.com/open-telemetry/opentelemetry-go-contrib/blob/otelconf/v0.23.0/otelconf/v0.3.0/generated_config.go#L288)
-apply only to the OTLP metric exporter
-(`metrics::readers[*].periodic.exporter.otlp`).
+다음 [옵션](https://github.com/open-telemetry/opentelemetry-go-contrib/blob/otelconf/v0.23.0/otelconf/v0.3.0/generated_config.go#L288)은 OTLP 메트릭 익스포터(`metrics::readers[*].periodic.exporter.otlp`)에만 적용된다.
 
-| Field name               | Default value | Description                                                                                                                                                                                                                                                                 |
+| 필드 이름 | 기본값 | 설명 |
 | ------------------------ | ------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `temporality_preference` | `cumulative`  | Aggregation temporality for metric instruments. Supported values: `cumulative` (all instruments), `delta` (delta for counters, histograms, and observable counters; cumulative for all others), `lowmemory` (delta for counters and histograms; cumulative for all others). |
+| `temporality_preference` | `cumulative` | 메트릭 측정 도구의 집계 시간성(temporality). 지원 값: `cumulative`(모든 측정 도구), `delta`(카운터, 히스토그램, 관찰 가능 카운터는 델타, 나머지는 누적), `lowmemory`(카운터와 히스토그램은 델타, 나머지는 누적). |
 
-## Types of internal telemetry
+## 내부 텔레메트리의 유형
 
-The OpenTelemetry Collector aims to be a model of observable service by clearly
-exposing its own operational metrics. Additionally, it collects host resource
-metrics that can help you understand if problems are caused by a different
-process on the same host. Specific components of the Collector can also emit
-their own custom telemetry. In this section, you will learn about the different
-types of observability emitted by the Collector itself.
+OpenTelemetry 컬렉터는 자체 운영 메트릭을 명확하게 노출해 관찰 가능한 서비스의 모범이 되는 것을 목표로 한다. 또한 문제가 같은 호스트의 다른 프로세스 때문에 발생하는지 파악하는 데 도움이 되는 호스트 리소스 메트릭을 수집한다. 컬렉터의 특정 컴포넌트는 자체 사용자 정의 텔레메트리를 출력할 수도 있다. 이 섹션에서는 컬렉터 자체가 출력하는 여러 유형의 옵저버빌리티를 알아본다.
 
-### Summary of values observable with internal metrics
+### 내부 메트릭으로 관찰할 수 있는 값 요약
 
-The Collector emits internal metrics for at least the following values:
+컬렉터는 최소한 다음 값에 대한 내부 메트릭을 출력한다.
 
-- Process uptime and CPU time since start.
-- Process memory and heap usage.
-- For receivers: Items accepted and refused, per data type.
-- For processors: Incoming and outgoing items.
-- For exporters: Items the exporter sent, failed to enqueue, and failed to send,
-  per data type.
-- For exporters: Queue size and capacity.
-- Count, duration, and size of HTTP/gRPC requests and responses.
+- 시작 이후의 프로세스 가동 시간과 CPU 시간.
+- 프로세스 메모리와 힙 사용량.
+- 리시버: 데이터 유형별로 수락하거나 거부한 항목 수.
+- 프로세서: 들어오고 나가는 항목 수.
+- 익스포터: 데이터 유형별로 익스포터가 전송한 항목, 큐에 넣지 못한 항목,
+  전송하지 못한 항목 수.
+- 익스포터: 큐 크기와 용량.
+- HTTP/gRPC 요청과 응답의 수, 소요 시간, 크기.
 
-A more detailed list is available in the following sections.
+더 자세한 목록은 다음 섹션에 있다.
 
-### Metric names
+### 메트릭 이름
 
-This section explains special naming conventions applied to some internal
-metrics.
+이 섹션에서는 일부 내부 메트릭에 적용되는 특별한 명명 규칙을 설명한다.
 
 <a id="otelcol-prefix"></a>
 
-#### `otelcol_` prefix
+#### `otelcol_` 접두사
 
-As of Collector v0.106.1, internal metric names are handled differently based on
-their source:
+컬렉터 v0.106.1부터 내부 메트릭 이름은 출처에 따라 다르게 처리된다.
 
-- Metrics generated from Collector components are prefixed with `otelcol_`.
-- Metrics generated from instrumentation libraries do not use the `otelcol_`
-  prefix by default, unless their metric names are explicitly prefixed.
+- 컬렉터 컴포넌트가 생성한 메트릭에는 `otelcol_` 접두사가 붙는다.
+- 계측 라이브러리가 생성한 메트릭은 메트릭 이름에 명시적으로 접두사를 붙이지
+  않는 한 기본적으로 `otelcol_` 접두사를 사용하지 않는다.
 
-For Collector versions prior to v0.106.1, all internal metrics emitted using the
-Prometheus exporter, regardless of their origin, are prefixed with `otelcol_`.
-This includes metrics from both Collector components and instrumentation
-libraries.
+v0.106.1 이전 컬렉터 버전에서는 Prometheus 익스포터로 출력하는 모든 내부 메트릭에 출처와 관계없이 `otelcol_` 접두사가 붙는다. 컬렉터 컴포넌트와 계측 라이브러리의 메트릭이 모두 해당한다.
 
 <a id="total-suffix"></a>
 
-#### `_total` suffix
+#### `_total` 접미사
 
-Unique to Prometheus, the Prometheus exporter can add a `_total` suffix to
-counter (summation) metrics to follow Prometheus naming conventions, such as
-`otelcol_exporter_send_failed_spans_total`. This behavior is controlled by the
-`without_type_suffix` option.
+Prometheus에만 있는 동작으로, Prometheus 익스포터는 Prometheus 명명 규칙을 따르기 위해 카운터(합계) 메트릭에 `_total` 접미사를 붙일 수 있다. 예를 들면 `otelcol_exporter_send_failed_spans_total`이다. 이 동작은 `without_type_suffix` 옵션으로 제어한다.
 
-By default, the Collector disables this suffix by setting
-`without_type_suffix: true`, so counters keep their "raw" names, such as
-`otelcol_exporter_send_failed_spans`. This default applies whether or not you
-configure `service::telemetry::metrics::readers`: if you leave the section out,
-the default Prometheus exporter set up by the Collector uses
-`without_type_suffix: true`, and if you configure a Prometheus reader manually
-without setting the option, the Collector still applies `true` as of
-[Collector v1.58.0/v0.152.0](https://github.com/open-telemetry/opentelemetry-collector/releases/tag/v0.152.0).
-To re-enable the suffix, set `without_type_suffix: false` explicitly.
+기본적으로 컬렉터는 `without_type_suffix: true`를 설정해 이 접미사를 비활성화하므로, 카운터는 `otelcol_exporter_send_failed_spans`처럼 "원래" 이름을 유지한다. 이 기본값은 `service::telemetry::metrics::readers` 구성 여부와 관계없이 적용된다. 해당 섹션을 생략하면 컬렉터가 설정하는 기본 Prometheus 익스포터가 `without_type_suffix: true`를 사용하고, 옵션을 설정하지 않은 채 Prometheus 리더를 직접 구성해도 [컬렉터 v1.58.0/v0.152.0](https://github.com/open-telemetry/opentelemetry-collector/releases/tag/v0.152.0)부터는 컬렉터가 `true`를 적용한다. 접미사를 다시 활성화하려면 `without_type_suffix: false`를 명시적으로 설정한다.
 
-Internal metrics exported through OTLP do not have this behavior. The
-[internal metrics](#lists-of-internal-metrics) on this page are listed in OTLP
-format, such as `otelcol_exporter_send_failed_spans`.
+OTLP로 내보내는 내부 메트릭에는 이 동작이 없다. 이 페이지의 [내부 메트릭](#lists-of-internal-metrics)은 `otelcol_exporter_send_failed_spans`와 같은 OTLP 형식으로 나열한다.
 
 <a id="unit-suffixes"></a>
 
-#### `_seconds` and other unit suffixes
+#### `_seconds`와 그 밖의 단위 접미사
 
-The Prometheus exporter can append a unit suffix to metrics that carry a unit.
-For example, `otelcol_process_uptime` (unit: seconds) can be exported as
-`otelcol_process_uptime_seconds_total` — the `_seconds` unit suffix is added
-first, then the `_total` counter suffix. This behavior is controlled by the
-`without_units` option.
+Prometheus 익스포터는 단위가 있는 메트릭에 단위 접미사를 덧붙일 수 있다. 예를 들어 `otelcol_process_uptime`(단위: 초)은 `otelcol_process_uptime_seconds_total`로 내보낼 수 있다. 단위 접미사 `_seconds`를 먼저 붙이고, 그다음 카운터 접미사 `_total`을 붙인다. 이 동작은 `without_units` 옵션으로 제어한다.
 
-By default, the Collector disables unit suffixes by setting
-`without_units: true` for backwards compatibility, so `otelcol_process_uptime`
-is used as-is. As with the [`_total` suffix](#total-suffix), this default
-applies whether or not you specify `service::telemetry::metrics::readers`: as of
-[Collector v1.58.0/v0.152.0](https://github.com/open-telemetry/opentelemetry-collector/releases/tag/v0.152.0),
-a manually configured Prometheus reader that does not set the option still
-defaults to `true`.
+기본적으로 컬렉터는 하위 호환성을 위해 `without_units: true`를 설정해 단위 접미사를 비활성화하므로 `otelcol_process_uptime`이 그대로 사용된다. [`_total` 접미사](#total-suffix)와 마찬가지로 이 기본값은 `service::telemetry::metrics::readers` 지정 여부와 관계없이 적용된다. [컬렉터 v1.58.0/v0.152.0](https://github.com/open-telemetry/opentelemetry-collector/releases/tag/v0.152.0)부터는 옵션을 설정하지 않고 직접 구성한 Prometheus 리더도 기본값이 `true`다.
 
-The `without_units` (unit suffix) and `without_type_suffix` (counter suffix)
-options are companions, so they are typically configured together. To opt back
-in to the full Prometheus-style names, set both to `false`:
+`without_units`(단위 접미사)와 `without_type_suffix`(카운터 접미사) 옵션은 짝을 이루므로 보통 함께 구성한다. 전체 Prometheus 방식 이름을 다시 사용하려면 둘 다 `false`로 설정한다.
 
 ```yaml
 service:
@@ -433,167 +335,137 @@ service:
                 without_units: false
 ```
 
-With this configuration, `otelcol_process_uptime` is exported as
-`otelcol_process_uptime_seconds_total`.
+이 구성을 사용하면 `otelcol_process_uptime`이 `otelcol_process_uptime_seconds_total`로 내보내진다.
 
 <a id="dots-v-underscores"></a>
 
-#### Dots (`.`) v. underscores (`_`)
+#### 점(`.`)과 밑줄(`_`)
 
-`http*` and `rpc*` metrics come from instrumentation libraries. Their original
-names used dots (`.`). Prior to Collector v0.120.0, internal metrics exposed
-with Prometheus changed dots (`.`) to underscores (`_`) to match Prometheus
-naming conventions, resulting in metric names that looked like
-`rpc_server_duration`.
+`http*`와 `rpc*` 메트릭은 계측 라이브러리에서 온다. 원래 이름에는 점(`.`)이 사용되었다. 컬렉터 v0.120.0 이전에는 Prometheus로 노출하는 내부 메트릭이 Prometheus 명명 규칙에 맞춰 점(`.`)을 밑줄(`_`)로 바꿨고, 그 결과 메트릭 이름이 `rpc_server_duration`과 같은 형태였다.
 
-Versions 0.120.0 and later of the Collector use Prometheus 3.0 scrapers, so the
-original `http*` and `rpc*` metric names with dots are preserved. The
-[internal metrics](#lists-of-internal-metrics) on this page are listed in their
-original form, such as `rpc.server.call.duration`. For more information, see the
-[Collector v0.120.0 release notes](https://github.com/open-telemetry/opentelemetry-collector-contrib/blob/main/CHANGELOG.md#v01200).
+컬렉터 0.120.0 이상 버전은 Prometheus 3.0 스크레이퍼를 사용하므로, 점이 포함된 원래 `http*`와 `rpc*` 메트릭 이름이 유지된다. 이 페이지의 [내부 메트릭](#lists-of-internal-metrics)은 `rpc.server.call.duration`처럼 원래 형태로 나열한다. 자세한 내용은 [컬렉터 v0.120.0 릴리스 노트](https://github.com/open-telemetry/opentelemetry-collector-contrib/blob/main/CHANGELOG.md#v01200)를 참고한다.
 
 <a id="lists-of-internal-metrics"></a>
 
-### Lists of internal metrics
+### 내부 메트릭 목록
 
-The following tables group each internal metric by level of verbosity: `basic`,
-`normal`, and `detailed`. Each metric is identified by name and description and
-categorized by instrumentation type.
+다음 표는 각 내부 메트릭을 상세 레벨(`basic`, `normal`, `detailed`)별로 묶은 것이다. 각 메트릭은 이름과 설명으로 식별하고 계측 유형으로 분류한다.
 
-#### `basic`-level metrics
+#### `basic` 레벨 메트릭
 
-| Metric name                                            | Description                                                                             | Type          |
+| 메트릭 이름 | 설명 | 타입 |
 | ------------------------------------------------------ | --------------------------------------------------------------------------------------- | ------------- |
-| `otelcol_exporter_enqueue_failed_`<br>`log_records`    | Number of logs that exporter(s) failed to enqueue.                                      | Counter       |
-| `otelcol_exporter_enqueue_failed_`<br>`metric_points`  | Number of metric points that exporter(s) failed to enqueue.                             | Counter       |
-| `otelcol_exporter_enqueue_failed_`<br>`spans`          | Number of spans that exporter(s) failed to enqueue.                                     | Counter       |
-| `otelcol_exporter_in_flight_requests`                  | Number of export requests currently in flight, including retry backoff.                 | UpDownCounter |
-| `otelcol_exporter_queue_capacity`                      | Fixed capacity of the sending queue, in batches.                                        | Gauge         |
-| `otelcol_exporter_queue_size`                          | Current size of the sending queue, in batches.                                          | Gauge         |
-| `otelcol_exporter_send_failed_`<br>`log_records`       | Number of logs that exporter(s) failed to send to destination.                          | Counter       |
-| `otelcol_exporter_send_failed_`<br>`metric_points`     | Number of metric points that exporter(s) failed to send to destination.                 | Counter       |
-| `otelcol_exporter_send_failed_`<br>`spans`             | Number of spans that exporter(s) failed to send to destination.                         | Counter       |
-| `otelcol_exporter_sent_log_records`                    | Number of logs successfully sent to destination.                                        | Counter       |
-| `otelcol_exporter_sent_metric_points`                  | Number of metric points successfully sent to destination.                               | Counter       |
-| `otelcol_exporter_sent_spans`                          | Number of spans successfully sent to destination.                                       | Counter       |
-| `otelcol_process_cpu_seconds`                          | Total CPU user and system time in seconds.                                              | Counter       |
-| `otelcol_process_memory_rss`                           | Total physical memory (resident set size) in bytes.                                     | Gauge         |
-| `otelcol_process_runtime_heap_`<br>`alloc_bytes`       | Bytes of allocated heap objects (see 'go doc runtime.MemStats.HeapAlloc').              | Gauge         |
-| `otelcol_process_runtime_total_`<br>`alloc_bytes`      | Cumulative bytes allocated for heap objects (see 'go doc runtime.MemStats.TotalAlloc'). | Counter       |
-| `otelcol_process_runtime_total_`<br>`sys_memory_bytes` | Total bytes of memory obtained from the OS (see 'go doc runtime.MemStats.Sys').         | Gauge         |
-| `otelcol_process_uptime`                               | Uptime of the process in seconds.                                                       | Counter       |
-| `otelcol_processor_incoming_items`                     | Number of items passed to the processor.                                                | Counter       |
-| `otelcol_processor_outgoing_items`                     | Number of items emitted from the processor.                                             | Counter       |
-| `otelcol_receiver_accepted_`<br>`log_records`          | Number of logs successfully ingested and pushed into the pipeline.                      | Counter       |
-| `otelcol_receiver_accepted_`<br>`metric_points`        | Number of metric points successfully ingested and pushed into the pipeline.             | Counter       |
-| `otelcol_receiver_accepted_spans`                      | Number of spans successfully ingested and pushed into the pipeline.                     | Counter       |
-| `otelcol_receiver_refused_`<br>`log_records`           | Number of logs that could not be pushed into the pipeline.                              | Counter       |
-| `otelcol_receiver_refused_`<br>`metric_points`         | Number of metric points that could not be pushed into the pipeline.                     | Counter       |
-| `otelcol_receiver_refused_spans`                       | Number of spans that could not be pushed into the pipeline.                             | Counter       |
-| `otelcol_scraper_errored_`<br>`metric_points`          | Number of metric points the Collector failed to scrape.                                 | Counter       |
-| `otelcol_scraper_scraped_`<br>`metric_points`          | Number of metric points scraped by the Collector.                                       | Counter       |
+| `otelcol_exporter_enqueue_failed_`<br>`log_records` | 익스포터가 큐에 넣지 못한 로그 수. | Counter |
+| `otelcol_exporter_enqueue_failed_`<br>`metric_points` | 익스포터가 큐에 넣지 못한 메트릭 포인트 수. | Counter |
+| `otelcol_exporter_enqueue_failed_`<br>`spans` | 익스포터가 큐에 넣지 못한 스팬 수. | Counter |
+| `otelcol_exporter_in_flight_requests` | 재시도 백오프를 포함해 현재 처리 중인 내보내기 요청 수. | UpDownCounter |
+| `otelcol_exporter_queue_capacity` | 전송 큐의 고정 용량(배치 단위). | Gauge |
+| `otelcol_exporter_queue_size` | 전송 큐의 현재 크기(배치 단위). | Gauge |
+| `otelcol_exporter_send_failed_`<br>`log_records` | 익스포터가 목적지로 보내지 못한 로그 수. | Counter |
+| `otelcol_exporter_send_failed_`<br>`metric_points` | 익스포터가 목적지로 보내지 못한 메트릭 포인트 수. | Counter |
+| `otelcol_exporter_send_failed_`<br>`spans` | 익스포터가 목적지로 보내지 못한 스팬 수. | Counter |
+| `otelcol_exporter_sent_log_records` | 목적지로 성공적으로 보낸 로그 수. | Counter |
+| `otelcol_exporter_sent_metric_points` | 목적지로 성공적으로 보낸 메트릭 포인트 수. | Counter |
+| `otelcol_exporter_sent_spans` | 목적지로 성공적으로 보낸 스팬 수. | Counter |
+| `otelcol_process_cpu_seconds` | 총 CPU 사용자 및 시스템 시간(초). | Counter |
+| `otelcol_process_memory_rss` | 총 물리 메모리(resident set size, 바이트). | Gauge |
+| `otelcol_process_runtime_heap_`<br>`alloc_bytes` | 할당된 힙 객체의 바이트 수('go doc runtime.MemStats.HeapAlloc' 참고). | Gauge |
+| `otelcol_process_runtime_total_`<br>`alloc_bytes` | 힙 객체에 할당한 누적 바이트 수('go doc runtime.MemStats.TotalAlloc' 참고). | Counter |
+| `otelcol_process_runtime_total_`<br>`sys_memory_bytes` | OS에서 얻은 메모리의 총 바이트 수('go doc runtime.MemStats.Sys' 참고). | Gauge |
+| `otelcol_process_uptime` | 프로세스 가동 시간(초). | Counter |
+| `otelcol_processor_incoming_items` | 프로세서에 전달된 항목 수. | Counter |
+| `otelcol_processor_outgoing_items` | 프로세서가 내보낸 항목 수. | Counter |
+| `otelcol_receiver_accepted_`<br>`log_records` | 성공적으로 수집해 파이프라인에 전달한 로그 수. | Counter |
+| `otelcol_receiver_accepted_`<br>`metric_points` | 성공적으로 수집해 파이프라인에 전달한 메트릭 포인트 수. | Counter |
+| `otelcol_receiver_accepted_spans` | 성공적으로 수집해 파이프라인에 전달한 스팬 수. | Counter |
+| `otelcol_receiver_refused_`<br>`log_records` | 파이프라인에 전달하지 못한 로그 수. | Counter |
+| `otelcol_receiver_refused_`<br>`metric_points` | 파이프라인에 전달하지 못한 메트릭 포인트 수. | Counter |
+| `otelcol_receiver_refused_spans` | 파이프라인에 전달하지 못한 스팬 수. | Counter |
+| `otelcol_scraper_errored_`<br>`metric_points` | 컬렉터가 스크레이프하지 못한 메트릭 포인트 수. | Counter |
+| `otelcol_scraper_scraped_`<br>`metric_points` | 컬렉터가 스크레이프한 메트릭 포인트 수. | Counter |
 
-#### Additional `normal`-level metrics
+#### 추가 `normal` 레벨 메트릭
 
-| Metric name                                             | Description                                                     | Type      |
+| 메트릭 이름 | 설명 | 타입 |
 | ------------------------------------------------------- | --------------------------------------------------------------- | --------- |
-| `otelcol_processor_batch_batch_`<br>`send_size`         | Number of units in the batch that was sent.                     | Histogram |
-| `otelcol_processor_batch_batch_size_`<br>`trigger_send` | Number of times the batch was sent due to a size trigger.       | Counter   |
-| `otelcol_processor_batch_metadata_`<br>`cardinality`    | Number of distinct metadata value combinations being processed. | Counter   |
-| `otelcol_processor_batch_timeout_`<br>`trigger_send`    | Number of times the batch was sent due to a timeout trigger.    | Counter   |
+| `otelcol_processor_batch_batch_`<br>`send_size` | 전송한 배치의 단위 수. | Histogram |
+| `otelcol_processor_batch_batch_size_`<br>`trigger_send` | 크기 트리거로 배치를 전송한 횟수. | Counter |
+| `otelcol_processor_batch_metadata_`<br>`cardinality` | 처리 중인 고유한 메타데이터 값 조합의 수. | Counter |
+| `otelcol_processor_batch_timeout_`<br>`trigger_send` | 타임아웃 트리거로 배치를 전송한 횟수. | Counter |
 
-:::note[Batch processor metrics level changes]
-In Collector [v0.99.0](https://github.com/open-telemetry/opentelemetry-collector/releases/tag/v0.99.0), all batch processor metrics were upgraded from
-`basic` to `normal` (current level), except for
-`otelcol_processor_batch_batch_send_size_bytes`, which has been `detailed`
-since its introduction. Note however that these metrics were inadvertently
-reverted to `basic` from v0.109.0 to v0.121.0.
+:::note[Batch 프로세서 메트릭 레벨 변경]
+컬렉터 [v0.99.0](https://github.com/open-telemetry/opentelemetry-collector/releases/tag/v0.99.0)에서 모든 batch 프로세서 메트릭이 `basic`에서 `normal`(현재 레벨)로 올라갔다. 단, `otelcol_processor_batch_batch_send_size_bytes`는 도입 때부터 `detailed`였다. 다만 v0.109.0부터 v0.121.0까지는 이 메트릭들이 실수로 `basic`으로 되돌아갔다.
 :::
 
-#### Additional `detailed`-level metrics
+#### 추가 `detailed` 레벨 메트릭
 
-| Metric name                                           | Description                                                                        | Type      |
+| 메트릭 이름 | 설명 | 타입 |
 | ----------------------------------------------------- | ---------------------------------------------------------------------------------- | --------- |
-| `http.client.request.body.size`                       | Measures the size of HTTP client request bodies.                                   | Counter   |
-| `http.client.request.duration`                        | Measures the duration of HTTP client requests.                                     | Histogram |
-| `http.server.request.body.size`                       | Measures the size of HTTP server request bodies.                                   | Counter   |
-| `http.server.request.duration`                        | Measures the duration of HTTP server requests.                                     | Histogram |
-| `http.server.response.body.size`                      | Measures the size of HTTP server response bodies.                                  | Counter   |
-| `otelcol_exporter_enqueue_size`                       | Number of units in the request added to the sending queue.                         | Histogram |
-| `otelcol_exporter_enqueue_size_bytes`                 | Number of bytes in the request added to the sending queue.                         | Histogram |
-| `otelcol_processor_batch_batch_`<br>`send_size_bytes` | Number of bytes in the batch that was sent.                                        | Histogram |
-| `otelcol_processor_internal_duration`                 | Duration of time taken to process a batch of telemetry data through the processor. | Histogram |
-| `rpc.client.call.duration`                            | Measures the duration of outbound remote procedure calls (RPC).                    | Histogram |
-| `rpc.server.call.duration`                            | Measures the duration of inbound remote procedure calls (RPC).                     | Histogram |
+| `http.client.request.body.size` | HTTP 클라이언트 요청 본문의 크기를 측정한다. | Counter |
+| `http.client.request.duration` | HTTP 클라이언트 요청의 소요 시간을 측정한다. | Histogram |
+| `http.server.request.body.size` | HTTP 서버 요청 본문의 크기를 측정한다. | Counter |
+| `http.server.request.duration` | HTTP 서버 요청의 소요 시간을 측정한다. | Histogram |
+| `http.server.response.body.size` | HTTP 서버 응답 본문의 크기를 측정한다. | Counter |
+| `otelcol_exporter_enqueue_size` | 전송 큐에 추가한 요청의 단위 수. | Histogram |
+| `otelcol_exporter_enqueue_size_bytes` | 전송 큐에 추가한 요청의 바이트 수. | Histogram |
+| `otelcol_processor_batch_batch_`<br>`send_size_bytes` | 전송한 배치의 바이트 수. | Histogram |
+| `otelcol_processor_internal_duration` | 텔레메트리 데이터 배치를 프로세서에서 처리하는 데 걸린 시간. | Histogram |
+| `rpc.client.call.duration` | 아웃바운드 원격 프로시저 호출(RPC)의 소요 시간을 측정한다. | Histogram |
+| `rpc.server.call.duration` | 인바운드 원격 프로시저 호출(RPC)의 소요 시간을 측정한다. | Histogram |
 
-#### Ownership of emitted metrics
+#### 출력되는 메트릭의 소유권
 
-Some metrics are not owned by the Collector SIG and some are limited to certain
-components.
+일부 메트릭은 Collector SIG가 소유하지 않으며, 일부는 특정 컴포넌트에만 해당한다.
 
-**`http*`and `rpc` metrics**
+**`http*`및 `rpc` 메트릭**
 
-These metrics are not under the Collector SIG's control, and as such, are not
-covered by the maturity levels below.
+이 메트릭은 Collector SIG의 관리 대상이 아니므로 아래 성숙도 수준의 적용을 받지 않는다.
 
-**`rpc` metrics**
+**`rpc` 메트릭**
 
-The Collector's internal RPC metrics come from the upstream
-[`otelgrpc`](https://github.com/open-telemetry/opentelemetry-go-contrib/tree/main/instrumentation/google.golang.org/grpc/otelgrpc)
-instrumentation, which tracks the
-[OpenTelemetry RPC semantic conventions](/docs/specs/semconv/rpc/rpc-metrics/).
-The set of RPC metrics emitted by the Collector has changed across releases:
+컬렉터의 내부 RPC 메트릭은 업스트림 [`otelgrpc`](https://github.com/open-telemetry/opentelemetry-go-contrib/tree/main/instrumentation/google.golang.org/grpc/otelgrpc) 계측에서 오며, 이 계측은 [OpenTelemetry RPC 시맨틱 컨벤션](/docs/specs/semconv/rpc/rpc-metrics/)을 따른다. 컬렉터가 출력하는 RPC 메트릭 집합은 릴리스마다 바뀌었다.
 
-| Collector version    | Emitted RPC metrics                                                                                                                                                |
+| 컬렉터 버전 | 출력하는 RPC 메트릭 |
 | -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| v0.146.x and earlier | `rpc.client.duration`, `rpc.server.duration`, `rpc.*.request.size`, `rpc.*.response.size`, `rpc.*.requests_per_rpc`, `rpc.*.responses_per_rpc`                     |
-| v0.147.0             | `rpc.client.call.duration`, `rpc.server.call.duration`, `rpc.*.request.size`, `rpc.*.response.size` (the `*_per_rpc` metrics are deprecated and no longer emitted) |
-| v0.148.0 and later   | `rpc.client.call.duration`, `rpc.server.call.duration` only                                                                                                        |
+| v0.146.x 이하 | `rpc.client.duration`, `rpc.server.duration`, `rpc.*.request.size`, `rpc.*.response.size`, `rpc.*.requests_per_rpc`, `rpc.*.responses_per_rpc` |
+| v0.147.0 | `rpc.client.call.duration`, `rpc.server.call.duration`, `rpc.*.request.size`, `rpc.*.response.size`(`*_per_rpc` 메트릭은 사용 중단(deprecated)되어 더 이상 출력하지 않는다) |
+| v0.148.0 이상 | `rpc.client.call.duration`, `rpc.server.call.duration`만 |
 
-RPC size metrics are not emitted by Collector v0.148.0 or later. The
-[RPC semantic conventions v1.40.0](https://github.com/open-telemetry/semantic-conventions/releases/tag/v1.40.0)
-deprecated them due to ambiguous definitions and inconsistent implementation.
+컬렉터 v0.148.0 이상은 RPC 크기 메트릭을 출력하지 않는다. [RPC 시맨틱 컨벤션 v1.40.0](https://github.com/open-telemetry/semantic-conventions/releases/tag/v1.40.0)은 정의가 모호하고 구현이 일관되지 않아 이 메트릭을 사용 중단했다.
 
-**`otelcol_processor_batch_*` metrics**
+**`otelcol_processor_batch_*` 메트릭**
 
-These metrics are unique to the `batchprocessor`.
+이 메트릭은 `batchprocessor`에만 있다.
 
-**`helper` package metrics**
+**`helper` 패키지 메트릭**
 
-The `otelcol_receiver_`, `otelcol_scraper_`, `otelcol_processor_`, and
-`otelcol_exporter_` metrics come from their respective `helper` packages. As
-such, some components not using those packages might not emit them.
+`otelcol_receiver_`, `otelcol_scraper_`, `otelcol_processor_`, `otelcol_exporter_` 메트릭은 각각의 `helper` 패키지에서 온다. 따라서 이 패키지를 사용하지 않는 일부 컴포넌트는 이 메트릭을 출력하지 않을 수 있다.
 
-### Events observable with internal logs
+### 내부 로그로 관찰할 수 있는 이벤트
 
-The Collector logs the following internal events:
+컬렉터는 다음 내부 이벤트를 로그로 남긴다.
 
-- A Collector instance starts or stops.
-- Data dropping begins due to throttling for a specified reason, such as local
-  saturation, downstream saturation, downstream unavailable, etc.
-- Data dropping due to throttling stops.
-- Data dropping begins due to invalid data. A sample of the invalid data is
-  included.
-- Data dropping due to invalid data stops.
-- A crash is detected, differentiated from a clean stop. Crash data is included
-  if available.
+- 컬렉터 인스턴스가 시작되거나 중지된다.
+- 로컬 포화, 다운스트림 포화, 다운스트림 사용 불가 등 특정 이유의 스로틀링으로
+  데이터 버리기가 시작된다.
+- 스로틀링에 의한 데이터 버리기가 멈춘다.
+- 유효하지 않은 데이터 때문에 데이터 버리기가 시작된다. 유효하지 않은 데이터의
+  샘플이 포함된다.
+- 유효하지 않은 데이터에 의한 데이터 버리기가 멈춘다.
+- 정상 중지와 구별되는 크래시가 감지된다. 가능한 경우 크래시 데이터가
+  포함된다.
 
-## Telemetry maturity levels
+## 텔레메트리 성숙도 수준
 
-The Collector telemetry levels apply to all first-party telemetry produced by
-the Collector. Third-party libraries, including those of OpenTelemetry Go, are
-not covered by these maturity levels.
+컬렉터 텔레메트리 수준은 컬렉터가 생성하는 모든 자체(first-party) 텔레메트리에 적용된다. OpenTelemetry Go를 포함한 서드파티 라이브러리에는 이 성숙도 수준이 적용되지 않는다.
 
-### Traces
+### 트레이스
 
-Tracing instrumentation is still under active development, and changes might be
-made to span names, attached attributes, instrumented endpoints, or other
-aspects of the telemetry. Until this feature graduates to stable, there are no
-guarantees of backwards compatibility for tracing instrumentation.
+트레이싱 계측은 아직 활발히 개발 중이며, 스팬 이름, 첨부하는 속성, 계측하는 엔드포인트, 그 밖의 텔레메트리 측면이 바뀔 수 있다. 이 기능이 안정 단계에 이르기 전까지는 트레이싱 계측의 하위 호환성을 보장하지 않는다.
 
-### Metrics
+### 메트릭
 
-The Collector's first-party metrics follow this lifecycle:
+컬렉터의 자체 메트릭은 다음 라이프사이클을 따른다.
 
 ```mermaid
 stateDiagram-v2
@@ -609,46 +481,36 @@ stateDiagram-v2
     Deprecated --> Removed
 ```
 
-The stability levels follow Semantic Conventions [guidance](/docs/specs/semconv/general/semantic-convention-groups/#group-stability),
-derived from [OTEP-0232](https://github.com/open-telemetry/opentelemetry-specification/blob/v1.50.0/oteps/0232-maturity-of-otel.md). Collector metrics skip the
-`release_candidate` level.
+안정성 수준은 [OTEP-0232](https://github.com/open-telemetry/opentelemetry-specification/blob/v1.50.0/oteps/0232-maturity-of-otel.md)에서 파생된 시맨틱 컨벤션 [지침](/docs/specs/semconv/general/semantic-convention-groups/#group-stability)을 따른다. 컬렉터 메트릭은 `release_candidate` 수준을 건너뛴다.
 
-Note that the deprecated and deleted stages are lifecycle states, not stability
-levels.
+deprecated와 deleted 단계는 안정성 수준이 아니라 라이프사이클 상태다.
 
-Third-party metrics, including those generated by OpenTelemetry Go
-instrumentation libraries, are not covered by these maturity levels.
+OpenTelemetry Go 계측 라이브러리가 생성하는 메트릭을 포함한 서드파티 메트릭에는 이 성숙도 수준이 적용되지 않는다.
 
 #### Development
 
-Development metrics are still under active development and may change in any
-release.
+개발 중인 메트릭은 아직 활발히 개발 중이며 어떤 릴리스에서든 바뀔 수 있다.
 
 #### Alpha
 
-Alpha metrics have no stability guarantees. These metrics can be modified or
-deleted at any time.
+알파 메트릭은 안정성을 보장하지 않는다. 이 메트릭은 언제든 수정되거나 삭제될 수 있다.
 
 #### Beta
 
-Beta metrics may still change between releases, but component owners should try
-to minimize breaking changes. This stage encourages broader usage and is the
-final step before `stable`.
+베타 메트릭은 릴리스 간에 여전히 바뀔 수 있지만, 컴포넌트 소유자는 호환성이 깨지는 변경을 최소화하려고 해야 한다. 이 단계는 더 폭넓은 사용을 장려하며 `stable` 이전의 마지막 단계다.
 
 #### Stable
 
-Stable metrics are guaranteed to not change. This means:
+안정 메트릭은 변경되지 않는 것이 보장된다. 이는 다음을 의미한다.
 
-- A stable metric without a deprecated signature will not be deleted or renamed.
-- A stable metric's type and attributes will not be modified.
+- 사용 중단 표시가 없는 안정 메트릭은 삭제하거나 이름을 바꾸지 않는다.
+- 안정 메트릭의 타입과 속성은 수정하지 않는다.
 
 #### Deprecated
 
-Deprecated metrics are slated for deletion but are still available for use. The
-description of these metrics include an annotation about the version in which
-they became deprecated. For example:
+사용 중단된 메트릭은 삭제될 예정이지만 아직 사용할 수 있다. 이 메트릭의 설명에는 사용 중단된 버전에 관한 주석이 포함된다. 예를 들면 다음과 같다.
 
-Before deprecation:
+사용 중단 전:
 
 ```sh
 # HELP otelcol_exporter_queue_size this counts things
@@ -656,7 +518,7 @@ Before deprecation:
 otelcol_exporter_queue_size 0
 ```
 
-After deprecation:
+사용 중단 후:
 
 ```sh
 # HELP otelcol_exporter_queue_size (Deprecated since 1.15.0) this counts things
@@ -666,102 +528,60 @@ otelcol_exporter_queue_size 0
 
 #### Deleted
 
-Deleted metrics are no longer published and cannot be used.
+삭제된 메트릭은 더 이상 게시되지 않으며 사용할 수 없다.
 
-### Logs
+### 로그
 
-Individual log entries and their formatting might change from one release to the
-next. There are no stability guarantees at this time.
+개별 로그 항목과 그 형식은 릴리스마다 바뀔 수 있다. 현재는 안정성을 보장하지 않는다.
 
 <a id="use-internal-telemetry-to-monitor-the-collector"></a>
 
-## Use internal telemetry to monitor the Collector
+## 내부 텔레메트리로 컬렉터 모니터링하기
 
-This section recommends best practices for monitoring the Collector using its
-own telemetry.
+이 섹션에서는 컬렉터의 자체 텔레메트리를 사용해 컬렉터를 모니터링하는 모범 사례를 권장한다.
 
-### Monitoring
+### 모니터링
 
 <a id="queue-length"></a>
 
-#### Queue length
+#### 큐 길이
 
-Most exporters provide a
-[queue and/or retry mechanism](https://github.com/open-telemetry/opentelemetry-collector/blob/main/exporter/exporterhelper/README.md)
-that is recommended for use in any production deployment of the Collector.
+대부분의 익스포터는 [큐 및/또는 재시도 메커니즘](https://github.com/open-telemetry/opentelemetry-collector/blob/main/exporter/exporterhelper/README.md)을 제공하며, 컬렉터의 모든 프로덕션 배포에서 사용하는 것을 권장한다.
 
-The `otelcol_exporter_queue_capacity` metric indicates the capacity, in batches,
-of the sending queue. The `otelcol_exporter_queue_size` metric indicates the
-current size of the sending queue. Use these two metrics to check if the queue
-capacity can support your workload.
+`otelcol_exporter_queue_capacity` 메트릭은 전송 큐의 용량(배치 단위)을 나타낸다. `otelcol_exporter_queue_size` 메트릭은 전송 큐의 현재 크기를 나타낸다. 이 두 메트릭으로 큐 용량이 워크로드를 감당할 수 있는지 확인한다.
 
-Using the following three metrics, you can identify the number of spans, metric
-points, and log records that failed to reach the sending queue:
+다음 세 메트릭으로 전송 큐에 도달하지 못한 스팬, 메트릭 포인트, 로그 레코드의 수를 파악할 수 있다.
 
 - `otelcol_exporter_enqueue_failed_spans`
 - `otelcol_exporter_enqueue_failed_metric_points`
 - `otelcol_exporter_enqueue_failed_log_records`
 
-These failures could be caused by a queue filled with unsettled elements. You
-might need to decrease your sending rate or horizontally scale Collectors.
+이런 실패는 처리되지 않은 요소로 큐가 가득 차서 발생할 수 있다. 전송 속도를 낮추거나 컬렉터를 수평으로 스케일해야 할 수 있다.
 
-The queue or retry mechanism also supports logging for monitoring. Check the
-logs for messages such as `Dropping data because sending_queue is full`.
+큐나 재시도 메커니즘은 모니터링을 위한 로깅도 지원한다. 로그에서 `Dropping data because sending_queue is full` 같은 메시지를 확인한다.
 
 <a id="receive-failures"></a>
 
-#### Receive failures
+#### 수신 실패
 
-Sustained rates of `otelcol_receiver_refused_log_records`,
-`otelcol_receiver_refused_spans`, and `otelcol_receiver_refused_metric_points`
-indicate that too many errors were returned to clients. Depending on the
-deployment and the clients' resilience, this might indicate clients' data loss.
+`otelcol_receiver_refused_log_records`, `otelcol_receiver_refused_spans`, `otelcol_receiver_refused_metric_points`의 비율이 지속되면 클라이언트에 너무 많은 오류가 반환되었다는 뜻이다. 배포 방식과 클라이언트의 복원력에 따라 클라이언트의 데이터 손실을 의미할 수 있다.
 
-Sustained rates of `otelcol_exporter_send_failed_log_records`,
-`otelcol_exporter_send_failed_spans`, and
-`otelcol_exporter_send_failed_metric_points` indicate that the Collector is not
-able to export data as expected. These metrics do not inherently imply data loss
-since there could be retries. But a high rate of failures could indicate issues
-with the network or backend receiving the data.
+`otelcol_exporter_send_failed_log_records`, `otelcol_exporter_send_failed_spans`, `otelcol_exporter_send_failed_metric_points`의 비율이 지속되면 컬렉터가 데이터를 예상대로 내보내지 못하고 있다는 뜻이다. 재시도가 있을 수 있으므로 이 메트릭이 곧 데이터 손실을 의미하지는 않는다. 그러나 실패율이 높으면 네트워크나 데이터를 받는 백엔드에 문제가 있을 수 있다.
 
 <a id="data-flow"></a>
 
-#### Data flow
+#### 데이터 흐름
 
-You can monitor data ingress with the `otelcol_receiver_accepted_log_records`,
-`otelcol_receiver_accepted_spans`, and `otelcol_receiver_accepted_metric_points`
-metrics and data egress with the `otelcol_exporter_sent_log_records`,
-`otelcol_exporter_sent_spans`, and `otelcol_exporter_sent_metric_points`
-metrics.
+데이터 유입은 `otelcol_receiver_accepted_log_records`, `otelcol_receiver_accepted_spans`, `otelcol_receiver_accepted_metric_points` 메트릭으로, 데이터 송신은 `otelcol_exporter_sent_log_records`, `otelcol_exporter_sent_spans`, `otelcol_exporter_sent_metric_points` 메트릭으로 모니터링할 수 있다.
 
-Before interpreting missing telemetry as data loss, establish when data is
-expected. Account for idle services, scheduled work, deployment changes, and the
-normal delay between data generation and observation.
+텔레메트리가 없는 것을 데이터 손실로 해석하기 전에, 데이터가 언제 있어야 하는지를 먼저 확인한다. 유휴 서비스, 예약 작업, 배포 변경, 데이터 생성과 관찰 사이의 정상적인 지연을 고려한다.
 
-Compare counts for the same signal type over a defined time window along a known
-path through the configured receivers, processors, connectors, and exporters.
-Filtering, sampling, routing, replication, and generated telemetry can change
-the expected relationship between ingress and egress counts. Batching and queued
-work can delay egress beyond the observation window. A difference between counts
-alone does not establish data loss, and a single ratio of sent to accepted data
-does not apply to every pipeline.
+구성한 리시버, 프로세서, 커넥터, 익스포터를 거치는 알려진 경로를 따라, 정해진 시간 범위에서 같은 시그널 유형의 개수를 비교한다. 필터링, 샘플링, 라우팅, 복제, 생성된 텔레메트리에 따라 유입 수와 송신 수의 예상 관계가 달라질 수 있다. 배치와 큐에 쌓인 작업 때문에 송신이 관찰 범위 이후로 지연될 수 있다. 개수 차이만으로는 데이터 손실이 입증되지 않으며, 수락한 데이터 대비 전송한 데이터의 비율 하나가 모든 파이프라인에 적용되지는 않는다.
 
-Investigate sustained changes using [queue length](#queue-length) and Collector
-logs to check whether data is waiting to be sent or being dropped. Check
-[receive and export failures](#receive-failures), including the caveat about
-retries.
+지속적인 변화는 [큐 길이](#queue-length)와 컬렉터 로그로 조사해, 데이터가 전송을 기다리는지 버려지는지 확인한다. 재시도에 관한 주의 사항을 포함해 [수신 및 내보내기 실패](#receive-failures)를 확인한다.
 
-Where practical, collect and observe the Collector's internal telemetry through
-a path that can still report when the monitored pipeline fails. Check that these
-measurements themselves continue to arrive. Define missing data alerts in your
-monitoring system using evaluation windows and thresholds that reflect expected
-activity and observation delays. OpenTelemetry provides the telemetry but does
-not automatically infer quiet periods or configure these alerts.
+가능하면 모니터링 대상 파이프라인이 실패해도 보고할 수 있는 경로로 컬렉터의 내부 텔레메트리를 수집해 관찰한다. 이 측정값 자체가 계속 도착하는지 확인한다. 모니터링 시스템에서 예상 활동과 관찰 지연을 반영한 평가 구간과 임곗값으로 데이터 누락 알림을 정의한다. OpenTelemetry는 텔레메트리를 제공하지만, 조용한 기간을 자동으로 추론하거나 이런 알림을 구성해 주지는 않는다.
 
-A running Collector does not prove that telemetry is being delivered. A
-successful export does not by itself prove that a record is durably stored or
-available to a backend query. Verify arrival and query visibility at the
-destination when those are required.
+컬렉터가 실행 중이라고 해서 텔레메트리가 전달되고 있다는 증거는 아니다. 내보내기 성공만으로 레코드가 안전하게 저장되었거나 백엔드 쿼리로 조회할 수 있다는 증거가 되지 않는다. 필요하다면 목적지에서 도착 여부와 쿼리 가시성을 확인한다.
 
-For a broader discussion of missing telemetry in application workflows, see
-[When Missing Telemetry Is the Signal](/blog/2026/when-missing-telemetry-is-the-signal/).
+애플리케이션 워크플로에서 누락된 텔레메트리에 관한 더 폭넓은 논의는 [텔레메트리 누락이 곧 시그널일 때](/blog/2026/when-missing-telemetry-is-the-signal/)를 참고한다.

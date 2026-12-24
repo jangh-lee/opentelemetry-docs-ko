@@ -1,47 +1,45 @@
 ---
 title: .NET
-description: A language-specific implementation of OpenTelemetry in .NET.
+description: OpenTelemetry의 .NET 언어별 구현.
 ---
 
-Welcome to the OpenTelemetry .NET documentation. This section introduces
-how to use OpenTelemetry with .NET to generate and collect telemetry data
-such as metrics, logs, and traces using the OpenTelemetry API and SDKs.
+OpenTelemetry .NET 문서에 온 것을 환영한다. 이 절에서는 .NET에서 OpenTelemetry
+API와 SDK를 사용해 메트릭, 로그, 트레이스 같은 텔레메트리 데이터를 생성하고
+수집하는 방법을 소개한다.
 
-These pages are intended to help you get started and understand the current
-capabilities and status of OpenTelemetry .NET.
+이 페이지들은 OpenTelemetry .NET을 시작하고 현재 기능과 상태를 파악하는 데 도움을
+주기 위한 것이다.
 
-## Status and Releases
+## 상태와 릴리스
 
-The current status of the major functional components for OpenTelemetry
-.NET is as follows:
+OpenTelemetry .NET의 주요 기능 컴포넌트의 현재 상태는 다음과 같다.
 
-| Traces              | Metrics              | Logs              |
+| Traces | Metrics | Logs |
 | ------------------- | -------------------- | ----------------- |
 | [Stable](/docs/specs/otel/versioning-and-stability/#stable) | [Stable](/docs/specs/otel/versioning-and-stability/#stable) | [Stable](/docs/specs/otel/versioning-and-stability/#stable) |
 
-For releases, including the [latest release](https://github.com/open-telemetry/opentelemetry-dotnet/releases/latest), see [Releases](https://github.com/open-telemetry/opentelemetry-dotnet/releases). 
+[최신 릴리스](https://github.com/open-telemetry/opentelemetry-dotnet/releases/latest)를 포함한 릴리스는 [Releases](https://github.com/open-telemetry/opentelemetry-dotnet/releases)를 참고한다.
 
-## Version support
+## 버전 지원
 
-OpenTelemetry for .NET supports all officially supported versions of
-[.NET](https://dotnet.microsoft.com/download/dotnet) and
-[.NET Framework](https://dotnet.microsoft.com/download/dotnet-framework) except
-for .NET Framework 3.5 SP1.
+OpenTelemetry .NET은 .NET Framework 3.5 SP1을 제외하고, 공식 지원되는 모든 버전의
+[.NET](https://dotnet.microsoft.com/download/dotnet)과
+[.NET Framework](https://dotnet.microsoft.com/download/dotnet-framework)를 지원한다.
 
-## Signals
+## 시그널
 
-OpenTelemetry .NET supports the following signals:
+OpenTelemetry .NET은 다음 시그널을 지원한다.
 
-- [Traces](/docs/languages/dotnet/traces/): Learn how to collect distributed
-  traces in your .NET applications.
-- [Metrics](/docs/languages/dotnet/metrics/): Learn how to collect metrics in
-  your .NET applications.
-- [Logs](/docs/languages/dotnet/logs/): Learn how to collect logs in your .NET
-  applications.
+- [트레이스](/docs/languages/dotnet/traces/): .NET 애플리케이션에서 분산 트레이스를
+  수집하는 방법을 알아본다.
+- [메트릭](/docs/languages/dotnet/metrics/): .NET 애플리케이션에서 메트릭을
+  수집하는 방법을 알아본다.
+- [로그](/docs/languages/dotnet/logs/): .NET 애플리케이션에서 로그를 수집하는
+  방법을 알아본다.
 
-## Repositories
+## 리포지터리
 
-OpenTelemetry .NET consists of the following repositories:
+OpenTelemetry .NET은 다음 리포지터리로 구성된다.
 
 - [OpenTelemetry .NET](https://github.com/open-telemetry/opentelemetry-dotnet)
 - [OpenTelemetry .NET Contrib](https://github.com/open-telemetry/opentelemetry-dotnet-contrib)

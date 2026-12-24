@@ -1,28 +1,18 @@
 ---
-title: Product Catalog Service
+title: Product Catalog 서비스
 sidebar:
   label: Product Catalog
 ---
 
-This service is responsible to return information about products. The service
-can be used to get all products, search for specific products, or return details
-about any single product.
+이 서비스는 상품 정보를 반환한다. 모든 상품 조회, 특정 상품 검색, 개별 상품의 상세 정보 반환에 사용할 수 있다.
 
-This service sets up the OpenTelemetry SDK manually, as described below. The
-[Checkout service](/docs/demo/services/checkout/) is the other Go service in the demo. It is
-instrumented at compile time with
-[`otelc`](https://github.com/open-telemetry/opentelemetry-go-compile-instrumentation)
-instead, so together the two services demo both instrumentation modes for Go:
-manual SDK instantiation and `otelc`.
+이 서비스는 아래에서 설명하는 대로 OpenTelemetry SDK를 직접 설정한다. 데모의 또 다른 Go 서비스는 [Checkout 서비스](/docs/demo/services/checkout/)다. Checkout 서비스는 대신 [`otelc`](https://github.com/open-telemetry/opentelemetry-go-compile-instrumentation)로 컴파일 시점에 계측하므로, 두 서비스를 합치면 Go의 두 계측 방식인 수동 SDK 초기화와 `otelc`를 모두 볼 수 있다.
 
-[Product Catalog service source](https://github.com/open-telemetry/opentelemetry-demo/blob/main/src/product-catalog/)
+[Product Catalog 서비스 소스](https://github.com/open-telemetry/opentelemetry-demo/blob/main/src/product-catalog/)
 
-## OpenTelemetry SDK initialization
+## OpenTelemetry SDK 초기화
 
-The OpenTelemetry SDK is configured manually in code, in the `otel.go` file. The
-`initOpenTelemetry` function sets the global propagator, builds a shared
-resource, and initializes the tracer, meter, and logger providers. It returns a
-single function that shuts down all providers.
+OpenTelemetry SDK는 `otel.go` 파일에서 코드로 직접 구성한다. `initOpenTelemetry` 함수는 전역 전파자(propagator)를 설정하고, 공유 리소스를 만들고, 트레이서, 미터, 로거 프로바이더를 초기화한다. 모든 프로바이더를 셧다운하는 함수 하나를 반환한다.
 
 ```go
 func initOpenTelemetry(ctx context.Context) (func(context.Context) error, error) {
@@ -64,16 +54,11 @@ func initOpenTelemetry(ctx context.Context) (func(context.Context) error, error)
 }
 ```
 
-All exporters use OTLP over HTTP and are configured through the standard
-`OTEL_EXPORTER_OTLP_*` environment variables, so no endpoint or protocol is
-hard-coded in the service.
+모든 익스포터는 HTTP 기반 OTLP를 사용하며 표준 `OTEL_EXPORTER_OTLP_*` 환경 변수로 구성하므로, 서비스에는 엔드포인트나 프로토콜이 하드코딩되어 있지 않다.
 
-### Resource
+### 리소스
 
-The resource is built from the `OTEL_RESOURCE_ATTRIBUTES` and
-`OTEL_SERVICE_NAME` environment variables, together with the telemetry SDK,
-container, host, OS, and process resource detectors. The same resource is shared
-by all providers.
+리소스는 `OTEL_RESOURCE_ATTRIBUTES`와 `OTEL_SERVICE_NAME` 환경 변수, 그리고 텔레메트리 SDK, 컨테이너, 호스트, OS, 프로세스 리소스 감지기로 만든다. 모든 프로바이더가 같은 리소스를 공유한다.
 
 ```go
 func initResource(ctx context.Context) *resource.Resource {
@@ -95,11 +80,9 @@ func initResource(ctx context.Context) *resource.Resource {
 }
 ```
 
-### Shutdown
+### 셧다운
 
-You should shut down the providers when your service is shut down to ensure all
-telemetry is exported. This service calls the shutdown function returned by
-`initOpenTelemetry` as part of a deferred function in `main`:
+모든 텔레메트리가 내보내지도록 서비스를 종료할 때 프로바이더를 셧다운해야 한다. 이 서비스는 `initOpenTelemetry`가 반환한 셧다운 함수를 `main`의 지연 함수에서 호출한다.
 
 ```go
 shutdownOTel, err := initOpenTelemetry(ctx)
@@ -115,12 +98,11 @@ defer func() {
 }()
 ```
 
-## Traces
+## 트레이스
 
-### Initializing Tracing
+### 트레이싱 초기화하기
 
-The tracer provider is created by the `initTracerProvider` function, which uses
-an OTLP/HTTP trace exporter with a batching span processor.
+트레이서 프로바이더는 `initTracerProvider` 함수가 생성하며, 배치 스팬 프로세서를 갖춘 OTLP/HTTP 트레이스 익스포터를 사용한다.
 
 ```go
 func initTracerProvider(ctx context.Context, res *resource.Resource) (*sdktrace.TracerProvider, error) {
@@ -137,11 +119,9 @@ func initTracerProvider(ctx context.Context, res *resource.Resource) (*sdktrace.
 }
 ```
 
-### Adding gRPC auto-instrumentation
+### gRPC 자동 계측 추가하기
 
-This service receives gRPC requests, which are instrumented in the main function
-as part of the gRPC server creation. Health check requests are filtered out so
-that they don't generate spans.
+이 서비스는 gRPC 요청을 받으며, 이 요청은 main 함수에서 gRPC 서버를 생성할 때 계측한다. 헬스 체크 요청은 스팬을 생성하지 않도록 필터링한다.
 
 ```go
 srv := grpc.NewServer(
@@ -151,18 +131,15 @@ srv := grpc.NewServer(
 )
 ```
 
-### Add attributes to auto-instrumented spans
+### 자동 계측된 스팬에 속성 추가하기
 
-Within the execution of auto-instrumented code you can get current span from
-context.
+자동 계측된 코드가 실행되는 동안에는 컨텍스트에서 현재 스팬을 가져올 수 있다.
 
 ```go
 span := trace.SpanFromContext(ctx)
 ```
 
-Adding attributes to a span is accomplished using `SetAttributes` on the span
-object. In the `GetProduct` function an attribute for the product ID is added to
-the span.
+스팬에 속성을 추가하려면 스팬 객체의 `SetAttributes`를 사용한다. `GetProduct` 함수에서는 상품 ID 속성을 스팬에 추가한다.
 
 ```go
 span.SetAttributes(
@@ -170,33 +147,28 @@ span.SetAttributes(
 )
 ```
 
-### Setting span status
+### 스팬 상태 설정하기
 
-This service can catch and handle an error condition based on a feature flag. In
-an error condition, the span status is set accordingly using `SetStatus` on the
-span object. You can see this in the `GetProduct` function.
+이 서비스는 기능 플래그에 따라 오류 상황을 잡아 처리할 수 있다. 오류 상황에서는 스팬 객체의 `SetStatus`로 스팬 상태를 그에 맞게 설정한다. `GetProduct` 함수에서 이를 볼 수 있다.
 
 ```go
 msg := fmt.Sprintf("failed to query product: %v", dbErr)
 span.SetStatus(otelcodes.Error, msg)
 ```
 
-### Add span events
+### 스팬 이벤트 추가하기
 
-Adding span events is accomplished using `AddEvent` on the span object. In the
-`GetProduct` function a span event is added when an error condition is handled,
-or when a product is successfully found.
+스팬 이벤트를 추가하려면 스팬 객체의 `AddEvent`를 사용한다. `GetProduct` 함수에서는 오류 상황을 처리할 때나 상품을 정상적으로 찾았을 때 스팬 이벤트를 추가한다.
 
 ```go
 span.AddEvent(msg)
 ```
 
-## Metrics
+## 메트릭
 
-### Initializing Metrics
+### 메트릭 초기화하기
 
-The meter provider is created by the `initMeterProvider` function, which uses an
-OTLP/HTTP metric exporter with a periodic reader.
+미터 프로바이더는 `initMeterProvider` 함수가 생성하며, 주기적 리더를 갖춘 OTLP/HTTP 메트릭 익스포터를 사용한다.
 
 ```go
 func initMeterProvider(ctx context.Context, res *resource.Resource) (*sdkmetric.MeterProvider, error) {
@@ -213,14 +185,11 @@ func initMeterProvider(ctx context.Context, res *resource.Resource) (*sdkmetric.
 }
 ```
 
-Metric temporality and the default histogram aggregation can be set through the
-`OTEL_EXPORTER_OTLP_METRICS_TEMPORALITY_PREFERENCE` and
-`OTEL_EXPORTER_OTLP_METRICS_DEFAULT_HISTOGRAM_AGGREGATION` environment
-variables.
+메트릭 집계 시간성(temporality)과 기본 히스토그램 집계는 `OTEL_EXPORTER_OTLP_METRICS_TEMPORALITY_PREFERENCE`와 `OTEL_EXPORTER_OTLP_METRICS_DEFAULT_HISTOGRAM_AGGREGATION` 환경 변수로 설정할 수 있다.
 
-### Adding golang runtime auto-instrumentation
+### golang 런타임 자동 계측 추가하기
 
-Golang runtime is instrumented in the main function
+Golang 런타임은 main 함수에서 계측한다.
 
 ```go
 err = runtime.Start(runtime.WithMinimumReadMemStatsInterval(time.Second))
@@ -229,25 +198,20 @@ if err != nil {
 }
 ```
 
-## Logs
+## 로그
 
-You can send your logs to the OpenTelemetry Collector in two ways:
+로그를 OpenTelemetry 컬렉터로 보내는 방법은 두 가지다.
 
-- Directly to the Collector
-- Through a file or `stdout`
+- 컬렉터로 직접 보내기
+- 파일이나 `stdout`을 거쳐 보내기
 
-You can find documentation specifying how to use both these approaches in the
-[Logs](/docs/languages/go/instrumentation/#logs) section of the
-[Manual Instrumentation](/docs/languages/go/instrumentation/) documentation.
+두 방식의 사용법은 [수동 계측](/docs/languages/go/instrumentation/) 문서의 [로그](/docs/languages/go/instrumentation/#logs) 섹션에서 설명한다.
 
-The Product Catalog service sends the logs directly to the Collector, and uses a
-log bridge to send its logs, bridging to the `slog` logging package, which
-outputs structured logs.
+Product Catalog 서비스는 로그를 컬렉터로 직접 보낸다. 로그 브리지를 사용해 로그를 전송하며, 이 브리지는 구조화된 로그를 출력하는 `slog` 로깅 패키지와 연결된다.
 
-### LoggerProvider initialization
+### LoggerProvider 초기화
 
-The logger provider is created by the `initLoggerProvider` function, which uses
-an OTLP/HTTP log exporter with a batching log record processor.
+로거 프로바이더는 `initLoggerProvider` 함수가 생성하며, 배치 로그 레코드 프로세서를 갖춘 OTLP/HTTP 로그 익스포터를 사용한다.
 
 ```go
 func initLoggerProvider(ctx context.Context, res *resource.Resource) (*sdklog.LoggerProvider, error) {
@@ -264,12 +228,11 @@ func initLoggerProvider(ctx context.Context, res *resource.Resource) (*sdklog.Lo
 }
 ```
 
-### Logging functionality
+### 로깅 기능
 
-This service sends logs to the Collector using the log bridge for the `slog`
-package. The logs are output in a structured format.
+이 서비스는 `slog` 패키지용 로그 브리지를 사용해 로그를 컬렉터로 보낸다. 로그는 구조화된 형식으로 출력한다.
 
-First, initialize the logger:
+먼저 로거를 초기화한다.
 
 ```go
 var logger *slog.Logger
@@ -279,19 +242,14 @@ func init() {
 }
 ```
 
-Note the use of `fmt.Sprintf` to format the output before it's sent to the
-logger:
+로거로 보내기 전에 `fmt.Sprintf`로 출력 형식을 만드는 점에 유의한다.
 
 ```go
 logger.Info(fmt.Sprintf("Product Catalog gRPC server started on port: %s", port))
 logger.Error(fmt.Sprintf("Error shutting down OpenTelemetry SDK: %v", err))
 ```
 
-The advantage of using `slog` is the ability to attach additional attributes to
-the output. The following example attaches the `demo.product.name` and
-`demo.product.id` attributes. This makes it possible to view and parse these as
-part of the log output and makes it easier to view them as separate columns in
-Grafana:
+`slog`를 사용하면 출력에 추가 속성을 붙일 수 있다는 장점이 있다. 다음 예시는 `demo.product.name`과 `demo.product.id` 속성을 붙인다. 이렇게 하면 로그 출력의 일부로 이 값들을 보고 파싱할 수 있으며, Grafana에서 별도 열로 보기도 쉬워진다.
 
 ```go
 logger.LogAttrs(

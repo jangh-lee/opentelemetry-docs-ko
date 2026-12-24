@@ -1,44 +1,22 @@
 ---
-title: Build an authenticator extension
+title: 인증자 익스텐션 빌드하기
 sidebar:
-  label: Authenticator
+  label: 인증자
 ---
 
-The OpenTelemetry Collector allows you to connect receivers and exporters to
-authenticators so you can authenticate incoming connections at the receiver side
-and add authentication data to outgoing requests at the exporter side.
+OpenTelemetry 컬렉터에서는 리시버와 익스포터를 인증자에 연결해, 리시버 쪽에서 들어오는 연결을 인증하고 익스포터 쪽에서 나가는 요청에 인증 데이터를 추가할 수 있다.
 
-Authenticators are implemented through [extensions](/docs/collector/configuration/#extensions). This document guides you
-on implementing your own authenticators. If you want to learn how to use an
-existing authenticator, see the documentation for that specific authenticator.
-You can find a list of existing authenticators in the
-[registry](/ecosystem/registry/) on this website.
+인증자는 [익스텐션](/docs/collector/configuration/#extensions)으로 구현한다. 이 문서는 자체 인증자를 구현하는 방법을 안내한다. 기존 인증자를 사용하는 방법을 알아보려면 해당 인증자의 문서를 참고한다. 기존 인증자 목록은 이 웹사이트의 [레지스트리](/ecosystem/registry/)에서 확인할 수 있다.
 
-Use this guide for general directions on how to build a custom authenticator and
-see the
-[API Reference Guide](https://pkg.go.dev/go.opentelemetry.io/collector/config/configauth)
-for the semantics of each type and function.
+사용자 정의 인증자를 빌드하는 전반적인 방법은 이 안내서를 사용하고, 각 타입과 함수의 의미는 [API 레퍼런스 가이드](https://pkg.go.dev/go.opentelemetry.io/collector/config/configauth)를 참고한다.
 
-If you need help, join the
-[#opentelemetry-collector-dev](https://cloud-native.slack.com/archives/C07CCCMRXBK)
-channel at the [CNCF Slack workspace](https://slack.cncf.io).
+도움이 필요하면 [CNCF Slack 워크스페이스](https://slack.cncf.io)의 [#opentelemetry-collector-dev](https://cloud-native.slack.com/archives/C07CCCMRXBK) 채널에 참여한다.
 
-## Architecture
+## 아키텍처
 
-[Authenticators](https://pkg.go.dev/go.opentelemetry.io/collector/config/configauth) in OpenTelemetry are just like any other extension, but they
-also have to implement one or more specific interfaces that define how
-authentication is performed (for example, authenticating HTTP or gRPC requests).
-Use [server authenticators](https://pkg.go.dev/go.opentelemetry.io/collector/config/configauth#readme-server-authenticators) with receivers to intercept HTTP and gRPC
-requests. Use client authenticators with exporters to add authentication data to
-HTTP and gRPC requests. Authenticators can also implement both interfaces at the
-same time, allowing a single instance of the extension to handle both incoming
-and outgoing requests.
+OpenTelemetry의 [인증자](https://pkg.go.dev/go.opentelemetry.io/collector/config/configauth)는 다른 익스텐션과 똑같지만, 인증 수행 방식(예: HTTP나 gRPC 요청 인증)을 정의하는 특정 인터페이스를 하나 이상 추가로 구현해야 한다. 리시버에는 [서버 인증자](https://pkg.go.dev/go.opentelemetry.io/collector/config/configauth#readme-server-authenticators)를 사용해 HTTP와 gRPC 요청을 가로챈다. 익스포터에는 클라이언트 인증자를 사용해 HTTP와 gRPC 요청에 인증 데이터를 추가한다. 인증자는 두 인터페이스를 동시에 구현할 수도 있어, 익스텐션 인스턴스 하나가 들어오는 요청과 나가는 요청을 모두 처리할 수 있다.
 
-Once an authenticator extension is available in a Collector distribution, you
-can reference it in the configuration file the same as other extensions.
-However, an authenticator is effective only when it's referenced by a consuming
-component. The following configuration shows a receiver named `otlp/auth` using
-the `oidc` authenticator extension:
+컬렉터 배포판에서 인증자 익스텐션을 사용할 수 있게 되면 다른 익스텐션과 마찬가지로 구성 파일에서 참조할 수 있다. 다만 인증자는 이를 사용하는 컴포넌트가 참조할 때에만 효력이 있다. 다음 구성은 `oidc` 인증자 익스텐션을 사용하는 `otlp/auth`라는 리시버를 보여준다.
 
 ```yaml
 extensions:
@@ -66,7 +44,7 @@ service:
       exporters: []
 ```
 
-If you need multiple instances of an authenticator, give them different names:
+인증자 인스턴스가 여러 개 필요하면 서로 다른 이름을 준다.
 
 ```yaml
 extensions:
@@ -96,45 +74,26 @@ service:
       exporters: []
 ```
 
-### Server authenticators
+### 서버 인증자
 
-A [server authenticator](https://pkg.go.dev/go.opentelemetry.io/collector/config/configauth#readme-server-authenticators) is an extension with an `Authenticate` method. This
-function is called whenever a request comes in, and it checks the request’s
-headers to authenticate the request. If the authenticator decides the request is
-valid, it returns a `nil` error. If the request isn’t valid, it returns an error
-explaining why.
+[서버 인증자](https://pkg.go.dev/go.opentelemetry.io/collector/config/configauth#readme-server-authenticators)는 `Authenticate` 메서드가 있는 익스텐션이다. 이 함수는 요청이 들어올 때마다 호출되며 요청의 헤더를 확인해 요청을 인증한다. 인증자가 요청이 유효하다고 판단하면 `nil` 오류를 반환한다. 요청이 유효하지 않으면 이유를 설명하는 오류를 반환한다.
 
-Because it’s an extension, the authenticator should set up the resources it
-needs (like keys, clients, or caches) at
-[`Start`](https://pkg.go.dev/go.opentelemetry.io/collector/component#Component)
-and should clean everything up at `Shutdown`.
+인증자는 익스텐션이므로 필요한 리소스(키, 클라이언트, 캐시 등)를 [`Start`](https://pkg.go.dev/go.opentelemetry.io/collector/component#Component)에서 설정하고 `Shutdown`에서 모두 정리해야 한다.
 
-The `Authenticate` function runs for every incoming request, and the pipeline
-can’t move forward until this function finishes. Because of that, your
-authenticator must avoid slow or unnecessary blocking work. If the `context`
-sets a deadline, make sure your code follows it so the pipeline isn't delayed or
-left hanging.
+`Authenticate` 함수는 들어오는 모든 요청마다 실행되며, 이 함수가 끝나기 전에는 파이프라인이 다음으로 진행할 수 없다. 따라서 인증자는 느리거나 불필요한 블로킹 작업을 피해야 한다. `context`에 데드라인이 설정되어 있으면 파이프라인이 지연되거나 멈춘 채로 남지 않도록 코드가 데드라인을 따라야 한다.
 
-You should also add good observability to your authenticator, especially metrics
-and traces. This helps users set up alerts if errors start increasing and makes
-it easier for them to troubleshoot authentication problems.
+인증자에는 좋은 옵저버빌리티, 특히 메트릭과 트레이스도 추가해야 한다. 그러면 사용자가 오류가 늘어날 때 알림을 설정할 수 있고 인증 문제를 해결하기도 쉬워진다.
 
-### Client authenticators
+### 클라이언트 인증자
 
-[Client authenticators](https://pkg.go.dev/go.opentelemetry.io/collector/config/configauth#readme-client-authenticators) are extensions with extra functions that implement one
-or more of the defined interfaces. Each authenticator receives an object that
-allows it to inject authentication data. For instance, the HTTP client
-authenticator provides an
-[`http.RoundTripper`](https://pkg.go.dev/net/http#RoundTripper), while the gRPC
-client authenticator can produce a
-[`credentials.PerRPCCredentials`](https://pkg.go.dev/google.golang.org/grpc/credentials#PerRPCCredentials).
+[클라이언트 인증자](https://pkg.go.dev/go.opentelemetry.io/collector/config/configauth#readme-client-authenticators)는 정의된 인터페이스 중 하나 이상을 구현하는 추가 함수를 갖춘 익스텐션이다. 각 인증자는 인증 데이터를 주입할 수 있는 객체를 받는다. 예를 들어 HTTP 클라이언트 인증자는 [`http.RoundTripper`](https://pkg.go.dev/net/http#RoundTripper)를 제공하고, gRPC 클라이언트 인증자는 [`credentials.PerRPCCredentials`](https://pkg.go.dev/google.golang.org/grpc/credentials#PerRPCCredentials)를 생성할 수 있다.
 
-## Add your custom authenticator to a distribution
+## 사용자 정의 인증자를 배포판에 추가하기
 
-Custom authenticators must be part of the same binary as the Collector itself.
-When building your own authenticator, you have two options:
+사용자 정의 인증자는 컬렉터와 같은 바이너리에 포함되어야 한다. 자체 인증자를 빌드할 때는 두 가지 방법이 있다.
 
-- You can build a custom Collector distribution using the [OpenTelemetry
-  Collector Builder](https://github.com/open-telemetry/opentelemetry-collector/tree/main/cmd/builder)
-- You can provide a way, such as publishing a Go module, for users to add your
-  extension to their own distributions.
+- [OpenTelemetry Collector
+  Builder](https://github.com/open-telemetry/opentelemetry-collector/tree/main/cmd/builder)로
+  사용자 정의 컬렉터 배포판을 빌드할 수 있다
+- Go 모듈을 게시하는 것처럼, 사용자가 익스텐션을 자신의 배포판에 추가할 수 있는
+  방법을 제공할 수 있다.

@@ -1,29 +1,28 @@
 ---
-title: Getting started with traces - ASP.NET Core
-description: Learn how to use OpenTelemetry Traces in an ASP.NET Core application
+title: 트레이스 시작하기 - ASP.NET Core
+description: ASP.NET Core 애플리케이션에서 OpenTelemetry 트레이스를 사용하는 방법을 알아본다
 sidebar:
   label: ASP.NET Core
 ---
 
-This guide will show you how to get started with OpenTelemetry .NET Traces in an
-ASP.NET Core application.
+이 가이드는 ASP.NET Core 애플리케이션에서 OpenTelemetry .NET 트레이스를 시작하는 방법을 설명한다.
 
-## Prerequisites
+## 사전 요구 사항
 
-- [.NET SDK](https://dotnet.microsoft.com/download) installed on your computer
+- 컴퓨터에 설치된 [.NET SDK](https://dotnet.microsoft.com/download)
 
-## Creating an ASP.NET Core application
+## ASP.NET Core 애플리케이션 만들기
 
-Create a new ASP.NET Core web application:
+새 ASP.NET Core 웹 애플리케이션을 만든다.
 
 ```shell
 dotnet new web -o aspnetcoreapp
 cd aspnetcoreapp
 ```
 
-## Adding OpenTelemetry traces
+## OpenTelemetry 트레이스 추가하기
 
-Install the required OpenTelemetry packages:
+필요한 OpenTelemetry 패키지를 설치한다.
 
 ```shell
 dotnet add package OpenTelemetry.Exporter.Console
@@ -31,7 +30,7 @@ dotnet add package OpenTelemetry.Extensions.Hosting
 dotnet add package OpenTelemetry.Instrumentation.AspNetCore
 ```
 
-Update the `Program.cs` file with the following code:
+`Program.cs` 파일을 다음 코드로 업데이트한다.
 
 ```csharp
 using System.Diagnostics;
@@ -40,7 +39,7 @@ using OpenTelemetry.Trace;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Configure OpenTelemetry with tracing and auto-start.
+// 트레이싱과 자동 시작을 포함해 OpenTelemetry를 구성한다.
 builder.Services.AddOpenTelemetry()
     .ConfigureResource(resource => resource
         .AddService(serviceName: builder.Environment.ApplicationName))
@@ -55,17 +54,17 @@ app.MapGet("/", () => $"Hello World! OpenTelemetry Trace: {Activity.Current?.Id}
 app.Run();
 ```
 
-## Running the application
+## 애플리케이션 실행하기
 
-Run the application:
+애플리케이션을 실행한다.
 
 ```shell
 dotnet run
 ```
 
-Browse to the URL shown in the console (for example, `http://localhost:5000`).
+콘솔에 표시된 URL(예: `http://localhost:5000`)로 접속한다.
 
-You should see trace output in the console similar to:
+콘솔에 다음과 비슷한 트레이스 출력이 표시된다.
 
 ```text
 Activity.TraceId:            c28f7b480d5c7dfc30cfbd80ad29028d
@@ -94,15 +93,13 @@ Resource associated with Activity:
     telemetry.sdk.version: 1.9.0
 ```
 
-Congratulations! You are now collecting traces using OpenTelemetry in your
-ASP.NET Core application.
+축하한다! 이제 ASP.NET Core 애플리케이션에서 OpenTelemetry로 트레이스를 수집하고 있다.
 
-## How it works
+## 동작 방식
 
-### OpenTelemetry registration
+### OpenTelemetry 등록
 
-The application registers OpenTelemetry services using the dependency injection
-container provided by ASP.NET Core:
+애플리케이션은 ASP.NET Core가 제공하는 의존성 주입 컨테이너를 사용해 OpenTelemetry 서비스를 등록한다.
 
 ```csharp
 builder.Services.AddOpenTelemetry()
@@ -113,43 +110,38 @@ builder.Services.AddOpenTelemetry()
         .AddConsoleExporter());
 ```
 
-This code:
+이 코드는 다음을 수행한다.
 
-1. Adds OpenTelemetry to the service collection with `AddOpenTelemetry()`
-2. Configures a resource with service information using `ConfigureResource()`
-3. Sets up trace collection with `WithTracing()`
-4. Adds automatic instrumentation for ASP.NET Core with
-   `AddAspNetCoreInstrumentation()`
-5. Configures the console exporter to output traces to the console
+1. `AddOpenTelemetry()`로 서비스 컬렉션에 OpenTelemetry를 추가한다
+2. `ConfigureResource()`로 서비스 정보를 담은 리소스를 구성한다
+3. `WithTracing()`으로 트레이스 수집을 설정한다
+4. `AddAspNetCoreInstrumentation()`으로 ASP.NET Core 자동 계측을
+   추가한다
+5. 트레이스를 콘솔에 출력하도록 콘솔 익스포터를 구성한다
 
-### ASP.NET Core instrumentation
+### ASP.NET Core 계측
 
-The `AddAspNetCoreInstrumentation()` method automatically creates traces for
-HTTP requests, including:
+`AddAspNetCoreInstrumentation()` 메서드는 다음을 포함한 HTTP 요청 트레이스를 자동으로 생성한다.
 
-- Request duration
-- HTTP method, route, and status code
-- Network information
-- User agent
+- 요청 처리 시간
+- HTTP 메서드, 경로, 상태 코드
+- 네트워크 정보
+- 사용자 에이전트
 
-These traces are collected without requiring any additional code in your
-controllers or middleware.
+컨트롤러나 미들웨어에 코드를 추가하지 않아도 이 트레이스가 수집된다.
 
-### Accessing the current activity
+### 현재 액티비티에 접근하기
 
-In OpenTelemetry .NET, the `Activity` class represents the OpenTelemetry
-specification's "Span". In our example, we access the current Activity to
-include its ID in the response:
+OpenTelemetry .NET에서 `Activity` 클래스는 OpenTelemetry 명세의 "Span"을 나타낸다. 예시에서는 응답에 ID를 포함하기 위해 현재 Activity에 접근한다.
 
 ```csharp
 app.MapGet("/", () => $"Hello World! OpenTelemetry Trace: {Activity.Current?.Id}");
 ```
 
-This allows you to see the trace ID in the browser and correlate it with the
-traces in your monitoring system.
+이렇게 하면 브라우저에서 트레이스 ID를 확인하고 모니터링 시스템의 트레이스와 연관 지을 수 있다.
 
-## Learn more
+## 더 알아보기
 
-- [Getting Started with Console](/docs/languages/dotnet/traces/getting-started-console/)
-- [Getting Started with Jaeger](/docs/languages/dotnet/traces/jaeger/)
-- [Introduction to OpenTelemetry .NET Tracing API](https://github.com/open-telemetry/opentelemetry-dotnet/tree/main/src/OpenTelemetry.Api#introduction-to-opentelemetry-net-tracing-api)
+- [콘솔로 시작하기](/docs/languages/dotnet/traces/getting-started-console/)
+- [Jaeger로 시작하기](/docs/languages/dotnet/traces/jaeger/)
+- [OpenTelemetry .NET 트레이싱 API 소개](https://github.com/open-telemetry/opentelemetry-dotnet/tree/main/src/OpenTelemetry.Api#introduction-to-opentelemetry-net-tracing-api)

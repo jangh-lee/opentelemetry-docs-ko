@@ -1,51 +1,35 @@
 ---
-title: Lambda Collector Configuration
-description: Add and configure the Collector Lambda layer to your Lambda
+title: Lambda 컬렉터 구성
+description: Lambda에 컬렉터 Lambda 레이어를 추가하고 구성한다
 sidebar:
-  label: Lambda Collector Config
+  label: Lambda 컬렉터 구성
 ---
 
-The OpenTelemetry community offers the Collector in a separate Lambda layer from
-the instrumentation layers to give users maximum flexibility. This is different
-than the current AWS Distribution of OpenTelemetry (ADOT) implementation which
-bundles instrumentation and the Collector together.
+OpenTelemetry 커뮤니티는 사용자에게 최대한의 유연성을 주기 위해 컬렉터를 계측 레이어와 분리된 Lambda 레이어로 제공한다. 이는 계측과 컬렉터를 함께 묶은 현재의 AWS Distribution of OpenTelemetry(ADOT) 구현과 다르다.
 
-## Add the ARN of the OTel Collector Lambda layer
+## OTel 컬렉터 Lambda 레이어의 ARN 추가
 
-Once you've instrumented your application you should add the Collector Lambda
-layer to collect and submit your data to your chosen backend.
+애플리케이션을 계측했다면 컬렉터 Lambda 레이어를 추가해 데이터를 수집하고 선택한 백엔드로 보내야 한다.
 
-Find the
-[most recent Collector layer release](https://github.com/open-telemetry/opentelemetry-lambda/releases)
-and use it's ARN after changing the `<region>` tag to the region your Lambda is
-in.
+[최신 컬렉터 레이어 릴리스](https://github.com/open-telemetry/opentelemetry-lambda/releases)를 찾아, `<region>` 태그를 Lambda가 있는 리전으로 바꾼 뒤 그 ARN을 사용한다.
 
-Note: Lambda layers are a regionalized resource, meaning that they can only be
-used in the Region in which they are published. Make sure to use the layer in
-the same region as your Lambda functions. The community publishes layers in all
-available regions.
+참고: Lambda 레이어는 리전 단위 리소스이므로 게시된 리전에서만 사용할 수 있다. Lambda 함수와 같은 리전의 레이어를 사용해야 한다. 커뮤니티는 사용할 수 있는 모든 리전에 레이어를 게시한다.
 
-## Configure the OTel Collector
+## OTel 컬렉터 구성
 
-The configuration of the OTel Collector Lambda layer follows the OpenTelemetry
-standard.
+OTel 컬렉터 Lambda 레이어의 구성은 OpenTelemetry 표준을 따른다.
 
-By default, the OTel Collector Lambda layer uses the config.yaml.
+기본적으로 OTel 컬렉터 Lambda 레이어는 config.yaml을 사용한다.
 
-### Set the Environment Variable for your Preferred Backend
+### 원하는 백엔드의 환경 변수 설정
 
-In the Lambda environment variable settings create a new variable that holds
-your authorization token.
+Lambda 환경 변수 설정에서 인증 토큰을 담을 새 변수를 만든다.
 
-### Update the Default Exporters
+### 기본 익스포터 수정
 
-In your `config.yaml` file add your preferred exporter(s) if they are not
-already present. Configure your exporter(s) using the environment variables you
-set for your access tokens in the previous step.
+`config.yaml` 파일에 원하는 익스포터가 아직 없으면 추가한다. 이전 단계에서 액세스 토큰용으로 설정한 환경 변수를 사용해 익스포터를 구성한다.
 
-**Without an environment variable being set for your exporters the default
-configuration only supports emitting data using the debug exporter.** Here is
-the default configuration:
+**익스포터용 환경 변수를 설정하지 않으면 기본 구성은 debug 익스포터로 데이터를 내보내는 것만 지원한다.** 기본 구성은 다음과 같다.
 
 ```yaml
 receivers:
@@ -57,7 +41,7 @@ receivers:
         endpoint: '0.0.0.0:4318'
 
 exporters:
-  # NOTE: Prior to v0.86.0 use `logging` instead of `debug`.
+  # 참고: v0.86.0 이전에는 `debug` 대신 `logging`을 사용한다.
   debug:
     verbosity: detailed
 
@@ -74,27 +58,21 @@ service:
       address: localhost:8888
 ```
 
-## Publish your Lambda
+## Lambda 게시
 
-Publish a new version of your Lambda to enable the changes you made.
+변경 사항을 적용하려면 Lambda의 새 버전을 게시한다.
 
-## Advanced OTel Collector Configuration
+## OTel 컬렉터 고급 구성
 
-Please find the list of available components supported for custom configuration
-here. To enable debugging, you can use the configuration file to set log level
-to debug. See the example below.
+사용자 정의 구성에서 지원하는 컴포넌트 목록은 여기에서 확인한다. 디버깅을 활성화하려면 구성 파일에서 로그 레벨을 debug로 설정할 수 있다. 아래 예시를 참고한다.
 
-### Choose your Preferred Confmap Provider
+### 원하는 Confmap 프로바이더 선택
 
-The OTel Lambda Layers supports the following types of confmap providers:
-`file`, `env`, `yaml`, `http`, `https`, and `s3`. To customize the OTel
-collector configuration using different Confmap providers, Please refer to
-[Amazon Distribution of OpenTelemetry Confmap providers document](https://aws-otel.github.io/docs/components/confmap-providers#confmap-providers-supported-by-the-adot-collector)
-for more information.
+OTel Lambda 레이어는 `file`, `env`, `yaml`, `http`, `https`, `s3` 유형의 confmap 프로바이더를 지원한다. 여러 Confmap 프로바이더로 OTel 컬렉터 구성을 맞춤 설정하는 방법은 [Amazon Distribution of OpenTelemetry Confmap 프로바이더 문서](https://aws-otel.github.io/docs/components/confmap-providers#confmap-providers-supported-by-the-adot-collector)를 참고한다.
 
-### Create a Custom Configuration File
+### 사용자 정의 구성 파일 만들기
 
-Here is a sample configuration file of `collector.yaml` in the root directory:
+다음은 루트 디렉터리에 있는 `collector.yaml` 구성 파일의 예시다.
 
 ```yaml
 #collector.yaml in the root directory
@@ -109,7 +87,7 @@ receivers:
         endpoint: 'localhost:4318'
 
 exporters:
-  # NOTE: Prior to v0.86.0 use `logging` instead of `debug`.
+  # 참고: v0.86.0 이전에는 `debug` 대신 `logging`을 사용한다.
   debug:
   awsxray:
 
@@ -126,26 +104,21 @@ service:
       address: localhost:8888
 ```
 
-### Map your Custom Configuration File using Environment Variables
+### 환경 변수로 사용자 정의 구성 파일 연결
 
-Once your collector configuration is set through a confmap provider, create an
-environment variable on your Lambda function
-`OPENTELEMETRY_COLLECTOR_CONFIG_URI` and set the path of configuration w.r.t to
-the confmap provider as its value. for e.g, if you are using a file configmap
-provider, set its value to `/var/task/<path>/<to>/<filename>`. This will tell
-the extension where to find the collector configuration.
+confmap 프로바이더로 컬렉터 구성을 준비했으면 Lambda 함수에 `OPENTELEMETRY_COLLECTOR_CONFIG_URI` 환경 변수를 만들고, 해당 confmap 프로바이더 기준의 구성 경로를 값으로 설정한다. 예를 들어 file confmap 프로바이더를 사용한다면 값을 `/var/task/<path>/<to>/<filename>`으로 설정한다. 그러면 익스텐션이 컬렉터 구성을 찾을 위치를 알 수 있다.
 
-#### Custom Collector Configuration Using the CLI
+#### CLI로 사용자 정의 컬렉터 구성
 
-You can set this via the Lambda console, or via the AWS CLI.
+Lambda 콘솔이나 AWS CLI로 설정할 수 있다.
 
 ```bash
 aws lambda update-function-configuration --function-name Function --environment Variables={OPENTELEMETRY_COLLECTOR_CONFIG_URI=/var/task/collector.yaml}
 ```
 
-#### Set Configuration Environment Variables from CloudFormation
+#### CloudFormation에서 구성 환경 변수 설정
 
-You can configure environment variables via **CloudFormation** template as well:
+**CloudFormation** 템플릿으로도 환경 변수를 구성할 수 있다.
 
 ```yaml
 Function:
@@ -157,10 +130,9 @@ Function:
         OPENTELEMETRY_COLLECTOR_CONFIG_URI: /var/task/collector.yaml
 ```
 
-#### Load Configuration from an S3 Object
+#### S3 객체에서 구성 로드
 
-Loading configuration from S3 will require that the IAM role attached to your
-function includes read access to the relevant bucket.
+S3에서 구성을 로드하려면 함수에 연결된 IAM 역할에 해당 버킷의 읽기 권한이 있어야 한다.
 
 ```yaml
 Function:

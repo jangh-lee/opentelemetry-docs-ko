@@ -1,51 +1,38 @@
 ---
-title: Submitting content
-description: Learn how to submit new or changed content using the GitHub UI or from a local fork.
+title: 콘텐츠 제출
+description: GitHub UI나 로컬 포크에서 새 콘텐츠 또는 변경한 콘텐츠를 제출하는 방법을 알아본다.
 ---
 
-To contribute new or improve existing documentation, submit a [pull request](https://docs.github.com/en/pull-requests)
-(PR):
+새 문서를 기여하거나 기존 문서를 개선하려면 [풀 리퀘스트](https://docs.github.com/en/pull-requests)(PR)를 제출한다.
 
-- If your change is small, or you're unfamiliar with [Git](https://docs.github.com/en/get-started/using-git/about-git), see
-  [Using GitHub](#changes-using-github) to learn how to edit a page.
-- Otherwise, see [Work from a local fork](#fork-the-repo) to learn how to make
-  changes in your own local development environment.
+- 변경이 작거나 [Git](https://docs.github.com/en/get-started/using-git/about-git)에 익숙하지 않다면
+  [GitHub 사용](#changes-using-github)에서 페이지를 편집하는 방법을 알아본다.
+- 그렇지 않으면 [로컬 포크에서 작업](#fork-the-repo)에서 자신의 로컬 개발
+  환경에서 변경하는 방법을 알아본다.
 
 <a id="using-ai"></a>
 
-## Generative AI contribution policy
+## 생성형 AI 기여 정책
 
-:::caution[**First time contributors** take note!]
-If you are a [first-time contributor](/docs/contributing/#first-time-contributing), please note the following:
+:::caution[**처음 기여하는 사람**은 주의!]
+[처음 기여하는 사람](/docs/contributing/#first-time-contributing)이라면 다음에 유의한다.
 
-Your first 3 contributions to our repository must be primarily human-written,
-with only minor AI assistance allowed
-([AIL1](https://danielmiessler.com/blog/ai-influence-level-ail)). This means
-your code should be written by hand, but AI may assist with code completion,
-formatting, linting, and following best practices. Your PR description must be
-entirely human-written, with no AI involvement (AIL0).
+리포지터리에 대한 처음 3건의 기여는 주로 사람이 작성해야 하며, 약간의 AI 지원만 허용한다([AIL1](https://danielmiessler.com/blog/ai-influence-level-ail)). 즉 코드는 손으로 작성해야 하지만, 코드 자동 완성, 서식, 린트, 모범 사례 준수에는 AI의 도움을 받을 수 있다. PR 설명은 AI 개입 없이(AIL0) 전부 사람이 작성해야 한다.
 
-Of course, you can use AI tools to ask questions and learn about our
-repository, our project, how to contribute, and more.
+물론 AI 도구로 질문하고 리포지터리, 프로젝트, 기여 방법 등을 배우는 것은 괜찮다.
 
-We put this requirement in place to help you learn while contributing and to
-help maintainers and approvers to protect their time and bandwidth, which is a
-scarce resource.
+이 요건은 기여하면서 배울 수 있게 돕고, 부족한 자원인 메인테이너와 승인자의 시간과 여력을 지키기 위해 두었다.
 
-Maintainers may make an exception, if it is clear that your contribution is
-"drive-by" and can be merged without a lot of additional effort from their
-side.
+기여가 "한 번 들른(drive-by)" 것임이 분명하고 메인테이너 쪽에서 큰 추가 노력 없이 머지할 수 있으면, 메인테이너가 예외를 둘 수 있다.
 :::
 
-Generative AI is allowed, but **you are responsible** for **reviewing and
-_validating_** all AI-generated content &mdash; if you don't understand it,
-don't submit it!
+생성형 AI는 허용되지만, AI가 생성한 모든 콘텐츠를 **검토하고 _검증할_ 책임은 본인에게 있다** &mdash; 이해하지 못하는 내용은 제출하지 않는다!
 
-For details, see our [Generative AI Contribution Policy](https://github.com/open-telemetry/community/blob/main/policies/genai.md).
+자세한 내용은 [생성형 AI 기여 정책](https://github.com/open-telemetry/community/blob/main/policies/genai.md)을 참고한다.
 
-## How to contribute
+## 기여 방법
 
-The following figure illustrates how to contribute new documentation.
+다음 그림은 새 문서를 기여하는 방법을 보여준다.
 
 ```mermaid
 flowchart LR
@@ -66,26 +53,21 @@ class S,T spacewhite
 class first,second white
 ```
 
-_Figure 1. Contributing new content._
+_그림 1. 새 콘텐츠 기여._
 
 :::tip
-Set the status of your pull request to **Draft** to let maintainers know that
-the content isn't ready for review yet. Maintainers may still comment or do
-high-level reviews, though they won't review the content in full until you
-remove the draft status.
+콘텐츠가 아직 리뷰받을 준비가 되지 않았음을 메인테이너에게 알리려면 풀 리퀘스트 상태를 **Draft**로 설정한다. 메인테이너가 댓글을 달거나 개략적인 리뷰를 할 수는 있지만, 초안 상태를 해제하기 전에는 콘텐츠를 전체적으로 리뷰하지 않는다.
 :::
 
 <a id="changes-using-github"></a>
 
-## Using GitHub
+## GitHub 사용
 
 <a id="page-edit-from-browser"></a>
 
-### Edit and submit changes from your browser
+### 브라우저에서 편집하고 제출
 
-If you're less experienced with Git workflows, here's an easier method of
-preparing and opening a new pull request (PR). Figure 2 outlines the steps and
-the details follow.
+Git 워크플로에 익숙하지 않다면, 새 풀 리퀘스트(PR)를 준비하고 여는 더 쉬운 방법이 있다. 그림 2에 단계를 개괄했고 자세한 내용은 그 뒤에 이어진다.
 
 ```mermaid
 flowchart LR
@@ -115,58 +97,51 @@ class tasks,tasks2 white
 class id1 k8s
 ```
 
-_Figure 2. Steps for opening a PR using GitHub._
+_그림 2. GitHub로 PR을 여는 단계._
 
-1. On the page where you see the issue, select the **Edit this page** option in
-   the right-hand side navigation panel.
+1. 문제가 보이는 페이지에서 오른쪽 내비게이션 패널의 **Edit this page**
+   옵션을 선택한다.
 
-1. If you're not a member of the project, GitHub offers to create a fork of the
-   repository. Select **Fork this repository**.
+1. 프로젝트 구성원이 아니면 GitHub가 리포지터리 포크를 만들겠다고
+   제안한다. **Fork this repository**를 선택한다.
 
-1. Make your changes in the GitHub editor.
+1. GitHub 편집기에서 변경한다.
 
-1. Fill in the **Propose file change** form.
+1. **Propose file change** 양식을 작성한다.
 
-1. Select **Propose file change**.
+1. **Propose file change**를 선택한다.
 
-1. Select **Create pull request**.
+1. **Create pull request**를 선택한다.
 
-1. The **Open a pull request** screen appears. Your description helps reviewers
-   understand your change.
+1. **Open a pull request** 화면이 나타난다. 설명은 리뷰어가 변경 사항을
+   이해하는 데 도움이 된다.
 
-1. Select **Create pull request**.
+1. **Create pull request**를 선택한다.
 
-Before merging a pull request, OpenTelemetry community members review and
-approve it.
+풀 리퀘스트를 머지하기 전에 OpenTelemetry 커뮤니티 구성원이 리뷰하고 승인한다.
 
-If a reviewer asks you to make changes:
+리뷰어가 변경을 요청하면 다음과 같이 한다.
 
-1. Go to the **Files changed** tab.
-1. Select the pencil (edit) icon on any files changed by the pull request.
-1. Make the changes requested. If there's a code suggestion, apply it.
-1. Commit the changes.
+1. **Files changed** 탭으로 이동한다.
+1. 풀 리퀘스트가 변경한 파일에서 연필(편집) 아이콘을 선택한다.
+1. 요청받은 변경을 한다. 코드 제안이 있으면 적용한다.
+1. 변경 사항을 커밋한다.
 
-When your review is complete, a reviewer merges your PR and your changes goes
-live a few minutes later.
+리뷰가 끝나면 리뷰어가 PR을 머지하며, 몇 분 뒤 변경 사항이 반영된다.
 
 <a id="fixing-prs-in-github"></a>
 
-### Fixing PR check failures
+### PR 검사 실패 고치기
 
-After you've submitted a PR, GitHub runs some build checks. Certain check
-failures, like formatting issues, can be fixed automatically.
+PR을 제출하면 GitHub가 몇 가지 빌드 검사를 실행한다. 서식 문제 같은 일부 검사 실패는 자동으로 고칠 수 있다.
 
-Add the following comment to your PR:
+PR에 다음 댓글을 추가한다.
 
 ```text
 /fix
 ```
 
-This will trigger the OpenTelemetry bot to try to fix build issues. The bot
-replies with a progress comment that links back to your fix command, then
-updates that same comment with the result — so each fix command you issue gets
-its own bot comment. Or you can issue one of the following fix commands to
-address a specific failure:
+그러면 OpenTelemetry 봇이 빌드 문제를 고치려고 시도한다. 봇은 내 수정 명령으로 연결되는 진행 댓글을 답으로 달고, 같은 댓글을 결과로 갱신한다. 따라서 수정 명령마다 별도의 봇 댓글이 생긴다. 특정 실패를 해결하려면 다음 수정 명령 중 하나를 쓸 수도 있다.
 
 ```text
 /fix:code-excerpts
@@ -182,28 +157,21 @@ address a specific failure:
 /fix:text
 ```
 
-The fix command must be the first line of your comment; you can add explanatory
-text on the lines that follow. Issuing a new fix command while one is already
-running cancels the in-progress run so that the latest command wins; when
-possible, the cancelled run's bot comment is updated to note the cancellation.
+수정 명령은 댓글의 첫 줄이어야 하며, 뒤따르는 줄에 설명을 덧붙일 수 있다. 명령이 실행 중일 때 새 수정 명령을 내리면 진행 중인 실행이 취소되고 최신 명령이 적용된다. 가능하면 취소된 실행의 봇 댓글에 취소 사실이 표시된다.
 
-:::tip[Pro tip]
-You can also run the `fix` commands locally. For the complete list of fix
-commands, run `npm run -s '_list:fix:*'`.
+:::tip[전문가 팁]
+`fix` 명령은 로컬에서도 실행할 수 있다. 전체 수정 명령 목록은 `npm run -s '_list:fix:*'`를 실행해 확인한다.
 :::
 
 <a id="fork-the-repo"></a>
 
-## Working locally
+## 로컬에서 작업
 
-If you're more experienced with Git, or if your changes are larger than a few
-lines, work from a local fork.
+Git에 더 익숙하거나 변경이 몇 줄을 넘으면 로컬 포크에서 작업한다.
 
-Make sure you have [`git` installed][] on your computer. You can also use a user
-interface for Git.
+컴퓨터에 [`git` installed][]인지 확인한다. Git용 사용자 인터페이스를 사용할 수도 있다.
 
-Figure 3 shows the steps to follow when you work from a local fork. The details
-for each step follow.
+그림 3은 로컬 포크에서 작업할 때 따르는 단계를 보여준다. 각 단계의 자세한 내용은 그 뒤에 이어진다.
 
 ```mermaid
 flowchart LR
@@ -230,18 +198,18 @@ class S,T spacewhite
 class changes,changes2 white
 ```
 
-_Figure 3. Working from a local fork to make your changes._
+_그림 3. 로컬 포크에서 작업해 변경하기._
 
-### Fork the repository
+### 리포지터리 포크
 
-1. Navigate to the
-   [`opentelemetry.io`](https://github.com/open-telemetry/opentelemetry.io/)
-   repository.
-1. Select **Fork**.
+1. [`opentelemetry.io`](https://github.com/open-telemetry/opentelemetry.io/)
+   리포지터리로
+   이동한다.
+1. **Fork**를 선택한다.
 
-### Clone and set upstream
+### 클론하고 upstream 설정
 
-1. In a terminal window, clone your fork and install the requirements:
+1. 터미널 창에서 포크를 클론하고 필요한 항목을 설치한다.
 
    ```shell
    git clone git@github.com:<your_github_username>/opentelemetry.io.git
@@ -249,20 +217,20 @@ _Figure 3. Working from a local fork to make your changes._
    npm install
    ```
 
-1. Set the `open-telemetry/opentelemetry.io` repository as the `upstream`
-   remote:
+1. `open-telemetry/opentelemetry.io` 리포지터리를 `upstream` 원격으로
+   설정한다.
 
    ```shell
    git remote add upstream https://github.com/open-telemetry/opentelemetry.io.git
    ```
 
-1. Confirm your `origin` and `upstream` repositories:
+1. `origin`과 `upstream` 리포지터리를 확인한다.
 
    ```shell
    git remote -v
    ```
 
-   Output is similar to:
+   출력은 다음과 비슷하다.
 
    ```text
    origin	git@github.com:<your_github_username>/opentelemetry.io.git (fetch)
@@ -271,41 +239,39 @@ _Figure 3. Working from a local fork to make your changes._
    upstream	https://github.com/open-telemetry/opentelemetry.io.git (push)
    ```
 
-1. Fetch commits from your fork's `origin/main` and
-   `open-telemetry/opentelemetry.io`'s `upstream/main`:
+1. 포크의 `origin/main`과
+   `open-telemetry/opentelemetry.io`의 `upstream/main`에서 커밋을 fetch한다.
 
    ```shell
    git fetch origin
    git fetch upstream
    ```
 
-   This makes sure your local repository is up to date before you start making
-   changes. Push changes from upstream to origin regularly to keep your fork in
-   sync with upstream.
+   이렇게 하면 변경을 시작하기 전에 로컬 리포지터리가 최신 상태가 된다. 포크를 upstream과 동기화 상태로 유지하려면 upstream의 변경을 정기적으로 origin에 push한다.
 
-### Create a branch
+### 브랜치 만들기
 
-1. Create a new branch. This example assumes the base branch is `upstream/main`:
+1. 새 브랜치를 만든다. 이 예시는 기준 브랜치가 `upstream/main`이라고 가정한다.
 
    ```shell
    git checkout -b <my_new_branch> upstream/main
    ```
 
-1. Make your changes using a code or text editor.
+1. 코드 또는 텍스트 편집기로 변경한다.
 
-At any time, use the `git status` command to see what files you've changed.
+언제든 `git status` 명령으로 변경한 파일을 확인할 수 있다.
 
-### Commit your changes
+### 변경 사항 커밋
 
-When you are ready to submit a pull request, commit your changes.
+풀 리퀘스트를 제출할 준비가 되면 변경 사항을 커밋한다.
 
-1. In your local repository, check which files you need to commit:
+1. 로컬 리포지터리에서 커밋해야 할 파일을 확인한다.
 
    ```shell
    git status
    ```
 
-   Output is similar to:
+   출력은 다음과 비슷하다.
 
    ```text
    On branch <my_new_branch>
@@ -320,34 +286,33 @@ When you are ready to submit a pull request, commit your changes.
    no changes added to commit (use "git add" and/or "git commit -a")
    ```
 
-1. Add the files listed under **Changes not staged for commit** to the commit:
+1. **Changes not staged for commit** 아래에 나열된 파일을 커밋에 추가한다.
 
    ```shell
    git add <your_file_name>
    ```
 
-   Repeat this for each file.
+   파일마다 반복한다.
 
-1. After adding all the files, create a commit:
+1. 모든 파일을 추가한 뒤 커밋을 만든다.
 
    ```shell
    git commit -m "Your commit message"
    ```
 
-1. Push your local branch and its new commit to your remote fork:
+1. 로컬 브랜치와 새 커밋을 원격 포크에 push한다.
 
    ```shell
    git push origin <my_new_branch>
    ```
 
-1. Once the changes are pushed, GitHub lets you know that you can create a PR.
+1. 변경 사항이 push되면 GitHub가 PR을 만들 수 있다고 알려준다.
 
 <a id="open-a-pr"></a>
 
-### Open a new PR
+### 새 PR 열기
 
-Figure 4 shows the steps to open a PR from your fork to
-[opentelemetry.io](https://github.com/open-telemetry/opentelemetry.io).
+그림 4는 포크에서 [opentelemetry.io](https://github.com/open-telemetry/opentelemetry.io)로 PR을 여는 단계를 보여준다.
 
 ```mermaid
 flowchart LR
@@ -372,212 +337,196 @@ class 1,2,3,4,5,6,7,8 grey
 class first,second white
 ```
 
-_Figure 4. Steps to open a PR from your fork to_
+_그림 4. 포크에서 다음 리포지터리로 PR을 여는 단계:_
 [opentelemetry.io](https://github.com/open-telemetry/opentelemetry.io).
 
-1. In a web browser, go to the
+1. 웹 브라우저에서
    [`opentelemetry.io`](https://github.com/open-telemetry/opentelemetry.io)
-   repository.
-1. Select **New Pull Request**.
-1. Select **compare across forks**.
-1. From the **head repository** drop-down menu, select your fork.
-1. From the **compare** drop-down menu, select your branch.
-1. Select **Create Pull Request**.
-1. Add a description for your pull request:
-   - **Title** (50 characters or less): Summarize the intent of the change.
-   - **Description**: Describe the change in more detail.
-     - If there is a related GitHub issue, include `Fixes #12345` or
-       `Closes #12345` in the description so that GitHub's automation closes the
-       mentioned issue after merging the PR. If there are other related PRs,
-       link those as well.
-     - If you want advice on something specific, include any questions you'd
-       like reviewers to think about in your description.
+   리포지터리로 이동한다.
+1. **New Pull Request**를 선택한다.
+1. **compare across forks**를 선택한다.
+1. **head repository** 드롭다운 메뉴에서 내 포크를 선택한다.
+1. **compare** 드롭다운 메뉴에서 내 브랜치를 선택한다.
+1. **Create Pull Request**를 선택한다.
+1. 풀 리퀘스트 설명을 추가한다.
+   - **Title**(50자 이하): 변경 의도를 요약한다.
+   - **Description**: 변경 사항을 더 자세히 설명한다.
+     - 관련 GitHub 이슈가 있으면 설명에 `Fixes #12345`나
+       `Closes #12345`를 넣어, PR 머지 후 GitHub 자동화가 해당 이슈를
+       닫게 한다. 관련된 다른 PR이 있으면
+       함께 링크한다.
+     - 특정 사항에 조언을 원하면, 리뷰어가 생각해 보길 바라는 질문을
+       설명에 넣는다.
 
-1. Select the **Create pull request** button.
+1. **Create pull request** 버튼을 선택한다.
 
-Your pull request is available in
-[Pull requests](https://github.com/open-telemetry/opentelemetry.io/pulls).
+풀 리퀘스트는 [Pull requests](https://github.com/open-telemetry/opentelemetry.io/pulls)에서 볼 수 있다.
 
-After opening a PR, GitHub runs automated tests and tries to deploy a preview
-using [Netlify](https://www.netlify.com/).
+PR을 열면 GitHub가 자동 테스트를 실행하고 [Netlify](https://www.netlify.com/)로 미리보기 배포를 시도한다.
 
-- If the Netlify build fails, select **Details** for more information.
-- If the Netlify build succeeds, select **Details** to open a staged version of
-  the OpenTelemetry website with your changes applied. This is how reviewers
-  check your changes.
+- Netlify 빌드가 실패하면 **Details**를 선택해 자세한 내용을 확인한다.
+- Netlify 빌드가 성공하면 **Details**를 선택해 변경 사항이 적용된
+  OpenTelemetry 웹사이트의 스테이징 버전을 연다. 리뷰어는 이렇게
+  변경 사항을 확인한다.
 
-Other checks might also fail. See the [list of all PR checks](/docs/contributing/pr-checks/).
+다른 검사도 실패할 수 있다. [전체 PR 검사 목록](/docs/contributing/pr-checks/)을 참고한다.
 
 <a id="fix-issues"></a>
 
-### Fix issues
+### 문제 고치기
 
-Before submitting a change to the repository, run the following command and (i)
-address any reported issues, (ii) commit any files changed by the script:
+리포지터리에 변경을 제출하기 전에 다음 명령을 실행하고 (i) 보고된 문제를 해결하고, (ii) 스크립트가 변경한 파일을 커밋한다.
 
 ```sh
 npm run test-and-fix
 ```
 
-To separately test and fix all issues with your files, run:
+파일의 모든 문제를 따로 테스트하고 고치려면 다음을 실행한다.
 
 ```sh
 npm run test # Checks but does not update any files
 npm run fix  # May update files
 ```
 
-To list available NPM scripts, run `npm run`. See [PR checks](/docs/contributing/pr-checks/) for
-more information on pull request checks and how to fix errors automatically.
+사용 가능한 NPM 스크립트를 나열하려면 `npm run`을 실행한다. 풀 리퀘스트 검사와 오류를 자동으로 고치는 방법은 [PR 검사](/docs/contributing/pr-checks/)를 참고한다.
 
 <a id="preview-locally"></a>
 
-### Preview your changes
+### 변경 사항 미리보기
 
-Preview your changes locally before pushing them or opening a pull request. A
-preview lets you catch build errors or Markdown formatting problems.
+변경 사항을 push하거나 풀 리퀘스트를 열기 전에 로컬에서 미리 본다. 미리보기로 빌드 오류나 Markdown 서식 문제를 잡을 수 있다.
 
-To build and serve the site locally with Hugo, run the following command:
+Hugo로 사이트를 로컬에서 빌드하고 서빙하려면 다음 명령을 실행한다.
 
 ```shell
 npm run serve
 ```
 
-Navigate to <http://localhost:1313> in your web browser to see the local
-preview. Hugo watches for changes and rebuilds the site as needed.
+웹 브라우저에서 <http://localhost:1313>으로 이동해 로컬 미리보기를 확인한다. Hugo는 변경을 감시하다가 필요하면 사이트를 다시 빌드한다.
 
-To stop the local Hugo instance, go back to the terminal and type `Ctrl+C`, or
-close the terminal window.
+로컬 Hugo 인스턴스를 중지하려면 터미널로 돌아가 `Ctrl+C`를 입력하거나 터미널 창을 닫는다.
 
 <a id="site-deploys-and-pr-previews"></a>
 
-### Site deploys and PR previews
+### 사이트 배포와 PR 미리보기
 
-If you submit a PR, Netlify creates a [deploy preview](https://www.netlify.com/blog/2016/07/20/introducing-deploy-previews-in-netlify/) so that you can review
-your changes. Once your PR is merged, Netlify deploys the updated site to the
-production server.
+PR을 제출하면 Netlify가 변경 사항을 검토할 수 있도록 [배포 미리보기](https://www.netlify.com/blog/2016/07/20/introducing-deploy-previews-in-netlify/)를 만든다. PR이 머지되면 Netlify가 갱신된 사이트를 프로덕션 서버에 배포한다.
 
-> **Note**: PR previews include draft and future-dated pages, but production
-> builds do not; the
+> **참고**: PR 미리보기에는 초안과 미래 날짜 페이지가 포함되지만 프로덕션
+> 빌드에는 포함되지 않는다. 이런 페이지로의 링크는
 > [`CHECK LINKS (production, internal)`](/docs/contributing/pr-checks/#check-links-production-internal)
-> check catches links into them.
+> 검사가 잡아낸다.
 
-To see deploy logs and more, visit the project's [dashboard](https://app.netlify.com/sites/opentelemetry/overview) -- Netlify login
-required.
+배포 로그 등을 보려면 프로젝트 [대시보드](https://app.netlify.com/sites/opentelemetry/overview)를 방문한다. Netlify 로그인이 필요하다.
 
-### PR guidelines
+### PR 지침
 
-Before a PR gets merged, it sometimes requires a few iterations of
-review-and-edit. To help us and yourself make this process as easy as possible,
-we ask that you adhere to the following:
+PR이 머지되기까지 리뷰와 수정을 몇 차례 거치기도 한다. 이 과정을 모두에게 최대한 수월하게 만들 수 있도록 다음을 지켜 주기 바란다.
 
-- If your PR isn't a quick fix, then **work from a fork**: Click the
-  [Fork](https://github.com/open-telemetry/opentelemetry.io/fork) button at the
-  top of the repository and clone the fork locally. When you are ready, raise a
-  PR with the upstream repository.
-- **Do not work from the `main`** branch of your fork, but create a PR-specific
-  branch.
-- Ensure that maintainers are
-  [allowed to apply changes to your pull request](https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/working-with-forks/allowing-changes-to-a-pull-request-branch-created-from-a-fork).
+- 간단한 수정이 아니라면 **포크에서 작업한다**. 리포지터리 상단의
+  [Fork](https://github.com/open-telemetry/opentelemetry.io/fork) 버튼을
+  클릭하고 포크를 로컬에 클론한다. 준비가 되면 upstream 리포지터리에 PR을
+  올린다.
+- 포크의 **`main` 브랜치에서 작업하지 말고**, PR 전용 브랜치를
+  만든다.
+- 메인테이너가
+  [풀 리퀘스트에 변경을 적용할 수 있게 허용](https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/working-with-forks/allowing-changes-to-a-pull-request-branch-created-from-a-fork)한다.
 
-### Changes from reviewers
+### 리뷰어의 변경
 
-Sometimes reviewers commit to your pull request. Before making any other
-changes, fetch those commits.
+리뷰어가 풀 리퀘스트에 커밋하기도 한다. 다른 변경을 하기 전에 그 커밋을 fetch한다.
 
-1. Fetch commits from your remote fork and rebase your working branch:
+1. 원격 포크에서 커밋을 fetch하고 작업 브랜치를 rebase한다.
 
    ```shell
    git fetch origin
    git rebase origin/<your-branch-name>
    ```
 
-1. After rebasing, force-push new changes to your fork:
+1. rebase한 뒤 새 변경 사항을 포크에 force-push한다.
 
    ```shell
    git push --force-with-lease origin <your-branch-name>
    ```
 
-You can also solve merge conflicts from the GitHub UI.
+머지 충돌은 GitHub UI에서도 해결할 수 있다.
 
-### Merge conflicts and rebasing
+### 머지 충돌과 rebase
 
-If another contributor commits changes to the same file in another PR, it can
-create a merge conflict. You must resolve all merge conflicts in your PR.
+다른 기여자가 다른 PR에서 같은 파일의 변경을 커밋하면 머지 충돌이 생길 수 있다. PR의 모든 머지 충돌은 해결해야 한다.
 
-1. Update your fork and rebase your local branch:
+1. 포크를 갱신하고 로컬 브랜치를 rebase한다.
 
    ```shell
    git fetch origin
    git rebase origin/<your-branch-name>
    ```
 
-   Then force-push the changes to your fork:
+   그런 다음 변경 사항을 포크에 force-push한다.
 
    ```shell
    git push --force-with-lease origin <your-branch-name>
    ```
 
-1. Fetch changes from `open-telemetry/opentelemetry.io`'s `upstream/main` and
-   rebase your branch:
+1. `open-telemetry/opentelemetry.io`의 `upstream/main`에서 변경 사항을 fetch하고
+   브랜치를 rebase한다.
 
    ```shell
    git fetch upstream
    git rebase upstream/main
    ```
 
-1. Inspect the results of the rebase:
+1. rebase 결과를 확인한다.
 
    ```shell
    git status
    ```
 
-   This results in a number of files marked as conflicted.
+   그러면 여러 파일이 충돌 상태로 표시된다.
 
-1. Open each conflicted file and look for the conflict markers: `>>>`, `<<<`,
-   and `===`. Resolve the conflict and delete the conflict marker.
+1. 충돌한 파일을 각각 열어 충돌 마커 `>>>`, `<<<`, `===`를 찾는다.
+   충돌을 해결하고 충돌 마커를 삭제한다.
 
-   For more information, see
-   [How conflicts are presented](https://git-scm.com/docs/git-merge#_how_conflicts_are_presented).
+   자세한 내용은 [How conflicts are presented](https://git-scm.com/docs/git-merge#_how_conflicts_are_presented)를 참고한다.
 
-1. Add the files to the changeset:
+1. 파일을 changeset에 추가한다.
 
    ```shell
    git add <filename>
    ```
 
-1. Continue the rebase:
+1. rebase를 계속한다.
 
    ```shell
    git rebase --continue
    ```
 
-1. Repeat steps 2 to 5 as needed.
+1. 필요한 만큼 2~5단계를 반복한다.
 
-   After applying all commits, the `git status` command shows that the rebase is
-   complete.
+   모든 커밋을 적용하고 나면 `git status` 명령에 rebase가 완료되었다고 표시된다.
 
-1. Force-push the branch to your fork:
+1. 브랜치를 포크에 force-push한다.
 
    ```shell
    git push --force-with-lease origin <your-branch-name>
    ```
 
-   The pull request no longer shows any conflicts.
+   풀 리퀘스트에 더 이상 충돌이 표시되지 않는다.
 
-### Merge requirements
+### 머지 요건
 
-Pull requests are merged when they comply with the following criteria:
+풀 리퀘스트는 다음 기준을 충족하면 머지된다.
 
-- All reviews by approvers, maintainers, technical committee members, or subject
-  matter experts have the status "Approved".
-- No unresolved conversations.
-- Approved by at least one approver.
-- No failing PR checks.
-- PR branch is up-to-date with the base branch.
-- Doc page changes [do not span locales](/docs/contributing/localization/#prs-should-not-span-locales).
+- 승인자, 메인테이너, 기술 위원회 구성원, 해당 분야 전문가의 모든 리뷰가
+  "Approved" 상태다.
+- 해결되지 않은 대화가 없다.
+- 승인자가 최소 한 명 승인했다.
+- 실패한 PR 검사가 없다.
+- PR 브랜치가 기준 브랜치에 대해 최신 상태다.
+- 문서 페이지 변경이 [여러 로케일에 걸치지 않는다](/docs/contributing/localization/#prs-should-not-span-locales).
 
-> **Important**
+> **중요**
 >
-> Do not worry too much about failing PR checks. Community members will help you
-> to get them fixed, by either providing you with instructions how to fix them
-> or by fixing them on your behalf.
+> 실패한 PR 검사를 너무 걱정하지 않아도 된다. 커뮤니티 구성원이 고치는
+> 방법을 알려 주거나 대신 고쳐서 해결할 수 있도록
+> 도와준다.

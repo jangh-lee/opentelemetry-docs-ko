@@ -1,98 +1,64 @@
 ---
-title: Manage Telemetry with SDK
+title: SDK로 텔레메트리 관리하기
 ---
 
 <?code-excerpt path-base="content-modules/opentelemetry-java-examples/doc-snippets/configuration"?>
 
-The SDK is the built-in reference implementation of the [API](/docs/languages/java/api/),
-processing and exporting telemetry produced by instrumentation API calls. This
-page is a conceptual overview of the SDK, including descriptions, links to
-relevant Javadocs, artifact coordinates, sample programmatic configurations and
-more. See **[Configure the SDK](/docs/languages/java/configuration/)** for details on SDK
-configuration, including
-[zero-code SDK autoconfigure](/docs/languages/java/configuration/#zero-code-sdk-autoconfigure).
+SDK는 [API](/docs/languages/java/api/)의 내장 참조 구현으로, 계측의 API 호출이 생성한 텔레메트리를 처리하고 내보낸다. 이 페이지는 SDK의 개념을 개괄하며, 설명, 관련 Javadoc 링크, 아티팩트 좌표, 프로그래밍 방식 구성 예제 등을 담는다. [제로 코드 SDK autoconfigure](/docs/languages/java/configuration/#zero-code-sdk-autoconfigure)를 포함한 SDK 구성에 관한 자세한 내용은 <strong>[SDK 구성하기](/docs/languages/java/configuration/)</strong>를 참고한다.
 
-The SDK consists of the following top level components:
+SDK는 다음 최상위 컴포넌트로 구성된다.
 
-- [SdkTracerProvider](#sdktracerprovider): The SDK implementation of
-  `TracerProvider`, including tools for sampling, processing, and exporting
-  spans.
-- [SdkMeterProvider](#sdkmeterprovider): The SDK implementation of
-  `MeterProvider`, including tools for configuring metric streams and reading /
-  exporting metrics.
-- [SdkLoggerProvider](#sdkloggerprovider): The SDK implementation of
-  `LoggerProvider`, including tools for processing and exporting logs.
-- [TextMapPropagator](#textmappropagator): Propagates context across process
-  boundaries.
+- [SdkTracerProvider](#sdktracerprovider): 스팬의 샘플링, 처리, 내보내기 도구를 포함한 `TracerProvider`의 SDK 구현이다.
+- [SdkMeterProvider](#sdkmeterprovider): 메트릭 스트림 구성과 메트릭 읽기 및 내보내기 도구를 포함한 `MeterProvider`의 SDK 구현이다.
+- [SdkLoggerProvider](#sdkloggerprovider): 로그의 처리와 내보내기 도구를 포함한 `LoggerProvider`의 SDK 구현이다.
+- [TextMapPropagator](#textmappropagator): 프로세스 경계 너머로 컨텍스트를 전파한다.
 
-These are combined into [OpenTelemetrySdk](#opentelemetrysdk), a carrier object
-which makes it convenient to pass fully-configured
-[SDK components](#sdk-components) to instrumentation.
+이들은 [OpenTelemetrySdk](#opentelemetrysdk)로 묶인다. 이 객체를 사용하면 완전히 구성한 [SDK 컴포넌트](#sdk-components)를 계측에 편하게 전달할 수 있다.
 
-The SDK comes packaged with a variety of built-in components which are
-sufficient for many use cases, and supports
-[plugin interfaces](#sdk-plugin-extension-interfaces) for extensibility.
+SDK에는 많은 유스케이스에 충분한 다양한 내장 컴포넌트가 함께 제공되며, 확장을 위한 [플러그인 인터페이스](#sdk-plugin-extension-interfaces)를 지원한다.
 
 <a id="sdk-plugin-extension-interfaces"></a>
 
-## SDK plugin extension interfaces
+## SDK 플러그인 확장 인터페이스
 
-When built-in components are insufficient, the SDK can be extended by
-implementing various plugin extension interfaces:
+내장 컴포넌트로 부족하면 다음 플러그인 확장 인터페이스를 구현해 SDK를 확장할 수 있다.
 
-- [Sampler](#sampler): Configures which spans are recorded and sampled.
-- [SpanProcessor](#spanprocessor): Processes spans when they start and end.
-- [SpanExporter](#spanexporter): Exports spans out of process.
-- [MetricReader](#metricreader): Reads aggregated metrics.
-- [MetricExporter](#metricexporter): Exports metrics out of process.
-- [LogRecordProcessor](#logrecordprocessor): Processes log records when they are
-  emitted.
-- [LogRecordExporter](#logrecordexporter): Exports log records out of process.
-- [TextMapPropagator](#textmappropagator): Propagates context across process
-  boundaries.
+- [Sampler](#sampler): 어떤 스팬을 기록하고 샘플링할지 구성한다.
+- [SpanProcessor](#spanprocessor): 스팬이 시작하고 끝날 때 처리한다.
+- [SpanExporter](#spanexporter): 스팬을 프로세스 밖으로 내보낸다.
+- [MetricReader](#metricreader): 집계된 메트릭을 읽는다.
+- [MetricExporter](#metricexporter): 메트릭을 프로세스 밖으로 내보낸다.
+- [LogRecordProcessor](#logrecordprocessor): 로그 레코드가 생성될 때 처리한다.
+- [LogRecordExporter](#logrecordexporter): 로그 레코드를 프로세스 밖으로 내보낸다.
+- [TextMapPropagator](#textmappropagator): 프로세스 경계 너머로 컨텍스트를 전파한다.
 
 <a id="sdk-components"></a>
 
-## SDK components
+## SDK 컴포넌트
 
-The `io.opentelemetry:opentelemetry-sdk:1.69.1` artifact
-contains the OpenTelemetry SDK.
+`io.opentelemetry:opentelemetry-sdk:1.69.1` 아티팩트에는 OpenTelemetry SDK가 들어 있다.
 
-The following sections describe the core user-facing components of the SDK. Each
-component section includes:
+다음 절에서는 SDK의 핵심 사용자 대상 컴포넌트를 설명한다. 컴포넌트별 절은 다음 내용을 담는다.
 
-- A brief description, including a link to the Javadoc type reference.
-- If the component is a
-  [plugin extension interface](#sdk-plugin-extension-interfaces), a table of
-  available built-in and `opentelemetry-java-contrib` implementations.
-- A simple demonstration of
-  [programmatic-configuration](/docs/languages/java/configuration/#programmatic-configuration).
-- If the component is a
-  [plugin extension interface](#sdk-plugin-extension-interfaces), a simple
-  demonstration of a custom implementation.
+- 간단한 설명과 Javadoc 타입 레퍼런스 링크.
+- 컴포넌트가 [플러그인 확장 인터페이스](#sdk-plugin-extension-interfaces)이면, 사용할 수 있는 내장 구현과 `opentelemetry-java-contrib` 구현의 표.
+- [프로그래밍 방식 구성](/docs/languages/java/configuration/#programmatic-configuration)의 간단한 예제.
+- 컴포넌트가 [플러그인 확장 인터페이스](#sdk-plugin-extension-interfaces)이면, 사용자 정의 구현의 간단한 예제.
 
 <a id="opentelemetrysdk"></a>
 
 ### OpenTelemetrySdk
 
-[OpenTelemetrySdk](https://www.javadoc.io/doc/io.opentelemetry/opentelemetry-sdk/latest/io/opentelemetry/sdk/OpenTelemetrySdk.html)
-is the SDK implementation of [OpenTelemetry](/docs/languages/java/api/#opentelemetry). It is a
-holder for top-level SDK components which makes it convenient to pass
-fully-configured SDK components to instrumentation.
+[OpenTelemetrySdk](https://www.javadoc.io/doc/io.opentelemetry/opentelemetry-sdk/latest/io/opentelemetry/sdk/OpenTelemetrySdk.html)는 [OpenTelemetry](/docs/languages/java/api/#opentelemetry)의 SDK 구현이다. 최상위 SDK 컴포넌트를 담는 객체로, 완전히 구성한 SDK 컴포넌트를 계측에 편하게 전달할 수 있다.
 
-`OpenTelemetrySdk` is configured by the application owner, and consists of:
+`OpenTelemetrySdk`는 애플리케이션 소유자가 구성하며, 다음으로 이루어진다.
 
-- [SdkTracerProvider](#sdktracerprovider): The SDK implementation of
-  `TracerProvider`.
-- [SdkMeterProvider](#sdkmeterprovider): The SDK implementation of
-  `MeterProvider`.
-- [SdkLoggerProvider](#sdkloggerprovider): The SDK implementation of
-  `LoggerProvider`.
-- [ContextPropagators](#textmappropagator): Propagates context across process
-  boundaries.
+- [SdkTracerProvider](#sdktracerprovider): `TracerProvider`의 SDK 구현이다.
+- [SdkMeterProvider](#sdkmeterprovider): `MeterProvider`의 SDK 구현이다.
+- [SdkLoggerProvider](#sdkloggerprovider): `LoggerProvider`의 SDK 구현이다.
+- [ContextPropagators](#textmappropagator): 프로세스 경계 너머로 컨텍스트를 전파한다.
 
-The following code snippet demonstrates `OpenTelemetrySdk` programmatic
-configuration:
+다음 코드 조각은 `OpenTelemetrySdk`의 프로그래밍 방식 구성을 보여준다.
 
 <?code-excerpt "src/main/java/otel/OpenTelemetrySdkConfig.java"?>
 ```java
@@ -116,22 +82,15 @@ public class OpenTelemetrySdkConfig {
 
 <a id="resource"></a>
 
-### Resource
+### 리소스
 
-[Resource](https://www.javadoc.io/doc/io.opentelemetry/opentelemetry-sdk-common/latest/io/opentelemetry/sdk/resources/Resource.html)
-is a set of attributes defining the telemetry source. An application should
-associate the same resource with [SdkTracerProvider](#sdktracerprovider),
-[SdkMeterProvider](#sdkmeterprovider), [SdkLoggerProvider](#sdkloggerprovider).
+[Resource](https://www.javadoc.io/doc/io.opentelemetry/opentelemetry-sdk-common/latest/io/opentelemetry/sdk/resources/Resource.html)는 텔레메트리 출처를 정의하는 속성의 모음이다. 애플리케이션은 [SdkTracerProvider](#sdktracerprovider), [SdkMeterProvider](#sdkmeterprovider), [SdkLoggerProvider](#sdkloggerprovider)에 같은 리소스를 연결해야 한다.
 
 :::note
-[ResourceProviders](/docs/languages/java/configuration/#resourceprovider) contribute contextual
-information to the
-[autoconfigured](/docs/languages/java/configuration/#zero-code-sdk-autoconfigure) resource based
-on the environment. See documentation for list of available
-`ResourceProvider`s.
+[ResourceProvider](/docs/languages/java/configuration/#resourceprovider)는 환경을 바탕으로 [자동 구성되는](/docs/languages/java/configuration/#zero-code-sdk-autoconfigure) 리소스에 컨텍스트 정보를 추가한다. 사용할 수 있는 `ResourceProvider` 목록은 문서를 참고한다.
 :::
 
-The following code snippet demonstrates `Resource` programmatic configuration:
+다음 코드 조각은 `Resource`의 프로그래밍 방식 구성을 보여준다.
 
 <?code-excerpt "src/main/java/otel/ResourceConfig.java"?>
 ```java
@@ -153,21 +112,17 @@ public class ResourceConfig {
 
 ### SdkTracerProvider
 
-[SdkTracerProvider](https://www.javadoc.io/doc/io.opentelemetry/opentelemetry-sdk-trace/latest/io/opentelemetry/sdk/trace/SdkTracerProvider.html)
-is the SDK implementation of [TracerProvider](/docs/languages/java/api/#tracerprovider), and is
-responsible for handling trace telemetry produced by the API.
+[SdkTracerProvider](https://www.javadoc.io/doc/io.opentelemetry/opentelemetry-sdk-trace/latest/io/opentelemetry/sdk/trace/SdkTracerProvider.html)는 [TracerProvider](/docs/languages/java/api/#tracerprovider)의 SDK 구현이며, API가 생성한 트레이스 텔레메트리를 처리한다.
 
-`SdkTracerProvider` is configured by the application owner, and consists of:
+`SdkTracerProvider`는 애플리케이션 소유자가 구성하며, 다음으로 이루어진다.
 
-- [Resource](#resource): The resource spans are associated with.
-- [Sampler](#sampler): Configures which spans are recorded and sampled.
-- [SpanProcessors](#spanprocessor): Processes spans when they start and end.
-- [SpanExporters](#spanexporter): Exports spans out of process (in conjunction
-  with associated with `SpanProcessor`s).
-- [SpanLimits](#spanlimits): Controls the limits of data associated with spans.
+- [Resource](#resource): 스팬과 연결되는 리소스이다.
+- [Sampler](#sampler): 어떤 스팬을 기록하고 샘플링할지 구성한다.
+- [SpanProcessor](#spanprocessor): 스팬이 시작하고 끝날 때 처리한다.
+- [SpanExporter](#spanexporter): 스팬을 프로세스 밖으로 내보낸다(연결된 `SpanProcessor`와 함께 동작한다).
+- [SpanLimits](#spanlimits): 스팬에 연결되는 데이터의 제한을 제어한다.
 
-The following code snippet demonstrates `SdkTracerProvider` programmatic
-configuration:
+다음 코드 조각은 `SdkTracerProvider`의 프로그래밍 방식 구성을 보여준다.
 
 <?code-excerpt "src/main/java/otel/SdkTracerProviderConfig.java"?>
 ```java
@@ -194,33 +149,26 @@ public class SdkTracerProviderConfig {
 
 #### Sampler
 
-A
-[Sampler](https://www.javadoc.io/doc/io.opentelemetry/opentelemetry-sdk-trace/latest/io/opentelemetry/sdk/trace/samplers/Sampler.html)
-is a [plugin extension interface](#sdk-plugin-extension-interfaces) responsible
-for determining which spans are recorded and sampled.
+[Sampler](https://www.javadoc.io/doc/io.opentelemetry/opentelemetry-sdk-trace/latest/io/opentelemetry/sdk/trace/samplers/Sampler.html)는 어떤 스팬을 기록하고 샘플링할지 결정하는 [플러그인 확장 인터페이스](#sdk-plugin-extension-interfaces)이다.
 
 :::note
-By default `SdkTracerProvider` is configured with the
-`ParentBased(root=AlwaysOn)` sampler. This results in 100% of spans being
-sampled unless a calling application performs sampling. If this is too noisy /
-expensive, change the sampler.
+기본적으로 `SdkTracerProvider`는 `ParentBased(root=AlwaysOn)` 샘플러로 구성된다. 따라서 호출하는 애플리케이션이 샘플링하지 않으면 스팬의 100%가 샘플링된다. 데이터가 너무 많거나 비용이 크면 샘플러를 바꾼다.
 :::
 
-Samplers built-in to the SDK and maintained by the community in
-`opentelemetry-java-contrib`:
+SDK에 내장되어 있거나 `opentelemetry-java-contrib`에서 커뮤니티가 관리하는 샘플러는 다음과 같다.
 
-| Class                     | Artifact                                                                                      | Description                                                                                                                               |
+| 클래스 | 아티팩트 | 설명 |
 | ------------------------- | --------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| `ParentBased`             | `io.opentelemetry:opentelemetry-sdk:1.69.1`                                  | Samples spans based on sampling status of the span's parent.                                                                              |
-| `AlwaysOn`                | `io.opentelemetry:opentelemetry-sdk:1.69.1`                                  | Samples all spans.                                                                                                                        |
-| `AlwaysOff`               | `io.opentelemetry:opentelemetry-sdk:1.69.1`                                  | Drops all spans.                                                                                                                          |
-| `TraceIdRatioBased`       | `io.opentelemetry:opentelemetry-sdk:1.69.1`                                  | Samples spans based on a configurable ratio.                                                                                              |
-| `JaegerRemoteSampler`     | `io.opentelemetry:opentelemetry-sdk-extension-jaeger-remote-sampler:1.69.1`  | Samples spans based on configuration from a remote server.                                                                                |
-| `LinksBasedSampler`       | `io.opentelemetry.contrib:opentelemetry-samplers:1.63.0-alpha`            | Samples spans based on sampling status of the span's links.                                                                               |
-| `RuleBasedRoutingSampler` | `io.opentelemetry.contrib:opentelemetry-samplers:1.63.0-alpha`            | Samples spans based on configurable rules.                                                                                                |
-| `ConsistentSamplers`      | `io.opentelemetry.contrib:opentelemetry-consistent-sampling:1.63.0-alpha` | Various consistent sampler implementations as defined by [probability sampling](/docs/specs/otel/trace/tracestate-probability-sampling/). |
+| `ParentBased` | `io.opentelemetry:opentelemetry-sdk:1.69.1` | 부모 스팬의 샘플링 상태를 바탕으로 스팬을 샘플링한다. |
+| `AlwaysOn` | `io.opentelemetry:opentelemetry-sdk:1.69.1` | 모든 스팬을 샘플링한다. |
+| `AlwaysOff` | `io.opentelemetry:opentelemetry-sdk:1.69.1` | 모든 스팬을 버린다. |
+| `TraceIdRatioBased` | `io.opentelemetry:opentelemetry-sdk:1.69.1` | 구성 가능한 비율에 따라 스팬을 샘플링한다. |
+| `JaegerRemoteSampler` | `io.opentelemetry:opentelemetry-sdk-extension-jaeger-remote-sampler:1.69.1` | 원격 서버의 구성에 따라 스팬을 샘플링한다. |
+| `LinksBasedSampler` | `io.opentelemetry.contrib:opentelemetry-samplers:1.63.0-alpha` | 스팬 링크의 샘플링 상태를 바탕으로 스팬을 샘플링한다. |
+| `RuleBasedRoutingSampler` | `io.opentelemetry.contrib:opentelemetry-samplers:1.63.0-alpha` | 구성 가능한 규칙에 따라 스팬을 샘플링한다. |
+| `ConsistentSamplers` | `io.opentelemetry.contrib:opentelemetry-consistent-sampling:1.63.0-alpha` | [확률 샘플링](/docs/specs/otel/trace/tracestate-probability-sampling/)에 정의된 여러 일관 샘플러 구현이다. |
 
-The following code snippet demonstrates `Sampler` programmatic configuration:
+다음 코드 조각은 `Sampler`의 프로그래밍 방식 구성을 보여준다.
 
 <?code-excerpt "src/main/java/otel/SamplerConfig.java"?>
 ```java
@@ -263,8 +211,7 @@ public class SamplerConfig {
 }
 ```
 
-Implement the `Sampler` interface to provide your own custom sampling logic. For
-example:
+자체 샘플링 로직을 제공하려면 `Sampler` 인터페이스를 구현한다. 예를 들면 다음과 같다.
 
 <?code-excerpt "src/main/java/otel/CustomSampler.java"?>
 ```java
@@ -287,22 +234,22 @@ public class CustomSampler implements Sampler {
       SpanKind spanKind,
       Attributes attributes,
       List<LinkData> parentLinks) {
-    // Callback invoked when span is started, before any SpanProcessor is called.
-    // If the SamplingDecision is:
-    // - DROP: the span is dropped. A valid span context is created and SpanProcessor#onStart is
-    // still called, but no data is recorded and SpanProcessor#onEnd is not called.
-    // - RECORD_ONLY: the span is recorded but not sampled. Data is recorded to the span,
-    // SpanProcessor#onStart and SpanProcessor#onEnd are called, but the span's sampled status
-    // indicates it should not be exported out of process.
-    // - RECORD_AND_SAMPLE: the span is recorded and sampled. Data is recorded to the span,
-    // SpanProcessor#onStart and SpanProcessor#onEnd are called, and the span's sampled status
-    // indicates it should be exported out of process.
+    // 스팬이 시작될 때 모든 SpanProcessor보다 먼저 호출되는 콜백이다.
+    // SamplingDecision이 다음과 같으면:
+    // - DROP: 스팬을 버린다. 유효한 스팬 컨텍스트가 생성되고 SpanProcessor#onStart는
+    // 여전히 호출되지만, 데이터는 기록되지 않고 SpanProcessor#onEnd는 호출되지 않는다.
+    // - RECORD_ONLY: 스팬을 기록하지만 샘플링하지 않는다. 데이터가 스팬에 기록되고,
+    // SpanProcessor#onStart와 SpanProcessor#onEnd가 호출되지만, 스팬의 sampled 상태는
+    // 프로세스 밖으로 내보내지 말아야 함을 나타낸다.
+    // - RECORD_AND_SAMPLE: 스팬을 기록하고 샘플링한다. 데이터가 스팬에 기록되고,
+    // SpanProcessor#onStart와 SpanProcessor#onEnd가 호출되며, 스팬의 sampled 상태는
+    // 프로세스 밖으로 내보내야 함을 나타낸다.
     return SpanKind.SERVER == spanKind ? SamplingResult.recordAndSample() : SamplingResult.drop();
   }
 
   @Override
   public String getDescription() {
-    // Return a description of the sampler.
+    // 샘플러의 설명을 반환한다.
     return this.getClass().getSimpleName();
   }
 }
@@ -312,27 +259,20 @@ public class CustomSampler implements Sampler {
 
 #### SpanProcessor
 
-A
-[SpanProcessor](https://www.javadoc.io/doc/io.opentelemetry/opentelemetry-sdk-trace/latest/io/opentelemetry/sdk/trace/SpanProcessor.html)
-is a [plugin extension interface](#sdk-plugin-extension-interfaces) with
-callbacks invoked when a span is started and ended. They are often paired with
-[SpanExporters](#spanexporter) to export spans out of process, but have other
-applications such as data enrichment.
+[SpanProcessor](https://www.javadoc.io/doc/io.opentelemetry/opentelemetry-sdk-trace/latest/io/opentelemetry/sdk/trace/SpanProcessor.html)는 스팬이 시작하고 끝날 때 호출되는 콜백을 가진 [플러그인 확장 인터페이스](#sdk-plugin-extension-interfaces)이다. 보통 [SpanExporter](#spanexporter)와 짝을 이뤄 스팬을 프로세스 밖으로 내보내지만, 데이터 보강 같은 다른 용도도 있다.
 
-Span processors built-in to the SDK and maintained by the community in
-`opentelemetry-java-contrib`:
+SDK에 내장되어 있거나 `opentelemetry-java-contrib`에서 커뮤니티가 관리하는 스팬 프로세서는 다음과 같다.
 
-| Class                     | Artifact                                                                                    | Description                                                               |
+| 클래스 | 아티팩트 | 설명 |
 | ------------------------- | ------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
-| `BatchSpanProcessor`      | `io.opentelemetry:opentelemetry-sdk:1.69.1`                                | Batches sampled spans and exports them via a configurable `SpanExporter`. |
-| `SimpleSpanProcessor`     | `io.opentelemetry:opentelemetry-sdk:1.69.1`                                | Exports each sampled span via a configurable `SpanExporter`.              |
-| `BaggageSpanProcessor`    | `io.opentelemetry.contrib:opentelemetry-baggage-processor:1.63.0-alpha` | Enriches spans with baggage.                                              |
-| `JfrSpanProcessor`        | `io.opentelemetry.contrib:opentelemetry-jfr-events:1.63.0-alpha`        | Creates JFR events from spans.                                            |
-| `StackTraceSpanProcessor` | `io.opentelemetry.contrib:opentelemetry-span-stacktrace:1.63.0-alpha`   | Enriches select spans with stack trace data.                              |
-| `InferredSpansProcessor`  | `io.opentelemetry.contrib:opentelemetry-inferred-spans:1.63.0-alpha`    | Generates spans from async profiler instead of instrumentation.           |
+| `BatchSpanProcessor` | `io.opentelemetry:opentelemetry-sdk:1.69.1` | 샘플링된 스팬을 배치로 묶어 구성 가능한 `SpanExporter`로 내보낸다. |
+| `SimpleSpanProcessor` | `io.opentelemetry:opentelemetry-sdk:1.69.1` | 샘플링된 스팬을 하나씩 구성 가능한 `SpanExporter`로 내보낸다. |
+| `BaggageSpanProcessor` | `io.opentelemetry.contrib:opentelemetry-baggage-processor:1.63.0-alpha` | 배기지(baggage)로 스팬을 보강한다. |
+| `JfrSpanProcessor` | `io.opentelemetry.contrib:opentelemetry-jfr-events:1.63.0-alpha` | 스팬에서 JFR 이벤트를 생성한다. |
+| `StackTraceSpanProcessor` | `io.opentelemetry.contrib:opentelemetry-span-stacktrace:1.63.0-alpha` | 선택한 스팬을 스택 트레이스 데이터로 보강한다. |
+| `InferredSpansProcessor` | `io.opentelemetry.contrib:opentelemetry-inferred-spans:1.63.0-alpha` | 계측 대신 async profiler로 스팬을 생성한다. |
 
-The following code snippet demonstrates `SpanProcessor` programmatic
-configuration:
+다음 코드 조각은 `SpanProcessor`의 프로그래밍 방식 구성을 보여준다.
 
 <?code-excerpt "src/main/java/otel/SpanProcessorConfig.java"?>
 ```java
@@ -359,8 +299,7 @@ public class SpanProcessorConfig {
 }
 ```
 
-Implement the `SpanProcessor` interface to provide your own custom span
-processing logic. For example:
+자체 스팬 처리 로직을 제공하려면 `SpanProcessor` 인터페이스를 구현한다. 예를 들면 다음과 같다.
 
 <?code-excerpt "src/main/java/otel/CustomSpanProcessor.java"?>
 ```java
@@ -376,37 +315,37 @@ public class CustomSpanProcessor implements SpanProcessor {
 
   @Override
   public void onStart(Context parentContext, ReadWriteSpan span) {
-    // Callback invoked when span is started.
-    // Enrich the record with a custom attribute.
+    // 스팬이 시작될 때 호출되는 콜백이다.
+    // 사용자 정의 속성으로 레코드를 보강한다.
     span.setAttribute("my.custom.attribute", "hello world");
   }
 
   @Override
   public boolean isStartRequired() {
-    // Indicate if onStart should be called.
+    // onStart를 호출해야 하는지 나타낸다.
     return true;
   }
 
   @Override
   public void onEnd(ReadableSpan span) {
-    // Callback invoked when span is ended.
+    // 스팬이 끝날 때 호출되는 콜백이다.
   }
 
   @Override
   public boolean isEndRequired() {
-    // Indicate if onEnd should be called.
+    // onEnd를 호출해야 하는지 나타낸다.
     return false;
   }
 
   @Override
   public CompletableResultCode shutdown() {
-    // Optionally shutdown the processor and cleanup any resources.
+    // 선택적으로 프로세서를 종료하고 리소스를 정리한다.
     return CompletableResultCode.ofSuccess();
   }
 
   @Override
   public CompletableResultCode forceFlush() {
-    // Optionally process any records which have been queued up but not yet processed.
+    // 선택적으로 큐에 쌓였지만 아직 처리하지 않은 레코드를 처리한다.
     return CompletableResultCode.ofSuccess();
   }
 }
@@ -416,31 +355,24 @@ public class CustomSpanProcessor implements SpanProcessor {
 
 #### SpanExporter
 
-A
-[SpanExporter](https://www.javadoc.io/doc/io.opentelemetry/opentelemetry-sdk-trace/latest/io/opentelemetry/sdk/trace/export/SpanExporter.html)
-is a [plugin extension interface](#sdk-plugin-extension-interfaces) responsible
-for exporting spans out of process. Rather than directly registering with
-`SdkTracerProvider`, they are paired with [SpanProcessors](#spanprocessor)
-(typically `BatchSpanProcessor`).
+[SpanExporter](https://www.javadoc.io/doc/io.opentelemetry/opentelemetry-sdk-trace/latest/io/opentelemetry/sdk/trace/export/SpanExporter.html)는 스팬을 프로세스 밖으로 내보내는 [플러그인 확장 인터페이스](#sdk-plugin-extension-interfaces)이다. `SdkTracerProvider`에 직접 등록하지 않고 [SpanProcessor](#spanprocessor)(보통 `BatchSpanProcessor`)와 짝을 이룬다.
 
-Span exporters built-in to the SDK and maintained by the community in
-`opentelemetry-java-contrib`:
+SDK에 내장되어 있거나 `opentelemetry-java-contrib`에서 커뮤니티가 관리하는 스팬 익스포터는 다음과 같다.
 
-| Class                          | Artifact                                                                                 | Description                                                                   |
+| 클래스 | 아티팩트 | 설명 |
 | ------------------------------ | ---------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
-| `OtlpHttpSpanExporter` **[1]** | `io.opentelemetry:opentelemetry-exporter-otlp:1.69.1`                   | Exports spans via OTLP `http/protobuf`.                                       |
-| `OtlpGrpcSpanExporter` **[1]** | `io.opentelemetry:opentelemetry-exporter-otlp:1.69.1`                   | Exports spans via OTLP `grpc`.                                                |
-| `LoggingSpanExporter`          | `io.opentelemetry:opentelemetry-exporter-logging:1.69.1`                | Logs spans to JUL in a debugging format.                                      |
-| `OtlpJsonLoggingSpanExporter`  | `io.opentelemetry:opentelemetry-exporter-logging-otlp:1.69.1`           | Logs spans to JUL in an OTLP JSON encoding.                                   |
-| `OtlpStdoutSpanExporter`       | `io.opentelemetry:opentelemetry-exporter-logging-otlp:1.69.1`           | Logs spans to `System.out` in the OTLP [JSON file encoding](/docs/specs/otel/protocol/file-exporter/#json-file-serialization) (experimental). |
-| `ZipkinSpanExporter`           | `io.opentelemetry:opentelemetry-exporter-zipkin:1.69.1`                 | Export spans to Zipkin.                                                       |
-| `InterceptableSpanExporter`    | `io.opentelemetry.contrib:opentelemetry-processors:1.63.0-alpha`     | Passes spans to a flexible interceptor before exporting.                      |
-| `KafkaSpanExporter`            | `io.opentelemetry.contrib:opentelemetry-kafka-exporter:1.63.0-alpha` | Exports spans by writing to a Kafka topic.                                    |
+| `OtlpHttpSpanExporter` **[1]** | `io.opentelemetry:opentelemetry-exporter-otlp:1.69.1` | OTLP `http/protobuf`로 스팬을 내보낸다. |
+| `OtlpGrpcSpanExporter` **[1]** | `io.opentelemetry:opentelemetry-exporter-otlp:1.69.1` | OTLP `grpc`로 스팬을 내보낸다. |
+| `LoggingSpanExporter` | `io.opentelemetry:opentelemetry-exporter-logging:1.69.1` | 디버깅 형식으로 스팬을 JUL에 기록한다. |
+| `OtlpJsonLoggingSpanExporter` | `io.opentelemetry:opentelemetry-exporter-logging-otlp:1.69.1` | OTLP JSON 인코딩으로 스팬을 JUL에 기록한다. |
+| `OtlpStdoutSpanExporter` | `io.opentelemetry:opentelemetry-exporter-logging-otlp:1.69.1` | OTLP [JSON 파일 인코딩](/docs/specs/otel/protocol/file-exporter/#json-file-serialization)으로 스팬을 `System.out`에 기록한다(실험적). |
+| `ZipkinSpanExporter` | `io.opentelemetry:opentelemetry-exporter-zipkin:1.69.1` | 스팬을 Zipkin으로 내보낸다. |
+| `InterceptableSpanExporter` | `io.opentelemetry.contrib:opentelemetry-processors:1.63.0-alpha` | 내보내기 전에 스팬을 유연한 인터셉터에 전달한다. |
+| `KafkaSpanExporter` | `io.opentelemetry.contrib:opentelemetry-kafka-exporter:1.63.0-alpha` | Kafka 토픽에 써서 스팬을 내보낸다. |
 
-**[1]**: See [OTLP exporters](#otlp-exporters) for implementation details.
+**[1]**: 구현에 관한 자세한 내용은 [OTLP 익스포터](#otlp-exporters)를 참고한다.
 
-The following code snippet demonstrates `SpanExporter` programmatic
-configuration:
+다음 코드 조각은 `SpanExporter`의 프로그래밍 방식 구성을 보여준다.
 
 <?code-excerpt "src/main/java/otel/SpanExporterConfig.java"?>
 ```java
@@ -480,8 +412,7 @@ public class SpanExporterConfig {
 }
 ```
 
-Implement the `SpanExporter` interface to provide your own custom span export
-logic. For example:
+자체 스팬 내보내기 로직을 제공하려면 `SpanExporter` 인터페이스를 구현한다. 예를 들면 다음과 같다.
 
 <?code-excerpt "src/main/java/otel/CustomSpanExporter.java"?>
 ```java
@@ -500,8 +431,8 @@ public class CustomSpanExporter implements SpanExporter {
 
   @Override
   public CompletableResultCode export(Collection<SpanData> spans) {
-    // Export the records. Typically, records are sent out of process via some network protocol, but
-    // we simply log for illustrative purposes.
+    // 레코드를 내보낸다. 보통은 네트워크 프로토콜로 레코드를 프로세스 밖으로 보내지만,
+    // 여기서는 설명을 위해 로그로만 남긴다.
     logger.log(Level.INFO, "Exporting spans");
     spans.forEach(span -> logger.log(Level.INFO, "Span: " + span));
     return CompletableResultCode.ofSuccess();
@@ -509,14 +440,14 @@ public class CustomSpanExporter implements SpanExporter {
 
   @Override
   public CompletableResultCode flush() {
-    // Export any records which have been queued up but not yet exported.
+    // 큐에 쌓였지만 아직 내보내지 않은 레코드를 내보낸다.
     logger.log(Level.INFO, "flushing");
     return CompletableResultCode.ofSuccess();
   }
 
   @Override
   public CompletableResultCode shutdown() {
-    // Shutdown the exporter and cleanup any resources.
+    // 익스포터를 종료하고 리소스를 정리한다.
     logger.log(Level.INFO, "shutting down");
     return CompletableResultCode.ofSuccess();
   }
@@ -527,11 +458,9 @@ public class CustomSpanExporter implements SpanExporter {
 
 #### SpanLimits
 
-[SpanLimits](https://www.javadoc.io/doc/io.opentelemetry/opentelemetry-sdk-trace/latest/io/opentelemetry/sdk/trace/SpanLimits.html)
-defines constraints for the data captured by spans, including max attribute
-length, max number of attributes, and more.
+[SpanLimits](https://www.javadoc.io/doc/io.opentelemetry/opentelemetry-sdk-trace/latest/io/opentelemetry/sdk/trace/SpanLimits.html)는 최대 속성 길이, 최대 속성 수 등 스팬이 수집하는 데이터의 제약을 정의한다.
 
-The following code snippet demonstrates `SpanLimits` programmatic configuration:
+다음 코드 조각은 `SpanLimits`의 프로그래밍 방식 구성을 보여준다.
 
 <?code-excerpt "src/main/java/otel/SpanLimitsConfig.java"?>
 ```java
@@ -557,28 +486,17 @@ public class SpanLimitsConfig {
 
 ### SdkMeterProvider
 
-[SdkMeterProvider](https://www.javadoc.io/doc/io.opentelemetry/opentelemetry-sdk-metrics/latest/io/opentelemetry/sdk/metrics/SdkMeterProvider.html)
-is the SDK implementation of [MeterProvider](/docs/languages/java/api/#meterprovider), and is
-responsible for handling metric telemetry produced by the API.
+[SdkMeterProvider](https://www.javadoc.io/doc/io.opentelemetry/opentelemetry-sdk-metrics/latest/io/opentelemetry/sdk/metrics/SdkMeterProvider.html)는 [MeterProvider](/docs/languages/java/api/#meterprovider)의 SDK 구현이며, API가 생성한 메트릭 텔레메트리를 처리한다.
 
-`SdkMeterProvider` is configured by the application owner, and consists of:
+`SdkMeterProvider`는 애플리케이션 소유자가 구성하며, 다음으로 이루어진다.
 
-- [Resource](#resource): The resource metrics are associated with.
-- [MetricReader](#metricreader): Reads the aggregated state of metrics.
-  - Optionally, with
-    [CardinalityLimitSelector](https://www.javadoc.io/doc/io.opentelemetry/opentelemetry-sdk-metrics/latest/io/opentelemetry/sdk/metrics/export/CardinalityLimitSelector.html)
-    for overriding cardinality limit by instrument kind. If unset, each
-    instrument is limited to 2000 unique combinations of attributes per
-    collection cycle. Cardinality limits are also configurable for individual
-    instruments via [views](#views). See
-    [cardinality limits](/docs/specs/otel/metrics/sdk/#cardinality-limits) for
-    more details.
-- [MetricExporter](#metricexporter): Exports metrics out of process (in
-  conjunction with associated `MetricReader`).
-- [Views](#views): Configures metric streams, including dropping unused metrics.
+- [Resource](#resource): 메트릭과 연결되는 리소스이다.
+- [MetricReader](#metricreader): 메트릭의 집계 상태를 읽는다.
+  - 선택적으로 [CardinalityLimitSelector](https://www.javadoc.io/doc/io.opentelemetry/opentelemetry-sdk-metrics/latest/io/opentelemetry/sdk/metrics/export/CardinalityLimitSelector.html)를 사용해 측정 도구 종류별 카디널리티 제한을 재정의할 수 있다. 설정하지 않으면 각 측정 도구는 수집 주기당 서로 다른 속성 조합이 2000개로 제한된다. 카디널리티 제한은 [뷰](#views)로 개별 측정 도구에도 구성할 수 있다. 자세한 내용은 [카디널리티 제한](/docs/specs/otel/metrics/sdk/#cardinality-limits)을 참고한다.
+- [MetricExporter](#metricexporter): 메트릭을 프로세스 밖으로 내보낸다(연결된 `MetricReader`와 함께 동작한다).
+- [View](#views): 사용하지 않는 메트릭 버리기를 비롯해 메트릭 스트림을 구성한다.
 
-The following code snippet demonstrates `SdkMeterProvider` programmatic
-configuration:
+다음 코드 조각은 `SdkMeterProvider`의 프로그래밍 방식 구성을 보여준다.
 
 <?code-excerpt "src/main/java/otel/SdkMeterProviderConfig.java"?>
 ```java
@@ -599,7 +517,7 @@ public class SdkMeterProviderConfig {
                 MetricReaderConfig.periodicMetricReader(
                     MetricExporterConfig.otlpHttpMetricExporter(
                         "http://localhost:4318/v1/metrics")));
-    // Uncomment to optionally register metric reader with cardinality limits
+    // 주석을 해제하면 카디널리티 제한을 적용해 메트릭 리더를 선택적으로 등록한다
     // builder.registerMetricReader(
     //     MetricReaderConfig.periodicMetricReader(
     //         MetricExporterConfig.otlpHttpMetricExporter("http://localhost:4318/v1/metrics")),
@@ -620,23 +538,16 @@ public class SdkMeterProviderConfig {
 
 #### MetricReader
 
-A
-[MetricReader](https://www.javadoc.io/doc/io.opentelemetry/opentelemetry-sdk-metrics/latest/io/opentelemetry/sdk/metrics/export/MetricReader.html)
-is a [plugin extension interface](#sdk-plugin-extension-interfaces) which is
-responsible for reading aggregated metrics. They are often paired with
-[MetricExporters](#metricexporter) to export metrics out of process, but may
-also be used to serve the metrics to external scrapers in pull-based protocols.
+[MetricReader](https://www.javadoc.io/doc/io.opentelemetry/opentelemetry-sdk-metrics/latest/io/opentelemetry/sdk/metrics/export/MetricReader.html)는 집계된 메트릭을 읽는 [플러그인 확장 인터페이스](#sdk-plugin-extension-interfaces)이다. 보통 [MetricExporter](#metricexporter)와 짝을 이뤄 메트릭을 프로세스 밖으로 내보내지만, 풀(pull) 방식 프로토콜에서 외부 스크레이퍼에 메트릭을 제공하는 데 사용할 수도 있다.
 
-Metric readers built-in to the SDK and maintained by the community in
-`opentelemetry-java-contrib`:
+SDK에 내장되어 있거나 `opentelemetry-java-contrib`에서 커뮤니티가 관리하는 메트릭 리더는 다음과 같다.
 
-| Class                  | Artifact                                                                           | Description                                                                             |
+| 클래스 | 아티팩트 | 설명 |
 | ---------------------- | ---------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
-| `PeriodicMetricReader` | `io.opentelemetry:opentelemetry-sdk:1.69.1`                       | Reads metrics on a periodic basis and exports them via a configurable `MetricExporter`. |
-| `PrometheusHttpServer` | `io.opentelemetry:opentelemetry-exporter-prometheus:1.69.1-alpha` | Serves metrics on an HTTP server in various prometheus formats.                         |
+| `PeriodicMetricReader` | `io.opentelemetry:opentelemetry-sdk:1.69.1` | 주기적으로 메트릭을 읽어 구성 가능한 `MetricExporter`로 내보낸다. |
+| `PrometheusHttpServer` | `io.opentelemetry:opentelemetry-exporter-prometheus:1.69.1-alpha` | 여러 prometheus 형식으로 HTTP 서버에서 메트릭을 제공한다. |
 
-The following code snippet demonstrates `MetricReader` programmatic
-configuration:
+다음 코드 조각은 `MetricReader`의 프로그래밍 방식 구성을 보여준다.
 
 <?code-excerpt "src/main/java/otel/MetricReaderConfig.java"?>
 ```java
@@ -659,8 +570,7 @@ public class MetricReaderConfig {
 }
 ```
 
-Implement the `MetricReader` interface to provide your own custom metric reader
-logic. For example:
+자체 메트릭 리더 로직을 제공하려면 `MetricReader` 인터페이스를 구현한다. 예를 들면 다음과 같다.
 
 <?code-excerpt "src/main/java/otel/CustomMetricReader.java"?>
 ```java
@@ -691,14 +601,14 @@ public class CustomMetricReader implements MetricReader {
 
   @Override
   public void register(CollectionRegistration collectionRegistration) {
-    // Callback invoked when SdkMeterProvider is initialized, providing a handle to collect metrics.
+    // SdkMeterProvider가 초기화될 때 호출되는 콜백으로, 메트릭을 수집할 핸들을 제공한다.
     collectionRef.set(collectionRegistration);
     executorService.scheduleWithFixedDelay(this::collectMetrics, 0, 60, TimeUnit.SECONDS);
   }
 
   private void collectMetrics() {
-    // Collect metrics. Typically, records are sent out of process via some network protocol, but we
-    // simply log for illustrative purposes.
+    // 메트릭을 수집한다. 보통은 네트워크 프로토콜로 레코드를 프로세스 밖으로 보내지만,
+    // 여기서는 설명을 위해 로그로만 남긴다.
     logger.log(Level.INFO, "Collecting metrics");
     collectionRef
         .get()
@@ -708,35 +618,35 @@ public class CustomMetricReader implements MetricReader {
 
   @Override
   public CompletableResultCode forceFlush() {
-    // Export any records which have been queued up but not yet exported.
+    // 큐에 쌓였지만 아직 내보내지 않은 레코드를 내보낸다.
     logger.log(Level.INFO, "flushing");
     return CompletableResultCode.ofSuccess();
   }
 
   @Override
   public CompletableResultCode shutdown() {
-    // Shutdown the exporter and cleanup any resources.
+    // 익스포터를 종료하고 리소스를 정리한다.
     logger.log(Level.INFO, "shutting down");
     return CompletableResultCode.ofSuccess();
   }
 
   @Override
   public AggregationTemporality getAggregationTemporality(InstrumentType instrumentType) {
-    // Specify the required aggregation temporality as a function of instrument type
+    // 측정 도구 타입에 따라 필요한 집계 시간성을 지정한다
     return AggregationTemporalitySelector.deltaPreferred()
         .getAggregationTemporality(instrumentType);
   }
 
   @Override
   public MemoryMode getMemoryMode() {
-    // Optionally specify the memory mode, indicating whether metric records can be reused or must
-    // be immutable
+    // 선택적으로 메모리 모드를 지정한다. 메트릭 레코드를 재사용할 수 있는지,
+    // 불변이어야 하는지를 나타낸다
     return MemoryMode.REUSABLE_DATA;
   }
 
   @Override
   public Aggregation getDefaultAggregation(InstrumentType instrumentType) {
-    // Optionally specify the default aggregation as a function of instrument kind
+    // 선택적으로 측정 도구 종류에 따라 기본 집계를 지정한다
     return Aggregation.defaultAggregation();
   }
 }
@@ -746,28 +656,22 @@ public class CustomMetricReader implements MetricReader {
 
 #### MetricExporter
 
-A
-[MetricExporter](https://www.javadoc.io/doc/io.opentelemetry/opentelemetry-sdk-metrics/latest/io/opentelemetry/sdk/metrics/export/MetricExporter.html)
-is a [plugin extension interface](#sdk-plugin-extension-interfaces) responsible
-for exporting metrics out of process. Rather than directly registering with
-`SdkMeterProvider`, they are paired with [PeriodicMetricReader](#metricreader).
+[MetricExporter](https://www.javadoc.io/doc/io.opentelemetry/opentelemetry-sdk-metrics/latest/io/opentelemetry/sdk/metrics/export/MetricExporter.html)는 메트릭을 프로세스 밖으로 내보내는 [플러그인 확장 인터페이스](#sdk-plugin-extension-interfaces)이다. `SdkMeterProvider`에 직접 등록하지 않고 [PeriodicMetricReader](#metricreader)와 짝을 이룬다.
 
-Metric exporters built-in to the SDK and maintained by the community in
-`opentelemetry-java-contrib`:
+SDK에 내장되어 있거나 `opentelemetry-java-contrib`에서 커뮤니티가 관리하는 메트릭 익스포터는 다음과 같다.
 
-| Class                            | Artifact                                                                             | Description                                                                     |
+| 클래스 | 아티팩트 | 설명 |
 | -------------------------------- | ------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------- |
-| `OtlpHttpMetricExporter` **[1]** | `io.opentelemetry:opentelemetry-exporter-otlp:1.69.1`               | Exports metrics via OTLP `http/protobuf`.                                       |
-| `OtlpGrpcMetricExporter` **[1]** | `io.opentelemetry:opentelemetry-exporter-otlp:1.69.1`               | Exports metrics via OTLP `grpc`.                                                |
-| `LoggingMetricExporter`          | `io.opentelemetry:opentelemetry-exporter-logging:1.69.1`            | Logs metrics to JUL in a debugging format.                                      |
-| `OtlpJsonLoggingMetricExporter`  | `io.opentelemetry:opentelemetry-exporter-logging-otlp:1.69.1`       | Logs metrics to JUL in the OTLP JSON encoding.                                  |
-| `OtlpStdoutMetricExporter`       | `io.opentelemetry:opentelemetry-exporter-logging-otlp:1.69.1`       | Logs metrics to `System.out` in the OTLP [JSON file encoding](/docs/specs/otel/protocol/file-exporter/#json-file-serialization) (experimental). |
-| `InterceptableMetricExporter`    | `io.opentelemetry.contrib:opentelemetry-processors:1.63.0-alpha` | Passes metrics to a flexible interceptor before exporting.                      |
+| `OtlpHttpMetricExporter` **[1]** | `io.opentelemetry:opentelemetry-exporter-otlp:1.69.1` | OTLP `http/protobuf`로 메트릭을 내보낸다. |
+| `OtlpGrpcMetricExporter` **[1]** | `io.opentelemetry:opentelemetry-exporter-otlp:1.69.1` | OTLP `grpc`로 메트릭을 내보낸다. |
+| `LoggingMetricExporter` | `io.opentelemetry:opentelemetry-exporter-logging:1.69.1` | 디버깅 형식으로 메트릭을 JUL에 기록한다. |
+| `OtlpJsonLoggingMetricExporter` | `io.opentelemetry:opentelemetry-exporter-logging-otlp:1.69.1` | OTLP JSON 인코딩으로 메트릭을 JUL에 기록한다. |
+| `OtlpStdoutMetricExporter` | `io.opentelemetry:opentelemetry-exporter-logging-otlp:1.69.1` | OTLP [JSON 파일 인코딩](/docs/specs/otel/protocol/file-exporter/#json-file-serialization)으로 메트릭을 `System.out`에 기록한다(실험적). |
+| `InterceptableMetricExporter` | `io.opentelemetry.contrib:opentelemetry-processors:1.63.0-alpha` | 내보내기 전에 메트릭을 유연한 인터셉터에 전달한다. |
 
-**[1]**: See [OTLP exporters](#otlp-exporters) for implementation details.
+**[1]**: 구현에 관한 자세한 내용은 [OTLP 익스포터](#otlp-exporters)를 참고한다.
 
-The following code snippet demonstrates `MetricExporter` programmatic
-configuration:
+다음 코드 조각은 `MetricExporter`의 프로그래밍 방식 구성을 보여준다.
 
 <?code-excerpt "src/main/java/otel/MetricExporterConfig.java"?>
 ```java
@@ -807,8 +711,7 @@ public class MetricExporterConfig {
 }
 ```
 
-Implement the `MetricExporter` interface to provide your own custom metric
-export logic. For example:
+자체 메트릭 내보내기 로직을 제공하려면 `MetricExporter` 인터페이스를 구현한다. 예를 들면 다음과 같다.
 
 <?code-excerpt "src/main/java/otel/CustomMetricExporter.java"?>
 ```java
@@ -832,8 +735,8 @@ public class CustomMetricExporter implements MetricExporter {
 
   @Override
   public CompletableResultCode export(Collection<MetricData> metrics) {
-    // Export the records. Typically, records are sent out of process via some network protocol, but
-    // we simply log for illustrative purposes.
+    // 레코드를 내보낸다. 보통은 네트워크 프로토콜로 레코드를 프로세스 밖으로 보내지만,
+    // 여기서는 설명을 위해 로그로만 남긴다.
     logger.log(Level.INFO, "Exporting metrics");
     metrics.forEach(metric -> logger.log(Level.INFO, "Metric: " + metric));
     return CompletableResultCode.ofSuccess();
@@ -841,35 +744,35 @@ public class CustomMetricExporter implements MetricExporter {
 
   @Override
   public CompletableResultCode flush() {
-    // Export any records which have been queued up but not yet exported.
+    // 큐에 쌓였지만 아직 내보내지 않은 레코드를 내보낸다.
     logger.log(Level.INFO, "flushing");
     return CompletableResultCode.ofSuccess();
   }
 
   @Override
   public CompletableResultCode shutdown() {
-    // Shutdown the exporter and cleanup any resources.
+    // 익스포터를 종료하고 리소스를 정리한다.
     logger.log(Level.INFO, "shutting down");
     return CompletableResultCode.ofSuccess();
   }
 
   @Override
   public AggregationTemporality getAggregationTemporality(InstrumentType instrumentType) {
-    // Specify the required aggregation temporality as a function of instrument type
+    // 측정 도구 타입에 따라 필요한 집계 시간성을 지정한다
     return AggregationTemporalitySelector.deltaPreferred()
         .getAggregationTemporality(instrumentType);
   }
 
   @Override
   public MemoryMode getMemoryMode() {
-    // Optionally specify the memory mode, indicating whether metric records can be reused or must
-    // be immutable
+    // 선택적으로 메모리 모드를 지정한다. 메트릭 레코드를 재사용할 수 있는지,
+    // 불변이어야 하는지를 나타낸다
     return MemoryMode.REUSABLE_DATA;
   }
 
   @Override
   public Aggregation getDefaultAggregation(InstrumentType instrumentType) {
-    // Optionally specify the default aggregation as a function of instrument kind
+    // 선택적으로 측정 도구 종류에 따라 기본 집계를 지정한다
     return Aggregation.defaultAggregation();
   }
 }
@@ -877,25 +780,15 @@ public class CustomMetricExporter implements MetricExporter {
 
 <a id="views"></a>
 
-#### Views
+#### 뷰
 
-[Views](https://www.javadoc.io/doc/io.opentelemetry/opentelemetry-sdk-metrics/latest/io/opentelemetry/sdk/metrics/View.html)
-allow metric streams to be customized, including changing metric names, metric
-descriptions, metric aggregations (i.e. histogram bucket boundaries), the set of
-attribute keys to retain, cardinality limit, etc.
+[뷰(View)](https://www.javadoc.io/doc/io.opentelemetry/opentelemetry-sdk-metrics/latest/io/opentelemetry/sdk/metrics/View.html)를 사용하면 메트릭 이름, 메트릭 설명, 메트릭 집계(즉, 히스토그램 버킷 경계), 유지할 속성 키 집합, 카디널리티 제한 등을 바꿔 메트릭 스트림을 사용자 정의할 수 있다.
 
 :::note
-Views have somewhat unintuitive behavior when multiple match a particular
-instrument. If one matching view changes the metric name and another changes
-the metric aggregation, you might expect the name and aggregation are changed,
-but this is not the case. Instead, two metric streams are produced: one with
-the configured metric name and the default aggregation, and another with the
-original metric name and the configured aggregation. In other words, matching
-views _do not merge_. For best results, configure views with narrow selection
-criteria (i.e. select a single specific instrument).
+특정 측정 도구에 여러 뷰가 일치하면 뷰의 동작은 다소 직관과 다르다. 일치하는 뷰 하나가 메트릭 이름을 바꾸고 다른 하나가 메트릭 집계를 바꾸면 이름과 집계가 모두 바뀔 것으로 예상할 수 있지만 그렇지 않다. 대신 메트릭 스트림 두 개가 만들어진다. 하나는 구성한 메트릭 이름과 기본 집계를 가지며, 다른 하나는 원래 메트릭 이름과 구성한 집계를 가진다. 즉, 일치하는 뷰는 _병합되지 않는다_. 최상의 결과를 얻으려면 선택 조건을 좁게 해 뷰를 구성한다(즉, 특정 측정 도구 하나만 선택한다).
 :::
 
-The following code snippet demonstrates `View` programmatic configuration:
+다음 코드 조각은 `View`의 프로그래밍 방식 구성을 보여준다.
 
 <?code-excerpt "src/main/java/otel/ViewConfig.java"?>
 ```java
@@ -945,21 +838,16 @@ public class ViewConfig {
 
 ### SdkLoggerProvider
 
-[SdkLoggerProvider](https://www.javadoc.io/doc/io.opentelemetry/opentelemetry-sdk-logs/latest/io/opentelemetry/sdk/logs/SdkLoggerProvider.html)
-is the SDK implementation of [LoggerProvider](/docs/languages/java/api/#loggerprovider), and is
-responsible for handling log telemetry produced by the log bridge API.
+[SdkLoggerProvider](https://www.javadoc.io/doc/io.opentelemetry/opentelemetry-sdk-logs/latest/io/opentelemetry/sdk/logs/SdkLoggerProvider.html)는 [LoggerProvider](/docs/languages/java/api/#loggerprovider)의 SDK 구현이며, log bridge API가 생성한 로그 텔레메트리를 처리한다.
 
-`SdkLoggerProvider` is configured by the application owner, and consists of:
+`SdkLoggerProvider`는 애플리케이션 소유자가 구성하며, 다음으로 이루어진다.
 
-- [Resource](#resource): The resource logs are associated with.
-- [LogRecordProcessor](#logrecordprocessor): Processes logs when they are
-  emitted.
-- [LogRecordExporter](#logrecordexporter): Exports logs out of process (in
-  conjunction with associated `LogRecordProcessor`).
-- [LogLimits](#loglimits): Controls the limits of data associated with logs.
+- [Resource](#resource): 로그와 연결되는 리소스이다.
+- [LogRecordProcessor](#logrecordprocessor): 로그가 생성될 때 처리한다.
+- [LogRecordExporter](#logrecordexporter): 로그를 프로세스 밖으로 내보낸다(연결된 `LogRecordProcessor`와 함께 동작한다).
+- [LogLimits](#loglimits): 로그에 연결되는 데이터의 제한을 제어한다.
 
-The following code snippet demonstrates `SdkLoggerProvider` programmatic
-configuration:
+다음 코드 조각은 `SdkLoggerProvider`의 프로그래밍 방식 구성을 보여준다.
 
 <?code-excerpt "src/main/java/otel/SdkLoggerProviderConfig.java"?>
 ```java
@@ -985,24 +873,17 @@ public class SdkLoggerProviderConfig {
 
 #### LogRecordProcessor
 
-A
-[LogRecordProcessor](https://www.javadoc.io/doc/io.opentelemetry/opentelemetry-sdk-logs/latest/io/opentelemetry/sdk/logs/LogRecordProcessor.html)
-is a [plugin extension interface](#sdk-plugin-extension-interfaces) with a
-callback invoked when a log is emitted. They are often paired with
-[LogRecordExporters](#logrecordexporter) to export logs out of process, but have
-other applications such as data enrichment.
+[LogRecordProcessor](https://www.javadoc.io/doc/io.opentelemetry/opentelemetry-sdk-logs/latest/io/opentelemetry/sdk/logs/LogRecordProcessor.html)는 로그가 생성될 때 호출되는 콜백을 가진 [플러그인 확장 인터페이스](#sdk-plugin-extension-interfaces)이다. 보통 [LogRecordExporter](#logrecordexporter)와 짝을 이뤄 로그를 프로세스 밖으로 내보내지만, 데이터 보강 같은 다른 용도도 있다.
 
-Log record processors built-in to the SDK and maintained by the community in
-`opentelemetry-java-contrib`:
+SDK에 내장되어 있거나 `opentelemetry-java-contrib`에서 커뮤니티가 관리하는 로그 레코드 프로세서는 다음과 같다.
 
-| Class                      | Artifact                                                                             | Description                                                                  |
+| 클래스 | 아티팩트 | 설명 |
 | -------------------------- | ------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------- |
-| `BatchLogRecordProcessor`  | `io.opentelemetry:opentelemetry-sdk:1.69.1`                         | Batches log records and exports them via a configurable `LogRecordExporter`. |
-| `SimpleLogRecordProcessor` | `io.opentelemetry:opentelemetry-sdk:1.69.1`                         | Exports each log record a via a configurable `LogRecordExporter`.            |
-| `EventToSpanEventBridge`   | `io.opentelemetry.contrib:opentelemetry-processors:1.63.0-alpha` | Records event log records as span events on the current span.                |
+| `BatchLogRecordProcessor` | `io.opentelemetry:opentelemetry-sdk:1.69.1` | 로그 레코드를 배치로 묶어 구성 가능한 `LogRecordExporter`로 내보낸다. |
+| `SimpleLogRecordProcessor` | `io.opentelemetry:opentelemetry-sdk:1.69.1` | 로그 레코드를 하나씩 구성 가능한 `LogRecordExporter`로 내보낸다. |
+| `EventToSpanEventBridge` | `io.opentelemetry.contrib:opentelemetry-processors:1.63.0-alpha` | 이벤트 로그 레코드를 현재 스팬의 스팬 이벤트로 기록한다. |
 
-The following code snippet demonstrates `LogRecordProcessor` programmatic
-configuration:
+다음 코드 조각은 `LogRecordProcessor`의 프로그래밍 방식 구성을 보여준다.
 
 <?code-excerpt "src/main/java/otel/LogRecordProcessorConfig.java"?>
 ```java
@@ -1029,8 +910,7 @@ public class LogRecordProcessorConfig {
 }
 ```
 
-Implement the `LogRecordProcessor` interface to provide your own custom log
-processing logic. For example:
+자체 로그 처리 로직을 제공하려면 `LogRecordProcessor` 인터페이스를 구현한다. 예를 들면 다음과 같다.
 
 <?code-excerpt "src/main/java/otel/CustomLogRecordProcessor.java"?>
 ```java
@@ -1046,20 +926,20 @@ public class CustomLogRecordProcessor implements LogRecordProcessor {
 
   @Override
   public void onEmit(Context context, ReadWriteLogRecord logRecord) {
-    // Callback invoked when log record is emitted.
-    // Enrich the record with a custom attribute.
+    // 로그 레코드가 생성될 때 호출되는 콜백이다.
+    // 사용자 정의 속성으로 레코드를 보강한다.
     logRecord.setAttribute(AttributeKey.stringKey("my.custom.attribute"), "hello world");
   }
 
   @Override
   public CompletableResultCode shutdown() {
-    // Optionally shutdown the processor and cleanup any resources.
+    // 선택적으로 프로세서를 종료하고 리소스를 정리한다.
     return CompletableResultCode.ofSuccess();
   }
 
   @Override
   public CompletableResultCode forceFlush() {
-    // Optionally process any records which have been queued up but not yet processed.
+    // 선택적으로 큐에 쌓였지만 아직 처리하지 않은 레코드를 처리한다.
     return CompletableResultCode.ofSuccess();
   }
 }
@@ -1069,34 +949,24 @@ public class CustomLogRecordProcessor implements LogRecordProcessor {
 
 #### LogRecordExporter
 
-A
-[LogRecordExporter](https://www.javadoc.io/doc/io.opentelemetry/opentelemetry-sdk-logs/latest/io/opentelemetry/sdk/logs/export/LogRecordExporter.html)
-is a [plugin extension interface](#sdk-plugin-extension-interfaces) responsible
-for exporting log records out of process. Rather than directly registering with
-`SdkLoggerProvider`, they are paired with
-[LogRecordProcessors](#logrecordprocessor) (typically
-`BatchLogRecordProcessor`).
+[LogRecordExporter](https://www.javadoc.io/doc/io.opentelemetry/opentelemetry-sdk-logs/latest/io/opentelemetry/sdk/logs/export/LogRecordExporter.html)는 로그 레코드를 프로세스 밖으로 내보내는 [플러그인 확장 인터페이스](#sdk-plugin-extension-interfaces)이다. `SdkLoggerProvider`에 직접 등록하지 않고 [LogRecordProcessor](#logrecordprocessor)(보통 `BatchLogRecordProcessor`)와 짝을 이룬다.
 
-Log record exporters built-in to the SDK and maintained by the community in
-`opentelemetry-java-contrib`:
+SDK에 내장되어 있거나 `opentelemetry-java-contrib`에서 커뮤니티가 관리하는 로그 레코드 익스포터는 다음과 같다.
 
-| Class                                      | Artifact                                                                             | Description                                                                         |
+| 클래스 | 아티팩트 | 설명 |
 | ------------------------------------------ | ------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------- |
-| `OtlpHttpLogRecordExporter` **[1]**        | `io.opentelemetry:opentelemetry-exporter-otlp:1.69.1`               | Exports log records via OTLP `http/protobuf`.                                       |
-| `OtlpGrpcLogRecordExporter` **[1]**        | `io.opentelemetry:opentelemetry-exporter-otlp:1.69.1`               | Exports log records via OTLP `grpc`.                                                |
-| `SystemOutLogRecordExporter`               | `io.opentelemetry:opentelemetry-exporter-logging:1.69.1`            | Logs log records to system out in a debugging format.                               |
-| `OtlpJsonLoggingLogRecordExporter` **[2]** | `io.opentelemetry:opentelemetry-exporter-logging-otlp:1.69.1`       | Logs log records to JUL in the OTLP JSON encoding.                                  |
-| `OtlpStdoutLogRecordExporter`              | `io.opentelemetry:opentelemetry-exporter-logging-otlp:1.69.1`       | Logs log records to `System.out` in the OTLP [JSON file encoding](/docs/specs/otel/protocol/file-exporter/#json-file-serialization) (experimental). |
-| `InterceptableLogRecordExporter`           | `io.opentelemetry.contrib:opentelemetry-processors:1.63.0-alpha` | Passes log records to a flexible interceptor before exporting.                      |
+| `OtlpHttpLogRecordExporter` **[1]** | `io.opentelemetry:opentelemetry-exporter-otlp:1.69.1` | OTLP `http/protobuf`로 로그 레코드를 내보낸다. |
+| `OtlpGrpcLogRecordExporter` **[1]** | `io.opentelemetry:opentelemetry-exporter-otlp:1.69.1` | OTLP `grpc`로 로그 레코드를 내보낸다. |
+| `SystemOutLogRecordExporter` | `io.opentelemetry:opentelemetry-exporter-logging:1.69.1` | 디버깅 형식으로 로그 레코드를 system out에 기록한다. |
+| `OtlpJsonLoggingLogRecordExporter` **[2]** | `io.opentelemetry:opentelemetry-exporter-logging-otlp:1.69.1` | OTLP JSON 인코딩으로 로그 레코드를 JUL에 기록한다. |
+| `OtlpStdoutLogRecordExporter` | `io.opentelemetry:opentelemetry-exporter-logging-otlp:1.69.1` | OTLP [JSON 파일 인코딩](/docs/specs/otel/protocol/file-exporter/#json-file-serialization)으로 로그 레코드를 `System.out`에 기록한다(실험적). |
+| `InterceptableLogRecordExporter` | `io.opentelemetry.contrib:opentelemetry-processors:1.63.0-alpha` | 내보내기 전에 로그 레코드를 유연한 인터셉터에 전달한다. |
 
-**[1]**: See [OTLP exporters](#otlp-exporters) for implementation details.
+**[1]**: 구현에 관한 자세한 내용은 [OTLP 익스포터](#otlp-exporters)를 참고한다.
 
-**[2]**: `OtlpJsonLoggingLogRecordExporter` logs to JUL, and may cause infinite
-loops (i.e. JUL -> SLF4J -> Logback -> OpenTelemetry Appender -> OpenTelemetry
-Log SDK -> JUL) if not carefully configured.
+**[2]**: `OtlpJsonLoggingLogRecordExporter`는 JUL에 기록하므로, 주의해서 구성하지 않으면 무한 루프(즉, JUL -> SLF4J -> Logback -> OpenTelemetry Appender -> OpenTelemetry Log SDK -> JUL)가 발생할 수 있다.
 
-The following code snippet demonstrates `LogRecordExporter` programmatic
-configuration:
+다음 코드 조각은 `LogRecordExporter`의 프로그래밍 방식 구성을 보여준다.
 
 <?code-excerpt "src/main/java/otel/LogRecordExporterConfig.java"?>
 ```java
@@ -1136,8 +1006,7 @@ public class LogRecordExporterConfig {
 }
 ```
 
-Implement the `LogRecordExporter` interface to provide your own custom log
-record export logic. For example:
+자체 로그 레코드 내보내기 로직을 제공하려면 `LogRecordExporter` 인터페이스를 구현한다. 예를 들면 다음과 같다.
 
 <?code-excerpt "src/main/java/otel/CustomLogRecordExporter.java"?>
 ```java
@@ -1156,8 +1025,8 @@ public class CustomLogRecordExporter implements LogRecordExporter {
 
   @Override
   public CompletableResultCode export(Collection<LogRecordData> logs) {
-    // Export the records. Typically, records are sent out of process via some network protocol, but
-    // we simply log for illustrative purposes.
+    // 레코드를 내보낸다. 보통은 네트워크 프로토콜로 레코드를 프로세스 밖으로 보내지만,
+    // 여기서는 설명을 위해 로그로만 남긴다.
     System.out.println("Exporting logs");
     logs.forEach(log -> System.out.println("log record: " + log));
     return CompletableResultCode.ofSuccess();
@@ -1165,14 +1034,14 @@ public class CustomLogRecordExporter implements LogRecordExporter {
 
   @Override
   public CompletableResultCode flush() {
-    // Export any records which have been queued up but not yet exported.
+    // 큐에 쌓였지만 아직 내보내지 않은 레코드를 내보낸다.
     logger.log(Level.INFO, "flushing");
     return CompletableResultCode.ofSuccess();
   }
 
   @Override
   public CompletableResultCode shutdown() {
-    // Shutdown the exporter and cleanup any resources.
+    // 익스포터를 종료하고 리소스를 정리한다.
     logger.log(Level.INFO, "shutting down");
     return CompletableResultCode.ofSuccess();
   }
@@ -1183,11 +1052,9 @@ public class CustomLogRecordExporter implements LogRecordExporter {
 
 #### LogLimits
 
-[LogLimits](https://www.javadoc.io/doc/io.opentelemetry/opentelemetry-sdk-logs/latest/io/opentelemetry/sdk/logs/LogLimits.html)
-defines constraints for the data captured by log records, including max
-attribute length, and max number of attributes.
+[LogLimits](https://www.javadoc.io/doc/io.opentelemetry/opentelemetry-sdk-logs/latest/io/opentelemetry/sdk/logs/LogLimits.html)는 최대 속성 길이와 최대 속성 수 등 로그 레코드가 수집하는 데이터의 제약을 정의한다.
 
-The following code snippet demonstrates `LogLimits` programmatic configuration:
+다음 코드 조각은 `LogLimits`의 프로그래밍 방식 구성을 보여준다.
 
 <?code-excerpt "src/main/java/otel/LogLimitsConfig.java"?>
 ```java
@@ -1209,27 +1076,23 @@ public class LogLimitsConfig {
 
 ### TextMapPropagator
 
-[TextMapPropagator](https://www.javadoc.io/doc/io.opentelemetry/opentelemetry-context/latest/io/opentelemetry/context/propagation/TextMapPropagator.html)
-is a [plugin extension interface](#sdk-plugin-extension-interfaces) responsible
-for propagating context across process boundaries in a text format.
+[TextMapPropagator](https://www.javadoc.io/doc/io.opentelemetry/opentelemetry-context/latest/io/opentelemetry/context/propagation/TextMapPropagator.html)는 컨텍스트를 텍스트 형식으로 프로세스 경계 너머에 전파하는 [플러그인 확장 인터페이스](#sdk-plugin-extension-interfaces)이다.
 
-TextMapPropagators built-in to the SDK and maintained by the community in
-`opentelemetry-java-contrib`:
+SDK에 내장되어 있거나 `opentelemetry-java-contrib`에서 커뮤니티가 관리하는 TextMapPropagator는 다음과 같다.
 
-| Class                       | Artifact                                                                                      | Description                                                                             |
+| 클래스 | 아티팩트 | 설명 |
 | --------------------------- | --------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
-| `W3CTraceContextPropagator` | `io.opentelemetry:opentelemetry-api:1.69.1`                                  | Propagate trace context using W3C trace context propagation protocol.                   |
-| `W3CBaggagePropagator`      | `io.opentelemetry:opentelemetry-api:1.69.1`                                  | Propagate baggage using W3C baggage propagation protocol.                               |
-| `MultiTextMapPropagator`    | `io.opentelemetry:opentelemetry-context:1.69.1`                              | Compose multiple propagators.                                                           |
-| `JaegerPropagator`          | `io.opentelemetry:opentelemetry-extension-trace-propagators:1.69.1`          | Propagator trace context using the Jaeger propagation protocol.                         |
-| `B3Propagator`              | `io.opentelemetry:opentelemetry-extension-trace-propagators:1.69.1`          | Propagator trace context using the B3 propagation protocol.                             |
-| `OtTracePropagator`         | `io.opentelemetry:opentelemetry-extension-trace-propagators:1.69.1`          | Propagator trace context using the OpenTracing propagation protocol.                    |
-| `PassThroughPropagator`     | `io.opentelemetry:opentelemetry-api-incubator:1.69.1-alpha`                  | Propagate a configurable set fields without participating in telemetry.                 |
-| `AwsXrayPropagator`         | `io.opentelemetry.contrib:opentelemetry-aws-xray-propagator:1.63.0-alpha` | Propagate trace context using AWS X-Ray propagation protocol.                           |
-| `AwsXrayLambdaPropagator`   | `io.opentelemetry.contrib:opentelemetry-aws-xray-propagator:1.63.0-alpha` | Propagate trace context using environment variables and AWS X-Ray propagation protocol. |
+| `W3CTraceContextPropagator` | `io.opentelemetry:opentelemetry-api:1.69.1` | W3C 트레이스 컨텍스트 전파 프로토콜로 트레이스 컨텍스트를 전파한다. |
+| `W3CBaggagePropagator` | `io.opentelemetry:opentelemetry-api:1.69.1` | W3C 배기지 전파 프로토콜로 배기지를 전파한다. |
+| `MultiTextMapPropagator` | `io.opentelemetry:opentelemetry-context:1.69.1` | 여러 전파자를 조합한다. |
+| `JaegerPropagator` | `io.opentelemetry:opentelemetry-extension-trace-propagators:1.69.1` | Jaeger 전파 프로토콜로 트레이스 컨텍스트를 전파한다. |
+| `B3Propagator` | `io.opentelemetry:opentelemetry-extension-trace-propagators:1.69.1` | B3 전파 프로토콜로 트레이스 컨텍스트를 전파한다. |
+| `OtTracePropagator` | `io.opentelemetry:opentelemetry-extension-trace-propagators:1.69.1` | OpenTracing 전파 프로토콜로 트레이스 컨텍스트를 전파한다. |
+| `PassThroughPropagator` | `io.opentelemetry:opentelemetry-api-incubator:1.69.1-alpha` | 텔레메트리에 관여하지 않고 구성 가능한 필드 집합을 전파한다. |
+| `AwsXrayPropagator` | `io.opentelemetry.contrib:opentelemetry-aws-xray-propagator:1.63.0-alpha` | AWS X-Ray 전파 프로토콜로 트레이스 컨텍스트를 전파한다. |
+| `AwsXrayLambdaPropagator` | `io.opentelemetry.contrib:opentelemetry-aws-xray-propagator:1.63.0-alpha` | 환경 변수와 AWS X-Ray 전파 프로토콜로 트레이스 컨텍스트를 전파한다. |
 
-The following code snippet demonstrates `TextMapPropagator` programmatic
-configuration:
+다음 코드 조각은 `TextMapPropagator`의 프로그래밍 방식 구성을 보여준다.
 
 <?code-excerpt "src/main/java/otel/ContextPropagatorsConfig.java"?>
 ```java
@@ -1249,8 +1112,7 @@ public class ContextPropagatorsConfig {
 }
 ```
 
-Implement the `TextMapPropagator` interface to provide your own custom
-propagator logic. For example:
+자체 전파자 로직을 제공하려면 `TextMapPropagator` 인터페이스를 구현한다. 예를 들면 다음과 같다.
 
 <?code-excerpt "src/main/java/otel/CustomTextMapPropagator.java"?>
 ```java
@@ -1267,51 +1129,37 @@ public class CustomTextMapPropagator implements TextMapPropagator {
 
   @Override
   public Collection<String> fields() {
-    // Return fields used for propagation. See W3CTraceContextPropagator for reference
-    // implementation.
+    // 전파에 사용하는 필드를 반환한다. 참조 구현은
+    // W3CTraceContextPropagator를 참고한다.
     return Collections.emptyList();
   }
 
   @Override
   public <C> void inject(Context context, C carrier, TextMapSetter<C> setter) {
-    // Inject context. See W3CTraceContextPropagator for reference implementation.
+    // 컨텍스트를 주입한다. 참조 구현은 W3CTraceContextPropagator를 참고한다.
   }
 
   @Override
   public <C> Context extract(Context context, C carrier, TextMapGetter<C> getter) {
-    // Extract context. See W3CTraceContextPropagator for reference implementation.
+    // 컨텍스트를 추출한다. 참조 구현은 W3CTraceContextPropagator를 참고한다.
     return context;
   }
 }
 ```
 
-## Appendix
+## 부록
 
 <a id="internal-logging"></a>
 
-### Internal logging
+### 내부 로깅
 
-SDK components log a variety of information to
-[java.util.logging](https://docs.oracle.com/javase/7/docs/api/java/util/logging/package-summary.html),
-at different log levels and using logger names based on the fully qualified
-class name of the relevant component.
+SDK 컴포넌트는 [java.util.logging](https://docs.oracle.com/javase/7/docs/api/java/util/logging/package-summary.html)에 다양한 정보를 기록한다. 로그 레벨은 여러 가지이며, 로거 이름은 해당 컴포넌트의 정규화된 클래스 이름을 바탕으로 한다.
 
-By default, log messages are handled by the root handler in your application. If
-you have not installed a custom root handler for your application, logs of level
-`INFO` or higher are sent to the console by default.
+기본적으로 로그 메시지는 애플리케이션의 루트 핸들러가 처리한다. 애플리케이션에 사용자 정의 루트 핸들러를 설치하지 않았다면 `INFO` 이상 레벨의 로그가 기본적으로 콘솔에 출력된다.
 
-You may want to change the behavior of the logger for OpenTelemetry. For
-example, you can reduce the logging level to output additional information when
-debugging, increase the level for a particular class to ignore errors coming
-from the class, or install a custom handler or filter to run custom code
-whenever OpenTelemetry logs a particular message. No detailed list of logger
-names and log information is maintained. However, all OpenTelemetry API, SDK,
-contrib and instrumentation components share the same `io.opentelemetry.*`
-package prefix. It can be useful to enable finer grain logs for all
-`io.opentelemetry.*`, inspect the output, and narrow down to packages or FQCNs
-of interest.
+OpenTelemetry 로거의 동작을 바꾸고 싶을 수 있다. 예를 들어 디버깅할 때 로그 레벨을 낮춰 추가 정보를 출력하거나, 특정 클래스의 레벨을 높여 그 클래스에서 나오는 오류를 무시하거나, 사용자 정의 핸들러나 필터를 설치해 OpenTelemetry가 특정 메시지를 기록할 때마다 사용자 정의 코드를 실행할 수 있다. 로거 이름과 로그 정보의 상세 목록은 관리하지 않는다. 다만 모든 OpenTelemetry API, SDK, contrib, 계측 컴포넌트는 `io.opentelemetry.*` 패키지 접두사를 공유한다. 모든 `io.opentelemetry.*`에 더 상세한 로그를 활성화하고 출력을 살펴본 뒤 관심 있는 패키지나 FQCN으로 좁혀 가면 유용하다.
 
-For example:
+예를 들면 다음과 같다.
 
 ```properties
 ## Turn off all OpenTelemetry logging
@@ -1332,11 +1180,10 @@ io.opentelemetry.level = FINE
 java.util.logging.ConsoleHandler.level = FINE
 ```
 
-For more fine-grained control and special case handling, custom handlers and
-filters can be specified with code.
+더 세밀한 제어와 특수한 경우 처리가 필요하면 코드로 사용자 정의 핸들러와 필터를 지정할 수 있다.
 
 ```java
-// Custom filter which does not log errors which come from the export
+// 내보내기에서 발생하는 오류를 기록하지 않는 사용자 정의 필터
 public class IgnoreExportErrorsFilter implements java.util.logging.Filter {
 
  public boolean isLoggable(LogRecord record) {
@@ -1352,78 +1199,51 @@ io.opentelemetry.sdk.trace.export.BatchSpanProcessor = io.opentelemetry.extensio
 
 <a id="otlp-exporters"></a>
 
-### OTLP exporters
+### OTLP 익스포터
 
-The [span exporter](#spanexporter), [metric exporter](#metricexporter), and
-[log exporter](#logrecordexporter) sections describe OTLP exporters of the form:
+[스팬 익스포터](#spanexporter), [메트릭 익스포터](#metricexporter), [로그 익스포터](#logrecordexporter) 절에서는 다음 형태의 OTLP 익스포터를 설명한다.
 
-- `OtlpHttp{Signal}Exporter`, which exports data via OTLP `http/protobuf`
-- `OtlpGrpc{Signal}Exporter`, which exports data via OTLP `grpc`
+- `OtlpHttp{Signal}Exporter`: OTLP `http/protobuf`로 데이터를 내보낸다
+- `OtlpGrpc{Signal}Exporter`: OTLP `grpc`로 데이터를 내보낸다
 
-The exporters for all signals are available via
-`io.opentelemetry:opentelemetry-exporter-otlp:1.69.1`, and have
-significant overlap across `grpc` and `http/protobuf` versions of the OTLP
-protocol, and between signals. The following sections elaborate on these key
-concepts:
+모든 시그널의 익스포터는 `io.opentelemetry:opentelemetry-exporter-otlp:1.69.1`로 제공되며, OTLP 프로토콜의 `grpc`와 `http/protobuf` 버전 사이, 그리고 시그널 사이에 겹치는 부분이 많다. 다음 절에서는 이 핵심 개념을 자세히 설명한다.
 
-- [Senders](#senders): an abstraction for a different HTTP / gRPC client
-  libraries.
-- [Authentication](#authentication) options for OTLP exporters.
-- [SDK self-monitoring metrics](#sdk-self-monitoring-metrics) emitted by
-  exporters and other SDK components.
+- [Sender](#senders): 서로 다른 HTTP / gRPC 클라이언트 라이브러리를 위한 추상화이다.
+- OTLP 익스포터의 [인증](#authentication) 옵션.
+- 익스포터와 기타 SDK 컴포넌트가 내보내는 [SDK 자체 모니터링 메트릭](#sdk-self-monitoring-metrics).
 
 <a id="senders"></a>
 
-#### Senders
+#### Sender
 
-The OTLP exporters depend on various client libraries to execute HTTP and gRPC
-requests. There is no single HTTP / gRPC client library which satisfies all use
-cases in the Java ecosystem:
+OTLP 익스포터는 HTTP와 gRPC 요청을 실행하기 위해 여러 클라이언트 라이브러리에 의존한다. Java 생태계에는 모든 유스케이스를 충족하는 HTTP / gRPC 클라이언트 라이브러리가 하나도 없다.
 
-- Java 11+ brings the built-in `java.net.http.HttpClient`, but
-  `opentelemetry-java` needs to support Java 8+ users, and this can't be used to
-  export via `gRPC` because there is no support for trailer headers.
-- [OkHttp](https://lysine.dev/okhttp/) provides a powerful HTTP client with
-  support for trailer headers, but depends on the kotlin standard library.
-- [grpc-java](https://github.com/grpc/grpc-java) provides its own
-  `ManagedChannel` abstraction with various
-  [transport implementations](https://github.com/grpc/grpc-java#transport), but
-  is not suitable for `http/protobuf`.
+- Java 11+에는 내장 `java.net.http.HttpClient`가 있지만, `opentelemetry-java`는 Java 8+ 사용자를 지원해야 한다. 또 트레일러 헤더를 지원하지 않아 `gRPC`로 내보내는 데 사용할 수 없다.
+- [OkHttp](https://lysine.dev/okhttp/)는 트레일러 헤더를 지원하는 강력한 HTTP 클라이언트를 제공하지만, kotlin 표준 라이브러리에 의존한다.
+- [grpc-java](https://github.com/grpc/grpc-java)는 다양한 [전송 구현](https://github.com/grpc/grpc-java#transport)을 갖춘 자체 `ManagedChannel` 추상화를 제공하지만 `http/protobuf`에는 적합하지 않다.
 
-In order to accommodate various use cases, `opentelemetry-exporter-otlp` uses an
-internal "sender" abstraction, with a variety of implementations to reflect
-application constraints. To choose another implementation, exclude the
-`io.opentelemetry:opentelemetry-exporter-sender-okhttp` default dependency, and
-add a dependency on the alternative.
+다양한 유스케이스를 수용하기 위해 `opentelemetry-exporter-otlp`는 내부 "sender" 추상화를 사용하며, 애플리케이션 제약에 맞는 여러 구현이 있다. 다른 구현을 선택하려면 기본 의존성인 `io.opentelemetry:opentelemetry-exporter-sender-okhttp`를 제외하고 대안의 의존성을 추가한다.
 
-| Artifact                                                                                              | Description                                               | OTLP Protocols          | Default |
+| 아티팩트 | 설명 | OTLP 프로토콜 | 기본값 |
 | ----------------------------------------------------------------------------------------------------- | --------------------------------------------------------- | ----------------------- | ------- |
-| `io.opentelemetry:opentelemetry-exporter-sender-okhttp:1.69.1`                       | OkHttp based implementation.                              | `grpc`, `http/protobuf` | Yes     |
-| `io.opentelemetry:opentelemetry-exporter-sender-jdk:1.69.1`                          | Java 11+ `java.net.http.HttpClient` based implementation. | `http/protobuf`         | No      |
-| `io.opentelemetry:opentelemetry-exporter-sender-grpc-managed-channel:1.69.1` **[1]** | `grpc-java` `ManagedChannel` based implementation.        | `grpc`                  | No      |
+| `io.opentelemetry:opentelemetry-exporter-sender-okhttp:1.69.1` | OkHttp 기반 구현이다. | `grpc`, `http/protobuf` | 예 |
+| `io.opentelemetry:opentelemetry-exporter-sender-jdk:1.69.1` | Java 11+ `java.net.http.HttpClient` 기반 구현이다. | `http/protobuf` | 아니오 |
+| `io.opentelemetry:opentelemetry-exporter-sender-grpc-managed-channel:1.69.1` **[1]** | `grpc-java` `ManagedChannel` 기반 구현이다. | `grpc` | 아니오 |
 
-**[1]**: In order to use `opentelemetry-exporter-sender-grpc-managed-channel`,
-you must also add a dependency on a
-[gRPC transport implementations](https://github.com/grpc/grpc-java#transport).
+**[1]**: `opentelemetry-exporter-sender-grpc-managed-channel`을 사용하려면 [gRPC 전송 구현](https://github.com/grpc/grpc-java#transport) 의존성도 추가해야 한다.
 
 <a id="authentication"></a>
 
-#### Authentication
+#### 인증
 
-The OTLP exporters provide mechanisms for static and dynamic header-based
-authentication, and for mTLS.
+OTLP 익스포터는 정적·동적 헤더 기반 인증과 mTLS를 위한 메커니즘을 제공한다.
 
-If using
-[zero-code SDK autoconfigure](/docs/languages/java/configuration/#zero-code-sdk-autoconfigure)
-with environment variables and system properties, see
-[relevant system properties](/docs/languages/java/configuration/#properties-exporters):
+환경 변수와 시스템 속성을 사용하는 [제로 코드 SDK autoconfigure](/docs/languages/java/configuration/#zero-code-sdk-autoconfigure)를 사용한다면 [관련 시스템 속성](/docs/languages/java/configuration/#properties-exporters)을 참고한다.
 
-- `otel.exporter.otlp.headers` for static header-based authentication.
-- `otel.exporter.otlp.client.key`, `otel.exporter.otlp.client.certificate` for
-  mTLS authentication.
+- 정적 헤더 기반 인증에는 `otel.exporter.otlp.headers`를 사용한다.
+- mTLS 인증에는 `otel.exporter.otlp.client.key`, `otel.exporter.otlp.client.certificate`를 사용한다.
 
-The following code snippet demonstrates programmatic configuration of static and
-dynamic header-based authentication:
+다음 코드 조각은 정적·동적 헤더 기반 인증의 프로그래밍 방식 구성을 보여준다.
 
 <?code-excerpt "src/main/java/otel/OtlpAuthenticationConfig.java"?>
 ```java
@@ -1440,14 +1260,14 @@ import java.util.function.Supplier;
 
 public class OtlpAuthenticationConfig {
   public static void staticAuthenticationHeader(String endpoint) {
-    // If the OTLP destination accepts a static, long-lived authentication header like an API key,
-    // set it as a header.
-    // This reads the API key from the OTLP_API_KEY env var to avoid hard coding the secret in
-    // source code.
+    // OTLP 대상이 API 키 같은 수명이 긴 정적 인증 헤더를 받으면
+    // 헤더로 설정한다.
+    // 소스 코드에 비밀값을 하드코딩하지 않도록 OTLP_API_KEY 환경 변수에서
+    // API 키를 읽는다.
     String apiKeyHeaderName = "api-key";
     String apiKeyHeaderValue = System.getenv("OTLP_API_KEY");
 
-    // Initialize OTLP Span, Metric, and LogRecord exporters using a similar pattern
+    // 비슷한 패턴으로 OTLP Span, Metric, LogRecord 익스포터를 초기화한다
     OtlpHttpSpanExporter spanExporter =
         OtlpHttpSpanExporter.builder()
             .setEndpoint(endpoint)
@@ -1466,16 +1286,16 @@ public class OtlpAuthenticationConfig {
   }
 
   public static void dynamicAuthenticationHeader(String endpoint) {
-    // If the OTLP destination requires a dynamic authentication header, such as a JWT which needs
-    // to be periodically refreshed, use a header supplier.
-    // Here we implement a simple supplier which adds a header of the form "Authorization: Bearer
-    // <token>", where <token> is fetched from refreshBearerToken every 10 minutes.
+    // OTLP 대상이 주기적으로 갱신해야 하는 JWT 같은 동적 인증 헤더를 요구하면
+    // 헤더 supplier를 사용한다.
+    // 여기서는 "Authorization: Bearer <token>" 형식의 헤더를 추가하는 간단한 supplier를
+    // 구현한다. <token>은 10분마다 refreshBearerToken에서 가져온다.
     String username = System.getenv("OTLP_USERNAME");
     String password = System.getenv("OTLP_PASSWORD");
     Supplier<Map<String, String>> supplier =
         new AuthHeaderSupplier(() -> refreshToken(username, password), Duration.ofMinutes(10));
 
-    // Initialize OTLP Span, Metric, and LogRecord exporters using a similar pattern
+    // 비슷한 패턴으로 OTLP Span, Metric, LogRecord 익스포터를 초기화한다
     OtlpHttpSpanExporter spanExporter =
         OtlpHttpSpanExporter.builder().setEndpoint(endpoint).setHeaders(supplier).build();
     OtlpHttpMetricExporter metricExporter =
@@ -1511,8 +1331,8 @@ public class OtlpAuthenticationConfig {
   }
 
   private static String refreshToken(String username, String password) {
-    // For a production scenario, this would be replaced with an out-of-band request to exchange
-    // username / password for bearer token.
+    // 운영 환경에서는 이 부분을 username / password를 bearer token으로 교환하는
+    // 별도 채널 요청으로 대체한다.
     return "abc123";
   }
 }
@@ -1520,30 +1340,15 @@ public class OtlpAuthenticationConfig {
 
 <a id="sdk-self-monitoring-metrics"></a>
 
-### SDK self-monitoring metrics
+### SDK 자체 모니터링 메트릭
 
-The Java SDK can emit self-monitoring metrics for exporters, span and log record
-processors, tracer and logger providers, and the periodic metric reader. The
-schema selection applies to OTLP exporters and to the batching span and log
-record processors. For the other components it controls whether self-monitoring
-is enabled at all rather than which names are used.
+Java SDK는 익스포터, 스팬·로그 레코드 프로세서, 트레이서·로거 프로바이더, 주기적 메트릭 리더의 자체 모니터링 메트릭을 내보낼 수 있다. 스키마 선택은 OTLP 익스포터와 배치 스팬·로그 레코드 프로세서에 적용된다. 다른 컴포넌트에서는 어떤 이름을 사용할지가 아니라 자체 모니터링을 활성화할지 여부를 제어한다.
 
-OTLP exporter builders use `GlobalOpenTelemetry.getMeterProvider()` for
-self-monitoring by default. Call `setMeterProvider(...)` on a builder to use a
-different provider.
-[Zero-code SDK autoconfigure](/docs/languages/java/configuration/#zero-code-sdk-autoconfigure)
-supplies its configured SDK `MeterProvider` automatically.
+OTLP 익스포터 빌더는 기본적으로 자체 모니터링에 `GlobalOpenTelemetry.getMeterProvider()`를 사용한다. 다른 프로바이더를 사용하려면 빌더에서 `setMeterProvider(...)`를 호출한다. [제로 코드 SDK autoconfigure](/docs/languages/java/configuration/#zero-code-sdk-autoconfigure)는 구성한 SDK `MeterProvider`를 자동으로 제공한다.
 
-For programmatically built exporters, call `setInternalTelemetryVersion(...)`
-with `InternalTelemetryVersion.LEGACY` or `InternalTelemetryVersion.LATEST` to
-select the metrics schema. With zero-code SDK autoconfigure, set
-`otel.experimental.sdk.telemetry.version` to `legacy` or `latest`; its default
-is `legacy`.
+프로그래밍 방식으로 만든 익스포터는 `InternalTelemetryVersion.LEGACY` 또는 `InternalTelemetryVersion.LATEST`를 지정해 `setInternalTelemetryVersion(...)`을 호출하여 메트릭 스키마를 선택한다. 제로 코드 SDK autoconfigure에서는 `otel.experimental.sdk.telemetry.version`을 `legacy` 또는 `latest`로 설정한다. 기본값은 `legacy`이다.
 
-With [declarative configuration](/docs/languages/java/configuration/#declarative-configuration),
-SDK self-monitoring telemetry is disabled by default. To enable it, set
-`instrumentation/development.java.otel_sdk.internal_telemetry_version` to
-`legacy` or `latest`:
+[선언적 구성](/docs/languages/java/configuration/#declarative-configuration)에서는 SDK 자체 모니터링 텔레메트리가 기본적으로 비활성화되어 있다. 활성화하려면 `instrumentation/development.java.otel_sdk.internal_telemetry_version`을 `legacy` 또는 `latest`로 설정한다.
 
 ```yaml
 instrumentation/development:
@@ -1552,10 +1357,9 @@ instrumentation/development:
       internal_telemetry_version: latest
 ```
 
-The following table summarizes the metric names emitted by each component. A
-dash indicates that the schema does not define metrics for that component.
+다음 표는 컴포넌트별로 내보내는 메트릭 이름을 정리한 것이다. 대시(-)는 해당 스키마가 그 컴포넌트의 메트릭을 정의하지 않는다는 뜻이다.
 
-| Component                 | `legacy`                                       | `latest`                                                                                                                                                                                                                                                                         |
+| 컴포넌트 | `legacy` | `latest` |
 | ------------------------- | ---------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | OTLP exporters            | `otlp.exporter.seen`, `otlp.exporter.exported` | `otel.sdk.exporter.span.inflight`, `otel.sdk.exporter.span.exported`, `otel.sdk.exporter.metric_data_point.inflight`, `otel.sdk.exporter.metric_data_point.exported`, `otel.sdk.exporter.log.inflight`, `otel.sdk.exporter.log.exported`, `otel.sdk.exporter.operation.duration` |
 | `BatchSpanProcessor`      | `queueSize`, `processedSpans`                  | `otel.sdk.processor.span.queue.capacity`, `otel.sdk.processor.span.queue.size`, `otel.sdk.processor.span.processed`                                                                                                                                                              |
@@ -1564,74 +1368,52 @@ dash indicates that the schema does not define metrics for that component.
 | `SdkLoggerProvider`       | —                                              | `otel.sdk.log.created`                                                                                                                                                                                                                                                           |
 | `PeriodicMetricReader`    | —                                              | `otel.sdk.metric_reader.collection.duration`                                                                                                                                                                                                                                     |
 
-`SimpleSpanProcessor` and `SimpleLogRecordProcessor` always use the
-semantic-convention schema and record `otel.sdk.processor.span.processed` and
-`otel.sdk.processor.log.processed` respectively.
+`SimpleSpanProcessor`와 `SimpleLogRecordProcessor`는 항상 시맨틱 컨벤션 스키마를 사용하며, 각각 `otel.sdk.processor.span.processed`와 `otel.sdk.processor.log.processed`를 기록한다.
 
-The legacy exporter metrics both include a `type` attribute with a value of
-`span`, `metric`, or `log`. `otlp.exporter.exported` also includes a `success`
-attribute.
+레거시 익스포터 메트릭에는 모두 값이 `span`, `metric`, `log` 중 하나인 `type` 속성이 있다. `otlp.exporter.exported`에는 `success` 속성도 있다.
 
-The `latest` names follow the
-[SDK metric semantic conventions](/docs/specs/semconv/otel/sdk-metrics/).
-Exporter metrics include `otel.component.type`, `otel.component.name`,
-`server.address`, and `server.port`. Failed exports add `error.type` to the
-`.exported` and `.duration` metrics, but not to `.inflight` metrics. The
-`otel.sdk.exporter.operation.duration` metric also includes
-`http.response.status_code` for HTTP or `rpc.grpc.status_code` for gRPC.
+`latest` 이름은 [SDK 메트릭 시맨틱 컨벤션](/docs/specs/semconv/otel/sdk-metrics/)을 따른다. 익스포터 메트릭에는 `otel.component.type`, `otel.component.name`, `server.address`, `server.port`가 포함된다. 내보내기에 실패하면 `.exported`와 `.duration` 메트릭에는 `error.type`이 추가되지만 `.inflight` 메트릭에는 추가되지 않는다. `otel.sdk.exporter.operation.duration` 메트릭에는 HTTP이면 `http.response.status_code`, gRPC이면 `rpc.grpc.status_code`도 포함된다.
 
-The legacy metrics predate the SDK metrics semantic conventions and remain the
-default for SDK autoconfigure to avoid breaking existing users. The Java SDK
-does not currently define a removal schedule for them.
+레거시 메트릭은 SDK 메트릭 시맨틱 컨벤션보다 먼저 만들어졌으며, 기존 사용자에게 영향을 주지 않도록 SDK autoconfigure의 기본값으로 남아 있다. Java SDK는 현재 이 메트릭의 제거 일정을 정하지 않았다.
 
-### Benchmarks
+### 벤치마크
 
-The SDK publishes [JMH](https://github.com/openjdk/jmh) benchmark results to
-[open-telemetry.github.io/opentelemetry-java/benchmarks/](https://open-telemetry.github.io/opentelemetry-java/benchmarks/).
-Benchmarks run on every commit to `main` using a dedicated bare-metal runner to
-minimize noise. The results include tools for date filtering and series
-selection, along with links to the benchmark source code where Javadoc
-elaborates on what is benchmarked and why.
+SDK는 [JMH](https://github.com/openjdk/jmh) 벤치마크 결과를 [open-telemetry.github.io/opentelemetry-java/benchmarks/](https://open-telemetry.github.io/opentelemetry-java/benchmarks/)에 게시한다. 벤치마크는 노이즈를 줄이기 위해 전용 베어메탈 러너에서 `main`의 모든 커밋마다 실행한다. 결과 페이지에는 날짜 필터링과 시리즈 선택 도구가 있고, 무엇을 왜 측정하는지 Javadoc으로 설명한 벤치마크 소스 코드 링크도 있다.
 
-Current benchmarks cover the **record path** for all three signals — the hot
-path that application threads exercise on every span start/end, metric
-measurement, or log emit:
+현재 벤치마크는 세 시그널 모두의 **기록 경로**를 다룬다. 기록 경로는 스팬 시작/종료, 메트릭 측정, 로그 생성 때마다 애플리케이션 스레드가 거치는 핫 패스이다.
 
-| Benchmark                                    | Dimensions                                                                              |
+| 벤치마크 | 측정 차원 |
 | -------------------------------------------- | --------------------------------------------------------------------------------------- |
-| [`SpanRecordBenchmark`](https://github.com/open-telemetry/opentelemetry-java/blob/main/sdk/all/src/jmh/java/io/opentelemetry/sdk/SpanRecordBenchmark.java)     | span size, concurrent threads                                                           |
-| [`MetricRecordBenchmark`](https://github.com/open-telemetry/opentelemetry-java/blob/main/sdk/all/src/jmh/java/io/opentelemetry/sdk/MetricRecordBenchmark.java) | instrument type + aggregation, aggregation temporality, cardinality, concurrent threads |
-| [`LogRecordBenchmark`](https://github.com/open-telemetry/opentelemetry-java/blob/main/sdk/all/src/jmh/java/io/opentelemetry/sdk/LogRecordBenchmark.java)       | log record size, concurrent threads                                                     |
+| [`SpanRecordBenchmark`](https://github.com/open-telemetry/opentelemetry-java/blob/main/sdk/all/src/jmh/java/io/opentelemetry/sdk/SpanRecordBenchmark.java) | 스팬 크기, 동시 스레드 |
+| [`MetricRecordBenchmark`](https://github.com/open-telemetry/opentelemetry-java/blob/main/sdk/all/src/jmh/java/io/opentelemetry/sdk/MetricRecordBenchmark.java) | 측정 도구 타입 + 집계, 집계 시간성, 카디널리티, 동시 스레드 |
+| [`LogRecordBenchmark`](https://github.com/open-telemetry/opentelemetry-java/blob/main/sdk/all/src/jmh/java/io/opentelemetry/sdk/LogRecordBenchmark.java) | 로그 레코드 크기, 동시 스레드 |
 
 :::note
-Benchmarks for the **export path** (batch processor flush, exporter I/O, etc.)
-are planned but lower priority, since export occurs off the hot path.
+**내보내기 경로**(배치 프로세서 flush, 익스포터 I/O 등) 벤치마크는 계획되어 있지만, 내보내기는 핫 패스 밖에서 일어나므로 우선순위가 낮다.
 :::
 
-### Testing
+### 테스트
 
-The `io.opentelemetry:opentelemetry-sdk-testing` artifact provides utilities for
-asserting on telemetry produced by your code, without exporting data to any
-backend.
+`io.opentelemetry:opentelemetry-sdk-testing` 아티팩트는 데이터를 백엔드로 내보내지 않고 코드가 생성한 텔레메트리를 검증하는 유틸리티를 제공한다.
 
-The following components are available:
+다음 컴포넌트를 사용할 수 있다.
 
-| Class                                                                                                                                                                                   | Description                                                                                                                                                                                                 |
+| 클래스 | 설명 |
 | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [OpenTelemetryExtension](https://www.javadoc.io/doc/io.opentelemetry/opentelemetry-sdk-testing/latest/io/opentelemetry/sdk/testing/junit5/OpenTelemetryExtension.html)                  | JUnit 5 extension that sets up an `OpenTelemetrySdk` with in-memory exporters and W3C trace context propagation, registers it as `GlobalOpenTelemetry`, and resets all captured telemetry before each test. |
-| [OpenTelemetryRule](https://www.javadoc.io/doc/io.opentelemetry/opentelemetry-sdk-testing/latest/io/opentelemetry/sdk/testing/junit4/OpenTelemetryRule.html)                            | JUnit 4 equivalent of `OpenTelemetryExtension`. Cannot be used as `@ClassRule`.                                                                                                                             |
-| [OpenTelemetryAssertions](https://www.javadoc.io/doc/io.opentelemetry/opentelemetry-sdk-testing/latest/io/opentelemetry/sdk/testing/assertj/OpenTelemetryAssertions.html)               | Extends AssertJ with OTel-aware `assertThat()` overloads for `SpanData`, `MetricData`, `LogRecordData`, `Attributes`, and `EventData`. Use via `import static ...OpenTelemetryAssertions.assertThat`.       |
-| [InMemorySpanExporter](https://www.javadoc.io/doc/io.opentelemetry/opentelemetry-sdk-testing/latest/io/opentelemetry/sdk/testing/exporter/InMemorySpanExporter.html)                    | Captures exported spans in memory.                                                                                                                                                                          |
-| [InMemoryMetricReader](https://www.javadoc.io/doc/io.opentelemetry/opentelemetry-sdk-testing/latest/io/opentelemetry/sdk/testing/exporter/InMemoryMetricReader.html)                    | Reads aggregated metrics in memory.                                                                                                                                                                         |
-| [InMemoryLogRecordExporter](https://www.javadoc.io/doc/io.opentelemetry/opentelemetry-sdk-testing/latest/io/opentelemetry/sdk/testing/exporter/InMemoryLogRecordExporter.html)          | Captures exported log records in memory.                                                                                                                                                                    |
-| [TestClock](https://www.javadoc.io/doc/io.opentelemetry/opentelemetry-sdk-testing/latest/io/opentelemetry/sdk/testing/time/TestClock.html)                                              | Mutable `Clock` for controlling time in tests. Pass to `SdkTracerProvider.builder().setClock(...)`.                                                                                                         |
-| [TestSpanData](https://www.javadoc.io/doc/io.opentelemetry/opentelemetry-sdk-testing/latest/io/opentelemetry/sdk/testing/trace/TestSpanData.html)                                       | Immutable builder for constructing `SpanData` instances in tests without running real instrumentation.                                                                                                      |
-| [TestLogRecordData](https://www.javadoc.io/doc/io.opentelemetry/opentelemetry-sdk-testing/latest/io/opentelemetry/sdk/testing/logs/TestLogRecordData.html)                              | Immutable builder for constructing `LogRecordData` instances in tests.                                                                                                                                      |
-| [SettableContextStorageProvider](https://www.javadoc.io/doc/io.opentelemetry/opentelemetry-sdk-testing/latest/io/opentelemetry/sdk/testing/context/SettableContextStorageProvider.html) | `ContextStorageProvider` that lets you swap `ContextStorage` at runtime; useful for testing context propagation behavior.                                                                                   |
+| [OpenTelemetryExtension](https://www.javadoc.io/doc/io.opentelemetry/opentelemetry-sdk-testing/latest/io/opentelemetry/sdk/testing/junit5/OpenTelemetryExtension.html) | 인메모리 익스포터와 W3C 트레이스 컨텍스트 전파를 갖춘 `OpenTelemetrySdk`를 설정하고 `GlobalOpenTelemetry`로 등록하며, 각 테스트 전에 수집한 텔레메트리를 모두 초기화하는 JUnit 5 확장이다. |
+| [OpenTelemetryRule](https://www.javadoc.io/doc/io.opentelemetry/opentelemetry-sdk-testing/latest/io/opentelemetry/sdk/testing/junit4/OpenTelemetryRule.html) | `OpenTelemetryExtension`의 JUnit 4 버전이다. `@ClassRule`로 사용할 수 없다. |
+| [OpenTelemetryAssertions](https://www.javadoc.io/doc/io.opentelemetry/opentelemetry-sdk-testing/latest/io/opentelemetry/sdk/testing/assertj/OpenTelemetryAssertions.html) | AssertJ를 확장해 `SpanData`, `MetricData`, `LogRecordData`, `Attributes`, `EventData`를 위한 OTel 대응 `assertThat()` 오버로드를 제공한다. `import static ...OpenTelemetryAssertions.assertThat`으로 사용한다. |
+| [InMemorySpanExporter](https://www.javadoc.io/doc/io.opentelemetry/opentelemetry-sdk-testing/latest/io/opentelemetry/sdk/testing/exporter/InMemorySpanExporter.html) | 내보낸 스팬을 메모리에 수집한다. |
+| [InMemoryMetricReader](https://www.javadoc.io/doc/io.opentelemetry/opentelemetry-sdk-testing/latest/io/opentelemetry/sdk/testing/exporter/InMemoryMetricReader.html) | 집계된 메트릭을 메모리에서 읽는다. |
+| [InMemoryLogRecordExporter](https://www.javadoc.io/doc/io.opentelemetry/opentelemetry-sdk-testing/latest/io/opentelemetry/sdk/testing/exporter/InMemoryLogRecordExporter.html) | 내보낸 로그 레코드를 메모리에 수집한다. |
+| [TestClock](https://www.javadoc.io/doc/io.opentelemetry/opentelemetry-sdk-testing/latest/io/opentelemetry/sdk/testing/time/TestClock.html) | 테스트에서 시간을 제어하는 변경 가능한 `Clock`이다. `SdkTracerProvider.builder().setClock(...)`에 전달한다. |
+| [TestSpanData](https://www.javadoc.io/doc/io.opentelemetry/opentelemetry-sdk-testing/latest/io/opentelemetry/sdk/testing/trace/TestSpanData.html) | 실제 계측을 실행하지 않고 테스트에서 `SpanData` 인스턴스를 만드는 불변 빌더이다. |
+| [TestLogRecordData](https://www.javadoc.io/doc/io.opentelemetry/opentelemetry-sdk-testing/latest/io/opentelemetry/sdk/testing/logs/TestLogRecordData.html) | 테스트에서 `LogRecordData` 인스턴스를 만드는 불변 빌더이다. |
+| [SettableContextStorageProvider](https://www.javadoc.io/doc/io.opentelemetry/opentelemetry-sdk-testing/latest/io/opentelemetry/sdk/testing/context/SettableContextStorageProvider.html) | 런타임에 `ContextStorage`를 교체할 수 있는 `ContextStorageProvider`이다. 컨텍스트 전파 동작을 테스트할 때 유용하다. |
 
 #### JUnit 5
 
-`OpenTelemetryExtension` is the recommended starting point for JUnit 5.
+JUnit 5에서는 `OpenTelemetryExtension`으로 시작하기를 권장한다.
 
 ```java
 class CoolTest {
@@ -1649,14 +1431,11 @@ class CoolTest {
 }
 ```
 
-Access raw telemetry with `getSpans()`, `getMetrics()`, and `getLogRecords()`.
-Use `assertTraces()` for fluent trace-level assertions via `TracesAssert`.
-Telemetry is automatically reset before each test; `clearSpans()`,
-`clearMetrics()`, and `clearLogRecords()` are available for mid-test resets.
+`getSpans()`, `getMetrics()`, `getLogRecords()`로 원시 텔레메트리에 접근한다. `TracesAssert`를 이용한 플루언트 방식의 트레이스 수준 검증에는 `assertTraces()`를 사용한다. 텔레메트리는 각 테스트 전에 자동으로 초기화되며, 테스트 도중에 초기화하려면 `clearSpans()`, `clearMetrics()`, `clearLogRecords()`를 사용한다.
 
 #### JUnit 4
 
-`OpenTelemetryRule` provides the same API for JUnit 4:
+`OpenTelemetryRule`은 JUnit 4에서 같은 API를 제공한다.
 
 ```java
 public class CoolTest {

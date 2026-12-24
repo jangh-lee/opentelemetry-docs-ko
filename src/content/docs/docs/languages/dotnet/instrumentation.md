@@ -1,83 +1,78 @@
 ---
-title: Instrumentation
-description: Instrumentation for OpenTelemetry .NET
+title: 계측
+description: OpenTelemetry .NET 계측
 ---
 
-[Instrumentation](/docs/concepts/instrumentation/) is the act of adding
-observability code to an app yourself.
+[계측](/docs/concepts/instrumentation/)은 앱에 옵저버빌리티 코드를 직접 추가하는
+작업이다.
 
-If you're instrumenting an app, you need to use the OpenTelemetry SDK for your
-language. You'll then use the SDK to initialize OpenTelemetry and the API to
-instrument your code. This will emit telemetry from your app, and any library
-you installed that also comes with instrumentation.
+앱을 계측한다면 해당 언어의 OpenTelemetry SDK를 사용해야 한다. SDK로
+OpenTelemetry를 초기화하고 API로 코드를 계측한다. 그러면 앱과, 설치한 라이브러리 중
+계측이 함께 제공되는 것에서 텔레메트리가 내보내진다.
 
-If you're instrumenting a library, only install the OpenTelemetry API package
-for your language. Your library will not emit telemetry on its own. It will only
-emit telemetry when it is part of an app that uses the OpenTelemetry SDK. For
-more on instrumenting libraries, see
-[Libraries](/docs/concepts/instrumentation/libraries/).
+라이브러리를 계측한다면 해당 언어의 OpenTelemetry API 패키지만 설치한다.
+라이브러리는 스스로 텔레메트리를 내보내지 않으며, OpenTelemetry SDK를 사용하는
+앱의 일부일 때만 내보낸다. 라이브러리 계측에 대한 자세한 내용은
+[라이브러리](/docs/concepts/instrumentation/libraries/)를 참고한다.
 
-For more information about the OpenTelemetry API and SDK, see the
-[specification](/docs/specs/otel/).
+OpenTelemetry API와 SDK에 대한 자세한 내용은
+[명세](/docs/specs/otel/)를 참고한다.
 
 :::note
-On this page you will learn how you can add traces, metrics and logs to your
-code manually. You are not limited to using one kind of instrumentation: you
-can also use [automatic instrumentation](/docs/zero-code/dotnet/) to get
-started and then enrich your code with manual instrumentation as needed.
+이 페이지에서는 코드에 트레이스, 메트릭, 로그를 수동으로 추가하는 방법을 배운다.
+계측을 한 종류만 사용해야 하는 것은 아니다.
+[자동 계측](/docs/zero-code/dotnet/)으로 시작한 다음 필요에 따라 수동 계측으로
+코드를 보강할 수도 있다.
 
-Also, for libraries your code depends on, you don't have to write
-instrumentation code yourself, since they might be already instrumented or
-there are [instrumentation libraries](/docs/languages/dotnet/libraries/) for
-them.
+또한 코드가 의존하는 라이브러리는 이미 계측되어 있거나
+[계측 라이브러리](/docs/languages/dotnet/libraries/)가 있을 수 있으므로 계측 코드를
+직접 작성하지 않아도 된다.
 :::
 
-## A note on terminology
+## 용어에 관한 참고
 
-.NET is different from other languages/runtimes that support OpenTelemetry. The
-[Tracing API](/docs/concepts/signals/traces/) is implemented by the
+.NET은 OpenTelemetry를 지원하는 다른 언어·런타임과 다르다.
+[트레이싱 API](/docs/concepts/signals/traces/)는
 [System.Diagnostics](https://docs.microsoft.com/dotnet/api/system.diagnostics)
-API, repurposing existing constructs like `ActivitySource` and `Activity` to be
-OpenTelemetry-compliant under the covers.
+API로 구현되며, `ActivitySource`와 `Activity` 같은 기존 구성 요소를 내부적으로
+OpenTelemetry를 준수하도록 용도를 바꿔 사용한다.
 
-However, there are parts of the OpenTelemetry API and terminology that .NET
-developers must still know to be able to instrument their applications, which
-are covered here as well as the `System.Diagnostics` API.
+하지만 .NET 개발자가 애플리케이션을 계측하려면 여전히 알아야 하는 OpenTelemetry
+API와 용어가 있으며, 여기서는 이를 `System.Diagnostics` API와 함께 다룬다.
 
-If you prefer to use OpenTelemetry APIs instead of `System.Diagnostics` APIs,
-you can refer to the [OpenTelemetry API Shim docs for tracing](/docs/languages/dotnet/shim/).
+`System.Diagnostics` API 대신 OpenTelemetry API를 사용하려면
+[트레이싱용 OpenTelemetry API Shim 문서](/docs/languages/dotnet/shim/)를 참고한다.
 
 <a id="example-app"></a>
 
-## Example app preparation
+## 예제 앱 준비
 
-This page uses a modified version of the example app from
-[Getting Started](/docs/languages/dotnet/getting-started/) to help you learn
-about manual instrumentation.
+이 페이지에서는 수동 계측을 배울 수 있도록
+[시작하기](/docs/languages/dotnet/getting-started/)의 예제 앱을 수정한 버전을
+사용한다.
 
-You don't have to use the example app: if you want to instrument your own app or
-library, follow the instructions here to adapt the process to your own code.
+예제 앱을 꼭 사용할 필요는 없다. 자신의 앱이나 라이브러리를 계측하려면 여기의
+안내를 따라 자신의 코드에 맞게 적용한다.
 
 <a id="example-app-prerequisites"></a>
 
-### Prerequisites
+### 사전 준비
 
-- [.NET SDK](https://dotnet.microsoft.com/download/dotnet) 6+
+- [.NET SDK](https://dotnet.microsoft.com/download/dotnet) 6 이상
 
-### Create and launch an HTTP Server
+### HTTP 서버 만들고 실행하기
 
-To begin, set up an environment in a new directory called `dotnet-otel-example`.
-Within that directory, execute following command:
+먼저 `dotnet-otel-example`이라는 새 디렉터리에 환경을 설정한다. 그 디렉터리에서
+다음 명령을 실행한다.
 
 ```shell
 dotnet new web
 ```
 
-To highlight the difference between instrumenting a library and a standalone
-app, split out the dice rolling into a library file, which then will be imported
-as a dependency by the app file.
+라이브러리 계측과 독립 실행 앱 계측의 차이를 분명히 보이기 위해 주사위 굴리기를
+라이브러리 파일로 분리하고, 앱 파일에서 이를 의존성으로 가져온다.
 
-Create the library file named `Dice.cs` and add the following code to it:
+`Dice.cs`라는 라이브러리 파일을 만들고 다음 코드를 추가한다.
 
 ```csharp
 /*Dice.cs*/
@@ -112,7 +107,7 @@ public class Dice
 }
 ```
 
-Create the app file `DiceController.cs` and add the following code to it:
+앱 파일 `DiceController.cs`를 만들고 다음 코드를 추가한다.
 
 ```csharp
 /*DiceController.cs*/
@@ -155,7 +150,7 @@ public class DiceController : ControllerBase
 }
 ```
 
-Replace the content of the Program.cs file with the following code:
+Program.cs 파일의 내용을 다음 코드로 바꾼다.
 
 ```csharp
 var builder = WebApplication.CreateBuilder(args);
@@ -169,8 +164,7 @@ app.MapControllers();
 app.Run();
 ```
 
-In the `Properties` subdirectory, replace the content of `launchSettings.json`
-with the following:
+`Properties` 하위 디렉터리에서 `launchSettings.json`의 내용을 다음으로 바꾼다.
 
 ```json
 {
@@ -189,24 +183,24 @@ with the following:
 }
 ```
 
-To ensure that it is working, run the application with the following command and
-open <http://localhost:8080/rolldice?rolls=12> in your web browser:
+동작하는지 확인하려면 다음 명령으로 애플리케이션을 실행하고 웹 브라우저에서
+<http://localhost:8080/rolldice?rolls=12>를 연다.
 
 ```sh
 dotnet run
 ```
 
-You should get a list of 12 numbers in your browser window, for example:
+브라우저 창에 다음과 같이 숫자 12개의 목록이 보여야 한다.
 
 ```text
 [5,6,5,3,6,1,2,5,4,4,2,4]
 ```
 
-## Manual instrumentation setup
+## 수동 계측 설정
 
-### Dependencies
+### 의존성
 
-Install the following OpenTelemetry NuGet packages:
+다음 OpenTelemetry NuGet 패키지를 설치한다.
 
 [OpenTelemetry.Exporter.Console](https://www.nuget.org/packages/OpenTelemetry.Exporter.Console)
 
@@ -217,8 +211,7 @@ dotnet add package OpenTelemetry.Exporter.Console
 dotnet add package OpenTelemetry.Extensions.Hosting
 ```
 
-For ASP.NET Core-based applications, also install the AspNetCore instrumentation
-package
+ASP.NET Core 기반 애플리케이션이라면 AspNetCore 계측 패키지도 설치한다.
 
 [OpenTelemetry.Instrumentation.AspNetCore](https://www.nuget.org/packages/OpenTelemetry.Instrumentation.AspNetCore)
 
@@ -228,18 +221,17 @@ dotnet add package OpenTelemetry.Instrumentation.AspNetCore
 
 <a id="initialize-the-sdk"></a>
 
-### Initialize the SDK
+### SDK 초기화
 
 :::note
-If you’re instrumenting a library, you don't need to initialize the SDK.
+라이브러리를 계측한다면 SDK를 초기화할 필요가 없다.
 :::
 
-It is important to configure an instance of the OpenTelemetry SDK as early as
-possible in your application.
+애플리케이션에서 가능한 한 이른 시점에 OpenTelemetry SDK 인스턴스를 구성하는 것이
+중요하다.
 
-To initialize the OpenTelemetry SDK for an ASP.NET Core app like in the case of
-the example app, update the content of the `Program.cs` file with the following
-code:
+예제 앱처럼 ASP.NET Core 앱의 OpenTelemetry SDK를 초기화하려면 `Program.cs` 파일의
+내용을 다음 코드로 업데이트한다.
 
 ```csharp
 using OpenTelemetry.Logs;
@@ -247,7 +239,7 @@ using OpenTelemetry.Metrics;
 using OpenTelemetry.Resources;
 using OpenTelemetry.Trace;
 
-// Ideally, you will want this name to come from a config file, constants file, etc.
+// 이 이름은 구성 파일, 상수 파일 등에서 가져오는 것이 이상적이다.
 var serviceName = "dice-server";
 var serviceVersion = "1.0.0";
 
@@ -280,8 +272,8 @@ app.MapControllers();
 app.Run();
 ```
 
-If initializing the OpenTelemetry SDK for a console app, add the following code
-at the beginning of your program, during any important startup operations.
+콘솔 앱에서 OpenTelemetry SDK를 초기화한다면, 프로그램 시작 부분의 중요한 시작
+작업 중에 다음 코드를 추가한다.
 
 ```csharp
 using OpenTelemetry.Logs;
@@ -322,76 +314,71 @@ meterProvider.Dispose();
 loggerFactory.Dispose();
 ```
 
-:::note[Important]
-Keep the `TracerProvider` alive for as long as the application creates
-telemetry, and explicitly dispose it during application shutdown to flush any
-remaining telemetry. For more information, see
-[TracerProvider management](/docs/languages/dotnet/traces/best-practices/#tracerprovider-management).
+:::note[중요]
+애플리케이션이 텔레메트리를 생성하는 동안에는 `TracerProvider`를 유지하고,
+애플리케이션을 종료할 때 명시적으로 dispose해 남은 텔레메트리를 플러시한다. 자세한
+내용은
+[TracerProvider 관리](/docs/languages/dotnet/traces/best-practices/#tracerprovider-management)를
+참고한다.
 :::
 
-For debugging and local development purposes, the example exports telemetry to
-the console. After you have finished setting up manual instrumentation, you need
-to configure an appropriate exporter to
-[export the app's telemetry data](/docs/languages/dotnet/exporters/) to one or
-more telemetry backends.
+디버깅과 로컬 개발을 위해 이 예제는 텔레메트리를 콘솔로 내보낸다. 수동 계측 설정을
+마친 뒤에는
+[앱의 텔레메트리 데이터를 내보낼](/docs/languages/dotnet/exporters/) 수 있도록
+적절한 익스포터를 구성해 하나 이상의 텔레메트리 백엔드로 보내야 한다.
 
-The example also sets up the mandatory SDK default attribute `service.name`,
-which holds the logical name of the service, and the optional, but highly
-encouraged, attribute `service.version`, which holds the version of the service
-API or implementation. Alternative methods exist for setting up resource
-attributes. For more information, see
-[Resources](/docs/languages/dotnet/resources/).
+이 예제는 서비스의 논리적 이름을 담는 필수 SDK 기본 속성 `service.name`과, 선택
+사항이지만 강력히 권장하는, 서비스 API나 구현의 버전을 담는 `service.version`
+속성도 설정한다. 리소스 속성을 설정하는 다른 방법도 있다. 자세한 내용은
+[리소스](/docs/languages/dotnet/resources/)를 참고한다.
 
-To verify your code, build and run the app:
+코드를 확인하려면 앱을 빌드하고 실행한다.
 
 ```sh
 dotnet build
 dotnet run
 ```
 
-## Traces
+## 트레이스
 
-### Initialize Tracing
+### 트레이싱 초기화
 
 :::note
-If you’re instrumenting a library, you don't need to initialize a
-TracerProvider.
+라이브러리를 계측한다면 TracerProvider를 초기화할 필요가 없다.
 :::
 
-To enable [tracing](/docs/concepts/signals/traces/) in your app, you'll need to
-have an initialized
-[`TracerProvider`](/docs/concepts/signals/traces/#tracer-provider) that will let
-you create a [`Tracer`](/docs/concepts/signals/traces/#tracer).
+앱에서 [트레이싱](/docs/concepts/signals/traces/)을 활성화하려면
+[`Tracer`](/docs/concepts/signals/traces/#tracer)를 만들 수 있게 해 주는
+[`TracerProvider`](/docs/concepts/signals/traces/#tracer-provider)가 초기화되어
+있어야 한다.
 
-If a `TracerProvider` is not created, the OpenTelemetry APIs for tracing will
-use a no-op implementation and fail to generate data.
+`TracerProvider`를 만들지 않으면 OpenTelemetry 트레이싱 API는 아무 작업도 하지
+않는(no-op) 구현을 사용하므로 데이터가 생성되지 않는다.
 
-If you followed the instructions to [initialize the SDK](#initialize-the-sdk)
-above, you have a `TracerProvider` setup for you already. You can continue with
-[setting up an ActivitySource](#setting-up-an-activitysource).
+위의 [SDK 초기화](#initialize-the-sdk) 안내를 따랐다면 `TracerProvider`가 이미
+설정되어 있다. [ActivitySource 설정](#setting-up-an-activitysource)으로 넘어가면
+된다.
 
 <a id="setting-up-an-activitysource"></a>
 
-### Setting up an ActivitySource
+### ActivitySource 설정
 
-Anywhere in your application where you write manual tracing code should
-configure an [`ActivitySource`](/docs/concepts/signals/traces/#tracer), which
-will be how you trace operations with
-[`Activity`](/docs/concepts/signals/traces/#spans) elements.
+애플리케이션에서 수동 트레이싱 코드를 작성하는 곳은 어디든
+[`ActivitySource`](/docs/concepts/signals/traces/#tracer)를 구성해야 한다. 이를
+통해 [`Activity`](/docs/concepts/signals/traces/#spans) 요소로 작업을 추적한다.
 
-:::note[Important]
-The name of each `ActivitySource` must match a name passed to `AddSource` when
-configuring the `TracerProvider`; otherwise, activities created by that source
-aren't collected. If your application defines multiple `ActivitySource` names,
-register each one with `AddSource`.
+:::note[중요]
+각 `ActivitySource`의 이름은 `TracerProvider`를 구성할 때 `AddSource`에 전달한
+이름과 일치해야 한다. 그렇지 않으면 그 소스가 만든 activity는 수집되지 않는다.
+애플리케이션에 `ActivitySource` 이름이 여러 개 정의되어 있으면 각각을
+`AddSource`로 등록한다.
 :::
 
-It’s generally recommended to define `ActivitySource` once per app/service that
-is been instrumented, but you can instantiate several `ActivitySource`s if that
-suits your scenario.
+일반적으로 `ActivitySource`는 계측하는 앱/서비스마다 한 번 정의하는 것을 권장하지만,
+상황에 맞다면 `ActivitySource`를 여러 개 인스턴스화할 수 있다.
 
-In the case of the example app, we will create a new file `Instrumentation.cs`
-as a custom type to hold reference for the ActivitySource.
+예제 앱에서는 ActivitySource 참조를 담는 사용자 정의 타입으로 새 파일
+`Instrumentation.cs`를 만든다.
 
 ```csharp
 using System.Diagnostics;
@@ -419,13 +406,12 @@ public class Instrumentation : IDisposable
 }
 ```
 
-Then we will update the `Program.cs` to add the Instrument object as a
-dependency injection:
+그런 다음 `Program.cs`를 업데이트해 Instrument 객체를 의존성 주입으로 추가한다.
 
 ```csharp
 //...
 
-// Register the Instrumentation class as a singleton in the DI container.
+// Instrumentation 클래스를 DI 컨테이너에 싱글턴으로 등록한다.
 builder.Services.AddSingleton<Instrumentation>();
 
 builder.Services.AddControllers();
@@ -437,9 +423,8 @@ app.MapControllers();
 app.Run();
 ```
 
-In the application file `DiceController.cs` we will reference that
-activitySource instance and the same activitySource instance will also be passed
-to the library file `Dice.cs`
+애플리케이션 파일 `DiceController.cs`에서 이 activitySource 인스턴스를 참조하고,
+같은 activitySource 인스턴스를 라이브러리 파일 `Dice.cs`에도 전달한다.
 
 ```csharp
 /*DiceController.cs*/
@@ -509,20 +494,20 @@ public class Dice
 }
 ```
 
-### Create Activities
+### Activity 만들기
 
-Now that you have [activitySources](/docs/concepts/signals/traces/#tracer)
-initialized, you can create [activities](/docs/concepts/signals/traces/#spans).
+이제 [activitySources](/docs/concepts/signals/traces/#tracer)가 초기화되었으므로
+[activity](/docs/concepts/signals/traces/#spans)를 만들 수 있다.
 
-The code below illustrates how to create an activity.
+아래 코드는 activity를 만드는 방법을 보여준다.
 
 ```csharp
 public List<int> rollTheDice(int rolls)
 {
     List<int> results = new List<int>();
 
-    // It is recommended to create activities, only when doing operations that are worth measuring independently.
-    // Too many activities makes it harder to visualize in tools like Jaeger.
+    // activity는 따로 측정할 가치가 있는 작업을 할 때만 만드는 것을 권장한다.
+    // activity가 너무 많으면 Jaeger 같은 도구에서 시각화하기 어려워진다.
     using (var myActivity = activitySource.StartActivity("rollTheDice"))
     {
         for (int i = 0; i < rolls; i++)
@@ -535,19 +520,18 @@ public List<int> rollTheDice(int rolls)
 }
 ```
 
-If you followed the instructions using the [example app](#example-app) up to
-this point, you can copy the code above in your library file `Dice.cs`. You
-should now be able to see activities/spans emitted from your app.
+여기까지 [예제 앱](#example-app)으로 안내를 따랐다면 위 코드를 라이브러리 파일
+`Dice.cs`에 복사할 수 있다. 이제 앱에서 activity/스팬이 내보내지는 것을 볼 수 있어야
+한다.
 
-Start your app as follows, and then send it requests by visiting
-<http://localhost:8080/rolldice?rolls=12> with your browser or curl.
+다음과 같이 앱을 시작한 다음, 브라우저나 curl로
+<http://localhost:8080/rolldice?rolls=12>에 접속해 요청을 보낸다.
 
 ```sh
 dotnet run
 ```
 
-After a while, you should see the spans printed in the console by the
-`ConsoleExporter`, something like this:
+잠시 후 `ConsoleExporter`가 콘솔에 출력하는 스팬이 다음과 비슷하게 보여야 한다.
 
 ```json
 Activity.TraceId:            841d70616c883db82b4ae4e11c728636
@@ -568,12 +552,11 @@ Resource associated with Activity:
     telemetry.sdk.version: 1.7.0
 ```
 
-### Create nested Activities
+### 중첩 Activity 만들기
 
-Nested [spans](/docs/concepts/signals/traces/#spans) let you track work that's
-nested in nature. For example, the `rollOnce()` function below represents a
-nested operation. The following sample creates a nested span that tracks
-`rollOnce()`:
+중첩 [스팬](/docs/concepts/signals/traces/#spans)을 사용하면 본질적으로 중첩된
+작업을 추적할 수 있다. 예를 들어 아래의 `rollOnce()` 함수는 중첩된 작업을 나타낸다.
+다음 샘플은 `rollOnce()`를 추적하는 중첩 스팬을 만든다.
 
 ```csharp
 private int rollOnce()
@@ -589,13 +572,13 @@ private int rollOnce()
 }
 ```
 
-When you view the spans in a trace visualization tool, `rollOnce` childActivity
-will be tracked as a nested operation under `rollTheDice` activity.
+트레이스 시각화 도구에서 스팬을 보면 `rollOnce` childActivity가 `rollTheDice`
+activity 아래의 중첩 작업으로 추적된다.
 
-### Get the current Activity
+### 현재 Activity 가져오기
 
-Sometimes it’s helpful to do something with the current/active Activity/Span at
-a particular point in program execution.
+프로그램 실행의 특정 지점에서 현재/활성 Activity/Span으로 무언가를 하면 도움이 될
+때가 있다.
 
 ```csharp
 var activity = Activity.Current;
@@ -603,12 +586,11 @@ var activity = Activity.Current;
 
 <a id="activity-tags"></a>
 
-### Activity Tags
+### Activity 태그
 
-Tags (the equivalent of [Attributes](/docs/concepts/signals/traces/#attributes))
-let you attach key/value pairs to an
-[`Activity`](/docs/concepts/signals/traces/#spans) so it carries more
-information about the current operation that it's tracking.
+태그([속성](/docs/concepts/signals/traces/#attributes)에 해당)를 사용하면
+[`Activity`](/docs/concepts/signals/traces/#spans)에 키/값 쌍을 붙여, 추적 중인
+현재 작업에 대한 정보를 더 담을 수 있다.
 
 ```csharp
 private int rollOnce()
@@ -625,12 +607,12 @@ private int rollOnce()
 }
 ```
 
-### Add Events to Activities
+### Activity에 이벤트 추가
 
-[Spans](/docs/concepts/signals/traces/#spans) can be annotated with named events
-(called [Span Events](/docs/concepts/signals/traces/#span-events)) that can
-carry zero or more [Span Attributes](#activity-tags), each of which itself is a
-key:value map paired automatically with a timestamp.
+[스팬](/docs/concepts/signals/traces/#spans)에는 이름이 있는 이벤트
+([스팬 이벤트](/docs/concepts/signals/traces/#span-events)라고 한다)를 달 수 있다.
+이벤트는 [스팬 속성](#activity-tags)을 0개 이상 담을 수 있으며, 각 속성은
+타임스탬프와 자동으로 짝지어지는 key:value 맵이다.
 
 ```csharp
 myActivity?.AddEvent(new("Init"));
@@ -648,13 +630,13 @@ var eventTags = new ActivityTagsCollection
 activity?.AddEvent(new("End Computation", DateTimeOffset.Now, eventTags));
 ```
 
-### Create Activities with links
+### 링크가 있는 Activity 만들기
 
-A [Span](/docs/concepts/signals/traces/#spans) may be linked to zero or more
-other Spans that are causally related via a
-[Span Link](/docs/concepts/signals/traces/#span-links). Links can be used to
-represent batched operations where a Span was initiated by multiple initiating
-Spans, each representing a single incoming item being processed in the batch.
+[스팬](/docs/concepts/signals/traces/#spans)은
+[스팬 링크](/docs/concepts/signals/traces/#span-links)를 통해 인과 관계가 있는 다른
+스팬 0개 이상과 연결할 수 있다. 링크는 여러 시작 스팬이 하나의 스팬을 시작한 배치
+작업을 표현하는 데 사용할 수 있으며, 각 시작 스팬은 배치에서 처리되는 들어온 항목
+하나를 나타낸다.
 
 ```csharp
 var links = new List<ActivityLink>
@@ -670,20 +652,19 @@ var activity = MyActivitySource.StartActivity(
     links: links);
 ```
 
-### Set Activity status
+### Activity 상태 설정
 
-A [Status](/docs/concepts/signals/traces/#span-status) can be set on a
-[Span](/docs/concepts/signals/traces/#spans), typically used to specify that a
-Span has not completed successfully - `Error`. By default, all spans are
-`Unset`, which means a span completed without error. The `Ok` status is reserved
-for when you need to explicitly mark a span as successful rather than stick with
-the default of `Unset` (i.e., "without error").
+[스팬](/docs/concepts/signals/traces/#spans)에는
+[상태(Status)](/docs/concepts/signals/traces/#span-status)를 설정할 수 있으며, 보통
+스팬이 성공적으로 완료되지 않았음을 나타내는 `Error`를 지정하는 데 사용한다.
+기본적으로 모든 스팬은 `Unset`이며, 이는 스팬이 오류 없이 완료되었음을 뜻한다.
+`Ok` 상태는 기본값 `Unset`("오류 없음")에 맡기지 않고 스팬을 성공으로 명시해야 할
+때를 위한 것이다.
 
-The status can be set at any time before the span is finished.
+상태는 스팬이 끝나기 전 언제든지 설정할 수 있다.
 
-It can be a good idea to record exceptions when they happen. It's recommended to
-do this in conjunction with
-[setting span status](/docs/specs/otel/trace/api/#set-status).
+예외가 발생하면 기록해 두는 것이 좋다.
+[스팬 상태 설정](/docs/specs/otel/trace/api/#set-status)과 함께 하는 것을 권장한다.
 
 ```csharp
 private int rollOnce()
@@ -709,16 +690,15 @@ private int rollOnce()
 }
 ```
 
-## Next steps
+## 다음 단계
 
-After you've set up manual instrumentation, you may want to use
-[instrumentation libraries](/docs/languages/dotnet/libraries/). As the name suggests, they will
-instrument relevant libraries you're using and generate spans (activities) for
-things like inbound and outbound HTTP requests and more.
+수동 계측을 설정한 뒤에는
+[계측 라이브러리](/docs/languages/dotnet/libraries/)를 사용할 수도 있다. 이름 그대로
+계측 라이브러리는 사용 중인 관련 라이브러리를 계측해 인바운드·아웃바운드 HTTP 요청
+등의 스팬(activity)을 생성한다.
 
-You'll also want to configure an appropriate exporter to
-[export your telemetry data](/docs/languages/dotnet/exporters/) to one or more telemetry backends.
+[텔레메트리 데이터를 내보낼](/docs/languages/dotnet/exporters/) 수 있도록 적절한
+익스포터를 구성해 하나 이상의 텔레메트리 백엔드로 보내는 것도 좋다.
 
-You can also check the
-[automatic instrumentation for .NET](/docs/zero-code/dotnet/), which is
-currently in beta.
+현재 베타 상태인
+[.NET 자동 계측](/docs/zero-code/dotnet/)도 확인해 볼 수 있다.

@@ -1,45 +1,31 @@
 ---
-title: Filter metrics and traces by attribute values
-description: Configure OBI to filter metrics and traces by attribute values.
+title: 속성 값으로 메트릭과 트레이스 필터링
+description: 속성 값으로 메트릭과 트레이스를 필터링하도록 OBI를 구성한다.
 sidebar:
-  label: Filter data
+  label: 데이터 필터링
 ---
 
 :::note
-This page uses Config v1 field names and examples. For Config v2, see the
-[Config v2 reference](/docs/zero-code/obi/configure/config-v2/). To convert an existing file, use the
-[migration guide](/docs/zero-code/obi/configure/migrate-to-config-v2/).
+이 페이지는 Config v1 필드 이름과 예시를 사용한다. Config v2는 [Config v2 레퍼런스](/docs/zero-code/obi/configure/config-v2/)를 참고한다. 기존 파일을 변환하려면 [마이그레이션 가이드](/docs/zero-code/obi/configure/migrate-to-config-v2/)를 사용한다.
 :::
 
-You might want to restrict the reported metrics and traces to very concrete
-event types based on the values of the attributes (for example, filter network
-metrics to report only TCP traffic).
+속성 값을 기준으로, 보고하는 메트릭과 트레이스를 아주 구체적인 이벤트 유형으로 제한하고 싶을 수 있다(예: 네트워크 메트릭을 필터링해 TCP 트래픽만 보고).
 
-The `filter` YAML section allows filtering both application and network metrics
-by attribute values. It has the following structure:
+`filter` YAML 섹션을 사용하면 애플리케이션 메트릭과 네트워크 메트릭을 모두 속성 값으로 필터링할 수 있다. 구조는 다음과 같다.
 
 ```yaml
 filter:
   application:
-    # map of attribute matches to restrict application metrics
+    # 애플리케이션 메트릭을 제한하는 속성 일치 조건의 맵
   network:
-    # map of attribute matches to restrict network metrics
+    # 네트워크 메트릭을 제한하는 속성 일치 조건의 맵
 ```
 
-For a list of metrics under the application and network family, as well as their
-attributes, check the [OBI exported metrics](/docs/zero-code/obi/metrics/) document.
+애플리케이션 및 네트워크 패밀리의 메트릭 목록과 그 속성은 [OBI가 내보내는 메트릭](/docs/zero-code/obi/metrics/) 문서를 확인한다.
 
-Each `application` and `network` filter section is a map where each key is an
-attribute name (either in Prometheus or OpenTelemetry format), with either a
-string or numeric matcher (see below). For string matching you can use the
-`match` or the `not_match` property. Both properties accept a
-[glob-like](https://github.com/gobwas/glob) string (it can be a full value or
-include wildcards). If you set the `match` property, OBI only reports the
-metrics and traces matching the provided value for that given attribute. The
-`not_match` property is the negation of `match`.
+`application`과 `network` 필터 섹션은 각각 맵이며, 각 키는 속성 이름(프로메테우스 또는 OpenTelemetry 형식)이고 값은 문자열 또는 숫자 matcher다(아래 참고). 문자열 일치에는 `match`나 `not_match` 속성을 사용할 수 있다. 두 속성 모두 [glob과 비슷한](https://github.com/gobwas/glob) 문자열(전체 값이거나 와일드카드 포함)을 받는다. `match` 속성을 설정하면 OBI는 해당 속성이 지정한 값과 일치하는 메트릭과 트레이스만 보고한다. `not_match` 속성은 `match`의 부정이다.
 
-The following example reports network metrics for connections targeting the
-destination port 53, excluding the UDP protocol:
+다음 예시는 UDP 프로토콜을 제외하고, 대상 포트가 53인 연결의 네트워크 메트릭을 보고한다.
 
 ```yaml
 filter:
@@ -50,10 +36,9 @@ filter:
       match: '53'
 ```
 
-## Numeric filters
+## 숫자 필터
 
-Starting with OBI v0.6.0, you can also use numeric filters. For example, the
-following includes all spans with a server port >= 8000:
+OBI v0.6.0부터는 숫자 필터도 사용할 수 있다. 예를 들어 다음은 서버 포트가 8000 이상인 모든 스팬을 포함한다.
 
 ```yaml
 filter:
@@ -62,7 +47,7 @@ filter:
       greater_equals: 8000
 ```
 
-The following matchers are available:
+사용할 수 있는 matcher는 다음과 같다.
 
 - greater_than
 - greater_equals
@@ -71,7 +56,7 @@ The following matchers are available:
 - less_equals
 - less_than
 
-Numeric filters and string matchers can be combined:
+숫자 필터와 문자열 matcher는 함께 사용할 수 있다.
 
 ```yaml
 filter:

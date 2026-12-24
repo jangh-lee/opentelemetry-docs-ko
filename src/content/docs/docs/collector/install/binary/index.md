@@ -1,8 +1,7 @@
 ---
-title: Install from a Collector binary
+title: 컬렉터 바이너리로 설치하기
 sidebar:
-  label: Binary
+  label: 바이너리
 ---
 
-You can install the OpenTelemetry Collector by downloading and running a
-prebuilt binary. Choose your operating system below for installation steps.
+OpenTelemetry 컬렉터는 사전 빌드된 바이너리를 내려받아 실행하는 방식으로 설치할 수 있다. 설치 단계는 아래에서 운영 체제를 선택해 확인한다.

@@ -1,39 +1,23 @@
 ---
-title: Build a custom Collector with OpenTelemetry Collector Builder
-description: Assemble your own distribution of the OpenTelemetry Collector
+title: OpenTelemetry Collector Builder로 사용자 정의 컬렉터 빌드하기
+description: 자체 OpenTelemetry 컬렉터 배포판 구성하기
 sidebar:
-  label: Build a custom Collector
+  label: 사용자 정의 컬렉터 빌드
 ---
 
-The OpenTelemetry Collector has official
-[distributions](/docs/collector/distributions/) that come pre-configured with
-certain components. If you require more flexibility, you can use the
-[OpenTelemetry Collector Builder](https://github.com/open-telemetry/opentelemetry-collector/tree/main/cmd/builder) (or `ocb`) to generate a custom binary of
-your own distribution that includes custom components, upstream components, and
-other publicly available components.
+OpenTelemetry 컬렉터에는 특정 컴포넌트가 미리 구성된 공식 [배포판](/docs/collector/distributions/)이 있다. 더 높은 유연성이 필요하면 [OpenTelemetry Collector Builder](https://github.com/open-telemetry/opentelemetry-collector/tree/main/cmd/builder)(`ocb`)를 사용해 사용자 정의 컴포넌트, 업스트림 컴포넌트, 그 밖의 공개 컴포넌트를 포함한 자체 배포판의 사용자 정의 바이너리를 생성할 수 있다.
 
-The following guide shows you how to get started with `ocb` to build your own
-Collector. In this example, you create a Collector distribution to support the
-development and testing of custom components. You can launch and debug your
-Collector components directly in your preferred Golang integrated development
-environment (IDE). Use all the debugging features of your IDE (stack traces are
-great teachers!) to understand how the Collector interacts with your component
-code.
+다음 안내서는 `ocb`로 자체 컬렉터를 빌드하기 시작하는 방법을 보여준다. 이 예시에서는 사용자 정의 컴포넌트의 개발과 테스트를 지원하는 컬렉터 배포판을 만든다. 선호하는 Golang 통합 개발 환경(IDE)에서 컬렉터 컴포넌트를 바로 실행하고 디버깅할 수 있다. IDE의 모든 디버깅 기능(스택 트레이스는 훌륭한 스승이다!)을 활용해 컬렉터가 컴포넌트 코드와 상호작용하는 방식을 파악한다.
 
-## Prerequisites
+## 사전 요구 사항
 
-The `ocb` tool requires Go to build the Collector distribution. Make sure to
-[install](https://go.dev/doc/install) a
-[compatible version](https://github.com/open-telemetry/opentelemetry-collector/blob/main/README.md#compatibility)
-of Go on your machine before you begin.
+`ocb` 도구로 컬렉터 배포판을 빌드하려면 Go가 필요하다. 시작하기 전에 머신에 [호환되는 버전](https://github.com/open-telemetry/opentelemetry-collector/blob/main/README.md#compatibility)의 Go를 [설치](https://go.dev/doc/install)한다.
 
 <a id="install-the-opentelemetry-collector-builder"></a>
 
-## Install the OpenTelemetry Collector Builder
+## OpenTelemetry Collector Builder 설치하기
 
-The `ocb` binary is available as a downloadable asset from OpenTelemetry
-Collector releases with [`cmd/builder` tags](https://github.com/open-telemetry/opentelemetry-collector-releases/tags). Find and download the asset
-that fits your operating system and chipset:
+`ocb` 바이너리는 [`cmd/builder` 태그](https://github.com/open-telemetry/opentelemetry-collector-releases/tags)가 붙은 OpenTelemetry 컬렉터 릴리스에서 내려받을 수 있는 애셋으로 제공된다. 사용하는 운영 체제와 칩셋에 맞는 애셋을 찾아 내려받는다.
 
 <div class="otel-tabs">
 <input type="radio" name="tabs-3" id="tab-3-1" checked /><label for="tab-3-1">Linux (AMD 64)</label>
@@ -87,42 +71,31 @@ Unblock-File -Path "ocb.exe"
 </section>
 </div>
 
-To make sure `ocb` is installed correctly, enter `./ocb help` in your terminal.
-You should see the output of the `help` command in your console.
+`ocb`가 올바르게 설치되었는지 확인하려면 터미널에 `./ocb help`를 입력한다. 콘솔에 `help` 명령의 출력이 표시되어야 한다.
 
 <a id="configure-the-opentelemetry-collector-builder"></a>
 
-## Configure the OpenTelemetry Collector Builder
+## OpenTelemetry Collector Builder 구성하기
 
-Configure `ocb` with a YAML manifest file. The manifest has two main sections.
-The first section, `dist`, contains options for configuring code generation and
-the compile process. The second section contains top-level module types, such as
-`extensions`, `exporters`, `receivers` or `processors`. Each module type accepts
-a list of components.
+`ocb`는 YAML 매니페스트 파일로 구성한다. 매니페스트에는 두 개의 주요 섹션이 있다. 첫 번째 섹션인 `dist`에는 코드 생성과 컴파일 과정을 구성하는 옵션이 있다. 두 번째 섹션에는 `extensions`, `exporters`, `receivers`, `processors` 같은 최상위 모듈 유형이 있다. 각 모듈 유형은 컴포넌트 목록을 받는다.
 
-The `dist` section of the manifest contains tags that are equivalent to `ocb`
-command line `flags`. The following table lists the options for configuring the
-`dist` section.
+매니페스트의 `dist` 섹션에는 `ocb` 명령줄 `flags`에 해당하는 태그가 있다. 다음 표는 `dist` 섹션의 구성 옵션을 나열한다.
 
-| Tag                | Description                                                            | Optional             | Default Value                                                                     |
+| 태그 | 설명 | 선택 사항 | 기본값 |
 | ------------------ | ---------------------------------------------------------------------- | -------------------- | --------------------------------------------------------------------------------- |
-| module:            | The module name for the new distribution, following Go mod conventions | Yes, but recommended | `go.opentelemetry.io/collector/cmd/builder`                                       |
-| name:              | The binary name for your distribution                                  | Yes                  | `otelcol-custom`                                                                  |
-| description:       | A long name for the application                                        | Yes                  | `Custom OpenTelemetry Collector distribution`                                     |
-| output_path:       | The path to write the output (sources and binary)                      | Yes                  | `/var/folders/86/s7l1czb16g124tng0d7wyrtw0000gn/T/otelcol-distribution3618633831` |
-| version:           | The version for your custom OpenTelemetry Collector                    | Yes                  | `1.0.0`                                                                           |
-| go:                | The Go binary to use to compile the generated sources                  | Yes                  | go from the PATH                                                                  |
-| debug_compilation: | Keep the debug symbols in the resulting binary                         | Yes                  | False                                                                             |
+| module: | 새 배포판의 모듈 이름. Go mod 규칙을 따른다 | 예(지정 권장) | `go.opentelemetry.io/collector/cmd/builder` |
+| name: | 배포판의 바이너리 이름 | 예 | `otelcol-custom` |
+| description: | 애플리케이션의 긴 이름 | 예 | `Custom OpenTelemetry Collector distribution` |
+| output_path: | 출력(소스와 바이너리)을 기록할 경로 | 예 | `/var/folders/86/s7l1czb16g124tng0d7wyrtw0000gn/T/otelcol-distribution3618633831` |
+| version: | 사용자 정의 OpenTelemetry 컬렉터의 버전 | 예 | `1.0.0` |
+| go: | 생성한 소스를 컴파일할 때 사용할 Go 바이너리 | 예 | PATH의 go |
+| debug_compilation: | 결과 바이너리에 디버그 심볼 유지 | 예 | False |
 
-All `dist` tags are optional. You can add custom values for them depending on
-whether you intend to make your custom Collector distribution available to other
-users or you are using `ocb` to bootstrap your component development and testing
-environment.
+모든 `dist` 태그는 선택 사항이다. 사용자 정의 컬렉터 배포판을 다른 사용자에게 제공할지, 아니면 `ocb`로 컴포넌트 개발 및 테스트 환경의 뼈대를 만들지에 따라 사용자 정의 값을 지정할 수 있다.
 
-To configure `ocb`, follow these steps:
+`ocb`를 구성하려면 다음 단계를 따른다.
 
-1. Create a manifest file named `builder-config.yaml` with the following
-   content:
+1. 다음 내용으로 `builder-config.yaml`이라는 매니페스트 파일을 만든다.
 
    ```yaml
    dist:
@@ -131,17 +104,17 @@ To configure `ocb`, follow these steps:
      output_path: ./otelcol-dev
    ```
 
-1. Add modules for the components you want to include in this custom Collector
-   distribution. See the
-   [`ocb` configuration documentation](https://github.com/open-telemetry/opentelemetry-collector/tree/main/cmd/builder#configuration)
-   to understand the different modules and how to add components.
+1. 이 사용자 정의 컬렉터 배포판에 포함할 컴포넌트의 모듈을 추가한다.
+   여러 모듈과 컴포넌트를 추가하는 방법은
+   [`ocb` 구성 문서](https://github.com/open-telemetry/opentelemetry-collector/tree/main/cmd/builder#configuration)를
+   참고한다.
 
-   For this example distribution, add the following components:
-   - Exporters: OTLP and Debug
-   - Receivers: OTLP
-   - Processors: Batch
+   이 예시 배포판에는 다음 컴포넌트를 추가한다.
+   - 익스포터: OTLP와 Debug
+   - 리시버: OTLP
+   - 프로세서: Batch
 
-   The `builder-config.yaml` manifest file should look like this:
+   `builder-config.yaml` 매니페스트 파일은 다음과 같아야 한다.
 
    ```yaml
    dist:
@@ -177,33 +150,26 @@ To configure `ocb`, follow these steps:
    ```
 
 :::tip
-For a list of components that you can add to your custom Collector, see the
-[OpenTelemetry Registry](/ecosystem/registry/?language=collector). Each
-registry entry contains the full name and version you need to add to your
-`builder-config.yaml`.
+사용자 정의 컬렉터에 추가할 수 있는 컴포넌트 목록은 [OpenTelemetry 레지스트리](/ecosystem/registry/?language=collector)를 참고한다. 각 레지스트리 항목에는 `builder-config.yaml`에 추가해야 하는 전체 이름과 버전이 있다.
 :::
 
 <a id="generate-the-code-and-build-your-collector-distribution"></a>
 
-## Generate the code and build your Collector distribution
+## 코드를 생성하고 컬렉터 배포판 빌드하기
 
 :::note
-This section instructs you to build your custom Collector distribution using
-the `ocb` binary. If you would like to build and deploy your custom Collector
-distribution to a container orchestrator such as Kubernetes, skip this section
-and see
-[Containerize your Collector Distribution](#containerize-your-collector-distribution).
+이 섹션에서는 `ocb` 바이너리로 사용자 정의 컬렉터 배포판을 빌드하는 방법을 안내한다. 사용자 정의 컬렉터 배포판을 빌드해 쿠버네티스 같은 컨테이너 오케스트레이터에 배포하려면 이 섹션을 건너뛰고 [컬렉터 배포판 컨테이너화하기](#containerize-your-collector-distribution)를 참고한다.
 :::
 
-With `ocb` installed and configured, you are ready to build your distribution.
+`ocb`를 설치하고 구성했으면 배포판을 빌드할 준비가 되었다.
 
-In your terminal, type the following command to start `ocb`:
+터미널에 다음 명령을 입력해 `ocb`를 시작한다.
 
 ```sh
 ./ocb --config builder-config.yaml
 ```
 
-The output of the command looks like this:
+명령의 출력은 다음과 같다.
 
 ```text
 2025-06-13T14:25:03.037-0500	INFO	internal/command.go:85	OpenTelemetry Collector distribution builder	{"version": "0.159.0", "date": "2025-06-03T15:05:37Z"}
@@ -215,11 +181,9 @@ The output of the command looks like this:
 2025-06-13T14:25:17.259-0500	INFO	builder/main.go:94	Compiled	{"binary": "./otelcol-dev/otelcol-dev"}
 ```
 
-As defined in the `dist` section of your manifest, you now have a folder named
-`otelcol-dev` containing all the source code and the binary for your Collector
-distribution.
+매니페스트의 `dist` 섹션에 정의한 대로, 이제 컬렉터 배포판의 모든 소스 코드와 바이너리가 담긴 `otelcol-dev` 폴더가 생겼다.
 
-The folder structure looks like this:
+폴더 구조는 다음과 같다.
 
 ```text
 .
@@ -236,30 +200,24 @@ The folder structure looks like this:
     └── otelcol-dev
 ```
 
-You can use the generated code to bootstrap your component development projects
-and then build and distribute your own Collector distribution with those
-components.
+생성된 코드로 컴포넌트 개발 프로젝트의 뼈대를 만든 뒤, 그 컴포넌트를 담은 자체 컬렉터 배포판을 빌드하고 배포할 수 있다.
 
 <a id="containerize-your-collector-distribution"></a>
 
-## Containerize your Collector distribution
+## 컬렉터 배포판 컨테이너화하기
 
 :::note
-This section teaches you to build your Collector distribution inside a
-`Dockerfile`. Follow these instructions if you need to deploy your Collector
-distribution to a container orchestrator such as Kubernetes. If you want to
-build your Collector distribution without containerization, see
-[Generate the code and build your Collector distribution](#generate-the-code-and-build-your-collector-distribution).
+이 섹션에서는 `Dockerfile` 안에서 컬렉터 배포판을 빌드하는 방법을 설명한다. 컬렉터 배포판을 쿠버네티스 같은 컨테이너 오케스트레이터에 배포해야 한다면 이 안내를 따른다. 컨테이너화하지 않고 컬렉터 배포판을 빌드하려면 [코드를 생성하고 컬렉터 배포판 빌드하기](#generate-the-code-and-build-your-collector-distribution)를 참고한다.
 :::
 
-Follow these steps to containerize your custom Collector.
+다음 단계에 따라 사용자 정의 컬렉터를 컨테이너화한다.
 
-1. Add two new files to your project:
-   - `Dockerfile` - Container image definition of your Collector distribution
-   - `collector-config.yaml` - Minimal Collector configuration YAML for testing
-     your distribution
+1. 프로젝트에 새 파일 두 개를 추가한다.
+   - `Dockerfile` - 컬렉터 배포판의 컨테이너 이미지 정의
+   - `collector-config.yaml` - 배포판을 테스트하기 위한 최소 컬렉터 구성
+     YAML
 
-   After adding these files, your file structure looks like this:
+   이 파일을 추가하고 나면 파일 구조는 다음과 같다.
 
    ```text
    .
@@ -268,10 +226,9 @@ Follow these steps to containerize your custom Collector.
    └── Dockerfile
    ```
 
-1. Add the following content to the `Dockerfile`. This definition builds your
-   Collector distribution in-place and ensures the resulting Collector
-   distribution binary matches the target container architecture (for example,
-   `linux/arm64`, `linux/amd64`):
+1. `Dockerfile`에 다음 내용을 추가한다. 이 정의는 컬렉터 배포판을 그 자리에서
+   빌드하고, 결과 컬렉터 배포판 바이너리가 대상 컨테이너 아키텍처(예:
+   `linux/arm64`, `linux/amd64`)와 일치하게 한다.
 
    ```dockerfile
    FROM alpine:3.19 AS certs
@@ -301,17 +258,13 @@ Follow these steps to containerize your custom Collector.
    ```
 
    :::note
-   The Dockerfile references the distribution name `otelcol-dev` from
-   `builder-config.yaml` in the `COPY` and `ENTRYPOINT` instructions. If you
-   change the `name` or `output_path` in the `dist` section of your
-   `builder-config.yaml`, make sure to update the following lines in the
-   Dockerfile to match:
+   Dockerfile은 `COPY`와 `ENTRYPOINT` 지시어에서 `builder-config.yaml`의 배포판 이름 `otelcol-dev`를 참조한다. `builder-config.yaml`의 `dist` 섹션에서 `name`이나 `output_path`를 바꾸면, Dockerfile의 다음 줄도 그에 맞게 수정해야 한다.
 
    - `COPY --chmod=755 --from=build-stage /build/<dist_name> /otelcol`
    - `ENTRYPOINT ["/otelcol/<dist_name>"]`
    :::
 
-1. Add the following definition to your `collector-config.yaml` file:
+1. `collector-config.yaml` 파일에 다음 정의를 추가한다.
 
    ```yaml
    receivers:
@@ -339,29 +292,29 @@ Follow these steps to containerize your custom Collector.
          exporters: [debug]
    ```
 
-1. Use the following commands to build a multi-architecture Docker image of
-   `ocb` using `linux/amd64` and `linux/arm64` as the target build
-   architectures. To learn more, see this
-   [blog post](https://blog.jaimyn.dev/how-to-build-multi-architecture-docker-images-on-an-m1-mac/)
-   about multi-architecture builds.
+1. 다음 명령으로 `linux/amd64`와 `linux/arm64`를 빌드 대상 아키텍처로 하는
+   `ocb`의 멀티 아키텍처 도커 이미지를 빌드한다. 멀티 아키텍처 빌드에 관한
+   자세한 내용은 이
+   [블로그 게시물](https://blog.jaimyn.dev/how-to-build-multi-architecture-docker-images-on-an-m1-mac/)을
+   참고한다.
 
    ```sh
-   # Enable Docker multi-arch builds
+   # 도커 멀티 아키텍처 빌드 활성화
    docker run --rm --privileged tonistiigi/binfmt --install all
    docker buildx create --name mybuilder --use
 
-   # Build the Docker image as Linux AMD and ARM
-   # and load the result to "docker images"
+   # 도커 이미지를 Linux AMD와 ARM용으로 빌드하고
+   # 결과를 "docker images"에 로드
    docker buildx build --load \
      -t <collector_distribution_image_name>:<version> \
      --platform=linux/amd64,linux/arm64 .
 
-   # Test the newly built image
+   # 새로 빌드한 이미지 테스트
    docker run -it --rm -p 4317:4317 -p 4318:4318 \
        --name otelcol <collector_distribution_image_name>:<version>
    ```
 
-## Further reading
+## 더 읽을거리
 
-- [Build a receiver](/docs/collector/extend/custom-component/receiver/)
-- [Build a connector](/docs/collector/extend/custom-component/connector/)
+- [리시버 빌드하기](/docs/collector/extend/custom-component/receiver/)
+- [커넥터 빌드하기](/docs/collector/extend/custom-component/connector/)

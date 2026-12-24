@@ -1,12 +1,10 @@
 ---
-title: Demo Architecture
+title: 데모 아키텍처
 sidebar:
-  label: Architecture
+  label: 아키텍처
 ---
 
-**OpenTelemetry Demo** is composed of microservices written in different
-programming languages that talk to each other over gRPC and HTTP; and a load
-generator which uses [Locust](https://locust.io/) to fake user traffic.
+**OpenTelemetry Demo**는 gRPC와 HTTP로 서로 통신하는, 다양한 프로그래밍 언어로 작성된 마이크로서비스와 [Locust](https://locust.io/)로 가짜 사용자 트래픽을 만드는 부하 생성기로 구성된다.
 
 ```mermaid
 graph TD
@@ -141,22 +139,11 @@ classDef rust fill:#dea584,color:black;
 classDef typescript fill:#e98516,color:black;
 ```
 
-Follow these links for the current state of
-[log](/docs/demo/telemetry-features/log-coverage/),
-[metric](/docs/demo/telemetry-features/metric-coverage/) and
-[trace](/docs/demo/telemetry-features/trace-coverage/) instrumentation of the
-demo applications.
+데모 애플리케이션의 [로그](/docs/demo/telemetry-features/log-coverage/), [메트릭](/docs/demo/telemetry-features/metric-coverage/), [트레이스](/docs/demo/telemetry-features/trace-coverage/) 계측의 현재 상태는 다음 링크에서 확인한다.
 
-The collector is configured in
-[otelcol-config.yml](https://github.com/open-telemetry/opentelemetry-demo/blob/main/src/otel-collector/otelcol-config.yml),
-alternative exporters can be configured here.
+컬렉터는 [otelcol-config.yml](https://github.com/open-telemetry/opentelemetry-demo/blob/main/src/otel-collector/otelcol-config.yml)에서 구성하며, 여기에서 다른 익스포터를 구성할 수 있다.
 
-When running with the observability stack, the Collector also connects to the
-demo's OpAMP server through the
-[OpAMP extension](https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/extension/opampextension)
-and reports its health, version, attributes, and effective configuration. Open
-the OpAMP UI at <http://localhost:8080/opamp/> and select the Collector instance
-to view the reported status.
+옵저버빌리티 스택과 함께 실행하면 컬렉터는 [OpAMP 익스텐션](https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/extension/opampextension)을 통해 데모의 OpAMP 서버에도 연결해 상태, 버전, 속성, 유효 구성을 보고한다. <http://localhost:8080/opamp/>에서 OpAMP UI를 열고 컬렉터 인스턴스를 선택하면 보고된 상태를 볼 수 있다.
 
 ```mermaid
 graph TB
@@ -263,4 +250,4 @@ subgraph tdf[Telemetry Data Flow]
 end
 ```
 
-Find the **Protocol Buffer Definitions** in the `/pb/` directory.
+**Protocol Buffer 정의**는 `/pb/` 디렉터리에 있다.

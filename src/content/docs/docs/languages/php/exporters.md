@@ -1,39 +1,24 @@
 ---
-title: Exporters
+title: 익스포터
 ---
 
-Send telemetry to the [OpenTelemetry Collector](/docs/collector/) to make sure
-it's exported correctly. Using the Collector in production environments is a
-best practice. To visualize your telemetry, export it to a backend such as
-[Jaeger](https://jaegertracing.io/), [Zipkin](https://zipkin.io/),
-[Prometheus](https://prometheus.io/), or a
-[vendor-specific](/ecosystem/vendors/) backend.
+텔레메트리를 [OpenTelemetry 컬렉터](/docs/collector/)로 보내 올바르게 내보내지는지 확인한다. 프로덕션 환경에서는 컬렉터를 사용하는 것이 모범 사례다. 텔레메트리를 시각화하려면 [Jaeger](https://jaegertracing.io/), [Zipkin](https://zipkin.io/), [Prometheus](https://prometheus.io/) 같은 백엔드나 [벤더 전용](/ecosystem/vendors/) 백엔드로 내보낸다.
 
-## Available exporters
+## 사용할 수 있는 익스포터
 
-The registry contains a [list of exporters for PHP](/ecosystem/registry/?component=exporter&language=php).
+레지스트리에는 [PHP 익스포터 목록](/ecosystem/registry/?component=exporter&language=php)이 있다.
 
-Among exporters, [OpenTelemetry Protocol (OTLP)](/docs/specs/otlp/) exporters are designed
-with the OpenTelemetry data model in mind, emitting OTel data without any loss
-of information. Furthermore, many tools that operate on telemetry data support
-OTLP (such as [Prometheus](https://prometheus.io/docs/prometheus/2.55/feature_flags/#otlp-receiver), [Jaeger](/blog/2022/jaeger-native-otlp/), and most [vendors](/ecosystem/vendors/)), providing you
-with a high degree of flexibility when you need it. To learn more about OTLP,
-see [OTLP Specification](/docs/specs/otlp/).
+익스포터 가운데 [OpenTelemetry Protocol(OTLP)](/docs/specs/otlp/) 익스포터는 OpenTelemetry 데이터 모델을 염두에 두고 설계되어 정보 손실 없이 OTel 데이터를 내보낸다. 또한 텔레메트리 데이터를 다루는 많은 도구가 OTLP를 지원하므로([Prometheus](https://prometheus.io/docs/prometheus/2.55/feature_flags/#otlp-receiver), [Jaeger](/blog/2022/jaeger-native-otlp/), 대부분의 [벤더](/ecosystem/vendors/) 등) 필요할 때 높은 유연성을 얻을 수 있다. OTLP에 대해 더 알아보려면 [OTLP 명세](/docs/specs/otlp/)를 참고한다.
 
-This page covers the main OpenTelemetry PHP exporters and how to set
-them up.
+이 페이지에서는 주요 OpenTelemetry PHP 익스포터와 설정 방법을 다룬다.
 
 :::note
-If you use [zero-code instrumentation](/docs/zero-code/php/) you can set up
-exporters with
-[zero-code configuration to setup exporters](/docs/zero-code/php/auto/#configuration).
+[제로 코드 계측](/docs/zero-code/php/)을 사용한다면 [익스포터를 설정하는 제로 코드 구성](/docs/zero-code/php/auto/#configuration)으로 익스포터를 설정할 수 있다.
 :::
 
 ## OTLP
 
-To send trace data to a OTLP endpoint (like the [collector](/docs/collector/) or
-Jaeger) you'll need to use the `open-telemetry/exporter-otlp` package and an
-HTTP client that satisfied `psr/http-client-implementation`:
+트레이스 데이터를 OTLP 엔드포인트([컬렉터](/docs/collector/)나 Jaeger 등)로 보내려면 `open-telemetry/exporter-otlp` 패키지와 `psr/http-client-implementation`을 충족하는 HTTP 클라이언트가 필요하다.
 
 ```shell
 composer require \
@@ -41,15 +26,14 @@ composer require \
   php-http/guzzle7-adapter
 ```
 
-To use the [gRPC](https://grpc.io/) exporter, you will also need to install the
-`open-telemetry/transport-grpc` package, and the `grpc` extension:
+[gRPC](https://grpc.io/) 익스포터를 사용하려면 `open-telemetry/transport-grpc` 패키지와 `grpc` 익스텐션도 설치해야 한다.
 
 ```shell
 pecl install grpc
 composer require open-telemetry/transport-grpc
 ```
 
-Next, configure an exporter with an OTLP endpoint. For example:
+다음으로 OTLP 엔드포인트로 익스포터를 구성한다. 예를 들면 다음과 같다.
 
 <div class="otel-tabs">
 <input type="radio" name="tabs-111" id="tab-111-1" checked /><label for="tab-111-1">gRPC</label>
@@ -148,7 +132,7 @@ $tracer->spanBuilder('example')->startSpan()->end();
 </section>
 </div>
 
-Then, append the following code to generate a span:
+그런 다음 다음 코드를 덧붙여 스팬을 생성한다.
 
 ```php
 $tracer = $tracerProvider->getTracer('io.opentelemetry.contrib.php');
@@ -158,8 +142,7 @@ $tracer
   ->end();
 ```
 
-To try out the example above, you can run
-[Jaeger](https://www.jaegertracing.io/) in a docker container:
+위 예제를 시험해 보려면 도커 컨테이너에서 [Jaeger](https://www.jaegertracing.io/)를 실행하면 된다.
 
 ```shell
 docker run -d --name jaeger \
@@ -173,21 +156,19 @@ docker run -d --name jaeger \
 
 ## Zipkin
 
-If you're using [Zipkin](https://zipkin.io/) to visualize traces, you'll need to
-set it up first. Here's how to run it locally in a docker container.
+[Zipkin](https://zipkin.io/)으로 트레이스를 시각화한다면 먼저 설정해야 한다. 도커 컨테이너로 로컬에서 실행하는 방법은 다음과 같다.
 
 ```shell
 docker run --rm -d -p 9411:9411 --name zipkin openzipkin/zipkin
 ```
 
-Install the exporter package as a dependency for your application:
+익스포터 패키지를 애플리케이션 의존성으로 설치한다.
 
 ```shell
 composer require open-telemetry/exporter-zipkin
 ```
 
-Update the example to use the Zipkin exporter and to send data to your Zipkin
-backend:
+Zipkin 익스포터를 사용해 Zipkin 백엔드로 데이터를 보내도록 예제를 수정한다.
 
 ```php
 $transport = \OpenTelemetry\SDK\Common\Export\Http\PsrTransportFactory::discover()
@@ -199,18 +180,10 @@ $tracerProvider =  new TracerProvider(
 $tracer = $tracerProvider->getTracer('io.opentelemetry.contrib.php');
 ```
 
-## Minimizing export delays
+## 내보내기 지연 최소화
 
-Most PHP runtimes are synchronous and blocking. Sending telemetry data
-[can delay](/docs/specs/otel/performance/#shutdown-and-explicit-flushing-could-block)
-HTTP responses being received by your users.
+대부분의 PHP 런타임은 동기 방식이며 블로킹한다. 텔레메트리 데이터를 보내면 사용자가 HTTP 응답을 받는 것이 [지연될 수 있다](/docs/specs/otel/performance/#shutdown-and-explicit-flushing-could-block).
 
-If you are using `fastcgi`, you could issue a call to `fastcgi_finish_request()`
-after sending a user response, which means that delays in sending telemetry data
-will not hold up request processing.
+`fastcgi`를 사용한다면 사용자 응답을 보낸 뒤 `fastcgi_finish_request()`를 호출할 수 있다. 그러면 텔레메트리 데이터 전송이 지연되어도 요청 처리가 막히지 않는다.
 
-To minimize the impact of slow transport of telemetry data, particularly for
-external or cloud-based backends, you should consider using the
-[OpenTelemetry Collector](/docs/collector/) as an
-[agent](/docs/collector/deploy/agent/). The agent can quickly accept, then batch
-send telemetry data to the backend.
+특히 외부 백엔드나 클라우드 기반 백엔드로 텔레메트리 데이터를 느리게 전송하는 영향을 최소화하려면, [OpenTelemetry 컬렉터](/docs/collector/)를 [에이전트](/docs/collector/deploy/agent/)로 사용하는 것을 고려한다. 에이전트는 텔레메트리 데이터를 빠르게 받아 둔 뒤 배치로 백엔드에 보낼 수 있다.

@@ -1,18 +1,18 @@
 ---
-title: Documentation
+title: 문서
 sidebar:
-  label: Docs
+  label: 문서
 ---
 
-OpenTelemetry, also known as OTel, is a vendor-neutral open source
-[Observability](/docs/concepts/observability-primer/#what-is-observability) framework
-for instrumenting, generating, collecting, and exporting telemetry data such as
-[traces](/docs/concepts/signals/traces/), [metrics](/docs/concepts/signals/metrics/), and
-[logs](/docs/concepts/signals/logs/).
+OTel이라고도 하는 OpenTelemetry는 [트레이스](/docs/concepts/signals/traces/),
+[메트릭](/docs/concepts/signals/metrics/),
+[로그](/docs/concepts/signals/logs/) 같은 텔레메트리 데이터를 계측, 생성, 수집,
+내보내기 위한 벤더 중립적 오픈 소스
+[옵저버빌리티](/docs/concepts/observability-primer/#what-is-observability) 프레임워크다.
 
-As an industry-standard, OpenTelemetry is
-[supported by more than 90 observability vendors](/ecosystem/vendors/),
-integrated by many [libraries, services, and apps](/ecosystem/integrations/),
-and adopted by [numerous end users](/ecosystem/adopters/).
+업계 표준인 OpenTelemetry는
+[90곳이 넘는 옵저버빌리티 벤더가 지원](/ecosystem/vendors/)하고, 많은
+[라이브러리, 서비스, 앱](/ecosystem/integrations/)에 통합되어 있으며,
+[수많은 최종 사용자](/ecosystem/adopters/)가 도입했다.
 
-![OpenTelemetry Reference Architecture](../../../assets/docs/img/otel-diagram.svg)
+![OpenTelemetry 참조 아키텍처](../../../assets/docs/img/otel-diagram.svg)

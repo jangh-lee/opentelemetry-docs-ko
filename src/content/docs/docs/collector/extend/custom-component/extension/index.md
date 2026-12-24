@@ -1,11 +1,8 @@
 ---
-title: Build an extension
-description: Instructions on how to build custom extensions for the Collector.
+title: 익스텐션 빌드하기
+description: 컬렉터용 사용자 정의 익스텐션을 빌드하는 방법.
 sidebar:
-  label: Extensions
+  label: 익스텐션
 ---
 
-Extensions in the OpenTelemetry Collector are components that can be added to
-the Collector to provide capabilities that are not part of the core pipelines
-(receivers, processors, exporters). Extensions can provide capabilities such as
-authentication, health checks, service discovery, and more.
+OpenTelemetry 컬렉터의 익스텐션은 핵심 파이프라인(리시버, 프로세서, 익스포터)에 속하지 않는 기능을 제공하기 위해 컬렉터에 추가할 수 있는 컴포넌트다. 익스텐션은 인증, 헬스 체크, 서비스 디스커버리 등의 기능을 제공할 수 있다.

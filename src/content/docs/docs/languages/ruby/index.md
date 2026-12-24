@@ -1,29 +1,25 @@
 ---
 title: Ruby
-description: A language-specific implementation of OpenTelemetry in Ruby.
+description: OpenTelemetry의 Ruby 언어 구현.
 ---
 
-Welcome to the OpenTelemetry Ruby documentation. This section introduces
-how to use OpenTelemetry with Ruby to generate and collect telemetry data
-such as metrics, logs, and traces using the OpenTelemetry API and SDKs.
+OpenTelemetry Ruby 문서에 오신 것을 환영한다. 이 절에서는 OpenTelemetry API와 SDK를 사용해 Ruby에서 메트릭, 로그, 트레이스 같은 텔레메트리 데이터를 생성하고 수집하는 방법을 소개한다.
 
-These pages are intended to help you get started and understand the current
-capabilities and status of OpenTelemetry Ruby.
+이 문서들은 시작하는 데 도움을 주고 OpenTelemetry Ruby의 현재 기능과 상태를 이해할 수 있게 하기 위한 것이다.
 
-## Status and Releases
+## 상태와 릴리스
 
-The current status of the major functional components for OpenTelemetry
-Ruby is as follows:
+OpenTelemetry Ruby의 주요 기능 컴포넌트의 현재 상태는 다음과 같다.
 
-| Traces              | Metrics              | Logs              |
+| Traces | Metrics | Logs |
 | ------------------- | -------------------- | ----------------- |
 | [Stable](/docs/specs/otel/versioning-and-stability/#stable) | [Development](/docs/specs/otel/versioning-and-stability/#development) | [Development](/docs/specs/otel/versioning-and-stability/#development) |
 
-For releases, including the [latest release](https://github.com/open-telemetry/opentelemetry-ruby/releases/latest), see [Releases](https://github.com/open-telemetry/opentelemetry-ruby/releases). 
+[최신 릴리스](https://github.com/open-telemetry/opentelemetry-ruby/releases/latest)를 비롯한 릴리스는 [Releases](https://github.com/open-telemetry/opentelemetry-ruby/releases)를 참고한다.
 
-## Who's using OpenTelemetry Ruby?
+## OpenTelemetry Ruby를 누가 사용하는가?
 
-OpenTelemetry Ruby is in use by a number of organizations, including:
+다음을 비롯한 여러 조직이 OpenTelemetry Ruby를 사용하고 있다.
 
 - [Dropbox DocSend](https://www.docsend.com/)
 - [Fulcrum](https://www.fulcrumapp.com/)
@@ -34,9 +30,8 @@ OpenTelemetry Ruby is in use by a number of organizations, including:
 - [TableCheck](https://www.tablecheck.com/)
 - [Uplight](https://uplight.com/)
 
-For the complete list, and instructions for adding your organization, see
-[Adopters](/ecosystem/adopters/).
+전체 목록과 조직을 추가하는 방법은 [도입 사례](/ecosystem/adopters/)를 참고한다.
 
-## Repository
+## 리포지터리
 
-- [OpenTelemetry for Ruby repository](https://github.com/open-telemetry/opentelemetry-ruby)
+- [OpenTelemetry for Ruby 리포지터리](https://github.com/open-telemetry/opentelemetry-ruby)

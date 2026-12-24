@@ -1,20 +1,19 @@
 ---
-title: Getting started with logs - Console
-description: Learn how to use OpenTelemetry Logs in a .NET Console application
+title: 로그 시작하기 - 콘솔
+description: .NET 콘솔 애플리케이션에서 OpenTelemetry 로그를 사용하는 방법을 알아본다
 sidebar:
-  label: Console
+  label: 콘솔
 ---
 
-This guide will show you how to get started with OpenTelemetry .NET Logs in a
-console application in just a few minutes.
+이 가이드는 콘솔 애플리케이션에서 몇 분 만에 OpenTelemetry .NET 로그를 시작하는 방법을 설명한다.
 
-## Prerequisites
+## 사전 요구 사항
 
-- [.NET SDK](https://dotnet.microsoft.com/download) installed on your computer
+- 컴퓨터에 설치된 [.NET SDK](https://dotnet.microsoft.com/download)
 
-## Creating a console application
+## 콘솔 애플리케이션 만들기
 
-Create a new console application and run it:
+새 콘솔 애플리케이션을 만들고 실행한다.
 
 ```shell
 dotnet new console --output getting-started
@@ -22,28 +21,28 @@ cd getting-started
 dotnet run
 ```
 
-You should see the following output:
+다음 출력이 표시된다.
 
 ```text
 Hello World!
 ```
 
-## Adding OpenTelemetry logs
+## OpenTelemetry 로그 추가하기
 
-Install the OpenTelemetry Console Exporter package:
+OpenTelemetry Console Exporter 패키지를 설치한다.
 
 ```shell
 dotnet add package OpenTelemetry.Exporter.Console
 ```
 
-Update the `Program.cs` file with the following code:
+`Program.cs` 파일을 다음 코드로 업데이트한다.
 
 ```csharp
 using Microsoft.Extensions.Logging;
 using OpenTelemetry;
 using OpenTelemetry.Logs;
 
-// Create a logger factory with OpenTelemetry
+// OpenTelemetry를 사용하는 로거 팩토리 생성
 using var loggerFactory = LoggerFactory.Create(builder =>
 {
     builder.AddOpenTelemetry(options =>
@@ -52,16 +51,16 @@ using var loggerFactory = LoggerFactory.Create(builder =>
     });
 });
 
-// Get a logger instance
+// 로거 인스턴스 가져오기
 var logger = loggerFactory.CreateLogger<Program>();
 
-// Log a simple message
+// 간단한 메시지 기록
 logger.LogInformation("Hello from OpenTelemetry .NET Logs!");
 
-// Log with structured data
+// 구조화된 데이터와 함께 기록
 logger.FoodPriceChanged("artichoke", 9.99);
 
-// Log a more complex example
+// 더 복잡한 예시 기록
 logger.FoodRecallNotice(
     "Food & Beverages",
     "Contoso",
@@ -69,7 +68,7 @@ logger.FoodRecallNotice(
     "Contoso Fresh Vegetables, Inc.",
     "due to a possible health risk from Listeria monocytogenes");
 
-// Define extension methods for structured logging
+// 구조화 로깅용 확장 메서드 정의
 internal static partial class LoggerExtensions
 {
     [LoggerMessage(LogLevel.Information, "Food `{name}` price changed to `{price}`.")]
@@ -86,8 +85,7 @@ internal static partial class LoggerExtensions
 }
 ```
 
-Run the application again (using `dotnet run`) and you should see the log output
-on the console:
+애플리케이션을 다시 실행하면(`dotnet run` 사용) 콘솔에 로그 출력이 표시된다.
 
 ```text
 LogRecord.Timestamp:               2023-09-15T06:07:03.5502083Z
@@ -120,47 +118,26 @@ LogRecord.EventId:                 1338249384
 LogRecord.EventName:               FoodRecallNotice
 ```
 
-Congratulations! You are now collecting logs using OpenTelemetry.
+축하한다! 이제 OpenTelemetry로 로그를 수집하고 있다.
 
-## How it works
+## 동작 방식
 
-The program creates a logging pipeline by instantiating a
-[`LoggerFactory`](https://docs.microsoft.com/dotnet/api/microsoft.extensions.logging.iloggerfactory)
-instance, with OpenTelemetry added as a
-[logging provider](https://docs.microsoft.com/dotnet/core/extensions/logging-providers).
+이 프로그램은 OpenTelemetry를 [로깅 프로바이더](https://docs.microsoft.com/dotnet/core/extensions/logging-providers)로 추가한 [`LoggerFactory`](https://docs.microsoft.com/dotnet/api/microsoft.extensions.logging.iloggerfactory) 인스턴스를 생성해 로깅 파이프라인을 만든다.
 
-OpenTelemetry SDK is configured with a `ConsoleExporter` to export the logs to
-the console for demonstration purposes. For production usage, other exporters
-such as
-[OTLP Exporter](https://github.com/open-telemetry/opentelemetry-dotnet/tree/main/src/OpenTelemetry.Exporter.OpenTelemetryProtocol)
-should be used instead.
+OpenTelemetry SDK는 데모 목적으로 로그를 콘솔에 내보내는 `ConsoleExporter`로 구성되어 있다. 운영 환경에서는 [OTLP Exporter](https://github.com/open-telemetry/opentelemetry-dotnet/tree/main/src/OpenTelemetry.Exporter.OpenTelemetryProtocol) 같은 다른 익스포터를 사용해야 한다.
 
-The `LoggerFactory` instance is used to create an
-[`ILogger`](https://docs.microsoft.com/dotnet/api/microsoft.extensions.logging.ilogger)
-instance, which is used to do the actual logging.
+`LoggerFactory` 인스턴스로 [`ILogger`](https://docs.microsoft.com/dotnet/api/microsoft.extensions.logging.ilogger) 인스턴스를 만들고, 이 인스턴스로 실제 로깅을 수행한다.
 
-Following the .NET logging best practice,
-[compile-time logging source generation](https://docs.microsoft.com/dotnet/core/extensions/logger-message-generator)
-has been used, which delivers high performance, structured logging, and
-type-checked parameters.
+.NET 로깅 모범 사례에 따라 [컴파일 타임 로깅 소스 생성](https://docs.microsoft.com/dotnet/core/extensions/logger-message-generator)을 사용했다. 이 방식은 고성능 구조화 로깅과 타입 검사된 파라미터를 제공한다.
 
-## Using with dependency injection
+## 의존성 주입과 함께 사용하기
 
-For applications which use `ILogger` with
-[dependency injection (DI)](https://learn.microsoft.com/dotnet/core/extensions/dependency-injection)
-(for example, [ASP.NET Core](https://learn.microsoft.com/aspnet/core) and
-[.NET Worker](https://learn.microsoft.com/dotnet/core/extensions/workers)), the
-common practice is to add OpenTelemetry as a
-[logging provider](https://docs.microsoft.com/dotnet/core/extensions/logging-providers)
-to the DI logging pipeline, rather than set up a completely new logging pipeline
-by creating a new `LoggerFactory` instance.
+[의존성 주입(DI)](https://learn.microsoft.com/dotnet/core/extensions/dependency-injection)과 함께 `ILogger`를 사용하는 애플리케이션(예: [ASP.NET Core](https://learn.microsoft.com/aspnet/core), [.NET Worker](https://learn.microsoft.com/dotnet/core/extensions/workers))에서는 새 `LoggerFactory` 인스턴스를 만들어 완전히 새로운 로깅 파이프라인을 구성하기보다, DI 로깅 파이프라인에 OpenTelemetry를 [로깅 프로바이더](https://docs.microsoft.com/dotnet/core/extensions/logging-providers)로 추가하는 것이 일반적이다.
 
-Refer to the
-[Getting Started with ASP.NET Core](/docs/languages/dotnet/logs/getting-started-aspnetcore/)
-tutorial to learn more.
+자세한 내용은 [ASP.NET Core 시작하기](/docs/languages/dotnet/logs/getting-started-aspnetcore/) 튜토리얼을 참고한다.
 
-## Learn more
+## 더 알아보기
 
-- [Logging in C# and .NET](https://learn.microsoft.com/dotnet/core/extensions/logging)
-- [Logging Complex Objects](/docs/languages/dotnet/logs/complex-objects/)
-- [Log Correlation](/docs/languages/dotnet/logs/correlation/)
+- [C# 및 .NET의 로깅](https://learn.microsoft.com/dotnet/core/extensions/logging)
+- [복합 객체 로깅](/docs/languages/dotnet/logs/complex-objects/)
+- [로그 상관관계](/docs/languages/dotnet/logs/correlation/)

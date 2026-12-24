@@ -1,33 +1,28 @@
 ---
-title: OpenTelemetry Operator for Kubernetes
-description: An implementation of a Kubernetes Operator, that manages collectors and auto-instrumentation of the workload using OpenTelemetry instrumentation libraries.
+title: Kubernetes용 OpenTelemetry Operator
+description: OpenTelemetry 계측 라이브러리를 사용해 컬렉터와 워크로드의 자동 계측을 관리하는 Kubernetes 오퍼레이터 구현.
 sidebar:
   label: Kubernetes Operator
 ---
 
-## Introduction
+## 소개
 
-The
-[OpenTelemetry Operator](https://github.com/open-telemetry/opentelemetry-operator)
-is an implementation of a
-[Kubernetes Operator](https://kubernetes.io/docs/concepts/extend-kubernetes/operator/).
+[OpenTelemetry Operator](https://github.com/open-telemetry/opentelemetry-operator)는 [Kubernetes 오퍼레이터](https://kubernetes.io/docs/concepts/extend-kubernetes/operator/) 구현이다.
 
-The operator manages:
+이 오퍼레이터는 다음을 관리한다.
 
-- [OpenTelemetry Collector](https://github.com/open-telemetry/opentelemetry-collector)
-- [auto-instrumentation of the workloads using OpenTelemetry instrumentation libraries](https://github.com/open-telemetry/opentelemetry-operator/blob/main/docs/auto-instrumentation/README.md)
+- [OpenTelemetry 컬렉터](https://github.com/open-telemetry/opentelemetry-collector)
+- [OpenTelemetry 계측 라이브러리를 사용한 워크로드의 자동 계측](https://github.com/open-telemetry/opentelemetry-operator/blob/main/docs/auto-instrumentation/README.md)
 
-## Getting started
+## 시작하기
 
-To install the operator in an existing cluster, make sure you have
-[`cert-manager`](https://cert-manager.io/docs/installation/) installed and run:
+기존 클러스터에 오퍼레이터를 설치하려면 [`cert-manager`](https://cert-manager.io/docs/installation/)가 설치되어 있는지 확인한 뒤 다음을 실행한다.
 
 ```bash
 kubectl apply -f https://github.com/open-telemetry/opentelemetry-operator/releases/latest/download/opentelemetry-operator.yaml
 ```
 
-Once the `opentelemetry-operator` deployment is ready, create an OpenTelemetry
-Collector (otelcol) instance, like:
+`opentelemetry-operator` 디플로이먼트가 준비되면 다음과 같이 OpenTelemetry 컬렉터(otelcol) 인스턴스를 만든다.
 
 ```sh
 kubectl apply -f - <<EOF
@@ -51,7 +46,7 @@ spec:
         spike_limit_percentage: 15
 
     exporters:
-      # NOTE: Prior to v0.86.0 use `logging` instead of `debug`.
+      # 참고: v0.86.0 이전에는 `debug` 대신 `logging`을 사용한다.
       debug: {}
 
     service:
@@ -64,16 +59,7 @@ EOF
 ```
 
 :::note
-By default, `opentelemetry-operator` uses the
-[`opentelemetry-collector` image](https://github.com/open-telemetry/opentelemetry-collector-releases/pkgs/container/opentelemetry-collector-releases%2Fopentelemetry-collector).
-When the operator is installed using
-[Helm charts](/docs/platforms/kubernetes/helm/), the
-[`opentelemetry-collector-k8s` image](https://github.com/open-telemetry/opentelemetry-collector-releases/pkgs/container/opentelemetry-collector-releases%2Fopentelemetry-collector-k8s)
-is used. If you need a component not found in these releases, you may need to
-[build your own collector](/docs/collector/extend/ocb/).
+기본적으로 `opentelemetry-operator`는 [`opentelemetry-collector` 이미지](https://github.com/open-telemetry/opentelemetry-collector-releases/pkgs/container/opentelemetry-collector-releases%2Fopentelemetry-collector)를 사용한다. [Helm 차트](/docs/platforms/kubernetes/helm/)로 오퍼레이터를 설치하면 [`opentelemetry-collector-k8s` 이미지](https://github.com/open-telemetry/opentelemetry-collector-releases/pkgs/container/opentelemetry-collector-releases%2Fopentelemetry-collector-k8s)를 사용한다. 이 릴리스에 없는 컴포넌트가 필요하면 [자체 컬렉터를 빌드](/docs/collector/extend/ocb/)해야 할 수 있다.
 :::
 
-For more configuration options and for setting up the injection of
-auto-instrumentation of the workloads using OpenTelemetry instrumentation
-libraries, see
-[OpenTelemetry Operator for Kubernetes](https://github.com/open-telemetry/opentelemetry-operator/blob/main/README.md).
+더 많은 구성 옵션과 OpenTelemetry 계측 라이브러리를 사용한 워크로드 자동 계측 주입 설정은 [Kubernetes용 OpenTelemetry Operator](https://github.com/open-telemetry/opentelemetry-operator/blob/main/README.md)를 참고한다.

@@ -1,164 +1,115 @@
 ---
-title: OpenTelemetry with Mainframes
-description: Use OpenTelemetry to gain insights into mainframe workloads alongside your cloud and distributed systems.
+title: 메인프레임의 OpenTelemetry
+description: OpenTelemetry로 클라우드 및 분산 시스템과 함께 메인프레임 워크로드의 인사이트를 얻는다.
 sidebar:
-  label: Mainframes
+  label: 메인프레임
 ---
 
-Mainframes continue to run a large share of the world’s most critical
-workloads—especially in banking, insurance, government, retail, and airlines.
+메인프레임은 지금도 세계에서 가장 중요한 워크로드의 큰 비중을 처리한다. 특히 은행, 보험, 정부, 유통, 항공 분야에서 그렇다.
 
-They often sit at the **core of a hybrid architecture**, with web and mobile
-frontends, microservices, and cloud platforms all depending on mainframe systems
-of record.
+메인프레임은 흔히 **하이브리드 아키텍처의 핵심**에 자리한다. 웹 및 모바일 프런트엔드, 마이크로서비스, 클라우드 플랫폼이 모두 메인프레임의 기록 시스템(system of record)에 의존한다.
 
-This section explains how mainframes fit into an OpenTelemetry-based
-observability strategy and points to guidance on integrating them with your
-existing telemetry pipelines.
+이 섹션은 메인프레임이 OpenTelemetry 기반 옵저버빌리티 전략에서 어떤 위치를 차지하는지 설명하고, 기존 텔레메트리 파이프라인과 통합하는 안내를 소개한다.
 
-## Audience
+## 대상 독자
 
-This content is aimed at people who:
+이 콘텐츠는 다음과 같은 사람을 대상으로 한다.
 
-- Work primarily in **distributed / cloud native** environments (Kubernetes,
-  VMs, serverless, etc.).
-- Need to understand **what a mainframe is**, why it matters, and how to bring
-  mainframe workloads into an end-to-end observability story.
+- 주로 **분산 / 클라우드 네이티브** 환경(쿠버네티스, VM, 서버리스 등)에서 일한다.
+- **메인프레임이 무엇인지**, 왜 중요한지, 메인프레임 워크로드를 종단 간 옵저버빌리티에 어떻게 포함할지 이해해야 한다.
 
-## Assumptions
+## 전제 조건
 
-You do _not_ need prior mainframe experience, and you do not need to be a COBOL
-or z/OS expert to benefit from this section. But you should be familiar with
-[OpenTelemetry concepts](/docs/concepts/) such as traces, metrics, logs, OTLP,
-and the Collector.
+메인프레임 경험이 _없어도_ 되며, COBOL이나 z/OS 전문가가 아니어도 이 섹션을 활용할 수 있다. 다만 트레이스, 메트릭, 로그, OTLP, 컬렉터(Collector) 같은 [OpenTelemetry 개념](/docs/concepts/)에는 익숙해야 한다.
 
-## What we mean by mainframe
+## 메인프레임의 정의
 
-Mainframes are data servers that are designed to process billions of
-transactions daily with the highest levels of security and reliability. For a
-more detailed overview, see
-[What is a mainframe?](https://www.ibm.com/think/topics/mainframe).
+메인프레임은 최고 수준의 보안과 안정성으로 하루 수십억 건의 트랜잭션을 처리하도록 설계된 데이터 서버다. 더 자세한 개요는 [What is a mainframe?](https://www.ibm.com/think/topics/mainframe)을 참고한다.
 
-An example of a mainframe is an IBM Z system that hosts:
+메인프레임의 예로는 다음을 호스팅하는 IBM Z 시스템이 있다.
 
-- Transaction processing (e.g., CICS®, IMS™ and similar subsystems)
-- Batch processing (JCL-driven jobs, schedulers)
-- High-value systems of record (databases and files that are the “source of
-  truth”)
+- 트랜잭션 처리(예: CICS®, IMS™ 및 유사한 서브시스템)
+- 배치 처리(JCL 기반 잡, 스케줄러)
+- 가치가 높은 기록 시스템("진실의 원천"인 데이터베이스와 파일)
 
-While the details vary by vendor and product, most mainframe environments share
-characteristics that affect observability:
+세부 사항은 벤더와 제품마다 다르지만, 대부분의 메인프레임 환경은 옵저버빌리티에 영향을 주는 다음 특성을 공유한다.
 
-- Very high throughput and strict latency/availability requirements
-- Long-lived applications and data formats
-- Strong security and compliance constraints
+- 매우 높은 처리량과 엄격한 지연 시간/가용성 요구 사항
+- 수명이 긴 애플리케이션과 데이터 형식
+- 강력한 보안 및 규정 준수 제약
 
-## How mainframes show up in OpenTelemetry architectures
+## OpenTelemetry 아키텍처에서 메인프레임의 모습
 
-From an OpenTelemetry perspective, mainframes are usually part of a **larger,
-hybrid system**:
+OpenTelemetry 관점에서 메인프레임은 보통 **더 큰 하이브리드 시스템**의 일부다.
 
-- **Frontends and APIs** run in browsers, mobile apps, or API gateways.
-- **Microservices and middleware** run in containers, VMs, or managed cloud
-  services.
-- **Core business logic and data** live on the mainframe and are accessed via
-  MQ, HTTP(S), gRPC, message buses, or proprietary protocols.
+- **프런트엔드와 API**는 브라우저, 모바일 앱, API 게이트웨이에서 실행된다.
+- **마이크로서비스와 미들웨어**는 컨테이너, VM, 관리형 클라우드 서비스에서 실행된다.
+- **핵심 비즈니스 로직과 데이터**는 메인프레임에 있으며 MQ, HTTP(S), gRPC, 메시지 버스, 독점 프로토콜로 접근한다.
 
-In a typical architecture, telemetry flows might look like:
+일반적인 아키텍처에서 텔레메트리 흐름은 다음과 같을 수 있다.
 
-- Distributed services emit **traces, metrics, and logs** via OpenTelemetry SDKs
-  and the Collector.
-- Integration tiers (API gateways, ESBs, MQ bridges, data streaming platforms)
-  act as **interception points** where you can correlate cloud requests with
-  mainframe activity.
-- Mainframe-resident components emit **events,
-  [SMF records](https://www.ibm.com/docs/en/zos/3.2.0?topic=smf-introduction),
-  logs, trace spans, or metrics** that must be transformed or exported into
-  OpenTelemetry formats (often via a Collector or gateway running off-platform).
+- 분산 서비스는 OpenTelemetry SDK와 컬렉터로 **트레이스, 메트릭, 로그**를 내보낸다.
+- 통합 계층(API 게이트웨이, ESB, MQ 브리지, 데이터 스트리밍 플랫폼)은 클라우드 요청을 메인프레임 활동과 연관 지을 수 있는 **가로채기 지점** 역할을 한다.
+- 메인프레임에 상주하는 컴포넌트는 **이벤트, [SMF 레코드](https://www.ibm.com/docs/en/zos/3.2.0?topic=smf-introduction), 로그, 트레이스 스팬, 메트릭**을 내보낸다. 이 데이터는 OpenTelemetry 형식으로 변환하거나 내보내야 한다(흔히 플랫폼 외부에서 실행되는 컬렉터나 게이트웨이를 거친다).
 
-The goal of this section is to help you **connect those dots** so you can see a
-single, coherent picture across mainframe and non-mainframe systems.
+이 섹션의 목표는 이러한 **점들을 연결**해 메인프레임과 비메인프레임 시스템 전반을 하나의 일관된 그림으로 볼 수 있게 돕는 것이다.
 
-## What’s different about mainframes
+## 메인프레임은 무엇이 다른가
 
-When you bring OpenTelemetry into a mainframe context, you will often encounter:
+OpenTelemetry를 메인프레임 환경에 도입하면 흔히 다음을 마주하게 된다.
 
-- **Different mental models**
-  - LPARs, address spaces and jobs instead of hosts, pods and services
-  - Datasets and VSAM files instead of object storage buckets
-- **Pre-existing telemetry and formats**
-  - System Management Facilities (SMF) records
+- **다른 사고 모델**
+  - 호스트, 파드, 서비스 대신 LPAR, 주소 공간, 잡
+  - 오브젝트 스토리지 버킷 대신 데이터셋과 VSAM 파일
+- **기존의 텔레메트리와 형식**
+  - System Management Facilities(SMF) 레코드
   - SYSLOG
   - LOGREC
-  - subsystem logs
-  - job logs
-  - performance monitors
-  - These sources often need to be parsed and mapped into traces, metrics, and
-    logs as defined by OpenTelemetry
-- **Access and change constraints**
-  - Production mainframes often have strict change control and limited ability
-    to modify application code.
-- **Scale and reliability expectations**
-  - Telemetry solutions must keep up with **very high transaction rates**
-    without impacting SLAs.
-  - Data pipelines must be robust and secure enough to meet regulatory
-    requirements.
+  - 서브시스템 로그
+  - 잡 로그
+  - 성능 모니터
+  - 이러한 소스는 대개 파싱해서 OpenTelemetry가 정의하는 트레이스, 메트릭, 로그에 매핑해야 한다
+- **접근 및 변경 제약**
+  - 프로덕션 메인프레임은 변경 관리가 엄격하고 애플리케이션 코드를 수정할 여지가 제한적인 경우가 많다.
+- **확장성과 안정성 기대치**
+  - 텔레메트리 솔루션은 SLA에 영향을 주지 않으면서 **매우 높은 트랜잭션 처리율**을 감당해야 한다.
+  - 데이터 파이프라인은 규제 요구 사항을 충족할 만큼 견고하고 안전해야 한다.
 
-These characteristics don’t prevent the use of OpenTelemetry, but they influence
-**where and how** you collect, transform, and export telemetry.
+이런 특성이 OpenTelemetry 사용을 막지는 않지만, 텔레메트리를 **어디서 어떻게** 수집하고 변환하고 내보낼지에 영향을 준다.
 
-## How OpenTelemetry can help
+## OpenTelemetry가 돕는 방법
 
-OpenTelemetry provides building blocks that can be applied to mainframe
-environments, including:
+OpenTelemetry는 메인프레임 환경에 적용할 수 있는 다음과 같은 구성 요소를 제공한다.
 
-- **Vendor-neutral data model** for traces, metrics, and logs.
-- **OTLP** as a standard, interoperable transport protocol.
-- The **OpenTelemetry Collector**, which can:
-  - Ingest data from multiple protocols and formats
-  - Transform and enrich data
-  - Export transformed data to your chosen observability backends
+- 트레이스, 메트릭, 로그를 위한 **벤더 중립적 데이터 모델**
+- 상호 운용 가능한 표준 전송 프로토콜인 **OTLP**
+- 다음을 할 수 있는 **OpenTelemetry 컬렉터**
+  - 여러 프로토콜과 형식의 데이터 수집
+  - 데이터 변환 및 보강
+  - 변환한 데이터를 선택한 옵저버빌리티 백엔드로 내보내기
 
-In a mainframe context, the Collector often runs **off-platform** (for example,
-on Linux servers or containers) and acts as a **bridge** between:
+메인프레임 환경에서 컬렉터는 흔히 **플랫폼 외부**(예: Linux 서버나 컨테이너)에서 실행되며 다음 사이의 **다리** 역할을 한다.
 
-- Mainframe-specific telemetry sources, and
-- Your enterprise observability backends (metrics/logs platforms, tracing
-  backends, APM tools, SIEMs, and data lakes).
+- 메인프레임 전용 텔레메트리 소스
+- 엔터프라이즈 옵저버빌리티 백엔드(메트릭/로그 플랫폼, 트레이싱 백엔드, APM 도구, SIEM, 데이터 레이크)
 
-## Current status
+## 현재 상태
 
-Foundational OpenTelemetry instrumentation is available for mainframe
-environments, and platform support continues to expand.
+메인프레임 환경용 기본적인 OpenTelemetry 계측은 이미 사용할 수 있으며, 플랫폼 지원은 계속 확대되고 있다.
 
-Historically, most mainframe instrumentation has been vendor supplied: many
-observability backend vendors provide their own extensions or agents to package
-and ship mainframe telemetry to their backends.
+지금까지 메인프레임 계측은 대부분 벤더가 제공해 왔다. 많은 옵저버빌리티 백엔드 벤더가 메인프레임 텔레메트리를 패키징해 자사 백엔드로 보내는 자체 익스텐션이나 에이전트를 제공한다.
 
-In response to customer demand for vendor-neutral telemetry, IBM, which supplies
-the operating system and subsystem software for the most widely used mainframe
-systems, and many independent mainframe software vendors (ISVs) are adding
-native OpenTelemetry support to their products.
+벤더 중립적 텔레메트리에 대한 고객 수요에 맞춰, 가장 널리 쓰이는 메인프레임 시스템의 운영체제와 서브시스템 소프트웨어를 공급하는 IBM과 여러 독립 메인프레임 소프트웨어 벤더(ISV)가 제품에 네이티브 OpenTelemetry 지원을 추가하고 있다.
 
-This transition depends on common terminology and semantics, which the working
-group described in the next section is helping to define.
+이 전환은 공통 용어와 의미 체계에 달려 있으며, 다음 섹션에서 설명하는 워킹 그룹이 그 정의를 돕고 있다.
 
-## Working group and community
+## 워킹 그룹과 커뮤니티
 
-The **OpenTelemetry on Mainframes Special Interest Group (SIG)** is currently
-focused on:
+**OpenTelemetry on Mainframes Special Interest Group(SIG)** 은 현재 다음에 집중하고 있다.
 
-- Defining common terminology and use cases
-- Identifying gaps in specifications (OpenTelemetry Semantic Conventions), SDKs,
-  and Collector components related to mainframe use cases
+- 공통 용어와 유스케이스 정의
+- 메인프레임 유스케이스와 관련해 명세(OpenTelemetry 시맨틱 컨벤션), SDK, 컬렉터 컴포넌트의 빈틈 파악
 
-The SIG currently has representation from IBM, Broadcom and other ISVs,
-observability backend vendors, and some customers. Join us!
+SIG에는 현재 IBM, Broadcom 및 기타 ISV, 옵저버빌리티 백엔드 벤더, 일부 고객이 참여하고 있다. 함께하자!
 
-If you are interested in contributing, see the [Community](/community/) and
-[SIG information](https://github.com/open-telemetry/community#special-interest-groups)
-in the OpenTelemetry repositories and website for
-[meeting times](https://groups.google.com/a/opentelemetry.io/g/calendar-mainframe),
-[meeting minutes](https://docs.google.com/document/d/14p-bpofozTL4n3jy6HZH_TKjoOXvog18G1HBRqq6liE),
-and communication channels
-([#otel-mainframes](https://cloud-native.slack.com/archives/C05PXDFTCPJ)).
+기여에 관심이 있다면 OpenTelemetry 리포지터리와 웹사이트의 [커뮤니티](/community/)와 [SIG 정보](https://github.com/open-telemetry/community#special-interest-groups)에서 [회의 시간](https://groups.google.com/a/opentelemetry.io/g/calendar-mainframe), [회의록](https://docs.google.com/document/d/14p-bpofozTL4n3jy6HZH_TKjoOXvog18G1HBRqq6liE), 소통 채널([#otel-mainframes](https://cloud-native.slack.com/archives/C05PXDFTCPJ))을 확인한다.

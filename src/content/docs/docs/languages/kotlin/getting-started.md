@@ -1,20 +1,17 @@
 ---
-title: Getting Started
-description: Get started with the OpenTelemetry Kotlin SDK
+title: 시작하기
+description: OpenTelemetry Kotlin SDK를 시작한다
 ---
 
-OpenTelemetry Kotlin provides a
-[Kotlin Multiplatform](https://kotlinlang.org/multiplatform/) implementation of
-the [OpenTelemetry specification](/docs/specs/otel/).
+OpenTelemetry Kotlin은 [OpenTelemetry 명세](/docs/specs/otel/)를 [Kotlin Multiplatform](https://kotlinlang.org/multiplatform/)으로 구현한 것이다.
 
 ## OpenTelemetry Kotlin SDK
 
-### Supported platforms
+### 지원 플랫폼
 
-OpenTelemetry Kotlin currently requires Kotlin 2.0 or greater. Currently
-supported platforms and their prerequisites are listed below:
+OpenTelemetry Kotlin은 현재 Kotlin 2.0 이상이 필요하다. 현재 지원하는 플랫폼과 사전 요구 사항은 다음과 같다.
 
-| Platform   | Prerequisite |
+| 플랫폼 | 사전 요구 사항 |
 | ---------- | ------------ |
 | Android    | minSdk >=21  |
 | JVM        | JDK >= 11    |
@@ -22,21 +19,16 @@ supported platforms and their prerequisites are listed below:
 | JavaScript | ES5          |
 
 :::note
-For iOS and JavaScript targets, your project must use a Kotlin version at
-least as new as the one OpenTelemetry Kotlin was built with. For details, see
-[KT-76131](https://youtrack.jetbrains.com/issue/KT-76131).
+iOS와 JavaScript 타깃에서는 프로젝트가 OpenTelemetry Kotlin을 빌드한 버전 이상의 Kotlin 버전을 사용해야 한다. 자세한 내용은 [KT-76131](https://youtrack.jetbrains.com/issue/KT-76131)을 참고한다.
 :::
 
 <a id="api-stability"></a>
 
-### API stability
+### API 안정성
 
-The API is currently subject to breaking changes without notice and most symbols
-require an opt-in. You can opt in on a case-by-case basis by adding
-`@OptIn(ExperimentalApi::class)` at each call site.
+현재 API는 예고 없이 호환성이 깨지는 변경이 있을 수 있으며, 대부분의 심볼은 opt-in이 필요하다. 호출 지점마다 `@OptIn(ExperimentalApi::class)`를 추가해 개별적으로 opt-in할 수 있다.
 
-Alternatively, you can opt in for your whole module or project by altering
-Kotlin's compiler arguments:
+또는 Kotlin 컴파일러 인자를 수정해 모듈이나 프로젝트 전체에서 opt-in할 수 있다.
 
 ```kotlin
 kotlin.compilerOptions {
@@ -44,27 +36,22 @@ kotlin.compilerOptions {
 }
 ```
 
-### Supported modes
+### 지원 모드
 
-OpenTelemetry Kotlin's API operates in 2 modes:
+OpenTelemetry Kotlin API는 두 가지 모드로 동작한다.
 
-- Regular mode, which captures telemetry with a Kotlin Multiplatform (KMP)
-  implementation. This is available for all targets.
-- Compatibility mode, which acts as a façade for the
-  [OpenTelemetry Java SDK](https://github.com/open-telemetry/opentelemetry-java).
-  This is available for JVM/Android targets only.
+- 일반 모드: Kotlin Multiplatform(KMP) 구현으로 텔레메트리를 수집한다. 모든 타깃에서 사용할 수 있다.
+- 호환 모드: [OpenTelemetry Java SDK](https://github.com/open-telemetry/opentelemetry-java)의 퍼사드 역할을 한다. JVM/Android 타깃에서만 사용할 수 있다.
 
-## Install OpenTelemetry Kotlin
+## OpenTelemetry Kotlin 설치
 
-First, choose whether to follow the regular or compatibility mode guide below.
+먼저 아래의 일반 모드와 호환 모드 가이드 중 어느 것을 따를지 선택한다.
 
-You can find the latest version on the
-[GitHub releases page](https://github.com/open-telemetry/opentelemetry-kotlin/releases).
+최신 버전은 [GitHub 릴리스 페이지](https://github.com/open-telemetry/opentelemetry-kotlin/releases)에서 확인할 수 있다.
 
-### Use regular mode
+### 일반 모드 사용
 
-1. Add these dependencies to the `build.gradle` of the module that initializes
-   the SDK:
+1. SDK를 초기화하는 모듈의 `build.gradle`에 다음 의존성을 추가한다.
 
 ```kotlin
 dependencies {
@@ -74,24 +61,21 @@ dependencies {
 }
 ```
 
-1. Initialize the SDK early in your application lifecycle:
+1. 애플리케이션 라이프사이클 초기에 SDK를 초기화한다.
 
 ```kotlin
 val otelKotlin: OpenTelemetry = createOpenTelemetry {
-    // configure SDK here
+    // 여기서 SDK를 구성한다
 }
 ```
 
-1. Use the Kotlin API in your app.
+1. 앱에서 Kotlin API를 사용한다.
 
-### Use compatibility mode
+### 호환 모드 사용
 
-Compatibility mode allows you to use a Kotlin API that uses the OpenTelemetry
-Java SDK under the hood. This can be helpful if you already use the Java
-implementation or don't want to use the Kotlin implementation.
+호환 모드를 사용하면 내부적으로 OpenTelemetry Java SDK를 사용하는 Kotlin API를 쓸 수 있다. 이미 Java 구현을 사용 중이거나 Kotlin 구현을 사용하고 싶지 않을 때 유용하다.
 
-1. Add these dependencies to the `build.gradle` of the module that initializes
-   the SDK:
+1. SDK를 초기화하는 모듈의 `build.gradle`에 다음 의존성을 추가한다.
 
 ```kotlin
 dependencies {
@@ -101,29 +85,25 @@ dependencies {
 }
 ```
 
-1. Wrap your existing
-   [OpenTelemetry Java](https://github.com/open-telemetry/opentelemetry-java)
-   instance. This requires your module to depend on
-   `io.opentelemetry:opentelemetry-sdk`:
+1. 기존 [OpenTelemetry Java](https://github.com/open-telemetry/opentelemetry-java) 인스턴스를 감싼다. 이를 위해 모듈이 `io.opentelemetry:opentelemetry-sdk`에 의존해야 한다.
 
 ```kotlin
 val otelJava = io.opentelemetry.sdk.OpenTelemetrySdk.builder().build()
 val otelKotlin: OpenTelemetry = otelJava.toOtelKotlinApi()
 
-// alternatively, create an instance that uses opentelemetry-java under the hood
+// 또는 내부적으로 opentelemetry-java를 사용하는 인스턴스를 생성한다
 val otelKotlin: OpenTelemetry = createCompatOpenTelemetry {
-    // configure SDK here
+    // 여기서 SDK를 구성한다
 }
 ```
 
-1. Use the Kotlin API alongside or instead of the Java API in your app.
+1. 앱에서 Java API와 함께 또는 Java API 대신 Kotlin API를 사용한다.
 
 <a id="setup-other-modules"></a>
 
-### Setup other modules
+### 다른 모듈 설정
 
-Next, add the `api` and `noop` dependencies to the `build.gradle` of all modules
-you want to instrument:
+다음으로 계측하려는 모든 모듈의 `build.gradle`에 `api`와 `noop` 의존성을 추가한다.
 
 ```kotlin
 dependencies {
@@ -134,15 +114,12 @@ dependencies {
 ```
 
 :::note
-Do not add the `core`, `compat`, or `implementation` dependencies in a module
-unless you need to initialize the SDK. This ensures that you are writing
-instrumentation solely against OpenTelemetry's
-[Instrumentation API](/docs/specs/otel/overview/#api).
+SDK를 초기화해야 하는 경우가 아니라면 모듈에 `core`, `compat`, `implementation` 의존성을 추가하지 않는다. 이렇게 하면 OpenTelemetry의 [Instrumentation API](/docs/specs/otel/overview/#api)만을 대상으로 계측을 작성하게 된다.
 :::
 
-#### How can I instrument my app?
+#### 앱은 어떻게 계측할까?
 
-A minimal example that emits a log and a trace is shown below:
+로그 하나와 트레이스 하나를 생성하는 최소 예제는 다음과 같다.
 
 ```kotlin
 fun example(otel: OpenTelemetry = NoopOpenTelemetry) {
@@ -150,21 +127,17 @@ fun example(otel: OpenTelemetry = NoopOpenTelemetry) {
     val logger = otel.loggerProvider.getLogger("my_logger")
     logger.emit(body = "Hello, World!")
 
-    // starts then ends a span
+    // 스팬을 시작한 뒤 종료한다
     val tracer = otel.tracerProvider.getTracer("my_tracer")
     tracer.startSpan("my_span").end()
 }
 ```
 
-To emit telemetry, pass a real instance of `OpenTelemetry` as a parameter rather
-than a no-op. If you're a library author, this pattern is very useful as it
-allows your library consumers to opt in to capturing telemetry from your
-library.
+텔레메트리를 생성하려면 no-op 대신 실제 `OpenTelemetry` 인스턴스를 파라미터로 전달한다. 라이브러리 작성자라면 이 패턴이 매우 유용하다. 라이브러리 사용자가 라이브러리의 텔레메트리 수집을 선택할 수 있기 때문이다.
 
-### Check that it works
+### 동작 확인
 
-Before you set up a backend, you can check that telemetry is captured by
-printing it to stdout. Configure the SDK with the stdout exporters:
+백엔드를 설정하기 전에 텔레메트리를 stdout에 출력해 수집되는지 확인할 수 있다. stdout 익스포터로 SDK를 구성한다.
 
 ```kotlin
 val otel: OpenTelemetry = createOpenTelemetry {
@@ -183,9 +156,7 @@ val otel: OpenTelemetry = createOpenTelemetry {
 example(otel)
 ```
 
-Processors currently export telemetry asynchronously. In a short-lived process,
-such as a `main` function, you may need to block until this telemetry is
-delivered:
+현재 프로세서는 텔레메트리를 비동기로 내보낸다. `main` 함수처럼 수명이 짧은 프로세스에서는 텔레메트리가 전달될 때까지 블로킹해야 할 수 있다.
 
 ```kotlin
 runBlocking {
@@ -193,7 +164,7 @@ runBlocking {
 }
 ```
 
-You should then see output similar to the following:
+그러면 다음과 비슷한 출력을 볼 수 있다.
 
 ```text
 LogRecord [UNKNOWN]
@@ -204,12 +175,9 @@ Span: my_span [INTERNAL]
   ...
 ```
 
-### Export to an OpenTelemetry Collector
+### OpenTelemetry 컬렉터로 내보내기
 
-As a final step, you likely need to configure telemetry export over
-[OTLP/HTTP](/docs/specs/otel/protocol/) to an OpenTelemetry Collector, or a
-backend that accepts OTLP. Add the `exporters-otlp` dependency in the module
-where you initialized the SDK:
+마지막 단계로, OpenTelemetry 컬렉터나 OTLP를 받는 백엔드에 [OTLP/HTTP](/docs/specs/otel/protocol/)로 텔레메트리를 내보내도록 구성해야 할 것이다. SDK를 초기화한 모듈에 `exporters-otlp` 의존성을 추가한다.
 
 ```kotlin
 dependencies {
@@ -218,7 +186,7 @@ dependencies {
 }
 ```
 
-Then configure OTLP exporters with a batch processor:
+그런 다음 배치 프로세서와 함께 OTLP 익스포터를 구성한다.
 
 ```kotlin
 val otel: OpenTelemetry = createOpenTelemetry {
@@ -244,13 +212,8 @@ val otel: OpenTelemetry = createOpenTelemetry {
 }
 ```
 
-`http://localhost:4318` is the default endpoint, so you can omit `endpoint` if
-your Collector runs locally. The Android emulator reaches the host machine at
-`http://10.0.2.2:4318` instead, and your app's
-[network security configuration](https://developer.android.com/privacy-and-security/security-config)
-must allow cleartext traffic to that address.
+`http://localhost:4318`이 기본 엔드포인트이므로 컬렉터가 로컬에서 실행 중이면 `endpoint`를 생략할 수 있다. Android 에뮬레이터에서는 `http://10.0.2.2:4318`로 호스트 머신에 접속하며, 앱의 [네트워크 보안 구성](https://developer.android.com/privacy-and-security/security-config)에서 이 주소의 평문 트래픽을 허용해야 한다.
 
 ---
 
-Congratulations! You've completed the installation steps for the OpenTelemetry
-Kotlin SDK.
+축하한다! OpenTelemetry Kotlin SDK 설치 단계를 마쳤다.

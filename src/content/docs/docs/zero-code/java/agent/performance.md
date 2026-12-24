@@ -1,195 +1,120 @@
 ---
-title: Performance
-description: Performance reference for the OpenTelemetry Java agent
+title: 성능
+description: OpenTelemetry Java 에이전트 성능 레퍼런스
 ---
 
-The OpenTelemetry Java agent instruments your application by running inside the
-same Java Virtual Machine (JVM). Like any other software agent, the Java agent
-requires system resources like CPU, memory, and network bandwidth. The use of
-resources by the agent is called agent overhead or performance overhead. The
-OpenTelemetry Java agent has minimal impact on system performance when
-instrumenting JVM applications, although the final agent overhead depends on
-multiple factors.
+OpenTelemetry Java 에이전트는 애플리케이션과 같은 Java 가상 머신(JVM) 안에서 실행되며 애플리케이션을 계측한다. 다른 소프트웨어 에이전트와 마찬가지로 Java 에이전트에도 CPU, 메모리, 네트워크 대역폭 같은 시스템 리소스가 필요하다. 에이전트의 리소스 사용을 에이전트 오버헤드 또는 성능 오버헤드라고 한다. OpenTelemetry Java 에이전트는 JVM 애플리케이션을 계측할 때 시스템 성능에 미치는 영향이 최소한이지만, 최종 에이전트 오버헤드는 여러 요인에 따라 달라진다.
 
-Some factors that might increase agent overhead are environmental, such as the
-physical machine architecture, CPU frequency, amount and speed of memory, system
-temperature, and resource contention. Other factors include virtualization and
-containerization, the operating system and its libraries, the JVM version and
-vendor, JVM settings, the algorithmic design of the software being monitored,
-and software dependencies.
+에이전트 오버헤드를 늘릴 수 있는 요인 중 일부는 물리 머신 아키텍처, CPU 주파수, 메모리 용량과 속도, 시스템 온도, 리소스 경합 같은 환경적 요인이다. 그 밖의 요인으로는 가상화와 컨테이너화, 운영체제와 라이브러리, JVM 버전과 벤더, JVM 설정, 모니터링 대상 소프트웨어의 알고리즘 설계, 소프트웨어 의존성이 있다.
 
-Due to the complexity of modern software and the broad diversity in deployment
-scenarios, it is impossible to come up with a single agent overhead estimate. To
-find the overhead of any instrumentation agent in a given deployment, you have
-to conduct experiments and collect measurements directly. Therefore, treat all
-statements about performance as general information and guidelines that are
-subject to evaluation in a specific system.
+최신 소프트웨어는 복잡하고 배포 시나리오가 매우 다양하므로, 에이전트 오버헤드를 하나의 추정치로 제시하기는 불가능하다. 특정 배포 환경에서 계측 에이전트의 오버헤드를 알아내려면 직접 실험해 측정값을 수집해야 한다. 따라서 성능에 관한 모든 서술은 특정 시스템에서 평가해야 하는 일반적인 정보와 지침으로 받아들인다.
 
-The following sections describe the minimum requirements of the OpenTelemetry
-Java agent, as well as potential constraints impacting performance, and
-guidelines to optimize and troubleshoot the performance of the agent.
+다음 절에서는 OpenTelemetry Java 에이전트의 최소 요구 사항, 성능에 영향을 줄 수 있는 제약 사항, 에이전트 성능을 최적화하고 문제를 해결하는 지침을 설명한다.
 
-## Guidelines to reduce agent overhead
+## 에이전트 오버헤드를 줄이는 지침
 
-The following best practices and techniques might help reduce overhead caused by
-the Java agent.
+다음 모범 사례와 기법은 Java 에이전트로 인한 오버헤드를 줄이는 데 도움이 될 수 있다.
 
-### Configure trace sampling
+### 트레이스 샘플링 구성
 
-The volume of spans processed by the instrumentation might impact agent
-overhead. You can configure trace sampling to adjust the span volume and reduce
-resource usage. See [Sampling](/docs/languages/java/sdk/#sampler).
+계측이 처리하는 스팬의 양은 에이전트 오버헤드에 영향을 줄 수 있다. 트레이스 샘플링을 구성해 스팬 양을 조절하고 리소스 사용량을 줄일 수 있다. [샘플링](/docs/languages/java/sdk/#sampler)을 참고한다.
 
 <a id="turn-off-specific-instrumentations"></a>
 
-### Turn off specific instrumentations
+### 특정 계측 끄기
 
-You can further reduce agent overhead by turning off instrumentations that
-aren't needed or are producing too many spans. To turn off an instrumentation,
-use `-Dotel.instrumentation.<name>.enabled=false` or the
-`OTEL_INSTRUMENTATION_<NAME>_ENABLED` environment variable, where `<name>` is
-the name of the instrumentation.
+필요하지 않거나 스팬을 지나치게 많이 생성하는 계측을 끄면 에이전트 오버헤드를 더 줄일 수 있다. 계측을 끄려면 `-Dotel.instrumentation.<name>.enabled=false`나 `OTEL_INSTRUMENTATION_<NAME>_ENABLED` 환경 변수를 사용한다. 여기서 `<name>`은 계측 이름이다.
 
-For example, the following option turns off the JDBC instrumentation:
+예를 들어 다음 옵션은 JDBC 계측을 끈다.
 `-Dotel.instrumentation.jdbc.enabled=false`
 
-### Allocate more memory for the application
+### 애플리케이션에 메모리 더 할당
 
-Increasing the maximum heap size of the JVM using the `-Xmx<size>` option might
-help in alleviating agent overhead issues, as instrumentations can generate a
-large number of short-lived objects in memory.
+계측은 메모리에 수명이 짧은 객체를 많이 생성할 수 있으므로, `-Xmx<size>` 옵션으로 JVM의 최대 힙 크기를 늘리면 에이전트 오버헤드 문제를 완화하는 데 도움이 될 수 있다.
 
-### Reduce manual instrumentation to what you need
+### 수동 계측은 필요한 만큼만
 
-Too much manual instrumentation might introduce inefficiencies that increase
-agent overhead. For example, using `@WithSpan` on every method results in a high
-span volume, which in turn increases noise in the data and consumes more system
-resources.
+수동 계측이 지나치게 많으면 비효율이 생겨 에이전트 오버헤드가 늘 수 있다. 예를 들어 모든 메서드에 `@WithSpan`을 사용하면 스팬 양이 많아지고, 그 결과 데이터의 노이즈가 늘고 시스템 리소스를 더 소비한다.
 
-### Provision adequate resources
+### 충분한 리소스 프로비저닝
 
-Make sure to provision enough resources for your instrumentation and for the
-Collector. The amount of resources such as memory or disk depend on your
-application architecture and needs. For example, a common setup is to run the
-instrumented application on the same host as the OpenTelemetry Collector. In
-that case, consider rightsizing the resources for the Collector and optimize its
-settings. See [Scaling](/docs/collector/scaling/).
+계측과 컬렉터(Collector)에 충분한 리소스를 프로비저닝한다. 메모리나 디스크 같은 리소스의 양은 애플리케이션 아키텍처와 필요에 따라 다르다. 예를 들어 계측한 애플리케이션을 OpenTelemetry 컬렉터와 같은 호스트에서 실행하는 구성이 흔하다. 이 경우 컬렉터의 리소스를 적정 규모로 맞추고 설정을 최적화하는 것을 고려한다. [스케일링](/docs/collector/scaling/)을 참고한다.
 
-## Constraints impacting the performance of the Java agent
+## Java 에이전트 성능에 영향을 주는 제약 사항
 
-In general, the more telemetry you collect from your application, the greater
-the impact on agent overhead. For example, tracing methods that aren't relevant
-to your application can still produce considerable agent overhead because
-tracing such methods is computationally more expensive than running the method
-itself. Similarly, high cardinality tags in metrics might increase memory usage.
-Debug logging, if turned on, also increases write operations to disk and memory
-usage.
+일반적으로 애플리케이션에서 텔레메트리를 많이 수집할수록 에이전트 오버헤드에 미치는 영향이 커진다. 예를 들어 애플리케이션과 관련 없는 메서드를 트레이싱하면, 그런 메서드의 트레이싱이 메서드 실행 자체보다 계산 비용이 크기 때문에 상당한 에이전트 오버헤드가 생길 수 있다. 마찬가지로 메트릭의 카디널리티가 높은 태그는 메모리 사용량을 늘릴 수 있다. 디버그 로깅을 켜면 디스크 쓰기 작업과 메모리 사용량도 늘어난다.
 
-Some instrumentations, for example JDBC or Redis, produce high span volumes that
-increase agent overhead. For more information on how to turn off unnecessary
-instrumentations, see
-[Turn off specific instrumentations](#turn-off-specific-instrumentations).
+JDBC나 Redis 같은 일부 계측은 스팬을 많이 생성해 에이전트 오버헤드를 늘린다. 불필요한 계측을 끄는 방법은 [특정 계측 끄기](#turn-off-specific-instrumentations)를 참고한다.
 
 :::note
-Experimental features of the Java agent might increase agent overhead due to
-the experimental focus on functionality over performance. Stable features are
-safer in terms of agent overhead.
+Java 에이전트의 실험적 기능은 성능보다 기능에 중점을 두고 실험하므로 에이전트 오버헤드를 늘릴 수 있다. 에이전트 오버헤드 면에서는 안정 기능이 더 안전하다.
 :::
 
-## Troubleshooting agent overhead issues
+## 에이전트 오버헤드 문제 해결
 
-When troubleshooting agent overhead issues, do the following:
+에이전트 오버헤드 문제를 해결할 때는 다음을 수행한다.
 
-- Check minimum requirements. See
-  [Prerequisites](/docs/languages/java/getting-started/#prerequisites).
-- Use the latest compatible version of the Java agent.
-- Use the latest compatible version of your JVM.
+- 최소 요구 사항을 확인한다.
+  [사전 요구 사항](/docs/languages/java/getting-started/#prerequisites)을 참고한다.
+- 호환되는 최신 버전의 Java 에이전트를 사용한다.
+- 호환되는 최신 버전의 JVM을 사용한다.
 
-Consider taking the following actions to decrease agent overhead:
+에이전트 오버헤드를 줄이려면 다음 조치를 고려한다.
 
-- If your application is approaching memory limits, consider giving it more
-  memory.
-- If your application is using all the CPU, you might want to scale it
-  horizontally.
-- Try turning off or tuning metrics.
-- Tune trace sampling settings to reduce span volume.
-- Turn off specific instrumentations.
-- Review manual instrumentation for unnecessary span generation.
+- 애플리케이션이 메모리 한도에 가까워지고 있다면 메모리를 더 할당하는 것을
+  고려한다.
+- 애플리케이션이 CPU를 모두 사용하고 있다면 수평으로 스케일하는 것이 좋을 수
+  있다.
+- 메트릭을 끄거나 조정해 본다.
+- 트레이스 샘플링 설정을 조정해 스팬 양을 줄인다.
+- 특정 계측을 끈다.
+- 수동 계측에서 불필요한 스팬이 생성되는지 검토한다.
 
-## Guidelines for measuring agent overhead
+## 에이전트 오버헤드 측정 지침
 
-Measuring agent overhead in your own environment and deployments provides
-accurate data about the impact of instrumentation on the performance of your
-application or service. The following guidelines describe the general steps for
-collecting and comparing reliable agent overhead measurements.
+자체 환경과 배포에서 에이전트 오버헤드를 측정하면, 계측이 애플리케이션이나 서비스의 성능에 미치는 영향을 정확히 파악할 수 있는 데이터를 얻는다. 다음 지침은 신뢰할 수 있는 에이전트 오버헤드 측정값을 수집하고 비교하는 일반적인 단계를 설명한다.
 
-### Decide what you want to measure
+### 측정 대상 결정
 
-Different users of your application or service might notice different aspects of
-agent overhead. For example, while end users might notice degradation in service
-latency, power users with heavy workloads pay more attention to CPU overhead. On
-the other hand, users who deploy frequently, for example due to elastic
-workloads, care more about startup time.
+애플리케이션이나 서비스의 사용자마다 체감하는 에이전트 오버헤드의 측면이 다를 수 있다. 예를 들어 최종 사용자는 서비스 지연 시간 저하를 느낄 수 있고, 부하가 큰 파워 유저는 CPU 오버헤드에 더 관심을 둔다. 반면 탄력적인 워크로드 때문에 자주 배포하는 사용자는 시작 시간을 더 중요하게 여긴다.
 
-Reduce your measurements to factors that are sure to impact user experience, so
-your datasets don't contain irrelevant information. Some examples of
-measurements include the following:
+데이터 세트에 관련 없는 정보가 섞이지 않도록, 사용자 경험에 영향을 주는 것이 확실한 요소로 측정 항목을 좁힌다. 측정 항목의 예는 다음과 같다.
 
-- User average, user peak, and machine average CPU usage
-- Total memory allocated and maximum heap used
-- Garbage collection pause time
-- Startup time in milliseconds
-- Average and percentile 95 (p95) service latency
-- Network read and write average throughput
+- 사용자 평균, 사용자 최대, 머신 평균 CPU 사용률
+- 할당된 총 메모리와 사용한 최대 힙
+- 가비지 컬렉션 일시 정지 시간
+- 시작 시간(밀리초)
+- 평균 및 95번째 백분위수(p95) 서비스 지연 시간
+- 네트워크 읽기 및 쓰기 평균 처리량
 
-### Prepare a suitable test environment
+### 적절한 테스트 환경 준비
 
-By measuring agent overhead in a controlled test environment you can better
-identify the factors affecting performance. When preparing a test environment,
-complete the following:
+통제된 테스트 환경에서 에이전트 오버헤드를 측정하면 성능에 영향을 주는 요인을 더 잘 식별할 수 있다. 테스트 환경을 준비할 때는 다음을 수행한다.
 
-1.  Make sure that the configuration of the test environment resembles
-    production.
-2.  Isolate the application under test from other services that might interfere.
-3.  Turn off or remove all unnecessary system services on the application host.
-4.  Ensure that the application has enough system resources to handle the test
-    workload.
+1.  테스트 환경의 구성이 프로덕션과 비슷한지 확인한다.
+2.  테스트 대상 애플리케이션을 간섭할 수 있는 다른 서비스와 격리한다.
+3.  애플리케이션 호스트에서 불필요한 시스템 서비스를 모두 끄거나 제거한다.
+4.  애플리케이션이 테스트 워크로드를 처리할 만큼 시스템 리소스를 충분히
+    확보했는지 확인한다.
 
-### Create a battery of realistic tests
+### 현실적인 테스트 모음 작성
 
-Design the tests that you run against the test environment to resemble typical
-workloads as much as possible. For example, if some REST API endpoints of your
-service are susceptible to high request volumes, create a test that simulates
-heavy network traffic.
+테스트 환경에서 실행하는 테스트는 일반적인 워크로드와 최대한 비슷하게 설계한다. 예를 들어 서비스의 일부 REST API 엔드포인트에 요청이 몰리기 쉽다면, 대량의 네트워크 트래픽을 모의하는 테스트를 만든다.
 
-For Java applications, use a warm-up phase prior to starting measurements. The
-JVM is a highly dynamic machine that performs a large number of optimizations
-through just-in-time compilation (JIT). The warm-up phase helps the application
-to finish most of its class loading and gives the JIT compiler time to run the
-majority of optimizations.
+Java 애플리케이션은 측정을 시작하기 전에 워밍업 단계를 거친다. JVM은 JIT(just-in-time) 컴파일로 수많은 최적화를 수행하는 매우 동적인 머신이다. 워밍업 단계는 애플리케이션이 클래스 로딩을 대부분 마치도록 돕고, JIT 컴파일러가 대부분의 최적화를 실행할 시간을 준다.
 
-Make sure to run a large number of requests and to repeat the test pass many
-times. This repetition helps to ensure a representative data sample. Include
-error scenarios in your test data. Simulate an error rate similar to that of a
-normal workload, typically between 2% and 10%.
+요청을 많이 실행하고 테스트 회차를 여러 번 반복한다. 이렇게 반복하면 대표성 있는 데이터 표본을 확보하는 데 도움이 된다. 테스트 데이터에는 오류 시나리오를 포함한다. 일반적인 워크로드와 비슷한 오류율(보통 2%에서 10% 사이)을 모의한다.
 
 :::note
-Tests might increase costs when targeting observability backends and other
-commercial services. Plan your tests accordingly or consider using alternative
-solutions, such as self-hosted or locally run backends.
+옵저버빌리티 백엔드나 그 밖의 상용 서비스를 대상으로 테스트하면 비용이 늘 수 있다. 이에 맞춰 테스트를 계획하거나, 자체 호스팅 또는 로컬에서 실행하는 백엔드 같은 대안을 고려한다.
 :::
 
-### Collect comparable measurements
+### 비교 가능한 측정값 수집
 
-To identify which factors might be affecting performance and causing agent
-overhead, collect measurements in the same environment after modifying a single
-factor or condition.
+어떤 요인이 성능에 영향을 주고 에이전트 오버헤드를 일으키는지 식별하려면, 요인이나 조건 하나만 바꾼 뒤 같은 환경에서 측정값을 수집한다.
 
-### Analyze the agent overhead data
+### 에이전트 오버헤드 데이터 분석
 
-After collecting data from multiple passes, you can plot results in a chart or
-compare averages using statistical tests to check for significant differences.
+여러 회차의 데이터를 수집한 뒤에는 결과를 차트로 그리거나, 통계 검정으로 평균을 비교해 유의미한 차이가 있는지 확인할 수 있다.
 
-Consider that different stacks, applications, and environments might result in
-different operational characteristics and different agent overhead measurement
-results.
+스택, 애플리케이션, 환경이 다르면 운영 특성과 에이전트 오버헤드 측정 결과도 다를 수 있다는 점을 고려한다.

@@ -1,108 +1,67 @@
 ---
-title: Observability primer
-description: Core observability concepts.
+title: 옵저버빌리티 입문
+description: 옵저버빌리티의 핵심 개념.
 ---
 
 <a id="what-is-observability"></a>
 
-## What is Observability?
+## 옵저버빌리티란?
 
-Observability lets you understand a system from the outside by letting you ask
-questions about that system without knowing its inner workings. Furthermore, it
-allows you to easily troubleshoot and handle novel problems, that is, "unknown
-unknowns". It also helps you answer the question "Why is this happening?"
+옵저버빌리티는 내부 동작을 모르는 상태에서 시스템에 질문을 던져 시스템을 바깥에서 이해할 수 있게 한다. 또한 새로운 문제, 즉 "알지 못한다는 사실조차 모르는 것(unknown unknowns)"을 쉽게 해결하고 다룰 수 있게 한다. "왜 이런 일이 일어나는가?"라는 질문에 답하는 데도 도움이 된다.
 
-To ask those questions about your system, your application must be properly
-instrumented. That is, the application code must emit
-[signals](/docs/concepts/signals/) such as
-[traces](/docs/concepts/signals/traces/),
-[metrics](/docs/concepts/signals/metrics/), and
-[logs](/docs/concepts/signals/logs/). An application is properly instrumented
-when developers don't need to add more instrumentation to troubleshoot an issue,
-because they have all of the information they need.
+시스템에 이런 질문을 하려면 애플리케이션을 적절히 계측해야 한다. 즉, 애플리케이션 코드가 [트레이스](/docs/concepts/signals/traces/), [메트릭](/docs/concepts/signals/metrics/), [로그](/docs/concepts/signals/logs/) 같은 [시그널](/docs/concepts/signals/)을 내보내야 한다. 개발자에게 필요한 정보가 모두 있어서 문제를 해결하려고 계측을 더 추가할 필요가 없으면 애플리케이션이 적절히 계측된 것이다.
 
-[OpenTelemetry](/docs/what-is-opentelemetry/) is the mechanism by which
-application code is instrumented to help make a system observable.
+[OpenTelemetry](/docs/what-is-opentelemetry/)는 시스템에 옵저버빌리티를 갖추기 위해 애플리케이션 코드를 계측하는 수단이다.
 
-## Reliability and metrics
+## 신뢰성과 메트릭
 
-**Telemetry** refers to data emitted from a system and its behavior. The data
-can come in the form of [traces](/docs/concepts/signals/traces/),
-[metrics](/docs/concepts/signals/metrics/), and
-[logs](/docs/concepts/signals/logs/).
+**텔레메트리**는 시스템과 그 동작에서 내보내는 데이터를 말한다. 이 데이터는 [트레이스](/docs/concepts/signals/traces/), [메트릭](/docs/concepts/signals/metrics/), [로그](/docs/concepts/signals/logs/) 형태일 수 있다.
 
-**Reliability** answers the question: "Is the service doing what users expect it
-to be doing?" A system could be up 100% of the time, but if, when a user clicks
-"Add to Cart" to add a black pair of shoes to their shopping cart, the system
-doesn't always add black shoes, then the system could be **un**reliable.
+**신뢰성**은 "서비스가 사용자가 기대하는 일을 하고 있는가?"라는 질문에 답한다. 시스템이 100% 시간 동안 가동하더라도, 사용자가 검은색 신발 한 켤레를 장바구니에 담으려고 "Add to Cart"를 클릭했을 때 항상 검은색 신발이 담기지 않는다면 그 시스템은 신뢰성이 **없을** 수 있다.
 
-**Metrics** are aggregations over a period of time of numeric data about your
-infrastructure or application. Examples include: system error rate, CPU
-utilization, and request rate for a given service. For more on metrics and how
-they relate to OpenTelemetry, see [Metrics](/docs/concepts/signals/metrics/).
+**메트릭**은 인프라나 애플리케이션에 관한 수치 데이터를 일정 기간 집계한 것이다. 예를 들면 시스템 오류율, CPU 사용률, 특정 서비스의 요청 비율이 있다. 메트릭과 OpenTelemetry의 관계에 대해 더 알아보려면 [메트릭](/docs/concepts/signals/metrics/)을 참고한다.
 
-**SLI**, or Service Level Indicator, represents a measurement of a service's
-behavior. A good SLI measures your service from the perspective of your users.
-An example SLI can be the speed at which a web page loads.
+**SLI**(Service Level Indicator, 서비스 수준 지표)는 서비스 동작의 측정값이다. 좋은 SLI는 사용자의 관점에서 서비스를 측정한다. 웹 페이지 로드 속도가 SLI의 예다.
 
-**SLO**, or Service Level Objective, represents the means by which reliability
-is communicated to an organization/other teams. This is accomplished by
-attaching one or more SLIs to business value.
+**SLO**(Service Level Objective, 서비스 수준 목표)는 신뢰성을 조직이나 다른 팀에 전달하는 수단이다. 하나 이상의 SLI를 비즈니스 가치에 연결해 이를 수행한다.
 
-## Understanding distributed tracing
+## 분산 트레이싱 이해
 
-Distributed tracing lets you observe requests as they propagate through complex,
-distributed systems. Distributed tracing improves the visibility of your
-application or system's health and lets you debug behavior that is difficult to
-reproduce locally. It is essential for distributed systems, which commonly have
-nondeterministic problems or are too complicated to reproduce locally.
+분산 트레이싱을 사용하면 복잡한 분산 시스템에서 전파되는 요청을 관찰할 수 있다. 분산 트레이싱은 애플리케이션이나 시스템의 상태를 더 잘 보이게 하고, 로컬에서 재현하기 어려운 동작을 디버깅할 수 있게 한다. 비결정적 문제가 흔하거나 로컬에서 재현하기에 너무 복잡한 분산 시스템에 필수적이다.
 
-To understand distributed tracing, you need to understand the role of each of
-its components: logs, spans, and traces.
+분산 트레이싱을 이해하려면 로그, 스팬, 트레이스라는 각 구성 요소의 역할을 알아야 한다.
 
-### Logs
+### 로그
 
-A **log** is a timestamped message emitted by services or other components.
-Unlike [traces](#distributed-traces), they aren't necessarily associated with
-any particular user request or transaction. You can find logs almost everywhere
-in software. Logs have been heavily relied on in the past by both developers and
-operators to help them understand system behavior.
+**로그**는 서비스나 다른 컴포넌트가 내보내는, 타임스탬프가 있는 메시지다. [트레이스](#distributed-traces)와 달리 반드시 특정 사용자 요청이나 트랜잭션에 연결되어 있지는 않다. 로그는 소프트웨어 거의 어디에서나 볼 수 있다. 과거에는 개발자와 운영자 모두 시스템 동작을 이해하려고 로그에 크게 의존했다.
 
-Sample log:
+로그 예:
 
 ```text
 I, [2021-02-23T13:26:23.505892 #22473]  INFO -- : [6459ffe1-ea53-4044-aaa3-bf902868f730] Started GET "/" for ::1 at 2021-02-23 13:26:23 -0800
 ```
 
-Logs aren't enough for tracking code execution, as they usually lack contextual
-information, such as where they were called from.
+로그는 보통 어디에서 호출되었는지 같은 컨텍스트 정보가 없으므로 코드 실행을 추적하기에는 충분하지 않다.
 
-They become far more useful when they are included as part of a [span](#spans),
-or when they are correlated with a trace and a span.
+로그는 [스팬](#spans)의 일부로 포함되거나 트레이스 및 스팬과 연관될 때 훨씬 유용해진다.
 
-For more on logs and how they pertain to OpenTelemetry, see
-[Logs](/docs/concepts/signals/logs/).
+로그와 OpenTelemetry의 관계에 대해 더 알아보려면 [로그](/docs/concepts/signals/logs/)를 참고한다.
 
 <a id="spans"></a>
 
-### Spans
+### 스팬
 
-A **span** represents a single unit of work or operation. Spans track specific
-operations that a request makes, painting a picture of what happened during the
-time in which that operation was executed.
+**스팬**은 작업이나 연산의 단일 단위를 나타낸다. 스팬은 요청이 수행하는 특정 작업을 추적해, 그 작업이 실행되는 동안 무슨 일이 일어났는지 보여 준다.
 
-A span contains name, time-related data,
-[structured log messages](/docs/concepts/signals/traces/#span-events), and
-[other metadata (that is, Attributes)](/docs/concepts/signals/traces/#attributes)
-to provide information about the operation it tracks.
+스팬에는 이름, 시간 관련 데이터, [구조화된 로그 메시지](/docs/concepts/signals/traces/#span-events), 그리고 추적하는 작업에 관한 정보를 제공하는 [기타 메타데이터(즉, 속성)](/docs/concepts/signals/traces/#attributes)가 들어 있다.
 
-#### Span attributes
+#### 스팬 속성
 
-Span attributes are metadata attached to a span.
+스팬 속성은 스팬에 붙는 메타데이터다.
 
-The following table contains examples of span attributes:
+다음 표는 스팬 속성의 예다.
 
-| Key                         | Value                                                                              |
+| 키 | 값 |
 | :-------------------------- | :--------------------------------------------------------------------------------- |
 | `http.request.method`       | `"GET"`                                                                            |
 | `network.protocol.version`  | `"1.1"`                                                                            |
@@ -114,44 +73,27 @@ The following table contains examples of span attributes:
 | `http.route`                | `"/webshop/articles/:article_id"`                                                  |
 | `http.response.status_code` | `200`                                                                              |
 | `client.address`            | `"192.0.2.4"`                                                                      |
-| `client.socket.address`     | `"192.0.2.5"` (the client goes through a proxy)                                    |
+| `client.socket.address` | `"192.0.2.5"` (클라이언트가 프록시를 거친다) |
 | `user_agent.original`       | `"Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:72.0) Gecko/20100101 Firefox/72.0"` |
 
-For more on spans and how they relate to OpenTelemetry, see
-[Spans](/docs/concepts/signals/traces/#spans).
+스팬과 OpenTelemetry의 관계에 대해 더 알아보려면 [스팬](/docs/concepts/signals/traces/#spans)을 참고한다.
 
 <a id="distributed-traces"></a>
 
-### Distributed traces
+### 분산 트레이스
 
-A **distributed trace**, more commonly known as a **trace**, records the path
-taken by a single request (made by an application or end user) as it propagates
-through multiple services in an architecture, such as microservice or serverless
-applications.
+**분산 트레이스**는 흔히 **트레이스**라고 하며, (애플리케이션이나 최종 사용자가 보낸) 단일 요청이 마이크로서비스나 서버리스 애플리케이션 같은 아키텍처의 여러 서비스를 거쳐 전파되는 경로를 기록한다.
 
-A trace is made of one or more spans. The first span represents the root span.
-Each root span represents a request from start to finish. The spans underneath
-the parent provide a more in-depth context of what occurs during a request (or
-what steps make up a request).
+트레이스는 하나 이상의 스팬으로 이루어진다. 첫 번째 스팬은 루트 스팬을 나타낸다. 각 루트 스팬은 시작부터 끝까지의 요청을 나타낸다. 부모 아래의 스팬들은 요청 중에 일어나는 일(또는 요청을 구성하는 단계)에 관해 더 깊은 컨텍스트를 제공한다.
 
-For example, when a user loads a web page, the initial HTTP request may pass
-through an API gateway, a backend service, and a database. Each of these steps
-is represented by a span, and together they form a single trace that shows the
-end-to-end journey of the request.
+예를 들어 사용자가 웹 페이지를 로드하면 최초 HTTP 요청이 API 게이트웨이, 백엔드 서비스, 데이터베이스를 거칠 수 있다. 각 단계는 스팬으로 표현되며, 이들이 모여 요청의 처음부터 끝까지의 여정을 보여 주는 단일 트레이스를 이룬다.
 
-Without tracing, finding the root cause of performance problems in a distributed
-system can be challenging. Tracing makes debugging and understanding distributed
-systems less daunting by breaking down what happens within a request as it flows
-through a distributed system.
+트레이싱이 없으면 분산 시스템에서 성능 문제의 근본 원인을 찾기 어려울 수 있다. 트레이싱은 요청이 분산 시스템을 흐르는 동안 내부에서 일어나는 일을 나누어 보여 주므로, 분산 시스템의 디버깅과 이해를 덜 부담스럽게 만든다.
 
-Many Observability backends visualize traces as waterfall diagrams that look
-like this:
+많은 옵저버빌리티 백엔드는 트레이스를 다음과 같은 워터폴 다이어그램으로 시각화한다.
 
-![Sample Trace](../../../../assets/docs/img/waterfall-trace.svg 'Trace waterfall diagram')
+![트레이스 예](../../../../assets/docs/img/waterfall-trace.svg '트레이스 워터폴 다이어그램')
 
-Waterfall diagrams show the parent-child relationship between a root span and
-its child spans. When a span encapsulates another span, this also represents a
-nested relationship.
+워터폴 다이어그램은 루트 스팬과 자식 스팬 사이의 부모-자식 관계를 보여 준다. 한 스팬이 다른 스팬을 감싸면 중첩 관계도 나타낸다.
 
-For more on traces and how they pertain to OpenTelemetry, see
-[Traces](/docs/concepts/signals/traces/).
+트레이스와 OpenTelemetry의 관계에 대해 더 알아보려면 [트레이스](/docs/concepts/signals/traces/)를 참고한다.

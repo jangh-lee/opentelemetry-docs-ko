@@ -1,23 +1,17 @@
 ---
-title: Install the Collector with Kubernetes
+title: 쿠버네티스로 컬렉터 설치하기
 sidebar:
-  label: Kubernetes
+  label: 쿠버네티스
 ---
 
-Use the following command to install the OpenTelemetry Collector as a DaemonSet
-and a single gateway instance:
+다음 명령을 사용해 OpenTelemetry 컬렉터를 데몬셋(DaemonSet)과 단일 게이트웨이 인스턴스로 설치한다.
 
 ```sh
 kubectl apply -f https://raw.githubusercontent.com/open-telemetry/opentelemetry-collector/v0.167.0/examples/k8s/otel-config.yaml
 ```
 
-This example serves as a starting point. For production-ready customization and
-installation, see [OpenTelemetry Helm Charts](/docs/platforms/kubernetes/helm/).
+이 예시는 출발점이다. 프로덕션에 적합한 사용자 정의와 설치는 [OpenTelemetry Helm Charts](/docs/platforms/kubernetes/helm/)를 참고한다.
 
-You can also use the [OpenTelemetry Operator](/docs/platforms/kubernetes/operator/) to provision and maintain an
-OpenTelemetry Collector instance. The Operator includes features such as
-automatic upgrade handling, `Service` configuration based on the OpenTelemetry
-configuration, automatic sidecar injection into deployments, and more.
+[OpenTelemetry Operator](/docs/platforms/kubernetes/operator/)를 사용해 OpenTelemetry 컬렉터 인스턴스를 프로비저닝하고 유지 관리할 수도 있다. Operator에는 자동 업그레이드 처리, OpenTelemetry 구성에 기반한 `Service` 구성, 디플로이먼트에 사이드카 자동 주입 등의 기능이 있다.
 
-For guidance on how to use the Collector with Kubernetes, see
-[Kubernetes Getting Started](/docs/platforms/kubernetes/getting-started/).
+쿠버네티스에서 컬렉터를 사용하는 방법은 [쿠버네티스 시작하기](/docs/platforms/kubernetes/getting-started/)를 참고한다.

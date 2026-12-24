@@ -1,28 +1,22 @@
 ---
-title: Shipping Service
+title: Shipping 서비스
 sidebar:
   label: Shipping
 ---
 
-This service is responsible for providing shipping information including pricing
-and tracking information, when requested from Checkout Service.
+이 서비스는 Checkout 서비스의 요청을 받아 가격과 추적 정보를 포함한 배송 정보를 제공한다.
 
-Shipping service is built with [Actix Web](https://actix.rs/),
-[Tracing](https://tracing.rs/) for logs and OpenTelemetry Libraries. All other
-sub-dependencies are included in `Cargo.toml`.
+Shipping 서비스는 [Actix Web](https://actix.rs/), 로그용 [Tracing](https://tracing.rs/), OpenTelemetry 라이브러리로 빌드한다. 그 밖의 모든 하위 의존성은 `Cargo.toml`에 포함되어 있다.
 
-Depending on your framework and runtime, you may consider consulting
-[Rust docs](/docs/languages/rust/) to supplement. You'll find examples of async
-and sync spans in quote requests and tracking IDs respectively.
+사용하는 프레임워크와 런타임에 따라 [Rust 문서](/docs/languages/rust/)를 함께 참고할 수 있다. 비동기 스팬 예시는 견적 요청에서, 동기 스팬 예시는 추적 ID에서 볼 수 있다.
 
-[Shipping service source](https://github.com/open-telemetry/opentelemetry-demo/blob/main/src/shipping/)
+[Shipping 서비스 소스](https://github.com/open-telemetry/opentelemetry-demo/blob/main/src/shipping/)
 
-## Instrumentation
+## 계측
 
-The OpenTelemetry SDK is configured in the `telemetry_conf` file.
+OpenTelemetry SDK는 `telemetry_conf` 파일에서 구성한다.
 
-A function `get_resource()` is implemented to create a Resource using the
-default Resource Detectors plus `OS` and `Process` detectors:
+`get_resource()` 함수는 기본 리소스 감지기에 `OS`와 `Process` 감지기를 더해 Resource를 생성하도록 구현되어 있다.
 
 ```rust
 fn get_resource() -> Resource {
@@ -35,10 +29,9 @@ fn get_resource() -> Resource {
 }
 ```
 
-With `get_resource()` in place, the function can be called multiple times across
-all provider initializations.
+`get_resource()`가 있으면 모든 프로바이더 초기화에서 이 함수를 여러 번 호출할 수 있다.
 
-### Initializing Tracer Provider
+### Tracer Provider 초기화하기
 
 ```rust
 fn init_tracer_provider() {
@@ -58,7 +51,7 @@ fn init_tracer_provider() {
 }
 ```
 
-### Initializing Meter Provider
+### Meter Provider 초기화하기
 
 ```rust
 fn init_meter_provider() -> opentelemetry_sdk::metrics::SdkMeterProvider {
@@ -80,10 +73,9 @@ fn init_meter_provider() -> opentelemetry_sdk::metrics::SdkMeterProvider {
 
 <a id="initializing-logger-provider"></a>
 
-### Initializing Logger Provider
+### Logger Provider 초기화하기
 
-For logs, the Shipping service uses Tracing, so the `OpenTelemetryTracingBridge`
-is used to bridge logs from the tracing crate to OpenTelemetry.
+로그의 경우 Shipping 서비스는 Tracing을 사용하므로, `OpenTelemetryTracingBridge`로 tracing crate의 로그를 OpenTelemetry로 연결한다.
 
 ```rust
 fn init_logger_provider() {
@@ -105,10 +97,9 @@ fn init_logger_provider() {
 }
 ```
 
-### Instrumentation Initialization
+### 계측 초기화
 
-After defining the functions to initialize the providers for Traces, Metrics and
-Logs, a public function `init_otel()` is created:
+트레이스, 메트릭, 로그의 프로바이더를 초기화하는 함수를 정의한 뒤 공개 함수 `init_otel()`을 만든다.
 
 ```rust
 pub fn init_otel() -> Result<()> {
@@ -119,10 +110,9 @@ pub fn init_otel() -> Result<()> {
 }
 ```
 
-This function calls all initializers and returns `OK(())` if everything starts
-properly.
+이 함수는 모든 초기화 함수를 호출하고, 모두 정상적으로 시작하면 `OK(())`를 반환한다.
 
-The `init_otel()` function is then called on `main`:
+그런 다음 `main`에서 `init_otel()` 함수를 호출한다.
 
 ```rust
 #[actix_web::main]
@@ -141,16 +131,13 @@ async fn main() -> std::io::Result<()> {
 }
 ```
 
-### Instrumentation Configuration
+### 계측 구성
 
-With the providers now configured and initialized, Shipping uses the
-[`opentelemetry-instrumentation-actix-web` crate](https://crates.io/crates/opentelemetry-instrumentation-actix-web)
-to instrument the application during server-side and client-side configuration.
+프로바이더를 구성하고 초기화했으므로, Shipping은 [`opentelemetry-instrumentation-actix-web` crate](https://crates.io/crates/opentelemetry-instrumentation-actix-web)를 사용해 서버 측과 클라이언트 측 구성에서 애플리케이션을 계측한다.
 
-#### Server side
+#### 서버 측
 
-The server is wrapped with `RequestTracing` and `RequestMetrics` to
-automatically create Traces and Metrics when receiving requests:
+요청을 받을 때 트레이스와 메트릭이 자동으로 생성되도록 서버를 `RequestTracing`과 `RequestMetrics`로 감싼다.
 
 ```rust
 HttpServer::new(|| {
@@ -162,10 +149,9 @@ HttpServer::new(|| {
 })
 ```
 
-#### Client side
+#### 클라이언트 측
 
-When making a request to another service, `trace_request()` is added to the
-call:
+다른 서비스에 요청을 보낼 때는 호출에 `trace_request()`를 추가한다.
 
 ```rust
 let mut response = client
@@ -176,18 +162,15 @@ let mut response = client
     .map_err(|err| anyhow::anyhow!("Failed to call quote service: {err}"))?;
 ```
 
-### Manual instrumentation
+### 수동 계측
 
-The `opentelemetry-instrumentation-actix-web` crate allows us to instrument
-server and client side by adding the commands mentioned in the previous section.
+`opentelemetry-instrumentation-actix-web` crate를 사용하면 앞 섹션에서 설명한 명령을 추가해 서버 측과 클라이언트 측을 계측할 수 있다.
 
-In the Demo we also demonstrate how to manually enhance automatically created
-spans and how to create manual metrics on the application.
+데모에서는 자동 생성된 스팬을 직접 보강하는 방법과 애플리케이션에서 수동 메트릭을 만드는 방법도 보여 준다.
 
-#### Manual spans
+#### 수동 스팬
 
-In the following snippet, the current active span is enhanced with a span event
-and a span attribute:
+다음 코드 조각에서는 현재 활성 스팬에 스팬 이벤트와 스팬 속성을 추가해 보강한다.
 
 ```rust
 Ok(get_active_span(|span| {
@@ -201,10 +184,9 @@ Ok(get_active_span(|span| {
 }))
 ```
 
-#### Manual metrics
+#### 수동 메트릭
 
-A custom metric counter is created to count how many items are in the shipping
-request:
+배송 요청에 담긴 품목 수를 세는 사용자 정의 메트릭 카운터를 생성한다.
 
 ```rust
 let meter = global::meter("otel_demo.shipping.quote");
@@ -212,22 +194,18 @@ let counter = meter.u64_counter("app.shipping.items_count").build();
 counter.add(count as u64, &[]);
 ```
 
-### Logs
+### 로그
 
-Because the Shipping service is using Tracing as a log interface, it uses the
-`opentelemetry-appender-tracing` crate to bridge Tracing logs into OpenTelemetry
-logs.
+Shipping 서비스는 Tracing을 로그 인터페이스로 사용하므로, `opentelemetry-appender-tracing` crate로 Tracing 로그를 OpenTelemetry 로그로 연결한다.
 
-The appender was already configured during the
-[initialization of the logger provider](#initializing-logger-provider), with the
-following two lines:
+이 appender는 [로거 프로바이더 초기화](#initializing-logger-provider) 과정에서 다음 두 줄로 이미 구성했다.
 
 ```rust
 let otel_layer = OpenTelemetryTracingBridge::new(&logger_provider);
 tracing_subscriber::registry().with(otel_layer).init();
 ```
 
-With that in place, we can use Tracing as we would normally, for example:
+이렇게 구성하면 다음과 같이 평소처럼 Tracing을 사용할 수 있다.
 
 ```rust
 info!(
@@ -238,6 +216,4 @@ info!(
 );
 ```
 
-The `opentelemetry-appender-tracing` crate takes care of adding OpenTelemetry
-context to the log entry, and the final exported log contains all resource
-attributes configured and `TraceContext` information.
+`opentelemetry-appender-tracing` crate가 로그 항목에 OpenTelemetry 컨텍스트를 추가하며, 최종적으로 내보내는 로그에는 구성한 모든 리소스 속성과 `TraceContext` 정보가 담긴다.

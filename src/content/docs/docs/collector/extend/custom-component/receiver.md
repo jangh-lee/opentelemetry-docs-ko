@@ -1,51 +1,36 @@
 ---
-title: Build a receiver
+title: 리시버 빌드하기
 sidebar:
-  label: Receivers
+  label: 리시버
 ---
 
-OpenTelemetry defines
-[distributed tracing](/docs/concepts/glossary/#distributed-tracing) as:
+OpenTelemetry는 [분산 트레이싱](/docs/concepts/glossary/#distributed-tracing)을 다음과 같이 정의한다.
 
-> Traces that track the progression of a single request, known as a trace, as it
-> is handled by services that make up an application. The request may be
-> initiated by a user or an application. Distributed tracing is a form of
-> tracing that traverses process, network, and security boundaries.
+> 애플리케이션을 구성하는 서비스들이 단일 요청을 처리할 때 그 요청의 진행을
+> 추적하는 트레이스. 이를 트레이스라고 한다. 요청은 사용자나 애플리케이션이
+> 시작할 수 있다. 분산 트레이싱은 프로세스, 네트워크, 보안 경계를 넘나드는
+> 트레이싱의 한 형태다.
 
-Although distributed traces are defined in an application-centric way, you can
-think of them as a timeline for _any_ request that moves through your system.
-Each distributed trace shows how long a request took from start to finish and
-breaks down the steps taken to complete it.
+분산 트레이스는 애플리케이션 중심으로 정의되지만, 시스템을 거치는 _어떤_ 요청에 대해서든 타임라인으로 생각할 수 있다. 각 분산 트레이스는 요청이 시작부터 끝까지 얼마나 걸렸는지 보여주고, 요청을 완료하기까지 거친 단계를 나눠 보여준다.
 
-If your system generates tracing telemetry, you can configure your
-[OpenTelemetry Collector](/docs/collector/) with a trace receiver designed to
-receive and convert that telemetry. The receiver converts your data from its
-original format into the OpenTelemetry trace model so the Collector can process
-it.
+시스템이 트레이싱 텔레메트리를 생성한다면, 그 텔레메트리를 받아 변환하도록 설계된 트레이스 리시버로 [OpenTelemetry 컬렉터](/docs/collector/)를 구성할 수 있다. 리시버는 데이터를 원래 형식에서 OpenTelemetry 트레이스 모델로 변환해 컬렉터가 처리할 수 있게 한다.
 
-To implement a trace receiver, you need the following:
+트레이스 리시버를 구현하려면 다음이 필요하다.
 
-- A `Config` implementation so the trace receiver can gather and validate its
-  configurations in the Collector config.yaml.
+- 트레이스 리시버가 컬렉터 config.yaml에서 구성을 수집하고 검증할 수 있게 하는
+  `Config` 구현.
 
-- A `receiver.Factory` implementation so the Collector can properly instantiate
-  the trace receiver component.
+- 컬렉터가 트레이스 리시버 컴포넌트를 올바르게 인스턴스화할 수 있게 하는
+  `receiver.Factory` 구현.
 
-- A `receiver.Traces` implementation that collects the telemetry, converts it to
-  the internal trace representation, and passes the telemetry to the next
-  consumer in the pipeline.
+- 텔레메트리를 수집해 내부 트레이스 표현으로 변환하고 파이프라인의 다음
+  컨슈머로 전달하는 `receiver.Traces` 구현.
 
-This tutorial shows you how to create a trace receiver called `tailtracer` that
-simulates a pull operation and generates traces as an outcome of that operation.
+이 튜토리얼에서는 풀(pull) 작업을 시뮬레이션하고 그 결과로 트레이스를 생성하는 `tailtracer`라는 트레이스 리시버를 만드는 방법을 보여준다.
 
-## Setting up receiver development and testing environment
+## 리시버 개발 및 테스트 환경 설정하기
 
-First, use the [Building a Custom Collector](/docs/collector/extend/ocb/)
-tutorial to create a Collector instance named `otelcol-dev`; all you need is to
-copy the `builder-config.yaml` described in
-[Configure the OpenTelemetry Collector Builder](/docs/collector/extend/ocb/#configure-the-opentelemetry-collector-builder)
-and run the builder. As an outcome, you should now have a folder structure like
-this:
+먼저 [사용자 정의 컬렉터 빌드하기](/docs/collector/extend/ocb/) 튜토리얼을 따라 `otelcol-dev`라는 컬렉터 인스턴스를 만든다. [OpenTelemetry Collector Builder 구성](/docs/collector/extend/ocb/#configure-the-opentelemetry-collector-builder)에 설명된 `builder-config.yaml`을 복사해 빌더를 실행하기만 하면 된다. 그러면 다음과 같은 폴더 구조가 생긴다.
 
 ```text
 .
@@ -62,11 +47,7 @@ this:
     └── otelcol-dev
 ```
 
-To properly test your trace receiver, you may need a distributed tracing backend
-so the Collector can send the telemetry to it. We will be using
-[Jaeger](https://www.jaegertracing.io/docs/latest/getting-started/). If you
-don't have a `Jaeger` instance running, you can easily start one using Docker
-with the following command:
+트레이스 리시버를 제대로 테스트하려면 컬렉터가 텔레메트리를 보낼 분산 트레이싱 백엔드가 필요할 수 있다. 여기서는 [Jaeger](https://www.jaegertracing.io/docs/latest/getting-started/)를 사용한다. 실행 중인 `Jaeger` 인스턴스가 없다면 다음 명령으로 도커를 사용해 쉽게 시작할 수 있다.
 
 ```sh
 docker run -d --name jaeger \
@@ -76,19 +57,16 @@ docker run -d --name jaeger \
   jaegertracing/jaeger:latest
 ```
 
-Once the container is up and running, you can access Jaeger UI via this URL:
+컨테이너가 실행되면 다음 URL로 Jaeger UI에 접속할 수 있다.
 <http://localhost:16686/>
 
-Now, create a Collector config file named `config.yaml` to set up the Collector
-components and pipelines.
+이제 컬렉터 컴포넌트와 파이프라인을 설정할 컬렉터 구성 파일 `config.yaml`을 만든다.
 
 ```sh
 touch config.yaml
 ```
 
-For now, you just need a basic traces pipeline with the `otlp` receiver and the
-`otlp` and `debug` exporters. Here is what your `config.yaml` file should look
-like:
+지금은 `otlp` 리시버와 `otlp`, `debug` 익스포터가 있는 기본 트레이스 파이프라인만 있으면 된다. `config.yaml` 파일은 다음과 같아야 한다.
 
 > config.yaml
 
@@ -120,19 +98,16 @@ service:
 ```
 
 :::note
-Here, we use the `insecure` flag in the `otlp` exporter config for simplicity;
-you should use TLS certificates for secure communication or mTLS for mutual
-authentication when running the Collector in production, by following this
-[guide](/docs/collector/configuration/#setting-up-certificates).
+여기서는 간단하게 하려고 `otlp` 익스포터 구성에 `insecure` 플래그를 사용한다. 프로덕션에서 컬렉터를 실행할 때는 이 [안내](/docs/collector/configuration/#setting-up-certificates)를 따라 보안 통신에 TLS 인증서를, 상호 인증에 mTLS를 사용해야 한다.
 :::
 
-To verify that the Collector is properly set up, run this command:
+컬렉터가 올바르게 설정되었는지 확인하려면 다음 명령을 실행한다.
 
 ```sh
 ./otelcol-dev/otelcol-dev --config config.yaml
 ```
 
-The output may look like this:
+출력은 다음과 같을 수 있다.
 
 ```log
 2023-11-08T18:38:37.183+0800	info	service@v0.88.0/telemetry.go:84	Setting up own telemetry...
@@ -151,12 +126,9 @@ The output may look like this:
 2023-11-08T18:38:37.195+0800	info	zapgrpc/zapgrpc.go:178	[core] [Channel #1] Channel Connectivity change to READY	{"grpc_log": true}
 ```
 
-If everything went well, the Collector instance should be up and running.
+모든 것이 정상이라면 컬렉터 인스턴스가 실행 중이어야 한다.
 
-You may use the
-[telemetrygen](https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/cmd/telemetrygen)
-to further verify the setup. For example, open another console and run the
-following commands:
+[telemetrygen](https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/cmd/telemetrygen)으로 설정을 추가로 확인할 수 있다. 예를 들어 다른 콘솔을 열고 다음 명령을 실행한다.
 
 ```sh
 go install github.com/open-telemetry/opentelemetry-collector-contrib/cmd/telemetrygen@latest
@@ -164,16 +136,13 @@ go install github.com/open-telemetry/opentelemetry-collector-contrib/cmd/telemet
 telemetrygen traces --otlp-insecure --traces 1
 ```
 
-You should be able to see detailed logs in the console and the traces in Jaeger
-UI via this URL: <http://localhost:16686/>.
+콘솔에서 상세한 로그를 볼 수 있고, <http://localhost:16686/> URL의 Jaeger UI에서 트레이스를 볼 수 있어야 한다.
 
-Press <kbd>Ctrl + C</kbd> to stop the Collector instance in the Collector
-console.
+컬렉터 콘솔에서 <kbd>Ctrl + C</kbd>를 눌러 컬렉터 인스턴스를 중지한다.
 
-## Setting up Go module
+## Go 모듈 설정하기
 
-Every Collector component should be created as a Go module. Let's create a
-`tailtracer` folder to host our receiver project and initialize it as Go module.
+모든 컬렉터 컴포넌트는 Go 모듈로 만들어야 한다. 리시버 프로젝트를 담을 `tailtracer` 폴더를 만들고 Go 모듈로 초기화한다.
 
 ```sh
 mkdir tailtracer
@@ -182,15 +151,10 @@ go mod init github.com/open-telemetry/opentelemetry-tutorials/trace-receiver/tai
 ```
 
 :::note
-The module path above is a mock path, which can be your desired private or
-public path. See the
-[initial trace-receiver code](https://github.com/rquedas/otel4devs/tree/main/collector/receiver/trace-receiver).
+위 모듈 경로는 가짜 경로이므로 원하는 비공개 또는 공개 경로를 사용할 수 있다. [초기 trace-receiver 코드](https://github.com/rquedas/otel4devs/tree/main/collector/receiver/trace-receiver)를 참고한다.
 :::
 
-It is recommended to enable Go
-[Workspaces](https://go.dev/doc/tutorial/workspaces) since we're going to manage
-multiple Go modules: the `otelcol-dev` and `tailtracer`, and possibly more
-components over time.
+`otelcol-dev`와 `tailtracer`, 그리고 시간이 지나면서 늘어날 수 있는 컴포넌트까지 여러 Go 모듈을 관리할 것이므로 Go [Workspaces](https://go.dev/doc/tutorial/workspaces)를 활성화하는 것이 좋다.
 
 ```sh
 cd ..
@@ -199,18 +163,16 @@ go work use otelcol-dev
 go work use tailtracer
 ```
 
-## Designing and validating receiver settings
+## 리시버 설정 설계하고 검증하기
 
-A receiver may have some configurable settings, which can be set via the
-Collector config file.
+리시버에는 컬렉터 구성 파일로 지정할 수 있는 설정이 있을 수 있다.
 
-The `tailtracer` receiver will have the following settings:
+`tailtracer` 리시버에는 다음 설정이 있다.
 
-- `interval`: a string representing the time interval (in minutes) between
-  telemetry pull operations.
-- `number_of_traces`: the number of mock traces generated for each interval.
+- `interval`: 텔레메트리 풀 작업 사이의 시간 간격(분)을 나타내는 문자열.
+- `number_of_traces`: 간격마다 생성하는 모의 트레이스 수.
 
-Here is what the `tailtracer` receiver settings will look like:
+`tailtracer` 리시버 설정은 다음과 같다.
 
 ```yaml
 receivers:
@@ -219,15 +181,13 @@ receivers:
     number_of_traces: 1
 ```
 
-Create a file named `config.go` under the folder `tailtracer` where you will
-write all the code to support your receiver settings.
+`tailtracer` 폴더 아래에 `config.go`라는 파일을 만들고, 여기에 리시버 설정을 지원하는 코드를 모두 작성한다.
 
 ```sh
 touch tailtracer/config.go
 ```
 
-To implement the configuration aspects of a receiver, you need to create a
-`Config` struct. Add the following code to your `config.go` file:
+리시버의 구성 부분을 구현하려면 `Config` 구조체를 만들어야 한다. `config.go` 파일에 다음 코드를 추가한다.
 
 ```go
 package tailtracer
@@ -237,39 +197,30 @@ type Config struct{
 }
 ```
 
-To be able to give your receiver access to its settings, the `Config` struct
-must have a field for each of the receiver's settings.
+리시버가 설정에 접근할 수 있게 하려면 `Config` 구조체에 리시버의 각 설정에 해당하는 필드가 있어야 한다.
 
-Here is what the `config.go` file should look like after you implemented the
-requirements above:
+위 요구 사항을 구현한 뒤의 `config.go` 파일은 다음과 같아야 한다.
 
 > tailtracer/config.go
 
 ```go
 package tailtracer
 
-// Config represents the receiver config settings in the Collector config.yaml
+// Config는 컬렉터 config.yaml의 리시버 구성 설정을 나타낸다
 type Config struct {
    Interval    string `mapstructure:"interval"`
    NumberOfTraces int `mapstructure:"number_of_traces"`
 }
 ```
 
-:::note[Check your work]
-- Added the `Interval` and the `NumberOfTraces` fields to properly have access
-  to their values from the config.yaml.
+:::note[작업 확인]
+- config.yaml의 값에 제대로 접근할 수 있도록 `Interval`과 `NumberOfTraces`
+  필드를 추가했다.
 :::
 
-Now that you have access to the settings, you can provide any kind of validation
-needed for those values by implementing the `Validate` method according to the
-optional
-[ConfigValidator](https://github.com/open-telemetry/opentelemetry-collector/blob/677b87e3ab5c615bc3f93b8f99bb1fa5be951751/component/config.go#L28)
-interface.
+이제 설정에 접근할 수 있으므로, 선택적 [ConfigValidator](https://github.com/open-telemetry/opentelemetry-collector/blob/677b87e3ab5c615bc3f93b8f99bb1fa5be951751/component/config.go#L28) 인터페이스에 따라 `Validate` 메서드를 구현해 값에 필요한 검증을 할 수 있다.
 
-In this case, the `interval` value will be optional (we will look at generating
-default values later). But when defined, it should be at least 1 minute (1m) and
-the `number_of_traces` will be a mandatory value. Here is what the config.go
-looks like after implementing the `Validate` method:
+여기서 `interval` 값은 선택 사항이다(기본값 생성은 뒤에서 살펴본다). 다만 값을 정의하면 최소 1분(1m)이어야 하고, `number_of_traces`는 필수 값이다. `Validate` 메서드를 구현한 뒤의 config.go는 다음과 같다.
 
 > tailtracer/config.go
 
@@ -281,13 +232,13 @@ import (
 	"time"
 )
 
-// Config represents the receiver config settings in the Collector config.yaml
+// Config는 컬렉터 config.yaml의 리시버 구성 설정을 나타낸다
 type Config struct {
 	Interval       string `mapstructure:"interval"`
 	NumberOfTraces int    `mapstructure:"number_of_traces"`
 }
 
-// Validate checks if the receiver configuration is valid
+// Validate는 리시버 구성이 유효한지 확인한다
 func (cfg *Config) Validate() error {
 	interval, _ := time.ParseDuration(cfg.Interval)
 	if interval.Minutes() < 1 {
@@ -301,37 +252,26 @@ func (cfg *Config) Validate() error {
 }
 ```
 
-:::note[Check your work]
-- Imported the `fmt` package to properly format print error messages.
-- Added the `Validate` method to the Config struct to check if the `interval`
-  setting value is at least 1 minute (1m), and if the `number_of_traces`
-  setting value is greater or equal to 1. If that is not true, the Collector
-  will generate an error during its startup process and display the message
-  accordingly.
+:::note[작업 확인]
+- 오류 메시지를 올바른 형식으로 출력하기 위해 `fmt` 패키지를 임포트했다.
+- Config 구조체에 `Validate` 메서드를 추가해 `interval` 설정 값이 최소
+  1분(1m)인지, `number_of_traces` 설정 값이 1 이상인지 확인한다. 그렇지 않으면
+  컬렉터가 시작 과정에서 오류를 생성하고 그에 맞는 메시지를 표시한다.
 :::
 
-If you want to take a closer look at the structs and interfaces involved in the
-configuration aspects of a component, refer to the
-[component/config.go](https://github.com/open-telemetry/opentelemetry-collector/blob/v0.167.0/component/config.go)
-file inside the Collector GitHub project.
+컴포넌트의 구성 부분에 관련된 구조체와 인터페이스를 더 자세히 살펴보려면 컬렉터 GitHub 프로젝트의 [component/config.go](https://github.com/open-telemetry/opentelemetry-collector/blob/v0.167.0/component/config.go) 파일을 참고한다.
 
-## Implementing the receiver.Factory interface
+## receiver.Factory 인터페이스 구현하기
 
-The `tailtracer` receiver must provide a `receiver.Factory` implementation.
-Although the `receiver.Factory` interface is defined in the
-[receiver/receiver.go](https://github.com/open-telemetry/opentelemetry-collector/blob/v0.167.0/receiver/receiver.go#L58)
-file within the Collector project, the right way to implement it is by using the
-functions available in the `go.opentelemetry.io/collector/receiver` package.
+`tailtracer` 리시버는 `receiver.Factory` 구현을 제공해야 한다. `receiver.Factory` 인터페이스는 컬렉터 프로젝트의 [receiver/receiver.go](https://github.com/open-telemetry/opentelemetry-collector/blob/v0.167.0/receiver/receiver.go#L58) 파일에 정의되어 있지만, 올바른 구현 방법은 `go.opentelemetry.io/collector/receiver` 패키지의 함수를 사용하는 것이다.
 
-Create a file named `factory.go`:
+`factory.go`라는 파일을 만든다.
 
 ```sh
 touch tailtracer/factory.go
 ```
 
-Now, let's follow the convention and add a function named `NewFactory()` that
-will be responsible for instantiating the `tailtracer` factory. Go ahead and add
-the following code to your `factory.go` file:
+이제 관례에 따라 `tailtracer` 팩토리의 인스턴스화를 담당하는 `NewFactory()` 함수를 추가한다. `factory.go` 파일에 다음 코드를 추가한다.
 
 ```go
 package tailtracer
@@ -340,41 +280,36 @@ import (
 	"go.opentelemetry.io/collector/receiver"
 )
 
-// NewFactory creates a factory for tailtracer receiver.
+// NewFactory는 tailtracer 리시버의 팩토리를 생성한다.
 func NewFactory() receiver.Factory {
 	return nil
 }
 ```
 
-To instantiate your `tailtracer` receiver factory, you will use the following
-function from the `receiver` package:
+`tailtracer` 리시버 팩토리를 인스턴스화하려면 `receiver` 패키지의 다음 함수를 사용한다.
 
 ```go
 func NewFactory(cfgType component.Type, createDefaultConfig component.CreateDefaultConfigFunc, options ...FactoryOption) Factory
 ```
 
-The `receiver.NewFactory()` instantiates and returns a `receiver.Factory` and it
-requires the following parameters:
+`receiver.NewFactory()`는 `receiver.Factory`를 인스턴스화해 반환하며, 다음 파라미터가 필요하다.
 
-- `component.Type`: a unique string identifier for your receiver across all
-  Collector components.
+- `component.Type`: 모든 컬렉터 컴포넌트에서 리시버를 고유하게 식별하는
+  문자열.
 
-- `component.CreateDefaultConfigFunc`: a reference to a function that returns
-  the `component.Config` instance for your receiver.
+- `component.CreateDefaultConfigFunc`: 리시버의 `component.Config` 인스턴스를
+  반환하는 함수의 참조.
 
-- `...FactoryOption`: the slice of `receiver.FactoryOption`s that will determine
-  what type of signal your receiver is capable of processing.
+- `...FactoryOption`: `receiver.FactoryOption` 슬라이스로, 리시버가 어떤 유형의
+  시그널을 처리할 수 있는지 결정한다.
 
-Let's now implement the code to support all the parameters required by
-`receiver.NewFactory()`.
+이제 `receiver.NewFactory()`에 필요한 모든 파라미터를 지원하는 코드를 구현한다.
 
-## Identifying and providing default settings
+## 식별자와 기본 설정 제공하기
 
-Previously, we mentioned that the `interval` setting for the `tailtracer`
-receiver would be optional. You will need to provide a default value for it so
-it can be used as part of the default settings.
+앞에서 `tailtracer` 리시버의 `interval` 설정은 선택 사항이라고 했다. 기본 설정의 일부로 사용할 수 있도록 이 설정의 기본값을 제공해야 한다.
 
-Go ahead and add the following code to your `factory.go` file:
+`factory.go` 파일에 다음 코드를 추가한다.
 
 ```go
 var (
@@ -386,12 +321,9 @@ const (
 )
 ```
 
-As for default settings, you just need to add a function that returns a
-`component.Config` holding the default configurations for the `tailtracer`
-receiver.
+기본 설정은 `tailtracer` 리시버의 기본 구성을 담은 `component.Config`를 반환하는 함수를 추가하기만 하면 된다.
 
-To accomplish that, go ahead and add the following code to your `factory.go`
-file:
+이를 위해 `factory.go` 파일에 다음 코드를 추가한다.
 
 ```go
 func createDefaultConfig() component.Config {
@@ -401,8 +333,7 @@ func createDefaultConfig() component.Config {
 }
 ```
 
-After these two changes you will notice a few imports are missing, so here is
-what your `factory.go` file should look like with the proper imports:
+이 두 가지를 변경하고 나면 몇몇 임포트가 빠져 있음을 알 수 있다. 올바른 임포트를 갖춘 `factory.go` 파일은 다음과 같아야 한다.
 
 > tailtracer/factory.go
 
@@ -430,66 +361,51 @@ func createDefaultConfig() component.Config {
 	}
 }
 
-// NewFactory creates a factory for tailtracer receiver.
+// NewFactory는 tailtracer 리시버의 팩토리를 생성한다.
 func NewFactory() receiver.Factory {
 	return nil
 }
 ```
 
-:::note[Check your work]
-- Imported the `time` package to support the time.Duration type for the
-  defaultInterval.
-- Imported the `go.opentelemetry.io/collector/component` package, which is
-  where `component.Config` is declared.
-- Imported the `go.opentelemetry.io/collector/receiver` package, which is
-  where `receiver.Factory` is declared.
-- Added a `time.Duration` constant called `defaultInterval` to represent the
-  default value for our receiver's `Interval` setting. We will be setting the
-  default value for 1 minute, hence the assignment of `1 * time.Minute` as its
-  value.
-- Added a function named `createDefaultConfig`, which is responsible for
-  returning a `component.Config` implementation, which in this case is going
-  to be an instance of our `tailtracer.Config` struct.
-- The `tailtracer.Config.Interval` field was initialized with the
-  `defaultInterval` constant.
+:::note[작업 확인]
+- defaultInterval의 time.Duration 타입을 지원하도록 `time` 패키지를
+  임포트했다.
+- `component.Config`가 선언된 `go.opentelemetry.io/collector/component`
+  패키지를 임포트했다.
+- `receiver.Factory`가 선언된 `go.opentelemetry.io/collector/receiver` 패키지를
+  임포트했다.
+- 리시버의 `Interval` 설정 기본값을 나타내는 `defaultInterval`이라는
+  `time.Duration` 상수를 추가했다. 기본값을 1분으로 설정하므로 값으로
+  `1 * time.Minute`를 할당한다.
+- `component.Config` 구현을 반환하는 `createDefaultConfig` 함수를 추가했다.
+  여기서는 `tailtracer.Config` 구조체의 인스턴스를 반환한다.
+- `tailtracer.Config.Interval` 필드를 `defaultInterval` 상수로 초기화했다.
 :::
 
-## Specifying the receiver's capabilities
+## 리시버의 기능 지정하기
 
-A receiver component can process traces, metrics, and logs. The receiver's
-factory is responsible for specifying the capabilities that the receiver would
-provide.
+리시버 컴포넌트는 트레이스, 메트릭, 로그를 처리할 수 있다. 리시버가 제공할 기능을 지정하는 것은 리시버의 팩토리가 담당한다.
 
-Given that tracing is the subject of this tutorial, we will enable the
-`tailtracer` receiver to work with traces only. The `receiver` package provides
-the following function and type to help the factory describe the trace
-processing capabilities:
+이 튜토리얼의 주제가 트레이싱이므로 `tailtracer` 리시버가 트레이스만 처리하게 한다. `receiver` 패키지는 팩토리가 트레이스 처리 기능을 기술하는 데 도움이 되는 다음 함수와 타입을 제공한다.
 
 ```go
 func WithTraces(createTracesReceiver CreateTracesFunc, sl component.StabilityLevel) FactoryOption
 ```
 
-The `receiver.WithTraces()` instantiates and returns a `receiver.FactoryOption`
-and it requires the following parameters:
+`receiver.WithTraces()`는 `receiver.FactoryOption`을 인스턴스화해 반환하며, 다음 파라미터가 필요하다.
 
-- `createTracesReceiver`: A reference to a function that matches the
-  `receiver.CreateTracesFunc` type. The `receiver.CreateTracesFunc` type is a
-  pointer to a function that is responsible for instantiating and returning a
-  `receiver.Traces` instance, and it requires the following parameters:
-  - `context.Context`: the reference to the Collector `context.Context`, so your
-    trace receiver can properly manage its execution context.
-  - `receiver.Settings`: the reference to some of the Collector settings under
-    which your receiver is created.
-  - `component.Config`: the reference for the receiver config settings passed by
-    the Collector to the factory so it can properly read its settings from the
-    Collector config.
-  - `consumer.Traces`: the reference to the next `consumer.Traces` in the
-    pipeline, which is where received traces will go. This is either a processor
-    or an exporter.
+- `createTracesReceiver`: `receiver.CreateTracesFunc` 타입과 일치하는 함수의
+  참조. `receiver.CreateTracesFunc` 타입은 `receiver.Traces` 인스턴스를
+  인스턴스화해 반환하는 함수에 대한 포인터이며, 다음 파라미터가 필요하다.
+  - `context.Context`: 컬렉터의 `context.Context` 참조. 트레이스 리시버가 실행
+    컨텍스트를 올바르게 관리할 수 있게 한다.
+  - `receiver.Settings`: 리시버가 생성될 때 적용되는 컬렉터 설정 일부의 참조.
+  - `component.Config`: 컬렉터가 팩토리에 전달하는 리시버 구성 설정의 참조.
+    팩토리가 컬렉터 구성에서 설정을 올바르게 읽을 수 있게 한다.
+  - `consumer.Traces`: 파이프라인의 다음 `consumer.Traces` 참조. 받은
+    트레이스가 가는 곳이다. 프로세서이거나 익스포터다.
 
-Start by adding the bootstrap code to properly implement the
-`receiver.CreateTracesFunc` function pointer. Go ahead and add the following
-code to your `factory.go` file:
+먼저 `receiver.CreateTracesFunc` 함수 포인터를 올바르게 구현하는 부트스트랩 코드를 추가한다. `factory.go` 파일에 다음 코드를 추가한다.
 
 ```go
 func createTracesReceiver(_ context.Context, params receiver.Settings, baseCfg component.Config, consumer consumer.Traces) (receiver.Traces, error) {
@@ -497,12 +413,10 @@ func createTracesReceiver(_ context.Context, params receiver.Settings, baseCfg c
 }
 ```
 
-You now have all the necessary components to successfully instantiate your
-receiver factory using the `receiver.NewFactory` function. Go ahead and update
-your `NewFactory()` function in the `factory.go` file as follows:
+이제 `receiver.NewFactory` 함수로 리시버 팩토리를 인스턴스화하는 데 필요한 모든 구성 요소를 갖췄다. `factory.go` 파일의 `NewFactory()` 함수를 다음과 같이 수정한다.
 
 ```go
-// NewFactory creates a factory for tailtracer receiver.
+// NewFactory는 tailtracer 리시버의 팩토리를 생성한다.
 func NewFactory() receiver.Factory {
 	return receiver.NewFactory(
 		typeStr,
@@ -511,8 +425,7 @@ func NewFactory() receiver.Factory {
 }
 ```
 
-After these changes, you will notice a few imports are missing, so here is what
-your `factory.go` file should look like with the proper imports:
+이렇게 변경하고 나면 몇몇 임포트가 빠져 있음을 알 수 있다. 올바른 임포트를 갖춘 `factory.go` 파일은 다음과 같아야 한다.
 
 > tailtracer/factory.go
 
@@ -546,7 +459,7 @@ func createTracesReceiver(_ context.Context, params receiver.Settings, baseCfg c
 	return nil, nil
 }
 
-// NewFactory creates a factory for tailtracer receiver.
+// NewFactory는 tailtracer 리시버의 팩토리를 생성한다.
 func NewFactory() receiver.Factory {
 	return receiver.NewFactory(
 		typeStr,
@@ -555,69 +468,53 @@ func NewFactory() receiver.Factory {
 }
 ```
 
-:::note[Check your work]
-- Imported the `context` package to support the `context.Context` type
-  referenced in the `createTracesReceiver` function.
-- Imported the `go.opentelemetry.io/collector/consumer` package to support the
-  `consumer.Traces` type referenced in the `createTracesReceiver` function.
-- Updated the `NewFactory()` function so it returns the `receiver.Factory`
-  generated by the `receiver.NewFactory()` call with the required parameters.
-  The generated receiver factory will be capable of processing traces via the
-  call to
+:::note[작업 확인]
+- `createTracesReceiver` 함수에서 참조하는 `context.Context` 타입을 지원하도록
+  `context` 패키지를 임포트했다.
+- `createTracesReceiver` 함수에서 참조하는 `consumer.Traces` 타입을 지원하도록
+  `go.opentelemetry.io/collector/consumer` 패키지를 임포트했다.
+- 필요한 파라미터를 넣은 `receiver.NewFactory()` 호출이 생성한
+  `receiver.Factory`를 반환하도록 `NewFactory()` 함수를 수정했다. 생성된 리시버
+  팩토리는
   `receiver.WithTraces(createTracesReceiver, component.StabilityLevelAlpha)`
+  호출을 통해 트레이스를 처리할 수 있다
 :::
 
-## Implementing the receiver component
+## 리시버 컴포넌트 구현하기
 
-All the receiver APIs are currently declared in the
-[receiver/receiver.go](https://github.com/open-telemetry/opentelemetry-collector/blob/v0.167.0/receiver/receiver.go)
-file in the Collector project. Open the file and take a minute to browse through
-all the interfaces.
+모든 리시버 API는 현재 컬렉터 프로젝트의 [receiver/receiver.go](https://github.com/open-telemetry/opentelemetry-collector/blob/v0.167.0/receiver/receiver.go) 파일에 선언되어 있다. 파일을 열고 잠시 모든 인터페이스를 훑어본다.
 
-Notice that `receiver.Traces` (and its siblings `receiver.Metrics` and
-`receiver.Logs`) at this point, doesn't describe any specific methods other than
-the ones it "inherits" from `component.Component`.
+`receiver.Traces`(그리고 같은 계열인 `receiver.Metrics`와 `receiver.Logs`)는 현재 `component.Component`에서 "상속"받은 메서드 외에는 특별한 메서드를 기술하지 않는다.
 
-It may feel weird, but remember, the Collector API was meant to be extensible.
-The components and their signals may evolve in different ways, so the role of
-those interfaces exists to help support that.
+이상하게 느껴질 수 있지만, 컬렉터 API는 확장할 수 있도록 만들어졌다. 컴포넌트와 그 시그널은 서로 다른 방식으로 발전할 수 있으며, 이 인터페이스들은 그런 발전을 지원하기 위해 존재한다.
 
-To create a `receiver.Traces`, you need to implement the following methods
-described by `component.Component` interface:
+`receiver.Traces`를 만들려면 `component.Component` 인터페이스에 기술된 다음 메서드를 구현해야 한다.
 
 ```go
 Start(ctx context.Context, host Host) error
 Shutdown(ctx context.Context) error
 ```
 
-Both methods act as event handlers used by the Collector to communicate with its
-components as part of their lifecycle.
+두 메서드는 컬렉터가 라이프사이클의 일부로 컴포넌트와 통신할 때 사용하는 이벤트 핸들러 역할을 한다.
 
-The `Start()` method represents a signal of the Collector telling the component
-to start its processing. As part of the event, the Collector will pass the
-following information:
+`Start()` 메서드는 컬렉터가 컴포넌트에게 처리를 시작하라고 알리는 신호다. 컬렉터는 이벤트의 일부로 다음 정보를 전달한다.
 
-- `context.Context`: Most of the time, a receiver will be processing a
-  long-running operation, so the recommendation is to ignore this context and
-  actually create a new one from context.Background().
-- `Host`: The host is meant to enable the receiver to communicate with the
-  Collector host once it is up and running.
+- `context.Context`: 리시버는 대부분 오래 실행되는 작업을 처리하므로, 이
+  컨텍스트는 무시하고 context.Background()에서 새 컨텍스트를 만드는 것을
+  권장한다.
+- `Host`: 호스트는 리시버가 실행된 뒤 컬렉터 호스트와 통신할 수 있게 한다.
 
-The `Shutdown()` method represents a signal of the Collector telling the
-component that the service is getting shutdown and as such, the component should
-stop its processing and make all the necessary cleanup work required:
+`Shutdown()` 메서드는 컬렉터가 컴포넌트에게 서비스가 종료되므로 처리를 멈추고 필요한 정리 작업을 모두 해야 한다고 알리는 신호다.
 
-- `context.Context`: the context passed by the Collector as part of the shutdown
-  operation.
+- `context.Context`: 컬렉터가 종료 작업의 일부로 전달하는 컨텍스트.
 
-You will start the implementation by creating a new file called
-`trace-receiver.go` in `tailtracer` folder:
+`tailtracer` 폴더에 `trace-receiver.go`라는 새 파일을 만들어 구현을 시작한다.
 
 ```sh
 touch tailtracer/trace-receiver.go
 ```
 
-And then add the declaration to a type called `tailtracerReceiver` as follows:
+그런 다음 `tailtracerReceiver`라는 타입 선언을 다음과 같이 추가한다.
 
 ```go
 type tailtracerReceiver struct{
@@ -625,9 +522,7 @@ type tailtracerReceiver struct{
 }
 ```
 
-Now that you have the `tailtracerReceiver` type, you can implement the `Start()`
-and `Shutdown()` methods so the receiver type can be compliant with the
-`receiver.Traces` interface.
+이제 `tailtracerReceiver` 타입이 있으므로, 리시버 타입이 `receiver.Traces` 인터페이스를 준수하도록 `Start()`와 `Shutdown()` 메서드를 구현할 수 있다.
 
 > tailtracer/trace-receiver.go
 
@@ -651,32 +546,24 @@ func (tailtracerRcvr *tailtracerReceiver) Shutdown(ctx context.Context) error {
 }
 ```
 
-:::note[Check your work]
-- Imported the `context` package which is where the `Context` type and
-  functions are declared.
-- Imported the `go.opentelemetry.io/collector/component` package which is
-  where the `Host` type is declared.
-- Added a bootstrap implementation of the
-  `Start(ctx context.Context, host component.Host)` method to comply with the
-  `receiver.Traces` interface.
-- Added a bootstrap implementation of the `Shutdown(ctx context.Context)`
-  method to comply with the `receiver.Traces` interface.
+:::note[작업 확인]
+- `Context` 타입과 함수가 선언된 `context` 패키지를 임포트했다.
+- `Host` 타입이 선언된 `go.opentelemetry.io/collector/component` 패키지를
+  임포트했다.
+- `receiver.Traces` 인터페이스를 준수하도록
+  `Start(ctx context.Context, host component.Host)` 메서드의 부트스트랩 구현을
+  추가했다.
+- `receiver.Traces` 인터페이스를 준수하도록 `Shutdown(ctx context.Context)`
+  메서드의 부트스트랩 구현을 추가했다.
 :::
 
-The `Start()` method is passing 2 references (`context.Context` and
-`component.Host`) that your receiver may need to keep so they can be used as
-part of its processing operations.
+`Start()` 메서드는 두 개의 참조(`context.Context`와 `component.Host`)를 전달한다. 리시버는 처리 작업의 일부로 사용할 수 있도록 이 참조를 보관해야 할 수 있다.
 
-The `context.Context` reference should be used for creating a new context to
-support the receiver processing operations. You will need to decide the best way
-to handle context cancellation so you can finalize it properly as part of the
-component's shutdown in the `Shutdown()` method.
+`context.Context` 참조는 리시버의 처리 작업을 지원할 새 컨텍스트를 만드는 데 사용해야 한다. `Shutdown()` 메서드에서 컴포넌트를 종료할 때 컨텍스트를 올바르게 마무리할 수 있도록, 컨텍스트 취소를 처리하는 가장 좋은 방법을 결정해야 한다.
 
-The `component.Host` can be useful during the whole lifecycle of the receiver so
-keep that reference in the `tailtracerReceiver` type.
+`component.Host`는 리시버의 전체 라이프사이클에서 유용할 수 있으므로 이 참조를 `tailtracerReceiver` 타입에 보관한다.
 
-Here is what the `tailtracerReceiver` type declaration will look like after you
-include the fields for keeping the references suggested above:
+위에서 제안한 참조를 보관할 필드를 넣은 `tailtracerReceiver` 타입 선언은 다음과 같다.
 
 ```go
 type tailtracerReceiver struct {
@@ -685,12 +572,9 @@ type tailtracerReceiver struct {
 }
 ```
 
-Now you need to update the `Start()` method so the receiver can properly
-initialize its own processing context, keep the cancellation function in the
-`cancel` field, and initialize its `host` field value. You will also update the
-`Stop()` method to finalize the context by calling the `cancel` function.
+이제 리시버가 자체 처리 컨텍스트를 올바르게 초기화하고, 취소 함수를 `cancel` 필드에 보관하고, `host` 필드 값을 초기화하도록 `Start()` 메서드를 수정해야 한다. 또한 `cancel` 함수를 호출해 컨텍스트를 마무리하도록 `Stop()` 메서드도 수정한다.
 
-Here is what the `trace-receiver.go` file looks like after making the changes:
+변경 후의 `trace-receiver.go` 파일은 다음과 같다.
 
 > tailtracer/trace-receiver.go
 
@@ -723,38 +607,23 @@ func (tailtracerRcvr *tailtracerReceiver) Shutdown(ctx context.Context) error {
 }
 ```
 
-:::note[Check your work]
-Updated the `Start()` method by adding the initialization to the `host` field
-with the `component.Host` reference passed by the Collector.
+:::note[작업 확인]
+컬렉터가 전달한 `component.Host` 참조로 `host` 필드를 초기화하도록 `Start()` 메서드를 수정했다.
 
-- Set the `cancel` function field with the cancellation based on a new context
-  created with `context.Background()` (according to the Collector API
-  documentation suggestions).
-- Updated the `Shutdown()` method by adding a call to the `cancel()` context
-  cancellation function.
+- `context.Background()`로 만든 새 컨텍스트를 기반으로 한 취소 함수를 `cancel`
+  함수 필드에 설정했다(컬렉터 API 문서의 권장 사항에 따름).
+- `cancel()` 컨텍스트 취소 함수 호출을 추가해 `Shutdown()` 메서드를 수정했다.
 :::
 
-## Keeping information passed by the receiver's factory
+## 리시버 팩토리가 전달한 정보 보관하기
 
-Now that you have implemented the `receiver.Traces` interface methods, your
-`tailtracer` receiver component is ready to be instantiated and returned by its
-factory.
+`receiver.Traces` 인터페이스 메서드를 구현했으므로, `tailtracer` 리시버 컴포넌트는 팩토리에서 인스턴스화해 반환할 준비가 되었다.
 
-Open the `tailtracer/factory.go` file and navigate to the
-`createTracesReceiver()` function. Notice that the factory will pass references
-as part of the `createTracesReceiver()` function parameters that your receiver
-requires to work properly. These include its configuration settings
-(`component.Config`), the next `Consumer` in the pipeline that will consume the
-generated traces (`consumer.Traces`), and the Collector logger. This is so that
-the `tailtracer` receiver can add meaningful events to it (`receiver.Settings`).
+`tailtracer/factory.go` 파일을 열고 `createTracesReceiver()` 함수로 이동한다. 팩토리는 리시버가 올바르게 동작하는 데 필요한 참조를 `createTracesReceiver()` 함수 파라미터의 일부로 전달한다. 여기에는 구성 설정(`component.Config`), 생성된 트레이스를 소비할 파이프라인의 다음 `Consumer`(`consumer.Traces`), 컬렉터 로거가 포함된다. 로거는 `tailtracer` 리시버가 의미 있는 이벤트를 로거에 남길 수 있게 하려는 것이다(`receiver.Settings`).
 
-Given that all this information will only be made available to the receiver at
-the moment it is instantiated by the factory, the `tailtracerReceiver` type will
-need fields to keep that information and use it in other stages of its
-lifecycle.
+이 모든 정보는 팩토리가 리시버를 인스턴스화하는 시점에만 리시버에 제공되므로, `tailtracerReceiver` 타입에는 이 정보를 보관해 라이프사이클의 다른 단계에서 사용할 필드가 필요하다.
 
-Here is what the `trace-receiver.go` file looks like with the updated
-`tailtracerReceiver` type declaration:
+`tailtracerReceiver` 타입 선언을 수정한 `trace-receiver.go` 파일은 다음과 같다.
 
 > tailtracer/trace-receiver.go
 
@@ -808,47 +677,36 @@ func (tailtracerRcvr *tailtracerReceiver) Shutdown(ctx context.Context) error {
 }
 ```
 
-:::note[Check your work]
-- Imported the `go.opentelemetry.io/collector/consumer` which is where the
-  pipeline's consumer types and interfaces are declared.
-- Imported the `go.uber.org/zap` package, which is what the Collector uses for
-  its debugging capabilities.
-- Added a `zap.Logger` field named `logger` so we can have access to the
-  Collector logger reference from within the receiver.
-- Added a `consumer.Traces` field named `nextConsumer` so we can push the
-  traces generated by the `tailtracer` receiver to the next consumer, declared
-  in the Collector pipeline.
-- Added a `Config` field named `config` so we can have access to receiver's
-  configuration settings defined in the Collector config.
-- Added a variable named `interval` that is initialized as a `time.Duration`
-  based on the value of the `interval` settings of the `tailtracer` receiver,
-  defined in the Collector config.
-- Added a `go func()` to implement the `ticker` mechanism so the receiver can
-  generate traces every time the `ticker` reaches the amount of time specified
-  by the `interval` variable.
-- Used the `tailtracerRcvr.logger` field to generate an info message every
-  time the receiver is supposed to generate traces.
+:::note[작업 확인]
+- 파이프라인의 컨슈머 타입과 인터페이스가 선언된
+  `go.opentelemetry.io/collector/consumer`를 임포트했다.
+- 컬렉터가 디버깅 기능에 사용하는 `go.uber.org/zap` 패키지를 임포트했다.
+- 리시버 안에서 컬렉터 로거 참조에 접근할 수 있도록 `logger`라는 `zap.Logger`
+  필드를 추가했다.
+- `tailtracer` 리시버가 생성한 트레이스를 컬렉터 파이프라인에 선언된 다음
+  컨슈머로 전달할 수 있도록 `nextConsumer`라는 `consumer.Traces` 필드를
+  추가했다.
+- 컬렉터 구성에 정의된 리시버 구성 설정에 접근할 수 있도록 `config`라는
+  `Config` 필드를 추가했다.
+- 컬렉터 구성에 정의된 `tailtracer` 리시버의 `interval` 설정 값을 바탕으로
+  `time.Duration`으로 초기화되는 `interval` 변수를 추가했다.
+- `ticker`가 `interval` 변수에 지정된 시간에 도달할 때마다 리시버가 트레이스를
+  생성할 수 있도록 `ticker` 메커니즘을 구현하는 `go func()`를 추가했다.
+- 리시버가 트레이스를 생성해야 할 때마다 정보 메시지를 생성하도록
+  `tailtracerRcvr.logger` 필드를 사용했다.
 :::
 
-The `tailtracerReceiver` type is ready to be instantiated and will keep all
-meaningful information passed by its factory.
+`tailtracerReceiver` 타입은 인스턴스화할 준비가 되었으며, 팩토리가 전달하는 의미 있는 정보를 모두 보관한다.
 
-Open the `tailtracer/factory.go` file and navigate to the
-`createTracesReceiver()` function.
+`tailtracer/factory.go` 파일을 열고 `createTracesReceiver()` 함수로 이동한다.
 
-The receiver is only instantiated if it is declared as a component in a
-pipeline, and the factory is responsible to make sure the next consumer (either
-a processor or exporter) in the pipeline is valid. Otherwise, it should generate
-an error.
+리시버는 파이프라인에 컴포넌트로 선언된 경우에만 인스턴스화되며, 팩토리는 파이프라인의 다음 컨슈머(프로세서나 익스포터)가 유효한지 확인할 책임이 있다. 유효하지 않으면 오류를 생성해야 한다.
 
-The `createTracesReceiver()` function will need a guard clause to make that
-validation.
+`createTracesReceiver()` 함수에는 이를 검증하는 가드 절이 필요하다.
 
-You will also need variables to properly initialize the `config` and the
-`logger` fields of the `tailtracerReceiver` instance.
+`tailtracerReceiver` 인스턴스의 `config`와 `logger` 필드를 올바르게 초기화할 변수도 필요하다.
 
-Here is what the `factory.go` file looks like with the updated
-`createTracesReceiver()` function:
+`createTracesReceiver()` 함수를 수정한 `factory.go` 파일은 다음과 같다.
 
 > tailtracer/factory.go
 
@@ -892,7 +750,7 @@ func createTracesReceiver(_ context.Context, params receiver.Settings, baseCfg c
 	return traceRcvr, nil
 }
 
-// NewFactory creates a factory for tailtracer receiver.
+// NewFactory는 tailtracer 리시버의 팩토리를 생성한다.
 func NewFactory() receiver.Factory {
 	return receiver.NewFactory(
 		typeStr,
@@ -901,31 +759,25 @@ func NewFactory() receiver.Factory {
 }
 ```
 
-:::note[Check your work]
-- Added a variable called `logger` and initialized it with the Collector
-  logger that is available as a field named `Logger`, in the
-  `receiver.Settings` reference.
-- Added a variable called `tailtracerCfg` and initialized it by casting the
-  `component.Config` reference to the `tailtracer` receiver `Config`.
-- Added a variable called `traceRcvr` and initialized it with the
-  `tailtracerReceiver` instance using the factory information stored in the
-  variables.
-- Updated the return statement to include the `traceRcvr` instance.
+:::note[작업 확인]
+- `logger` 변수를 추가하고, `receiver.Settings` 참조에서 `Logger`라는 필드로
+  제공되는 컬렉터 로거로 초기화했다.
+- `tailtracerCfg` 변수를 추가하고, `component.Config` 참조를 `tailtracer`
+  리시버의 `Config`로 타입 변환해 초기화했다.
+- `traceRcvr` 변수를 추가하고, 변수에 저장된 팩토리 정보를 사용해
+  `tailtracerReceiver` 인스턴스로 초기화했다.
+- `traceRcvr` 인스턴스를 포함하도록 return 문을 수정했다.
 :::
 
-So far, the skeleton of the receiver has been fully implemented.
+여기까지 리시버의 뼈대를 모두 구현했다.
 
-## Updating the Collector initialization process with the receiver
+## 리시버를 반영해 컬렉터 초기화 과정 수정하기
 
-For the receiver to participate in the Collector pipelines, we need to make some
-updates in the generated `otelcol-dev/components.go` file where all the
-Collector components are registered and instantiated.
+리시버가 컬렉터 파이프라인에 참여하려면, 모든 컬렉터 컴포넌트를 등록하고 인스턴스화하는 생성된 `otelcol-dev/components.go` 파일을 몇 군데 수정해야 한다.
 
-The `tailtracer` receiver factory instance has to be added to the `factories`
-map so the Collector can load it properly as part of its initialization process.
+컬렉터가 초기화 과정에서 올바르게 불러올 수 있도록 `tailtracer` 리시버 팩토리 인스턴스를 `factories` 맵에 추가해야 한다.
 
-Here is what the `components.go` file looks like after making the changes to
-support that:
+이를 지원하도록 변경한 `components.go` 파일은 다음과 같다.
 
 > otelcol-dev/components.go
 
@@ -982,20 +834,18 @@ func components() (otelcol.Factories, error) {
 }
 ```
 
-:::note[Check your work]
-- Imported the receiver module
-  `github.com/open-telemetry/opentelemetry-tutorials/trace-receiver/tailtracer`,
-  which is where the receiver types and functions are.
-- Added a call to `tailtracer.NewFactory()` as a parameter of the
-  `otelcol.MakeFactoryMap()` call so your `tailtracer` receiver factory is
-  properly added to the `factories` map.
+:::note[작업 확인]
+- 리시버 타입과 함수가 있는 리시버 모듈
+  `github.com/open-telemetry/opentelemetry-tutorials/trace-receiver/tailtracer`를
+  임포트했다.
+- `tailtracer` 리시버 팩토리가 `factories` 맵에 올바르게 추가되도록
+  `otelcol.MakeFactoryMap()` 호출의 파라미터로 `tailtracer.NewFactory()` 호출을
+  추가했다.
 :::
 
-## Running and debugging the receiver
+## 리시버 실행하고 디버깅하기
 
-Ensure that the Collector `config.yaml` has been updated properly with the
-`tailtracer` receiver configured as one of the receivers used in the
-pipeline(s).
+`tailtracer` 리시버가 파이프라인에서 사용하는 리시버 중 하나로 구성되도록 컬렉터 `config.yaml`이 올바르게 수정되었는지 확인한다.
 
 > config.yaml
 
@@ -1029,15 +879,13 @@ service:
       level: debug
 ```
 
-Let's use the `go run` command instead of the previously generated
-`./otelcol-dev/otelcol-dev` binary file, to start the updated Collector as we
-have had code changes in the `otelcol-dev/components.go` file.
+`otelcol-dev/components.go` 파일의 코드를 변경했으므로, 수정한 컬렉터를 시작할 때 앞서 생성한 `./otelcol-dev/otelcol-dev` 바이너리 파일 대신 `go run` 명령을 사용한다.
 
 ```sh
 go run ./otelcol-dev --config config.yaml
 ```
 
-The output should look like this:
+출력은 다음과 같아야 한다.
 
 ```log
 2023-11-08T21:38:36.621+0800	info	service@v0.88.0/telemetry.go:84	Setting up own telemetry...
@@ -1057,18 +905,13 @@ The output should look like this:
 ...
 ```
 
-As you can see from the logs, the `tailtracer` has been initialized
-successfully. Every minute, there will be a message that reads,
-`I should start processing traces now!`, triggered by the dummy ticker in
-`tailtracer/trace-receiver.go`.
+로그에서 볼 수 있듯이 `tailtracer`가 성공적으로 초기화되었다. `tailtracer/trace-receiver.go`의 더미 티커에 의해 1분마다 `I should start processing traces now!`라는 메시지가 나타난다.
 
 :::tip
-To stop the process press <kbd>Ctrl + C</kbd> in your Collector terminal.
+프로세스를 중지하려면 컬렉터 터미널에서 <kbd>Ctrl + C</kbd>를 누른다.
 :::
 
-Additionally, you may use your IDE of choice to debug the receiver, just as you
-would normally debug a Go project. Here is a simple `launch.json` file for
-[Visual Studio Code](https://code.visualstudio.com/) for your reference:
+또한 일반 Go 프로젝트를 디버깅하듯이 원하는 IDE로 리시버를 디버깅할 수 있다. 다음은 참고용 [Visual Studio Code](https://code.visualstudio.com/)의 간단한 `launch.json` 파일이다.
 
 ```json
 {
@@ -1086,8 +929,7 @@ would normally debug a Go project. Here is a simple `launch.json` file for
 }
 ```
 
-As a big milestone, let's take a look at how the folder structure looks like
-now:
+큰 이정표를 지났으니 지금의 폴더 구조를 살펴보자.
 
 ```console
 .
@@ -1112,64 +954,46 @@ now:
     └── trace-receiver.go
 ```
 
-In the next section, you will learn more about the OpenTelemetry Trace data
-model so the `tailtracer` receiver can finally generate meaningful traces!
+다음 섹션에서는 `tailtracer` 리시버가 마침내 의미 있는 트레이스를 생성할 수 있도록 OpenTelemetry 트레이스 데이터 모델을 더 알아본다!
 
-## The Collector Trace Data Model
+## 컬렉터 트레이스 데이터 모델
 
-You may be familiar with OpenTelemetry traces by using the SDKs and
-instrumenting an application to observe and evaluate your traces in a
-distributed tracing backend like Jaeger.
+SDK를 사용해 애플리케이션을 계측하고 Jaeger 같은 분산 트레이싱 백엔드에서 트레이스를 관찰하고 평가하면서 OpenTelemetry 트레이스에 익숙해졌을 수 있다.
 
-Here is what a trace looks like in Jaeger:
+Jaeger에서 트레이스는 다음과 같이 보인다.
 
-![Jaeger trace](../../../../../../assets/docs/img/docs/tutorials/Jaeger.jpeg)
+![Jaeger 트레이스](../../../../../../assets/docs/img/docs/tutorials/Jaeger.jpeg)
 
-Although this is a Jaeger trace, it was generated by a trace pipeline in the
-Collector. This can help you understand a few things about the OTel trace data
-model:
+이것은 Jaeger 트레이스지만 컬렉터의 트레이스 파이프라인이 생성한 것이다. 이를 통해 OTel 트레이스 데이터 모델에 관해 몇 가지를 이해할 수 있다.
 
-- A trace consists of one or more spans structured in a hierarchy to represent
-  dependencies.
-- The spans can represent operations within a service and/or across services.
+- 트레이스는 의존 관계를 나타내도록 계층 구조를 이루는 하나 이상의 스팬으로
+  구성된다.
+- 스팬은 한 서비스 안의 작업이나 여러 서비스에 걸친 작업을 나타낼 수 있다.
 
-Creating a trace in the trace receiver will be slightly different from how you
-would do it with the SDKs, so let's begin by reviewing the high level concepts.
+트레이스 리시버에서 트레이스를 만드는 방식은 SDK로 만드는 방식과 약간 다르므로, 먼저 상위 수준 개념을 살펴본다.
 
-### Working with Resources
+### 리소스 다루기
 
-In the OTel world, all telemetry is generated by a `Resource`. Here is the
-definition according to the [OTel spec](/docs/specs/otel/resource/sdk/):
+OTel 세계에서 모든 텔레메트리는 `Resource`가 생성한다. [OTel 명세](/docs/specs/otel/resource/sdk/)의 정의는 다음과 같다.
 
-> A `Resource` is an immutable representation of the entity producing telemetry
-> as Attributes. For example, a process producing telemetry that is running in a
-> container on Kubernetes has a Pod name, runs in a namespace and may be part of
-> a Deployment with its own name. All three of these attributes can be included
-> in the `Resource`.
+> `Resource`는 텔레메트리를 생성하는 개체를 속성으로 나타낸 불변 표현이다.
+> 예를 들어 쿠버네티스의 컨테이너에서 실행되며 텔레메트리를 생성하는
+> 프로세스에는 파드 이름이 있고, 네임스페이스에서 실행되며, 자체 이름이 있는
+> 디플로이먼트의 일부일 수 있다. 이 세 속성 모두 `Resource`에 포함할 수 있다.
 
-Traces are most commonly used to represent a service request (the Services
-entity described in Jaeger's model), which is normally implemented as processes
-running in a compute unit. However, OTel's API approach to describe a `Resource`
-through attributes, is flexible enough to represent any entity that you may
-need, such as ATMs, IoT sensors, and much more.
+트레이스는 대개 서비스 요청(Jaeger 모델에서 설명하는 Services 개체)을 나타내는 데 사용되며, 서비스는 보통 컴퓨트 유닛에서 실행되는 프로세스로 구현된다. 그러나 속성으로 `Resource`를 기술하는 OTel의 API 방식은 ATM, IoT 센서 등 필요한 어떤 개체든 나타낼 수 있을 만큼 유연하다.
 
-So it's safe to say that for a trace to exist, a `Resource` will have to start
-it.
+따라서 트레이스가 존재하려면 `Resource`가 트레이스를 시작해야 한다고 말할 수 있다.
 
-In this tutorial, we will simulate a system with telemetry that demonstrates
-ATMs located in 2 different states (for example, Illinois and California)
-accessing the Account's backend system to execute balance, deposit and
-withdrawal operations. To achieve this, we will implement code to create the
-`Resource` types representing the ATM and the backend system.
+이 튜토리얼에서는 서로 다른 두 주(예: Illinois와 California)에 있는 ATM이 Account의 백엔드 시스템에 접속해 잔액 조회, 입금, 출금 작업을 실행하는 모습을 텔레메트리로 보여주는 시스템을 시뮬레이션한다. 이를 위해 ATM과 백엔드 시스템을 나타내는 `Resource` 타입을 만드는 코드를 구현한다.
 
-Go ahead and create a file named `model.go` inside the `tailtracer` folder.
+`tailtracer` 폴더 안에 `model.go`라는 파일을 만든다.
 
 ```sh
 touch tailtracer/model.go
 ```
 
-Now, in the `model.go` file, add the definition for the `Atm` and the
-`BackendSystem` types as follows:
+이제 `model.go` 파일에 `Atm`과 `BackendSystem` 타입 정의를 다음과 같이 추가한다.
 
 > tailtracer/model.go
 
@@ -1196,12 +1020,9 @@ type BackendSystem struct{
 }
 ```
 
-These types are meant to represent the entities as they appear in the system
-being observed. They contain information that would be quite meaningful to add
-to the traces as part of the `Resource` definition. You will add some helper
-functions to generate the instances of these types.
+이 타입은 관찰 대상 시스템에 나타나는 개체를 표현한다. `Resource` 정의의 일부로 트레이스에 추가하면 매우 의미 있을 정보를 담고 있다. 이 타입의 인스턴스를 생성하는 헬퍼 함수를 몇 개 추가한다.
 
-Here is what the `model.go` file will look like with the added helper functions:
+헬퍼 함수를 추가한 `model.go` 파일은 다음과 같다.
 
 > tailtracer/model.go
 
@@ -1292,38 +1113,26 @@ func getRandomNumber(min int, max int) int {
 }
 ```
 
-:::note[Check your work]
-- Imported the `math/rand` package to support the implementation of the
-  `generateRandomNumber` function.
-- Added the `generateAtm` function, that instantiates an `Atm` type and
-  randomly assigns either Illinois or California as the value for `StateID`,
-  along with the corresponding value for `ISPNetwork`.
-- Added the `generateBackendSystem` function, which creates an instance of the
-  `BackendSystem`type and randomly assigns service endpoint values to the
-  `Endpoint` field.
-- Added the `generateRandomNumber` function to generate random numbers within
-  a specified range.
+:::note[작업 확인]
+- `generateRandomNumber` 함수 구현을 지원하도록 `math/rand` 패키지를
+  임포트했다.
+- `Atm` 타입을 인스턴스화하고 `StateID` 값으로 Illinois나 California를 무작위로
+  할당하며, 그에 해당하는 `ISPNetwork` 값도 함께 할당하는 `generateAtm` 함수를
+  추가했다.
+- `BackendSystem`타입의 인스턴스를 만들고 `Endpoint` 필드에 서비스 엔드포인트
+  값을 무작위로 할당하는 `generateBackendSystem` 함수를 추가했다.
+- 지정한 범위 안의 난수를 생성하는 `generateRandomNumber` 함수를 추가했다.
 :::
 
-Now that you have the functions to generate object instances representing the
-entities generating telemetry, you are ready to represent those entities in the
-OTel Collector world.
+이제 텔레메트리를 생성하는 개체를 나타내는 객체 인스턴스를 만드는 함수가 있으므로, 그 개체를 OTel 컬렉터 세계에서 표현할 준비가 되었다.
 
-The Collector API provides a package named `ptrace`, which is nested under the
-`pdata` package. It includes all the types, interfaces and helper functions
-required to work with traces in the Collector pipeline components.
+컬렉터 API는 `pdata` 패키지 아래에 중첩된 `ptrace` 패키지를 제공한다. 여기에는 컬렉터 파이프라인 컴포넌트에서 트레이스를 다루는 데 필요한 모든 타입, 인터페이스, 헬퍼 함수가 들어 있다.
 
-Open the `tailtracer/model.go` file and add
-`go.opentelemetry.io/collector/pdata/ptrace` to the `import` clause so you can
-have access to the `ptrace` package capabilities.
+`tailtracer/model.go` 파일을 열고 `ptrace` 패키지의 기능을 사용할 수 있도록 `import` 절에 `go.opentelemetry.io/collector/pdata/ptrace`를 추가한다.
 
-Before you can define a `Resource`, you need to create a `ptrace.Traces` that
-will be responsible for propagating the traces via the Collector pipeline. You
-can use the helper function `ptrace.NewTraces()`, to instantiate it. You will
-also need to create instances of the `Atm` and `BackendSystem` types so you can
-have data to represent the telemetry sources involved in your trace.
+`Resource`를 정의하기 전에, 컬렉터 파이프라인을 통해 트레이스를 전파하는 역할을 할 `ptrace.Traces`를 만들어야 한다. 헬퍼 함수 `ptrace.NewTraces()`로 인스턴스화할 수 있다. 트레이스에 관련된 텔레메트리 소스를 나타낼 데이터를 갖추려면 `Atm`과 `BackendSystem` 타입의 인스턴스도 만들어야 한다.
 
-Open the `tailtracer/model.go` file and add the following function to it:
+`tailtracer/model.go` 파일을 열고 다음 함수를 추가한다.
 
 ```go
 func generateTraces(numberOfTraces int) ptrace.Traces{
@@ -1338,39 +1147,24 @@ func generateTraces(numberOfTraces int) ptrace.Traces{
 }
 ```
 
-By now, you have heard and read enough about how traces are made up of spans.
-You may have even written some instrumentation code using the SDK's functions
-and types available to create them. However, what you may not know is that there
-are other types of "spans" involved in the creation of a trace in the Collector
-API.
+지금까지 트레이스가 스팬으로 이루어진다는 이야기는 충분히 듣고 읽었다. SDK의 함수와 타입을 사용해 스팬을 만드는 계측 코드를 작성해 봤을 수도 있다. 하지만 컬렉터 API에는 트레이스를 만드는 데 관여하는 다른 유형의 "스팬"이 있다는 사실은 모를 수 있다.
 
-You will start with a type called `ptrace.ResourceSpans` which represents the
-resource and all the operations that it originated or received while
-participating in a trace. You can find its definition in the
-[/pdata/ptrace/generated_resourcespans.go](https://github.com/open-telemetry/opentelemetry-collector/blob/v0.167.0/pdata/ptrace/generated_resourcespans.go)
-file.
+먼저 `ptrace.ResourceSpans`라는 타입부터 살펴본다. 이 타입은 리소스와, 그 리소스가 트레이스에 참여하면서 시작했거나 받은 모든 작업을 나타낸다. 정의는 [/pdata/ptrace/generated_resourcespans.go](https://github.com/open-telemetry/opentelemetry-collector/blob/v0.167.0/pdata/ptrace/generated_resourcespans.go) 파일에서 확인할 수 있다.
 
-`ptrace.Traces` has a method named `ResourceSpans()` which returns an instance
-of a helper type called `ptrace.ResourceSpansSlice`. The
-`ptrace.ResourceSpansSlice` type has methods to help you handle the array of
-`ptrace.ResourceSpans`. The array will contain as many items as the number of
-`Resource` entities participating in the request represented by the trace.
+`ptrace.Traces`에는 `ptrace.ResourceSpansSlice`라는 헬퍼 타입의 인스턴스를 반환하는 `ResourceSpans()` 메서드가 있다. `ptrace.ResourceSpansSlice` 타입에는 `ptrace.ResourceSpans` 배열을 다루는 메서드가 있다. 배열에는 트레이스가 나타내는 요청에 참여하는 `Resource` 개체 수만큼 항목이 담긴다.
 
-`ptrace.ResourceSpansSlice` has a method named `AppendEmpty()` that adds a new
-`ptrace.ResourceSpan` to the array and returns its reference.
+`ptrace.ResourceSpansSlice`에는 배열에 새 `ptrace.ResourceSpan`을 추가하고 그 참조를 반환하는 `AppendEmpty()` 메서드가 있다.
 
-Once you have an instance of a `ptrace.ResourceSpan`, you will use a method
-named `Resource()` which will return the instance of the `pcommon.Resource`
-associated with the `ResourceSpan`.
+`ptrace.ResourceSpan` 인스턴스를 얻으면 `Resource()` 메서드를 사용한다. 이 메서드는 `ResourceSpan`에 연결된 `pcommon.Resource` 인스턴스를 반환한다.
 
-Update the `generateTrace()` function with the following changes:
+`generateTrace()` 함수를 다음과 같이 수정한다.
 
-- add a variable named `resourceSpan` to represent the `ResourceSpan`.
-- add a variable named `atmResource` to represent the `pcommon.Resource`
-  associated with the `ResourceSpan`.
-- Use the methods mentioned above to initialize both variables, respectively.
+- `ResourceSpan`을 나타내는 `resourceSpan` 변수를 추가한다.
+- `ResourceSpan`에 연결된 `pcommon.Resource`를 나타내는 `atmResource` 변수를
+  추가한다.
+- 위에서 언급한 메서드로 두 변수를 각각 초기화한다.
 
-Here is what the function should look like after you implement the changes:
+변경 사항을 구현한 뒤의 함수는 다음과 같아야 한다.
 
 ```go
 func generateTraces(numberOfTraces int) ptrace.Traces{
@@ -1388,50 +1182,34 @@ func generateTraces(numberOfTraces int) ptrace.Traces{
 }
 ```
 
-:::note[Check your work]
-- Added the `resourceSpan` variable and initialized it with the `ResourceSpan`
-  reference returned by the `traces.ResourceSpans().AppendEmpty()` call.
-- Added the `atmResource` variable and initialized it with the
-  `pcommon.Resource` reference returned by the `resourceSpan.Resource()` call.
+:::note[작업 확인]
+- `resourceSpan` 변수를 추가하고 `traces.ResourceSpans().AppendEmpty()` 호출이
+  반환하는 `ResourceSpan` 참조로 초기화했다.
+- `atmResource` 변수를 추가하고 `resourceSpan.Resource()` 호출이 반환하는
+  `pcommon.Resource` 참조로 초기화했다.
 :::
 
-### Describing Resources through attributes
+### 속성으로 리소스 기술하기
 
-The Collector API provides a package named `pcommon`, which is nested under the
-`pdata` package. It contains all the types and helper functions required to
-describe a `Resource`.
+컬렉터 API는 `pdata` 패키지 아래에 중첩된 `pcommon` 패키지를 제공한다. 여기에는 `Resource`를 기술하는 데 필요한 모든 타입과 헬퍼 함수가 들어 있다.
 
-In the context of the Collector, a `Resource` is described by attributes in a
-key/value pair format represented by the `pcommon.Map` type.
+컬렉터에서 `Resource`는 `pcommon.Map` 타입으로 표현하는 키/값 쌍 형식의 속성으로 기술한다.
 
-You can refer to the definition of the `pcommon.Map` type and its related helper
-functions for creating attribute values using the supported formats in the
-[/pdata/pcommon/map.go](https://github.com/open-telemetry/opentelemetry-collector/blob/v0.167.0/pdata/pcommon/map.go)
-file in the Collector GitHub project.
+지원하는 형식으로 속성 값을 만드는 `pcommon.Map` 타입과 관련 헬퍼 함수의 정의는 컬렉터 GitHub 프로젝트의 [/pdata/pcommon/map.go](https://github.com/open-telemetry/opentelemetry-collector/blob/v0.167.0/pdata/pcommon/map.go) 파일을 참고한다.
 
-Key/value pairs provide a lot of flexibility to help model your `Resource` data.
-The OTel specification has some guidelines in place to help organize and
-minimize the conflicts across all the different types of telemetry generation
-entities that it may need to represent.
+키/값 쌍은 `Resource` 데이터를 모델링하는 데 높은 유연성을 제공한다. OTel 명세에는 표현해야 할 수 있는 다양한 유형의 텔레메트리 생성 개체 전반에서 충돌을 정리하고 최소화하는 지침이 있다.
 
-These guidelines are known as
-[Resource Semantic Conventions](/docs/specs/semconv/resource/) and are
-documented in the OTel specification.
+이 지침은 [리소스 시맨틱 컨벤션](/docs/specs/semconv/resource/)이라고 하며 OTel 명세에 문서화되어 있다.
 
-When creating your own attributes to represent your own telemetry generation
-entities, you should follow the guidelines provided by the specification:
+자체 텔레메트리 생성 개체를 나타내는 속성을 직접 만들 때는 명세가 제시하는 지침을 따라야 한다.
 
-> Attributes are grouped logically by the type of concept that they describe.
-> Attributes in the same group have a common prefix that ends with a dot. For
-> example, all attributes that describe Kubernetes properties start with `k8s.`
+> 속성은 기술하는 개념의 종류에 따라 논리적으로 묶는다. 같은 그룹의 속성은
+> 점으로 끝나는 공통 접두사를 가진다. 예를 들어 쿠버네티스 특성을 기술하는 모든
+> 속성은 `k8s.`로 시작한다
 
-Let's start by opening the `tailtracer/model.go` file and adding
-`go.opentelemetry.io/collector/pdata/pcommon` to the `import` clause so you can
-have access to the `pcommon` package capabilities.
+먼저 `tailtracer/model.go` 파일을 열고 `pcommon` 패키지의 기능을 사용할 수 있도록 `import` 절에 `go.opentelemetry.io/collector/pdata/pcommon`을 추가한다.
 
-Now, go ahead and add a function to read the field values from an `Atm` instance
-and write them as attributes (grouped by the prefix "atm.") into a
-`pcommon.Resource` instance. Here is what the function looks like:
+이제 `Atm` 인스턴스의 필드 값을 읽어 `pcommon.Resource` 인스턴스에 속성("atm." 접두사로 묶음)으로 기록하는 함수를 추가한다. 함수는 다음과 같다.
 
 ```go
 func fillResourceWithAtm(resource *pcommon.Resource, atm Atm){
@@ -1443,34 +1221,21 @@ func fillResourceWithAtm(resource *pcommon.Resource, atm Atm){
 }
 ```
 
-:::note[Check your work]
-- Declared a variable called `atmAttrs` and initialized it with the
-  `pcommon.Map` reference returned by the `resource.Attributes()` call.
-- Used the `PutInt()` and `PutStr()` methods from `pcommon.Map` to add int and
-  string attributes based on the equivalent `Atm` field types. Notice that
-  because these attributes are specific to and only represent the `Atm`
-  entity, they are all grouped within the `atm.` prefix.
+:::note[작업 확인]
+- `atmAttrs` 변수를 선언하고 `resource.Attributes()` 호출이 반환하는
+  `pcommon.Map` 참조로 초기화했다.
+- `pcommon.Map`의 `PutInt()`와 `PutStr()` 메서드를 사용해, 대응하는 `Atm` 필드
+  타입에 따라 int 속성과 문자열 속성을 추가했다. 이 속성들은 `Atm` 개체에만
+  해당하고 그 개체만 나타내므로 모두 `atm.` 접두사로 묶었다.
 :::
 
-The resource semantic conventions also have prescriptive attribute names and
-well-known values to represent telemetry generation entities that are common and
-applicable across different domains such as
-[compute unit](/docs/specs/semconv/resource/#compute-unit),
-[environment](/docs/specs/semconv/resource/#compute-unit) and others.
+리소스 시맨틱 컨벤션에는 [컴퓨트 유닛](/docs/specs/semconv/resource/#compute-unit), [환경](/docs/specs/semconv/resource/#compute-unit) 등 여러 도메인에서 공통으로 적용할 수 있는 텔레메트리 생성 개체를 나타내기 위한 규정된 속성 이름과 잘 알려진 값도 있다.
 
-For the `BackendSystem` entity, it has fields representing information relating
-to [Operating System](/docs/specs/semconv/resource/os/) and
-[Cloud](/docs/specs/semconv/resource/cloud/). We will use the attribute names
-and values specified by the resource semantic convention to represent this
-information on its `Resource`.
+`BackendSystem` 개체에는 [운영 체제](/docs/specs/semconv/resource/os/)와 [클라우드](/docs/specs/semconv/resource/cloud/)에 관한 정보를 나타내는 필드가 있다. 이 정보를 해당 `Resource`에 나타내는 데는 리소스 시맨틱 컨벤션이 지정한 속성 이름과 값을 사용한다.
 
-The resource semantic convention keys and well-known values are defined by the
-OpenTelemetry semantic conventions package:
-[`go.opentelemetry.io/otel/semconv/v1.43.0`](https://pkg.go.dev/go.opentelemetry.io/otel/semconv/v1.43.0).
+리소스 시맨틱 컨벤션의 키와 잘 알려진 값은 OpenTelemetry 시맨틱 컨벤션 패키지 [`go.opentelemetry.io/otel/semconv/v1.43.0`](https://pkg.go.dev/go.opentelemetry.io/otel/semconv/v1.43.0)에 정의되어 있다.
 
-Let's create a function to read the field values from a `BackendSystem` instance
-and write them as attributes into a `pcommon.Resource` instance. Open the
-`tailtracer/model.go` file and add the following function:
+`BackendSystem` 인스턴스의 필드 값을 읽어 `pcommon.Resource` 인스턴스에 속성으로 기록하는 함수를 만든다. `tailtracer/model.go` 파일을 열고 다음 함수를 추가한다.
 
 ```go
 func fillResourceWithBackendSystem(resource *pcommon.Resource, backend BackendSystem){
@@ -1503,19 +1268,11 @@ func fillResourceWithBackendSystem(resource *pcommon.Resource, backend BackendSy
  }
 ```
 
-Notice that we didn't add an attribute named "atm.name" or "backendsystem.name"
-to the `pcommon.Resource` representing the `Atm` and `BackendSystem` entity
-names. This is because most (not to say all) distributed tracing backend systems
-compatible with the OTel trace specification interpret the `pcommon.Resource`
-described in a trace as a `Service`. Therefore, they expect the
-`pcommon.Resource` to have a required attribute named `service.name` as
-prescribed by the resource semantic convention.
+`Atm`과 `BackendSystem` 개체를 나타내는 `pcommon.Resource`에는 개체 이름을 담는 "atm.name"이나 "backendsystem.name"이라는 속성을 추가하지 않았다. OTel 트레이스 명세와 호환되는 분산 트레이싱 백엔드 시스템 대부분(전부라고 해도 된다)이 트레이스에 기술된 `pcommon.Resource`를 `Service`로 해석하기 때문이다. 따라서 이 시스템들은 리소스 시맨틱 컨벤션이 규정한 대로 `pcommon.Resource`에 `service.name`이라는 필수 속성이 있기를 기대한다.
 
-We will also use a non-required attribute named `service.version` to represent
-the version information for both the `Atm` and `BackendSystem` entities.
+`Atm`과 `BackendSystem` 개체의 버전 정보를 나타내기 위해 필수가 아닌 `service.version` 속성도 사용한다.
 
-Here is what the `tailtracer/model.go` file looks like after adding the code for
-properly assigning the "service." group attributes:
+"service." 그룹 속성을 올바르게 할당하는 코드를 추가한 `tailtracer/model.go` 파일은 다음과 같다.
 
 > tailtracer/model.go
 
@@ -1671,47 +1428,31 @@ func fillResourceWithBackendSystem(resource *pcommon.Resource, backend BackendSy
 }
 ```
 
-:::note[Check your work]
-- Updated the `fillResourceWithAtm()` function by adding lines to properly
-  assign the "service.name" and "service.version" attributes to the
-  `pcommon.Resource` that represents the `Atm` entity.
-- Updated the `fillResourceWithBackendSystem()` function by adding lines to
-  properly assign the "service.name" and "service.version" attributes to the
-  `pcommon.Resource` that represents the `BackendSystem` entity.
-- Updated the `generateTraces` function by adding lines to properly
-  instantiate a `pcommon.Resource` and fill in the attribute information for
-  both `Atm` and `BackendSystem` entities using the `fillResourceWithAtm()`
-  and `fillResourceWithBackendSystem()` functions.
+:::note[작업 확인]
+- `Atm` 개체를 나타내는 `pcommon.Resource`에 "service.name"과 "service.version"
+  속성을 올바르게 할당하는 줄을 추가해 `fillResourceWithAtm()` 함수를
+  수정했다.
+- `BackendSystem` 개체를 나타내는 `pcommon.Resource`에 "service.name"과
+  "service.version" 속성을 올바르게 할당하는 줄을 추가해
+  `fillResourceWithBackendSystem()` 함수를 수정했다.
+- `pcommon.Resource`를 올바르게 인스턴스화하고 `fillResourceWithAtm()`과
+  `fillResourceWithBackendSystem()` 함수를 사용해 `Atm`과 `BackendSystem`
+  개체의 속성 정보를 채우는 줄을 추가해 `generateTraces` 함수를 수정했다.
 :::
 
-### Representing operations with spans
+### 스팬으로 작업 표현하기
 
-You now have a `ResourceSpan` instance with the respective `Resource` properly
-filled with attributes to represent the `Atm` and `BackendSystem` entities. You
-are now ready to represent the operations that each `Resource` executes as part
-of a trace in the `ResourceSpan`.
+이제 `Atm`과 `BackendSystem` 개체를 나타내는 속성으로 `Resource`를 올바르게 채운 `ResourceSpan` 인스턴스가 있다. 각 `Resource`가 트레이스의 일부로 실행하는 작업을 `ResourceSpan`에 표현할 준비가 되었다.
 
-In the OTel world, for a system to generate telemetry, it needs to be
-instrumented either manually or automatically via an instrumentation library.
+OTel 세계에서 시스템이 텔레메트리를 생성하려면 수동으로 계측하거나 계측 라이브러리를 통해 자동으로 계측해야 한다.
 
-The instrumentation libraries are responsible for setting the scope (also known
-as the instrumentation scope), within which the operations participating in a
-trace occur, and describing these operations as spans in the context of the
-trace.
+계측 라이브러리는 트레이스에 참여하는 작업이 일어나는 범위(계측 범위(instrumentation scope))를 설정하고, 그 작업을 트레이스 컨텍스트 안의 스팬으로 기술할 책임이 있다.
 
-`pdata.ResourceSpans` has a method named `ScopeSpans()` which returns an
-instance of a helper type called `ptrace.ScopeSpansSlice`. The
-`ptrace.ScopeSpansSlice` type has methods to help you handle the array of
-`ptrace.ScopeSpans`. The array will contain as many items as the number of
-`ptrace.ScopeSpan` representing the different instrumentation scopes and the
-spans it generated within the context of a trace.
+`pdata.ResourceSpans`에는 `ptrace.ScopeSpansSlice`라는 헬퍼 타입의 인스턴스를 반환하는 `ScopeSpans()` 메서드가 있다. `ptrace.ScopeSpansSlice` 타입에는 `ptrace.ScopeSpans` 배열을 다루는 메서드가 있다. 배열에는 트레이스 컨텍스트 안의 서로 다른 계측 범위와 각 범위가 생성한 스팬을 나타내는 `ptrace.ScopeSpan` 수만큼 항목이 담긴다.
 
-`ptrace.ScopeSpansSlice` has a method named `AppendEmpty()` that adds a new
-`ptrace.ScopeSpans` to the array and return its reference.
+`ptrace.ScopeSpansSlice`에는 배열에 새 `ptrace.ScopeSpans`를 추가하고 그 참조를 반환하는 `AppendEmpty()` 메서드가 있다.
 
-Let's create a function to instantiate a `ptrace.ScopeSpans` representing the
-ATM system's instrumentation scope and its spans. Open the `tailtracer/model.go`
-file and add the following function:
+ATM 시스템의 계측 범위와 그 스팬을 나타내는 `ptrace.ScopeSpans`를 인스턴스화하는 함수를 만든다. `tailtracer/model.go` 파일을 열고 다음 함수를 추가한다.
 
 ```go
 func appendAtmSystemInstrScopeSpans(resourceSpans *ptrace.ResourceSpans) ptrace.ScopeSpans {
@@ -1721,25 +1462,19 @@ func appendAtmSystemInstrScopeSpans(resourceSpans *ptrace.ResourceSpans) ptrace.
 }
 ```
 
-The `ptrace.ScopeSpans` has a method named `Scope()` that returns a reference to
-the `pcommon.InstrumentationScope` instance representing the instrumentation
-scope that generated the spans.
+`ptrace.ScopeSpans`에는 스팬을 생성한 계측 범위를 나타내는 `pcommon.InstrumentationScope` 인스턴스의 참조를 반환하는 `Scope()` 메서드가 있다.
 
-`pcommon.InstrumentationScope` has the following methods to describe an
-instrumentation scope:
+`pcommon.InstrumentationScope`에는 계측 범위를 기술하는 다음 메서드가 있다.
 
-- `SetName(v string)` sets the name for the instrumentation library.
+- `SetName(v string)`은 계측 라이브러리의 이름을 설정한다.
 
-- `SetVersion(v string)` sets the version for the instrumentation library.
+- `SetVersion(v string)`은 계측 라이브러리의 버전을 설정한다.
 
-- `Name() string` returns the name associated with the instrumentation library.
+- `Name() string`은 계측 라이브러리에 연결된 이름을 반환한다.
 
-- `Version() string` returns the version associated with the instrumentation
-  library.
+- `Version() string`은 계측 라이브러리에 연결된 버전을 반환한다.
 
-Let's update the `appendAtmSystemInstrScopeSpans` function so we can set the
-name and version of the instrumentation scope for the new `ptrace.ScopeSpans`.
-Here is what `appendAtmSystemInstrScopeSpans` looks like after the update:
+새 `ptrace.ScopeSpans`의 계측 범위 이름과 버전을 설정할 수 있도록 `appendAtmSystemInstrScopeSpans` 함수를 수정한다. 수정한 `appendAtmSystemInstrScopeSpans`는 다음과 같다.
 
 ```go
 func appendAtmSystemInstrScopeSpans(resourceSpans *ptrace.ResourceSpans) ptrace.ScopeSpans {
@@ -1750,10 +1485,7 @@ func appendAtmSystemInstrScopeSpans(resourceSpans *ptrace.ResourceSpans) ptrace.
 }
 ```
 
-You can now update the `generateTraces` function and add variables to represent
-the instrumentation scope used by both `Atm` and `BackendSystem` entities by
-initializing them with the `appendAtmSystemInstrScopeSpans()`. Here is what
-`generateTraces()` looks like after the update:
+이제 `generateTraces` 함수를 수정해 `Atm`과 `BackendSystem` 개체가 사용하는 계측 범위를 나타내는 변수를 추가하고 `appendAtmSystemInstrScopeSpans()`로 초기화할 수 있다. 수정한 `generateTraces()`는 다음과 같다.
 
 ```go
 func generateTraces(numberOfTraces int) ptrace.Traces{
@@ -1780,68 +1512,45 @@ func generateTraces(numberOfTraces int) ptrace.Traces{
 }
 ```
 
-At this point, you have everything needed to represent the telemetry generation
-entities in your system, as well as the instrumentation scope responsible for
-identifying operations and generating the traces for the system. The next step
-is to create the spans representing the operations that the given
-instrumentation scope generated as part of a trace.
+이제 시스템의 텔레메트리 생성 개체와, 작업을 식별하고 시스템의 트레이스를 생성하는 계측 범위를 표현하는 데 필요한 모든 것을 갖췄다. 다음 단계는 해당 계측 범위가 트레이스의 일부로 생성한 작업을 나타내는 스팬을 만드는 것이다.
 
-`ptrace.ScopeSpans` has a method named `Spans()` which returns an instance of a
-helper type called `ptrace.SpanSlice`. The `ptrace.SpanSlice` type has methods
-to help you handle the array of `ptrace.Span`. The array will contain as many
-items as the number of operations the instrumentation scope was able to identify
-and describe as part of the trace.
+`ptrace.ScopeSpans`에는 `ptrace.SpanSlice`라는 헬퍼 타입의 인스턴스를 반환하는 `Spans()` 메서드가 있다. `ptrace.SpanSlice` 타입에는 `ptrace.Span` 배열을 다루는 메서드가 있다. 배열에는 계측 범위가 트레이스의 일부로 식별하고 기술할 수 있었던 작업 수만큼 항목이 담긴다.
 
-`ptrace.SpanSlice` has a method named `AppendEmpty()` that adds a new
-`ptrace.Span` to the array and return its reference.
+`ptrace.SpanSlice`에는 배열에 새 `ptrace.Span`을 추가하고 그 참조를 반환하는 `AppendEmpty()` 메서드가 있다.
 
-`ptrace.Span` has the following methods to describe an operation:
+`ptrace.Span`에는 작업을 기술하는 다음 메서드가 있다.
 
-- `SetTraceID(v pcommon.TraceID)` sets the `pcommon.TraceID` uniquely
-  identifying the trace that this span is associated with.
+- `SetTraceID(v pcommon.TraceID)`는 이 스팬이 속한 트레이스를 고유하게 식별하는
+  `pcommon.TraceID`를 설정한다.
 
-- `SetSpanID(v pcommon.SpanID)` sets the `pcommon.SpanID` uniquely identifying
-  this span in the context of the trace it is associated with.
+- `SetSpanID(v pcommon.SpanID)`는 속한 트레이스의 컨텍스트에서 이 스팬을
+  고유하게 식별하는 `pcommon.SpanID`를 설정한다.
 
-- `SetParentSpanID(v pcommon.SpanID)` sets `pcommon.SpanID` for the parent
-  span/operation in case the operation represented by this span is executed as
-  part of the parent (nested).
+- `SetParentSpanID(v pcommon.SpanID)`는 이 스팬이 나타내는 작업이 부모의
+  일부로 실행되는(중첩된) 경우 부모 스팬/작업의 `pcommon.SpanID`를 설정한다.
 
-- `SetName(v string)` sets the name of the operation for the span
+- `SetName(v string)`은 스팬의 작업 이름을 설정한다
 
-- `SetKind(v ptrace.SpanKind)` sets `ptrace.SpanKind` defining the kind of
-  operation the span represents.
+- `SetKind(v ptrace.SpanKind)`는 스팬이 나타내는 작업의 종류를 정의하는
+  `ptrace.SpanKind`를 설정한다.
 
-- `SetStartTimestamp(v pcommon.Timestamp)` sets the `pcommon.Timestamp`
-  representing the date and time when the operation associated with the span has
-  started.
+- `SetStartTimestamp(v pcommon.Timestamp)`는 스팬에 연결된 작업이 시작된 날짜와
+  시각을 나타내는 `pcommon.Timestamp`를 설정한다.
 
-- `SetEndTimestamp(v pcommon.Timestamp)` sets the `pcommon.Timestamp`
-  representing the date and time when the operation associated with the span has
-  ended.
+- `SetEndTimestamp(v pcommon.Timestamp)`는 스팬에 연결된 작업이 끝난 날짜와
+  시각을 나타내는 `pcommon.Timestamp`를 설정한다.
 
-As you can see from the methods above, a `ptrace.Span` is uniquely identified by
-2 required IDs; their own unique ID represented by the `pcommon.SpanID` type and
-the ID of the trace they are associated with, represented by a `pcommon.TraceID`
-type.
+위 메서드에서 볼 수 있듯이 `ptrace.Span`은 두 개의 필수 ID로 고유하게 식별된다. `pcommon.SpanID` 타입으로 표현하는 자체 고유 ID와, `pcommon.TraceID` 타입으로 표현하는 소속 트레이스의 ID다.
 
-The `pcommon.TraceID` has to carry a globally unique ID represented as a 16-byte
-array, and should follow the
-[W3C Trace Context specification](https://www.w3.org/TR/trace-context/#trace-id).
-The `pcommon.SpanID` is a unique ID in the context of the trace they are
-associated with and is represented as an 8-byte array.
+`pcommon.TraceID`는 16바이트 배열로 표현하는 전역적으로 고유한 ID를 담아야 하며, [W3C Trace Context 명세](https://www.w3.org/TR/trace-context/#trace-id)를 따라야 한다. `pcommon.SpanID`는 소속 트레이스의 컨텍스트에서 고유한 ID이며 8바이트 배열로 표현한다.
 
-The `pcommon` package provides the following types for generating span IDs:
+`pcommon` 패키지는 스팬 ID를 생성하기 위한 다음 타입을 제공한다.
 
 - `type TraceID [16]byte`
 
 - `type SpanID [8]byte`
 
-For this tutorial, you will create the IDs using functions from the
-`github.com/google/uuid` package for the `pcommon.TraceID`, and functions from
-the `crypto/rand` package to randomly generate the `pcommon.SpanID`. First, open
-the `tailtracer/model.go` file and add both packages to the `import` statement.
-After that, add the following functions to help generate both IDs:
+이 튜토리얼에서는 `pcommon.TraceID`에는 `github.com/google/uuid` 패키지의 함수를, `pcommon.SpanID` 무작위 생성에는 `crypto/rand` 패키지의 함수를 사용해 ID를 만든다. 먼저 `tailtracer/model.go` 파일을 열고 `import` 문에 두 패키지를 추가한다. 그런 다음 두 ID를 생성하는 데 도움이 되는 다음 함수를 추가한다.
 
 ```go
 import (
@@ -1867,23 +1576,15 @@ func NewSpanID() pcommon.SpanID {
 }
 ```
 
-:::note[Check your work]
-- Imported `crypto/rand` as `crand`, to avoid conflicts with `math/rand`.
-- Added new functions `NewTraceID()` and `NewSpanID()`, to generate trace ID
-  and span ID, respectively.
+:::note[작업 확인]
+- `math/rand`와 충돌하지 않도록 `crypto/rand`를 `crand`로 임포트했다.
+- 트레이스 ID와 스팬 ID를 각각 생성하는 새 함수 `NewTraceID()`와 `NewSpanID()`를
+  추가했다.
 :::
 
-Now that you have a way to identify the spans properly, you can start creating
-them to represent the operations both within and across the entities in your
-system.
+이제 스팬을 올바르게 식별할 방법이 있으므로, 시스템의 개체 내부와 개체 사이의 작업을 나타내는 스팬을 만들 수 있다.
 
-As part of the `generateBackendSystem()` function, we have randomly assigned the
-operations that the `BackEndSystem` entity can provide as services to the
-system. Next, we will open the `tailtracer/model.go` file and look at the
-function named `appendTraceSpans()`, which will be responsible for creating a
-trace and appending spans that represent the `BackendSystem` operations. Here is
-what the initial implementation for the `appendTraceSpans()` function looks
-like:
+`generateBackendSystem()` 함수에서는 `BackEndSystem` 개체가 시스템에 서비스로 제공할 수 있는 작업을 무작위로 할당했다. 다음으로 `tailtracer/model.go` 파일을 열고 `appendTraceSpans()` 함수를 살펴본다. 이 함수는 트레이스를 만들고 `BackendSystem` 작업을 나타내는 스팬을 추가하는 역할을 한다. `appendTraceSpans()` 함수의 초기 구현은 다음과 같다.
 
 ```go
 func appendTraceSpans(backend *BackendSystem, backendScopeSpans *ptrace.ScopeSpans, atmScopeSpans *ptrace.ScopeSpans) {
@@ -1904,31 +1605,25 @@ func appendTraceSpans(backend *BackendSystem, backendScopeSpans *ptrace.ScopeSpa
 }
 ```
 
-:::note[Check your work]
-- Added `traceId` and `backendSpanId` variables to represent the trace and the
-  span ID, respectively, and initialized them with the helper functions
-  created previously.
-- Added `backendSpanStartTime` and `backendSpanFinishTime` to represent the
-  start and the end time of the operation. For the tutorial, any
-  `BackendSystem` operation will take 1 second.
-- Added a variable named `backendSpan` which will hold the instance of the
-  `ptrace.Span` representing this operation.
-- Set the `Name` of the span with the `Endpoint` field value from the
-  `BackendSystem` instance.
-- Set the `Kind` of the span to `ptrace.SpanKindServer`. Refer to the
-  [SpanKind section](/docs/specs/otel/trace/api/#spankind) in the trace
-  specification to understand how to define SpanKind properly.
-- Used all the methods mentioned above to fill the `ptrace.Span` with the
-  proper values to represent the `BackendSystem` operation.
+:::note[작업 확인]
+- 트레이스 ID와 스팬 ID를 각각 나타내는 `traceId`와 `backendSpanId` 변수를
+  추가하고, 앞서 만든 헬퍼 함수로 초기화했다.
+- 작업의 시작 시각과 종료 시각을 나타내는 `backendSpanStartTime`과
+  `backendSpanFinishTime`을 추가했다. 이 튜토리얼에서 모든 `BackendSystem`
+  작업은 1초가 걸린다.
+- 이 작업을 나타내는 `ptrace.Span` 인스턴스를 담을 `backendSpan` 변수를
+  추가했다.
+- 스팬의 `Name`을 `BackendSystem` 인스턴스의 `Endpoint` 필드 값으로 설정했다.
+- 스팬의 `Kind`를 `ptrace.SpanKindServer`로 설정했다. SpanKind를 올바르게
+  정의하는 방법은 트레이스 명세의
+  [SpanKind 섹션](/docs/specs/otel/trace/api/#spankind)을 참고한다.
+- 위에서 언급한 모든 메서드를 사용해 `BackendSystem` 작업을 나타내는 알맞은
+  값을 `ptrace.Span`에 채웠다.
 :::
 
-You may have noticed that there are 2 references to `ptrace.ScopeSpans` as
-parameters in the `appendTraceSpans()` function, but we only used one of them.
-Don't worry about it for now; we will get back to it later.
+`appendTraceSpans()` 함수의 파라미터에 `ptrace.ScopeSpans` 참조가 두 개 있는데 그중 하나만 사용한 것을 눈치챘을 수 있다. 지금은 신경 쓰지 않아도 된다. 나중에 다시 살펴본다.
 
-Next, you will update the `generateTraces()` function so that it can generate
-the trace by calling the `appendTraceSpans()` function. Here is what the updated
-`generateTraces()` function looks like:
+다음으로 `generateTraces()` 함수를 수정해 `appendTraceSpans()` 함수를 호출해서 트레이스를 생성할 수 있게 한다. 수정한 `generateTraces()` 함수는 다음과 같다.
 
 ```go
 func generateTraces(numberOfTraces int) ptrace.Traces {
@@ -1957,12 +1652,9 @@ func generateTraces(numberOfTraces int) ptrace.Traces {
 }
 ```
 
-You now have the `BackendSystem` entity and its operations represented in spans
-in a proper trace context! Next, you need to push the generated trace through
-the pipeline so that the next consumer, either a processor or an exporter, can
-receive and process it.
+이제 `BackendSystem` 개체와 그 작업이 올바른 트레이스 컨텍스트 안의 스팬으로 표현되었다! 다음으로, 다음 컨슈머인 프로세서나 익스포터가 받아 처리할 수 있도록 생성한 트레이스를 파이프라인으로 전달해야 한다.
 
-Here is how the `tailtracer/model.go` file looks:
+`tailtracer/model.go` 파일은 다음과 같다.
 
 > tailtracer/model.go
 
@@ -2167,13 +1859,9 @@ func appendTraceSpans(backend *BackendSystem, backendScopeSpans *ptrace.ScopeSpa
 }
 ```
 
-The `consumer.Traces` has a method called `ConsumeTraces()`, which is
-responsible for pushing the generated traces to the next consumer in the
-pipeline. You need to update the `Start()` method in the `tailtracerReceiver`
-type and add the code to use it.
+`consumer.Traces`에는 생성한 트레이스를 파이프라인의 다음 컨슈머로 전달하는 `ConsumeTraces()` 메서드가 있다. `tailtracerReceiver` 타입의 `Start()` 메서드를 수정해 이 메서드를 사용하는 코드를 추가해야 한다.
 
-Open the `tailtracer/trace-receiver.go` file and update the `Start()` method as
-follows:
+`tailtracer/trace-receiver.go` 파일을 열고 `Start()` 메서드를 다음과 같이 수정한다.
 
 ```go
 func (tailtracerRcvr *tailtracerReceiver) Start(ctx context.Context, host component.Host) error {
@@ -2200,21 +1888,21 @@ func (tailtracerRcvr *tailtracerReceiver) Start(ctx context.Context, host compon
 }
 ```
 
-:::note[Check your work]
-- Added a line under the `case <=ticker.C` condition calling the
-  `tailtracerRcvr.nextConsumer.ConsumeTraces()` method, passing the new
-  context created in the `Start()` method (`ctx`), and a call to the
-  `generateTraces()` function so the generated traces can be pushed to the
-  next consumer in the pipeline.
+:::note[작업 확인]
+- `case <=ticker.C` 조건 아래에
+  `tailtracerRcvr.nextConsumer.ConsumeTraces()` 메서드를 호출하는 줄을
+  추가했다. `Start()` 메서드에서 만든 새 컨텍스트(`ctx`)와 `generateTraces()`
+  함수 호출을 전달해, 생성한 트레이스를 파이프라인의 다음 컨슈머로 전달할 수
+  있게 한다.
 :::
 
-Now let's run the `otelcol-dev` again:
+이제 `otelcol-dev`를 다시 실행한다.
 
 ```sh
 go run ./otelcol-dev --config config.yaml
 ```
 
-You should see the output like this after a few minutes:
+몇 분 뒤에 다음과 같은 출력이 표시되어야 한다.
 
 ```log
 2023-11-09T11:38:19.890+0800	info	service@v0.88.0/telemetry.go:84	Setting up own telemetry...
@@ -2303,28 +1991,19 @@ Span #0
 ...
 ```
 
-Here is what the generated trace looks like in Jaeger:
-![Jaeger trace](../../../../../../assets/docs/img/docs/tutorials/Jaeger-BackendSystem-Trace.png)
+생성된 트레이스는 Jaeger에서 다음과 같이 보인다.
+![Jaeger 트레이스](../../../../../../assets/docs/img/docs/tutorials/Jaeger-BackendSystem-Trace.png)
 
-What you currently see in Jaeger represents a service that is receiving a
-request from an external entity that is not instrumented by an OTel SDK. As a
-result, it cannot be identified as the origin/start of the trace. For a
-`ptrace.Span` to understand that it is representing an operation that was
-executed as a result of another operation that originated either within or
-outside (nested/child) the `Resource` in the same trace context, you will need
-to:
+지금 Jaeger에 보이는 것은 OTel SDK로 계측되지 않은 외부 개체에서 요청을 받는 서비스다. 따라서 그 외부 개체를 트레이스의 기점이나 시작으로 식별할 수 없다. `ptrace.Span`이 자신이 나타내는 작업이 같은 트레이스 컨텍스트에서 `Resource` 안이나 밖(중첩/자식)에서 시작된 다른 작업의 결과로 실행되었다는 것을 알게 하려면 다음이 필요하다.
 
-- Set the same trace context as the caller operation by calling the
-  `SetTraceID()` method and passing the `pcommon.TraceID` of the parent/caller
-  `ptrace.Span` as a parameter.
-- Define the caller operation in the context of the trace by calling the
-  `SetParentId()` method and passing the `pcommon.SpanID` of the parent/caller
-  `ptrace.Span` as a parameter.
+- `SetTraceID()` 메서드를 호출하면서 부모/호출자 `ptrace.Span`의
+  `pcommon.TraceID`를 파라미터로 전달해, 호출자 작업과 같은 트레이스 컨텍스트를
+  설정한다.
+- `SetParentId()` 메서드를 호출하면서 부모/호출자 `ptrace.Span`의
+  `pcommon.SpanID`를 파라미터로 전달해, 트레이스 컨텍스트 안에서 호출자 작업을
+  정의한다.
 
-You will now create a `ptrace.Span` that represents the `Atm` entity operations
-and set it as the parent for the `BackendSystem` span. Open the
-`tailtracer/model.go` file and update the `appendTraceSpans()` function as
-follows:
+이제 `Atm` 개체의 작업을 나타내는 `ptrace.Span`을 만들고 `BackendSystem` 스팬의 부모로 설정한다. `tailtracer/model.go` 파일을 열고 `appendTraceSpans()` 함수를 다음과 같이 수정한다.
 
 ```go
 func appendTraceSpans(backend *BackendSystem, backendScopeSpans *ptrace.ScopeSpans, atmScopeSpans *ptrace.ScopeSpans) {
@@ -2372,7 +2051,7 @@ func appendTraceSpans(backend *BackendSystem, backendScopeSpans *ptrace.ScopeSpa
 }
 ```
 
-Here is what the final `tailtracer/model.go` file looks like:
+최종 `tailtracer/model.go` 파일은 다음과 같다.
 
 > tailtracer/model.go
 
@@ -2605,23 +2284,18 @@ func appendTraceSpans(backend *BackendSystem, backendScopeSpans *ptrace.ScopeSpa
 }
 ```
 
-Run the `otelcol-dev` again:
+`otelcol-dev`를 다시 실행한다.
 
 ```sh
 go run ./otelcol-dev --config config.yaml
 ```
 
-After about 2 minutes, you should start seeing traces in Jaeger that look like
-the following:
-![Jaeger trace](../../../../../../assets/docs/img/docs/tutorials/Jaeger-FullSystem-Traces-List.png)
+2분쯤 지나면 Jaeger에 다음과 같은 트레이스가 보이기 시작해야 한다.
+![Jaeger 트레이스](../../../../../../assets/docs/img/docs/tutorials/Jaeger-FullSystem-Traces-List.png)
 
-We now have services representing both the `Atm` and the `BackendSystem`
-telemetry generation entities in our system. We fully understand how both
-entities are being used and how they contribute to the performance of an
-operation executed by a user.
+이제 시스템의 텔레메트리 생성 개체인 `Atm`과 `BackendSystem`을 모두 나타내는 서비스가 생겼다. 두 개체가 어떻게 사용되는지, 사용자가 실행한 작업의 성능에 어떻게 영향을 주는지 온전히 이해할 수 있다.
 
-Here is the detailed view of one of those traces in Jaeger:
-![Jaeger trace](../../../../../../assets/docs/img/docs/tutorials/Jaeger-FullSystem-Trace-Details.png)
+다음은 Jaeger에서 본 트레이스 하나의 상세 화면이다.
+![Jaeger 트레이스](../../../../../../assets/docs/img/docs/tutorials/Jaeger-FullSystem-Trace-Details.png)
 
-That's it! You have now reached the end of this tutorial and successfully
-implemented a trace receiver, congratulations!
+이것으로 끝이다! 튜토리얼을 마치고 트레이스 리시버를 성공적으로 구현했다. 축하한다!

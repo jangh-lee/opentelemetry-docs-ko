@@ -1,211 +1,138 @@
 ---
-title: Metrics
-description: A measurement captured at runtime.
+title: 메트릭
+description: 런타임에 수집한 측정값.
 ---
 
-A **metric** is a **measurement** of a service captured at runtime. The moment
-of capturing a measurement is known as a **metric event**, which consists not
-only of the measurement itself, but also the time at which it was captured and
-associated metadata.
+**메트릭**은 런타임에 수집한 서비스의 **측정값**이다. 측정값을 수집하는 순간을 **메트릭 이벤트**라고 한다. 메트릭 이벤트는 측정값 자체뿐 아니라 수집 시각과 관련 메타데이터로 구성된다.
 
-Application and request metrics are important indicators of availability and
-performance. Custom metrics can provide insights into how availability
-indicators impact user experience or the business. Collected data can be used to
-alert of an outage or trigger scheduling decisions to scale up a deployment
-automatically upon high demand.
+애플리케이션 메트릭과 요청 메트릭은 가용성과 성능을 나타내는 중요한 지표다. 사용자 정의 메트릭은 가용성 지표가 사용자 경험이나 비즈니스에 어떤 영향을 주는지 파악하게 해 준다. 수집한 데이터는 장애를 알리거나, 수요가 많을 때 디플로이먼트를 자동으로 스케일 업하는 스케줄링 결정을 내리는 데 쓸 수 있다.
 
-To understand how metrics in OpenTelemetry works, let's look at a list of
-components that will play a part in instrumenting our code.
+OpenTelemetry의 메트릭이 어떻게 동작하는지 이해하기 위해, 코드를 계측할 때 관여하는 컴포넌트를 살펴본다.
 
 <a id="meter-provider"></a>
 
-## Meter Provider
+## 미터 프로바이더
 
-A Meter Provider (sometimes called `MeterProvider`) is a factory for `Meter`s.
-In most applications, a Meter Provider is initialized once and its lifecycle
-matches the application's lifecycle. Meter Provider initialization also includes
-Resource and Exporter initialization. It is typically the first step in metering
-with OpenTelemetry. In some language SDKs, a global Meter Provider is already
-initialized for you.
+미터 프로바이더(`MeterProvider`라고 부르기도 한다)는 `Meter`를 만드는 팩토리다. 대부분의 애플리케이션에서 미터 프로바이더는 한 번 초기화되며 수명 주기가 애플리케이션의 수명 주기와 같다. 미터 프로바이더를 초기화할 때 리소스와 익스포터도 초기화한다. 일반적으로 OpenTelemetry로 미터링할 때 첫 번째 단계다. 일부 언어 SDK에는 전역 미터 프로바이더가 미리 초기화되어 있다.
 
 <a id="meter"></a>
 
-## Meter
+## 미터
 
-A Meter creates [metric instruments](#metric-instruments), capturing
-measurements about a service at runtime. Meters are created from Meter
-Providers.
+미터는 [메트릭 측정 도구](#metric-instruments)를 생성하며, 측정 도구는 런타임에 서비스의 측정값을 수집한다. 미터는 미터 프로바이더에서 만든다.
 
-## Metric Exporter
+## 메트릭 익스포터
 
-Metric Exporters send metric data to a consumer. This consumer can be standard
-output for debugging during development, the OpenTelemetry Collector, or any
-open source or vendor backend of your choice.
+메트릭 익스포터는 메트릭 데이터를 소비자에게 보낸다. 소비자는 개발 중 디버깅에 쓰는 표준 출력, OpenTelemetry 컬렉터, 또는 원하는 오픈 소스나 벤더 백엔드일 수 있다.
 
 <a id="metric-instruments"></a>
 
-## Metric Instruments
+## 메트릭 측정 도구
 
-In OpenTelemetry measurements are captured by **metric instruments**. A metric
-instrument is defined by:
+OpenTelemetry에서 측정값은 <strong>메트릭 측정 도구(instrument)</strong>로 수집한다. 메트릭 측정 도구는 다음 항목으로 정의한다.
 
-- Name
-- Kind
-- Unit (optional)
-- Description (optional)
+- 이름
+- 종류
+- 단위(선택)
+- 설명(선택)
 
-The name, unit, and description are chosen by the developer or defined via
-[semantic conventions](/docs/specs/semconv/general/metrics/) for common ones
-like request and process metrics.
+이름, 단위, 설명은 개발자가 정하거나, 요청 메트릭이나 프로세스 메트릭처럼 흔한 것은 [시맨틱 컨벤션](/docs/specs/semconv/general/metrics/)에 따라 정의한다.
 
-The instrument kind is one of the following:
+측정 도구의 종류는 다음 중 하나다.
 
-- **Counter**: A value that accumulates over time -- you can think of this like
-  an odometer on a car; it only ever goes up.
-- **Asynchronous Counter**: Same as the **Counter**, but is collected once for
-  each export. Could be used if you don't have access to the continuous
-  increments, but only to the aggregated value.
-- **UpDownCounter**: A value that accumulates over time, but can also go down
-  again. An example could be a queue length, it will increase and decrease with
-  the number of work items in the queue.
-- **Asynchronous UpDownCounter**: Same as the **UpDownCounter**, but is
-  collected once for each export. Could be used if you don't have access to the
-  continuous changes, but only to the aggregated value (e.g., current queue
-  size).
-- **Gauge**: Measures a current value at the time it is read. An example would
-  be the fuel gauge in a vehicle. Gauges are synchronous.
-- **Asynchronous Gauge**: Same as the **Gauge**, but is collected once for each
-  export. Could be used if you don't have access to the continuous changes, but
-  only to the aggregated value.
-- **Histogram**: A client-side aggregation of values, such as request latencies.
-  A histogram is a good choice if you are interested in value statistics. For
-  example: How many requests take fewer than 1s?
+- **Counter**: 시간에 따라 누적되는 값이다. 자동차의 주행 거리계처럼 생각할 수
+  있으며, 값은 증가하기만 한다.
+- **Asynchronous Counter**: **Counter**와 같지만 내보낼 때마다 한 번씩
+  수집한다. 연속적인 증가분에는 접근할 수 없고 집계된 값만 알 수 있는 경우에
+  사용할 수 있다.
+- **UpDownCounter**: 시간에 따라 누적되지만 다시 감소할 수도 있는 값이다.
+  예를 들면 큐 길이가 있으며, 큐에 있는 작업 항목 수에 따라 늘고
+  줄어든다.
+- **Asynchronous UpDownCounter**: **UpDownCounter**와 같지만 내보낼 때마다
+  한 번씩 수집한다. 연속적인 변화에는 접근할 수 없고 집계된 값(예: 현재 큐
+  크기)만 알 수 있는 경우에
+  사용할 수 있다.
+- **Gauge**: 읽는 시점의 현재 값을 측정한다. 예를 들면
+  자동차의 연료 게이지가 있다. Gauge는 동기식이다.
+- **Asynchronous Gauge**: **Gauge**와 같지만 내보낼 때마다 한 번씩
+  수집한다. 연속적인 변화에는 접근할 수 없고 집계된 값만 알 수 있는 경우에
+  사용할 수 있다.
+- **Histogram**: 요청 지연 시간처럼 값을 클라이언트 쪽에서 집계한 것이다.
+  값의 통계에 관심이 있다면 히스토그램이 좋은 선택이다. 예를 들어
+  1초 미만으로 처리되는 요청은 몇 개인가?
 
-For more on synchronous and asynchronous instruments, and which kind is best
-suited for your use case, see
-[Supplementary Guidelines](/docs/specs/otel/metrics/supplementary-guidelines/).
+동기 및 비동기 측정 도구와, 유스케이스에 가장 적합한 종류는 [보충 지침](/docs/specs/otel/metrics/supplementary-guidelines/)을 참고한다.
 
-## Aggregation
+## 집계
 
-In addition to the metric instruments, the concept of **aggregations** is an
-important one to understand. An aggregation is a technique whereby a large
-number of measurements are combined into either exact or estimated statistics
-about metric events that took place during a time window. The OTLP protocol
-transports such aggregated metrics. The OpenTelemetry API provides a default
-aggregation for each instrument which can be overridden using the Views. The
-OpenTelemetry project aims to provide default aggregations that are supported by
-visualizers and telemetry backends.
+메트릭 측정 도구와 함께 **집계(aggregation)** 개념도 중요하다. 집계는 많은 측정값을 결합해, 일정 시간 구간에 발생한 메트릭 이벤트에 대한 정확한 통계나 추정 통계로 만드는 기법이다. OTLP 프로토콜은 이렇게 집계한 메트릭을 전송한다. OpenTelemetry API는 측정 도구마다 기본 집계를 제공하며, 뷰를 사용해 재정의할 수 있다. OpenTelemetry 프로젝트는 시각화 도구와 텔레메트리 백엔드가 지원하는 기본 집계를 제공하는 것을 목표로 한다.
 
-Unlike [request tracing](/docs/concepts/signals/traces/), which is intended to capture request
-lifecycles and provide context to the individual pieces of a request, metrics
-are intended to provide statistical information in aggregate. Some examples of
-use cases for metrics include:
+요청의 수명 주기를 담고 요청을 이루는 개별 부분에 컨텍스트를 제공하는 [요청 트레이싱](/docs/concepts/signals/traces/)과 달리, 메트릭은 통계 정보를 집계 형태로 제공하는 것이 목적이다. 메트릭의 유스케이스 예는 다음과 같다.
 
-- Reporting the total number of bytes read by a service, per protocol type.
-- Reporting the total number of bytes read and the bytes per request.
-- Reporting the duration of a system call.
-- Reporting request sizes in order to determine a trend.
-- Reporting CPU or memory usage of a process.
-- Reporting average balance values from an account.
-- Reporting current active requests being handled.
+- 서비스가 읽은 총 바이트 수를 프로토콜 유형별로 보고.
+- 읽은 총 바이트 수와 요청당 바이트 수를 보고.
+- 시스템 호출의 소요 시간을 보고.
+- 추세를 파악하기 위한 요청 크기 보고.
+- 프로세스의 CPU 또는 메모리 사용량 보고.
+- 계정의 평균 잔액 값 보고.
+- 현재 처리 중인 활성 요청 보고.
 
 <a id="views"></a>
 
-## Views
+## 뷰
 
-A view provides SDK users with the flexibility to customize the metrics output
-by the SDK. You can customize which metric instruments are to be processed or
-ignored. You can also customize aggregation and what attributes you want to
-report on metrics.
+뷰는 SDK 사용자가 SDK의 메트릭 출력을 유연하게 조정할 수 있게 한다. 어떤 메트릭 측정 도구를 처리하거나 무시할지 정할 수 있다. 집계 방식과 메트릭에 보고할 속성도 조정할 수 있다.
 
 <a id="cardinality-limits"></a>
 
-## Cardinality limits
+## 카디널리티 제한
 
-The **cardinality** of a metric is the number of unique attribute combinations
-reported for it. Because the SDK keeps a separate aggregation state (a data
-point) in memory for each unique combination, cardinality drives the memory cost
-of metrics. Unlike logs, this cost scales with the number of distinct attribute
-combinations rather than with request volume, so high-cardinality attributes,
-such as user IDs or raw URL paths, can cause unbounded memory growth.
+메트릭의 **카디널리티**는 그 메트릭에 보고되는 고유한 속성 조합의 수다. SDK는 고유한 조합마다 별도의 집계 상태(데이터 포인트)를 메모리에 유지하므로, 카디널리티가 메트릭의 메모리 비용을 좌우한다. 로그와 달리 이 비용은 요청량이 아니라 고유한 속성 조합의 수에 비례해 늘어난다. 따라서 사용자 ID나 원본 URL 경로 같은 카디널리티가 높은 속성은 메모리를 한없이 증가시킬 수 있다.
 
-To protect applications from this, the OpenTelemetry metrics SDK enforces a
-**cardinality limit**: a maximum number of unique attribute combinations tracked
-per metric stream. The default is 2000 and can be overridden with a
-[View](#views).
+이로부터 애플리케이션을 보호하기 위해 OpenTelemetry 메트릭 SDK는 **카디널리티 제한**을 적용한다. 메트릭 스트림당 추적하는 고유 속성 조합의 최대 개수다. 기본값은 2000이며 [뷰](#views)로 재정의할 수 있다.
 
-When the limit is reached, additional attribute combinations are not dropped
-outright. Instead, their measurements are aggregated into a single **overflow
-data point** identified by the attribute `otel.metric.overflow=true`. This
-design has three important properties:
+제한에 도달해도 추가 속성 조합이 곧바로 버려지지는 않는다. 대신 해당 측정값은 `otel.metric.overflow=true` 속성으로 식별되는 하나의 **오버플로 데이터 포인트**로 집계된다. 이 설계에는 중요한 특성이 세 가지 있다.
 
-- **No measurements are lost.** Only the attributes are dropped; the recorded
-  values are folded into the overflow data point, so the metric's overall total
-  stays correct.
-- **Memory is bounded.** The SDK never tracks more than the configured number of
-  combinations.
-- **Overflow is observable.** Every SDK uses the same
-  `otel.metric.overflow=true` marker, so a single query can detect overflow
-  across services, languages, and backends.
+- **측정값은 손실되지 않는다.** 속성만 버려지고 기록된 값은 오버플로 데이터
+  포인트에 합쳐지므로, 메트릭의 전체 합계는 정확하게
+  유지된다.
+- **메모리가 제한된다.** SDK는 구성된 개수를 넘는 조합을 추적하지
+  않는다.
+- **오버플로를 관찰할 수 있다.** 모든 SDK가 동일한
+  `otel.metric.overflow=true` 표시를 사용하므로, 쿼리 하나로 서비스, 언어,
+  백엔드 전반의 오버플로를 감지할 수 있다.
 
-The trade-off is that any query that **filters or groups by an attribute** on an
-overflowed metric undercounts, because the measurements folded into overflow no
-longer carry that attribute.
+대신 오버플로가 발생한 메트릭을 **속성으로 필터링하거나 그룹화하는** 쿼리는 모두 실제보다 적게 센다. 오버플로에 합쳐진 측정값에는 그 속성이 더 이상 없기 때문이다.
 
-This is easy to underestimate, because overflow replaces the **entire**
-attribute combination, not just its high-cardinality part. Suppose a request
-counter records `url.path` (high cardinality) together with `success` (a
-boolean). Once the stream overflows, a measurement for
-`{url.path=/checkout, success=false}` is folded into the single overflow data
-point `{otel.metric.overflow=true}`, dropping `success` along with `url.path`. A
-query for `success=false` then misses that measurement, even though `success` on
-its own is as low-cardinality as an attribute can be. An error-rate alert built
-on `success=false` can therefore stop firing, while the metric's overall total
-stays correct.
+이 점은 과소평가하기 쉽다. 오버플로는 카디널리티가 높은 부분만이 아니라 속성 조합 **전체**를 대체한다. 요청 카운터가 `url.path`(높은 카디널리티)와 `success`(불리언)를 함께 기록한다고 가정한다. 스트림에 오버플로가 발생하면 `{url.path=/checkout, success=false}` 측정값은 하나의 오버플로 데이터 포인트 `{otel.metric.overflow=true}`에 합쳐지고, `url.path`와 함께 `success`도 버려진다. 그러면 `success` 자체는 속성 가운데 카디널리티가 가장 낮은 편인데도 `success=false` 쿼리에서 이 측정값이 빠진다. 따라서 `success=false`를 기준으로 만든 오류율 알림은 메트릭의 전체 합계가 정확한데도 더 이상 울리지 않을 수 있다.
 
-### What the limit does not apply to
+### 제한이 적용되지 않는 대상
 
-The cardinality limit applies only to attributes supplied when recording
-measurements through the metrics API. It does **not** apply to:
+카디널리티 제한은 메트릭 API로 측정값을 기록할 때 전달하는 속성에만 적용된다. 다음에는 적용되지 **않는다**.
 
-- [Resource](/docs/concepts/resources/) attributes, such as `service.name` or
-  `service.instance.id`.
-- Instrumentation scope attributes set when a [Meter](#meter) is created.
+- `service.name`이나 `service.instance.id` 같은
+  [리소스](/docs/concepts/resources/) 속성.
+- [미터](#meter)를 만들 때 설정하는 계측 범위(instrumentation scope) 속성.
 
-Values in Resource and instrumentation scope attributes are recorded on every
-data point, including the overflow one, so they remain reliably queryable even
-during overflow. This is not a reason to relocate measurement attributes to work
-around the limit. Attributes should be placed according to what they describe: a
-Resource describes the entity producing telemetry, instrumentation scope
-describes the instrumenting library, and measurement attributes describe an
-individual measurement. When attributes are modeled this way, context that is
-constant for the lifetime of the process, such as service name, environment, or
-region, naturally belongs in the Resource, where it also stays queryable under
-overflow.
+리소스 속성과 계측 범위 속성의 값은 오버플로 데이터 포인트를 포함한 모든 데이터 포인트에 기록되므로, 오버플로 중에도 안정적으로 쿼리할 수 있다. 그렇다고 제한을 우회하려고 측정 속성을 옮겨서는 안 된다. 속성은 설명하는 대상에 따라 배치해야 한다. 리소스는 텔레메트리를 생성하는 주체를, 계측 범위는 계측하는 라이브러리를, 측정 속성은 개별 측정값을 설명한다. 속성을 이렇게 모델링하면 서비스 이름, 환경, 리전처럼 프로세스 수명 동안 변하지 않는 컨텍스트는 자연스럽게 리소스에 속하며, 오버플로 상황에서도 계속 쿼리할 수 있다.
 
-### Temporality and cardinality limits
+### 집계 시간성과 카디널리티 제한
 
-For synchronous instruments,
-[aggregation temporality](/docs/specs/otel/metrics/data-model/#temporality)
-determines how quickly the SDK can reclaim aggregation state, and therefore how
-quickly the limit is reached:
+동기 측정 도구에서는 [집계 시간성(temporality)](/docs/specs/otel/metrics/data-model/#temporality)에 따라 SDK가 집계 상태를 얼마나 빨리 회수할 수 있는지, 따라서 제한에 얼마나 빨리 도달하는지가 결정된다.
 
-- With **delta** temporality, the SDK resets state after each cycle, so the
-  limit bounds only the combinations active within a single cycle.
-- With **cumulative** temporality, the SDK retains state across cycles, so once
-  the limit is reached, new combinations keep overflowing until the process
-  restarts.
+- **델타** 시간성에서는 SDK가 주기마다 상태를 초기화하므로, 제한은 한 주기
+  안에서 활성인 조합에만 적용된다.
+- **누적** 시간성에서는 SDK가 주기가 바뀌어도 상태를 유지하므로, 제한에
+  도달하면 프로세스가 재시작될 때까지 새 조합은 계속
+  오버플로된다.
 
-Asynchronous instruments follow different rules that are beyond the scope of
-this overview.
+비동기 측정 도구에는 다른 규칙이 적용되며, 이는 이 개요의 범위를 벗어난다.
 
-## Language Support
+## 언어 지원
 
-Metrics are a [stable](/docs/specs/otel/versioning-and-stability/#stable) signal
-in the OpenTelemetry specification. For the individual language specific
-implementations of the Metrics API & SDK, the status is as follows:
+메트릭은 OpenTelemetry 명세에서 [안정(stable)](/docs/specs/otel/versioning-and-stability/#stable) 시그널이다. Metrics API와 SDK의 언어별 구현 상태는 다음과 같다.
 
-Language | Metrics |
+언어 | 메트릭 |
 | --- | --- |
 | [C++](/docs/languages/cpp/) | Stable |
 | [C#/.NET](/docs/languages/dotnet/) | Stable |
@@ -219,7 +146,6 @@ Language | Metrics |
 | [Rust](/docs/languages/rust/) | Stable |
 | [Swift](/docs/languages/swift/) | Development |
 
-## Specification
+## 명세
 
-To learn more about metrics in OpenTelemetry, see the
-[metrics specification](/docs/specs/otel/overview/#metric-signal).
+OpenTelemetry의 메트릭을 더 알아보려면 [메트릭 명세](/docs/specs/otel/overview/#metric-signal)를 참고한다.

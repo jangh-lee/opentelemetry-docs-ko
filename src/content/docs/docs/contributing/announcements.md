@@ -1,62 +1,41 @@
 ---
-title: Announcements
-description: Create announcements or banners for special events.
+title: 공지
+description: 특별 행사를 위한 공지나 배너를 만든다.
 ---
 
-An announcement is a _regular Hugo page_ contained under the `announcements`
-section of a locale. This means that we leverage Hugo's builtin handling of page
-dates (future or expired), internationalization, and more, to automatically show
-or hide banners depending on the build date, determine banner ordering, handle
-fall back to English banners, etc.
+공지는 로케일의 `announcements` 섹션 아래에 있는 *일반 Hugo 페이지*다. 따라서 Hugo가 기본으로 제공하는 페이지 날짜(미래 또는 만료) 처리, 국제화 등을 활용해 빌드 날짜에 따라 배너를 자동으로 표시하거나 숨기고, 배너 순서를 정하고, 영어 배너로 대체하는 등의 작업을 처리한다.
 
-> Announcements are currently used as banners only. We _might_ eventually
-> support slightly more general announcements as well.
+> 공지는 현재 배너로만 사용한다. 나중에는 조금 더 일반적인 공지도 지원할 _수
+> 있다._
 
-## Creating an announcement
+## 공지 만들기
 
-To add a new announcement, create an announcement Markdown file under the
-`announcements` folder of your localization using the following command:
+새 공지를 추가하려면 다음 명령을 사용해 해당 로컬라이제이션의 `announcements` 폴더 아래에 공지 Markdown 파일을 만든다.
 
 ```sh
 hugo new --kind announcement content/YOUR-LOCALE/announcements/announcement-file-name.md
 ```
 
-Adjust according to your desired locale and file name. Add the announcement text
-as the body of the page.
+원하는 로케일과 파일 이름에 맞게 조정한다. 공지 문구는 페이지 본문으로 추가한다.
 
-> For banners, the announcement body should be a short phrase.
+> 배너의 경우 공지 본문은 짧은 문구여야 한다.
 
-:::note[For localizations]
-If you are creating a **locale specific announcement override**, make sure
-that you use the **same filename** as the English language announcement.
+:::note[로컬라이제이션의 경우]
+**로케일별 공지 재정의**를 만든다면 영어 공지와 **같은 파일 이름**을 사용해야 한다.
 :::
 
-## Announcement list
+## 공지 목록
 
-Any given announcement will appear in a site build when the build date falls
-between the `date` and `expiryDate` fields of the announcement. When those
-fields are missing they are assumed to be "now" and "forever", respectively.
+각 공지는 빌드 날짜가 공지의 `date`와 `expiryDate` 필드 사이에 있을 때 사이트 빌드에 나타난다. 이 필드가 없으면 각각 "지금"과 "영원히"로 간주한다.
 
-Announcements will appear in the standard page order as determined using Hugo's
-[Regular pages](https://gohugo.io/methods/site/regularpages/) function. That is,
-the "lightest" announcements (by `weight`) will appear first; when weights are
-the same or unspecified, the most recent announcements (by `date`) will appear
-first, etc.
+공지는 Hugo의 [Regular pages](https://gohugo.io/methods/site/regularpages/) 함수가 정하는 표준 페이지 순서로 나타난다. 즉 `weight` 기준으로 "가장 가벼운" 공지가 먼저 나오고, weight가 같거나 지정되지 않으면 `date` 기준으로 가장 최근 공지가 먼저 나오는 식이다.
 
-So, if you want to force an announcement to the top, use a negative `weight` in
-the front matter.
+따라서 공지를 맨 위에 고정하려면 front matter에 음수 `weight`를 사용한다.
 
-If you find a bug or a problem with the content of this repository, or you would
-like to request an enhancement, [create an issue](https://github.com/open-telemetry/opentelemetry.io/issues/new/choose).
+이 리포지터리 콘텐츠에서 버그나 문제를 발견했거나 개선을 요청하려면 [이슈를 생성](https://github.com/open-telemetry/opentelemetry.io/issues/new/choose)한다.
 
-If you discover a security issue, read the
-[Security Policy](https://github.com/open-telemetry/opentelemetry.io/security/policy)
-before opening an issue.
+보안 문제를 발견했다면 이슈를 열기 전에 [보안 정책](https://github.com/open-telemetry/opentelemetry.io/security/policy)을 읽는다.
 
-Before reporting a new issue, make sure that the issue was not already reported
-or fixed by searching through our
-[issues list](https://github.com/open-telemetry/opentelemetry.io/issues?q=is%3Aissue+is%3Aopen+sort%3Aupdated-desc).
+새 이슈를 보고하기 전에 [이슈 목록](https://github.com/open-telemetry/opentelemetry.io/issues?q=is%3Aissue+is%3Aopen+sort%3Aupdated-desc)을 검색해 이미 보고되었거나 수정된 이슈가 아닌지 확인한다.
 
-When creating a new issue, include a short, meaningful title and a clear
-description. Add as much relevant information as you can, and, if possible, a
-test case.
+새 이슈를 만들 때는 짧고 의미 있는 제목과 명확한 설명을 넣는다. 관련 정보를 최대한 많이 추가하고, 가능하면 테스트 케이스도 넣는다.

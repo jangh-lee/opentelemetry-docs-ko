@@ -1,12 +1,10 @@
 ---
-title: Distributions
+title: 배포판
 ---
 
-The OpenTelemetry project currently offers pre-built [distributions](https://github.com/open-telemetry/opentelemetry-collector-releases/tree/main/distributions) of the
-Collector. The components included in the distributions can be found in the
-`manifest.yaml` of each distribution.
+OpenTelemetry 프로젝트는 현재 컬렉터의 사전 빌드 [배포판](https://github.com/open-telemetry/opentelemetry-collector-releases/tree/main/distributions)을 제공한다. 배포판에 포함된 컴포넌트는 각 배포판의 `manifest.yaml`에서 확인할 수 있다.
 
-Name[^1] | Components | Learn more
+이름[^1] | 컴포넌트 | 자세히 보기
 ------------ | ---------- |  ----------
 [OpenTelemetry Collector Contrib Distro](https://github.com/open-telemetry/opentelemetry-collector-releases/tree/main/distributions/otelcol-contrib) | Collector | [github.com/open-telemetry/opentelemetry-collector-releases/blob/main/distributions/otelcol-contrib/README.md](https://github.com/open-telemetry/opentelemetry-collector-releases/blob/main/distributions/otelcol-contrib/README.md)
 [OpenTelemetry Collector Core Distro](https://github.com/open-telemetry/opentelemetry-collector-releases/tree/main/distributions/otelcol) | Collector | [github.com/open-telemetry/opentelemetry-collector-releases/blob/main/distributions/otelcol/README.md](https://github.com/open-telemetry/opentelemetry-collector-releases/blob/main/distributions/otelcol/README.md)
@@ -14,31 +12,21 @@ Name[^1] | Components | Learn more
 [OpenTelemetry Collector Kubernetes Distro](https://github.com/open-telemetry/opentelemetry-collector-releases/tree/main/distributions/otelcol-k8s) | Collector | [github.com/open-telemetry/opentelemetry-collector-releases/blob/main/distributions/otelcol-k8s/README.md](https://github.com/open-telemetry/opentelemetry-collector-releases/blob/main/distributions/otelcol-k8s/README.md)
 [OpenTelemetry Collector OTLP Distro](https://github.com/open-telemetry/opentelemetry-collector-releases/tree/main/distributions/otelcol-otlp) | Collector | [github.com/open-telemetry/opentelemetry-collector-releases/blob/main/distributions/otelcol-otlp/README.md](https://github.com/open-telemetry/opentelemetry-collector-releases/blob/main/distributions/otelcol-otlp/README.md)
 
-[^1]: Listed alphabetically
+[^1]: 알파벳순으로 나열
 
-## Custom Distributions
+## 사용자 정의 배포판
 
-Existing distributions provided by the OpenTelemetry project may not meet your
-needs. For example, you may want a smaller binary or need to implement custom
-functionality like
-[authenticator extensions](/docs/collector/extend/custom-component/extension/authenticator/),
-[receivers](/docs/collector/extend/custom-component/receiver/), processors,
-exporters or [connectors](/docs/collector/extend/custom-component/connector/).
-The tool used to build distributions [ocb](/docs/collector/extend/ocb/)
-(OpenTelemetry Collector Builder) is available to build your own distributions.
+OpenTelemetry 프로젝트가 제공하는 기존 배포판이 요구를 충족하지 않을 수 있다. 예를 들어 더 작은 바이너리를 원하거나 [인증자 익스텐션](/docs/collector/extend/custom-component/extension/authenticator/), [리시버](/docs/collector/extend/custom-component/receiver/), 프로세서, 익스포터, [커넥터](/docs/collector/extend/custom-component/connector/) 같은 사용자 정의 기능을 구현해야 할 수 있다. 배포판을 빌드하는 데 사용하는 도구인 [ocb](/docs/collector/extend/ocb/)(OpenTelemetry Collector Builder)로 직접 배포판을 빌드할 수 있다.
 
-## Third-party Distributions
+## 서드파티 배포판
 
-Some organizations provide a Collector distribution with additional capabilities
-or for improved ease of use. What follows is a list of Collector distributions
-maintained by third parties.
+일부 조직은 추가 기능을 제공하거나 사용 편의성을 높인 컬렉터 배포판을 제공한다. 다음은 서드파티가 유지 관리하는 컬렉터 배포판 목록이다.
 
-:::caution[Disclaimer]
-OpenTelemetry **does not validate or endorse** the third-party distributions
-listed below. This list is provided as a convenience for the community.
+:::caution[면책 조항]
+OpenTelemetry는 아래에 나열한 서드파티 배포판을 **검증하거나 보증하지 않는다**. 이 목록은 커뮤니티의 편의를 위해 제공한다.
 :::
 
-Name[^1] | Components | Learn more
+이름[^1] | 컴포넌트 | 자세히 보기
 ------------ | ---------- |  ----------
 [AWS Distro for OpenTelemetry (ADOT)](https://aws.amazon.com/otel/) | Collector | [aws-otel.github.io/docs/getting-started/collector](https://aws-otel.github.io/docs/getting-started/collector)
 [Bindplane Distro for OpenTelemetry Collector](https://github.com/observIQ/bindplane-otel-collector) | Collector | [github.com/observIQ/bindplane-otel-collector/tree/main/docs](https://github.com/observIQ/bindplane-otel-collector/tree/main/docs)
@@ -55,16 +43,14 @@ Name[^1] | Components | Learn more
 [Splunk Distribution of OpenTelemetry Collector](https://github.com/signalfx/splunk-otel-collector) | Collector | [docs.splunk.com/observability/en/gdi/opentelemetry/opentelemetry.html](https://docs.splunk.com/observability/en/gdi/opentelemetry/opentelemetry.html)
 [Sumo Logic Distribution for OpenTelemetry Collector](https://github.com/SumoLogic/sumologic-otel-collector) | Collector | [help.sumologic.com/docs/send-data/opentelemetry-collector/sumo-logic-opentelemetry-vs-opentelemetry-upstream-relationship/](https://help.sumologic.com/docs/send-data/opentelemetry-collector/sumo-logic-opentelemetry-vs-opentelemetry-upstream-relationship/)
 
-[^1]: Listed alphabetically
+[^1]: 알파벳순으로 나열
 
 <a id="how-to-add"></a>
 
-## Adding your Collector distribution
+## 컬렉터 배포판 추가하기
 
-To have your Collector distribution listed, [submit a PR](/docs/contributing/pull-requests/) with an entry added
-to the [distributions list](https://github.com/open-telemetry/opentelemetry.io/tree/main/data/ecosystem/distributions.yaml). The entry should include the following:
+컬렉터 배포판을 목록에 올리려면 [배포판 목록](https://github.com/open-telemetry/opentelemetry.io/tree/main/data/ecosystem/distributions.yaml)에 항목을 추가하는 [PR을 제출](/docs/contributing/pull-requests/)한다. 항목에는 다음이 포함되어야 한다.
 
-- Link to the main page of your distribution
-- Link to the documentation that explains how to use the distribution
-- GitHub handle or email address as a point of contact so that we can reach out
-  in case we have questions
+- 배포판의 메인 페이지 링크
+- 배포판 사용 방법을 설명하는 문서 링크
+- 질문이 있을 때 연락할 수 있는 연락처로 GitHub 핸들 또는 이메일 주소

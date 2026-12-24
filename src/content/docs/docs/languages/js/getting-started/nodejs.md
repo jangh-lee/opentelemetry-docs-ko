@@ -1,46 +1,38 @@
 ---
 title: Node.js
-description: Get telemetry for your app in less than 5 minutes!
+description: 5분 안에 앱의 텔레메트리를 얻는다!
 ---
 
-This page will show you how to get started with OpenTelemetry in Node.js.
+이 페이지에서는 Node.js에서 OpenTelemetry를 시작하는 방법을 설명한다.
 
-You will learn how to instrument both [traces](/docs/concepts/signals/traces/) and [metrics](/docs/concepts/signals/metrics/) and log them to
-the console.
+[트레이스](/docs/concepts/signals/traces/)와 [메트릭](/docs/concepts/signals/metrics/)을 모두 계측하고 콘솔에 기록하는 방법을 배운다.
 
 :::note
-The logging library for OpenTelemetry for Node.js is still under development
-hence an example for it is not provided below. For status details, see
-[Status and Releases](/docs/languages/js/#status-and-releases).
+Node.js용 OpenTelemetry 로깅 라이브러리는 아직 개발 중이어서 아래에 예제를 싣지 않았다. 상태에 관한 자세한 내용은 [상태와 릴리스](/docs/languages/js/#status-and-releases)를 참고한다.
 :::
 
-## Prerequisites
+## 사전 요구 사항
 
-Ensure that you have the following installed locally:
+다음이 로컬에 설치되어 있는지 확인한다.
 
 - [Node.js](https://nodejs.org/en/download/)
-- [TypeScript](https://www.typescriptlang.org/download), if you will be using
-  TypeScript.
+- TypeScript를 사용한다면 [TypeScript](https://www.typescriptlang.org/download).
 
-## Example Application
+## 예제 애플리케이션
 
-The following example uses a basic [Express](https://expressjs.com/)
-application. If you are not using Express, that's OK — you can use OpenTelemetry
-JavaScript with other web frameworks as well, such as Koa and Nest.JS. For a
-complete list of libraries for supported frameworks, see the
-[registry](/ecosystem/registry/?component=instrumentation&language=js).
+다음 예제는 기본 [Express](https://expressjs.com/) 애플리케이션을 사용한다. Express를 사용하지 않아도 괜찮다. OpenTelemetry JavaScript는 Koa, Nest.JS 같은 다른 웹 프레임워크에서도 사용할 수 있다. 지원하는 프레임워크용 라이브러리 전체 목록은 [레지스트리](/ecosystem/registry/?component=instrumentation&language=js)를 참고한다.
 
-For more elaborate examples, see [examples](https://github.com/open-telemetry/opentelemetry-js/tree/main/examples).
+더 자세한 예제는 [examples](https://github.com/open-telemetry/opentelemetry-js/tree/main/examples)를 참고한다.
 
-### Dependencies
+### 의존성
 
-To begin, set up an empty `package.json` in a new directory:
+먼저 새 디렉터리에 빈 `package.json`을 만든다.
 
 ```shell
 npm init -y
 ```
 
-Next, install Express dependencies.
+다음으로 Express 의존성을 설치한다.
 
 <div class="otel-tabs">
 <input type="radio" name="tabs-66" id="tab-66-1" checked /><label for="tab-66-1">TypeScript</label>
@@ -62,10 +54,9 @@ npm install express
 </section>
 </div>
 
-### Create and launch an HTTP Server
+### HTTP 서버 만들고 실행하기
 
-Create a file named `app.ts` (or `app.js` if not using TypeScript) and add the
-following code to it:
+`app.ts`(TypeScript를 사용하지 않으면 `app.js`) 파일을 생성하고 다음 코드를 추가한다.
 
 <div class="otel-tabs">
 <input type="radio" name="tabs-67" id="tab-67-1" checked /><label for="tab-67-1">TypeScript</label>
@@ -118,8 +109,7 @@ app.listen(PORT, () => {
 </section>
 </div>
 
-Run the application with the following command and open
-<http://localhost:8080/rolldice> in your web browser to ensure it is working.
+다음 명령으로 애플리케이션을 실행하고 웹 브라우저에서 <http://localhost:8080/rolldice>를 열어 동작하는지 확인한다.
 
 <div class="otel-tabs">
 <input type="radio" name="tabs-68" id="tab-68-1" checked /><label for="tab-68-1">TypeScript</label>
@@ -142,22 +132,17 @@ Listening for requests on http://localhost:8080
 </section>
 </div>
 
-## Instrumentation
+## 계측
 
-The following shows how to install, initialize, and run an application
-instrumented with OpenTelemetry.
+다음은 OpenTelemetry로 계측한 애플리케이션을 설치하고 초기화해 실행하는 방법이다.
 
-### More Dependencies
+### 추가 의존성
 
-First, install the Node SDK and autoinstrumentations package.
+먼저 Node SDK와 자동 계측 패키지를 설치한다.
 
-The Node SDK lets you initialize OpenTelemetry with several configuration
-defaults that are correct for the majority of use cases.
+Node SDK를 사용하면 대부분의 유스케이스에 알맞은 여러 구성 기본값으로 OpenTelemetry를 초기화할 수 있다.
 
-The `auto-instrumentations-node` package installs instrumentation libraries that
-will automatically create spans corresponding to code called in libraries. In
-this case, it provides instrumentation for Express, letting the example app
-automatically create spans for each incoming request.
+`auto-instrumentations-node` 패키지는 라이브러리에서 호출되는 코드에 해당하는 스팬을 자동으로 생성하는 계측 라이브러리를 설치한다. 여기서는 Express 계측을 제공해 예제 앱이 들어오는 요청마다 스팬을 자동으로 생성하게 한다.
 
 ```shell
 npm install @opentelemetry/sdk-node \
@@ -167,22 +152,16 @@ npm install @opentelemetry/sdk-node \
   @opentelemetry/sdk-trace
 ```
 
-To find all autoinstrumentation modules, you can look at the
-[registry](/ecosystem/registry/?language=js&component=instrumentation).
+모든 자동 계측 모듈은 [레지스트리](/ecosystem/registry/?language=js&component=instrumentation)에서 찾을 수 있다.
 
-### Setup
+### 설정
 
-The instrumentation setup and configuration must be run _before_ your
-application code. One tool commonly used for this task is the
-[--import](https://nodejs.org/api/cli.html#--importmodule) flag.
+계측 설정과 구성은 애플리케이션 코드보다 _먼저_ 실행해야 한다. 이 작업에 흔히 쓰는 도구가 [--import](https://nodejs.org/api/cli.html#--importmodule) 플래그이다.
 
-Create a file named `instrumentation.ts` (or `instrumentation.mjs` if not using
-TypeScript), which will contain your instrumentation setup code.
+계측 설정 코드를 담을 `instrumentation.ts`(TypeScript를 사용하지 않으면 `instrumentation.mjs`) 파일을 생성한다.
 
 :::note
-The following examples using `--import instrumentation.ts` (TypeScript)
-require Node.js v.20 or later. If you are using Node.js v.18, please use the
-JavaScript example.
+`--import instrumentation.ts`(TypeScript)를 사용하는 다음 예제에는 Node.js v.20 이상이 필요하다. Node.js v.18을 사용한다면 JavaScript 예제를 사용한다.
 :::
 
 <div class="otel-tabs">
@@ -242,13 +221,9 @@ sdk.start();
 </section>
 </div>
 
-## Run the instrumented app
+## 계측한 앱 실행
 
-Now you can run your application as you normally would, but you can use the
-`--import` flag to load the instrumentation before the application code. Make
-sure you don't have other conflicting `--import` or `--require` flags such as
-`--require @opentelemetry/auto-instrumentations-node/register` in your
-`NODE_OPTIONS` environment variable.
+이제 평소처럼 애플리케이션을 실행하되, `--import` 플래그를 사용해 애플리케이션 코드보다 먼저 계측을 로드할 수 있다. `NODE_OPTIONS` 환경 변수에 `--require @opentelemetry/auto-instrumentations-node/register`처럼 충돌하는 다른 `--import`나 `--require` 플래그가 없는지 확인한다.
 
 <div class="otel-tabs">
 <input type="radio" name="tabs-70" id="tab-70-1" checked /><label for="tab-70-1">TypeScript</label>
@@ -271,20 +246,12 @@ Listening for requests on http://localhost:8080
 </section>
 </div>
 
-(Note: If your application is written in JavaScript as ECMAScript Modules (ESM),
-or compiled to ESM from TypeScript, then a loader hook is required to properly
-support instrumentation. Use
-`node --experimental-loader=@opentelemetry/instrumentation/hook.mjs --require ./instrumentation.js app.js`.
-See
-[ESM support docs](https://github.com/open-telemetry/opentelemetry-js/blob/main/doc/esm-support.md)
-for details on ESM support in OpenTelemetry.)
+(참고: 애플리케이션을 JavaScript의 ECMAScript Modules(ESM)로 작성했거나 TypeScript에서 ESM으로 컴파일했다면, 계측을 제대로 지원하려면 로더 훅(hook)이 필요하다. `node --experimental-loader=@opentelemetry/instrumentation/hook.mjs --require ./instrumentation.js app.js`를 사용한다. OpenTelemetry의 ESM 지원에 관한 자세한 내용은 [ESM 지원 문서](https://github.com/open-telemetry/opentelemetry-js/blob/main/doc/esm-support.md)를 참고한다.)
 
-Open <http://localhost:8080/rolldice> in your web browser and reload the page a
-few times. After a while you should see the spans printed in the console by the
-`ConsoleSpanExporter`.
+웹 브라우저에서 <http://localhost:8080/rolldice>를 열고 페이지를 몇 번 새로 고친다. 잠시 뒤 `ConsoleSpanExporter`가 콘솔에 출력한 스팬을 볼 수 있다.
 
 <details>
-<summary>View example output</summary>
+<summary>예시 출력 보기</summary>
 
 ```js
 {
@@ -293,7 +260,7 @@ few times. After a while you should see the spans printed in the console by the
       'host.arch': 'arm64',
       'host.id': '8FEBBC33-D6DA-57FC-8EF0-1A9C14B919F8',
       'process.pid': 12460,
-      // ... some resource attributes elided ...
+      // ... 일부 리소스 속성 생략 ...
       'process.runtime.version': '22.17.1',
       'process.runtime.name': 'nodejs',
       'process.runtime.description': 'Node.js',
@@ -335,7 +302,7 @@ few times. After a while you should see the spans printed in the console by the
       'host.arch': 'arm64',
       'host.id': '8FEBBC33-D6DA-57FC-8EF0-1A9C14B919F8',
       'process.pid': 12460,
-      // ... some resource attributes elided ...
+      // ... 일부 리소스 속성 생략 ...
       'process.runtime.version': '22.17.1',
       'process.runtime.name': 'nodejs',
       'process.runtime.description': 'Node.js',
@@ -383,13 +350,12 @@ few times. After a while you should see the spans printed in the console by the
 
 </details>
 
-The generated span tracks the lifetime of a request to the `/rolldice` route.
+생성된 스팬은 `/rolldice` 라우트로 들어온 요청의 수명을 추적한다.
 
-Send a few more requests to the endpoint. After a moment, you'll see metrics in
-the console output, such as the following:
+엔드포인트에 요청을 몇 번 더 보낸다. 잠시 뒤 콘솔 출력에서 다음과 같은 메트릭을 볼 수 있다.
 
 <details>
-<summary>View example output</summary>
+<summary>예시 출력 보기</summary>
 
 ```yaml
 {
@@ -541,25 +507,17 @@ the console output, such as the following:
 
 </details>
 
-## Next Steps
+## 다음 단계
 
-Enrich your instrumentation generated automatically with
-[manual instrumentation](/docs/languages/js/instrumentation/) of your own
-codebase. This gets you customized observability data.
+자동으로 생성된 계측을 직접 작성한 코드베이스의 [수동 계측](/docs/languages/js/instrumentation/)으로 보강한다. 이렇게 하면 맞춤형 옵저버빌리티 데이터를 얻을 수 있다.
 
-You'll also want to configure an appropriate exporter to
-[export your telemetry data](/docs/languages/js/exporters/) to one or more
-telemetry backends.
+[텔레메트리 데이터를 하나 이상의 텔레메트리 백엔드로 내보내도록](/docs/languages/js/exporters/) 알맞은 익스포터도 구성하는 것이 좋다.
 
-If you'd like to explore a more complex example, take a look at the
-[OpenTelemetry Demo](/docs/demo/), which includes the JavaScript based
-[Payment Service](/docs/demo/services/payment/) and the TypeScript based
-[Frontend Service](/docs/demo/services/frontend/).
+더 복잡한 예제를 살펴보려면 JavaScript 기반 [Payment Service](/docs/demo/services/payment/)와 TypeScript 기반 [Frontend Service](/docs/demo/services/frontend/)가 포함된 [OpenTelemetry Demo](/docs/demo/)를 참고한다.
 
-## Troubleshooting
+## 문제 해결
 
-Did something go wrong? You can enable diagnostic logging to validate that
-OpenTelemetry is initialized correctly:
+문제가 생겼는가? 진단 로깅을 활성화하면 OpenTelemetry가 올바르게 초기화되었는지 확인할 수 있다.
 
 <div class="otel-tabs">
 <input type="radio" name="tabs-71" id="tab-71-1" checked /><label for="tab-71-1">TypeScript</label>
@@ -569,7 +527,7 @@ OpenTelemetry is initialized correctly:
 /*instrumentation.ts*/
 import { diag, DiagConsoleLogger, DiagLogLevel } from '@opentelemetry/api';
 
-// For troubleshooting, set the log level to DiagLogLevel.DEBUG
+// 문제를 해결하려면 로그 레벨을 DiagLogLevel.DEBUG로 설정한다
 diag.setLogger(new DiagConsoleLogger(), DiagLogLevel.INFO);
 
 // const sdk = new NodeSDK({...
@@ -583,7 +541,7 @@ diag.setLogger(new DiagConsoleLogger(), DiagLogLevel.INFO);
 /*instrumentation.mjs*/
 import { diag, DiagConsoleLogger, DiagLogLevel } from '@opentelemetry/api';
 
-// For troubleshooting, set the log level to DiagLogLevel.DEBUG
+// 문제를 해결하려면 로그 레벨을 DiagLogLevel.DEBUG로 설정한다
 diag.setLogger(new DiagConsoleLogger(), DiagLogLevel.INFO);
 
 // const sdk = new NodeSDK({...
@@ -593,8 +551,5 @@ diag.setLogger(new DiagConsoleLogger(), DiagLogLevel.INFO);
 </div>
 
 :::note
-The OpenTelemetry documentation assumes that the compiled application is run
-as [CommonJS](https://nodejs.org/api/modules.html#modules-commonjs-modules).
-If the application runs as ESM, add the loader hook as specified in the
-[ESM Support Doc](https://github.com/open-telemetry/opentelemetry-js/blob/main/doc/esm-support.md).
+OpenTelemetry 문서는 컴파일한 애플리케이션이 [CommonJS](https://nodejs.org/api/modules.html#modules-commonjs-modules)로 실행된다고 가정한다. 애플리케이션이 ESM으로 실행되면 [ESM 지원 문서](https://github.com/open-telemetry/opentelemetry-js/blob/main/doc/esm-support.md)에 명시된 대로 로더 훅(hook)을 추가한다.
 :::

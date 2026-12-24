@@ -1,83 +1,77 @@
 ---
-title: SIG practices for approver and maintainers
-description: Learn how approvers and maintainers manage issues and contributions.
+title: 승인자와 메인테이너를 위한 SIG 운영 관행
+description: 승인자와 메인테이너가 이슈와 기여를 관리하는 방법을 알아본다.
 sidebar:
-  label: SIG practices
+  label: SIG 운영 관행
 ---
 
-This pages includes guidelines and some common practices used by approvers and
-maintainers.
+이 페이지에는 승인자와 메인테이너가 사용하는 지침과 일반적인 관행을 담았다.
 
-## Onboarding
+## 온보딩
 
-If a contributor steps up to take on a role with more responsibility towards the
-documentation (approver, maintainer) they will be onboarded by existing
-approvers and maintainers:
+기여자가 문서에 대해 더 큰 책임을 지는 역할(승인자, 메인테이너)을 맡겠다고 나서면, 기존 승인자와 메인테이너가 온보딩한다.
 
-- They are added to the `docs-approvers` (or `docs-maintainers`) group.
-- They are added to the `#otel-comms` and `#otel-maintainers` and private
-  in-team slack channels.
-- They are asked to enroll for the calendar invites for
-  [SIG Comms meeting](https://groups.google.com/a/opentelemetry.io/g/calendar-comms)
-  and
-  [maintainers meeting](https://groups.google.com/a/opentelemetry.io/g/calendar-maintainer-meeting).
-- They are asked to verify that the current meeting time for SIG Comms works for
-  them and if not to collaborate with existing approvers and maintainers to find
-  a time that suits everyone.
-- They are asked to review the different resources available for contributors:
-  - [Community Resources](https://github.com/open-telemetry/community/),
-    especially the document around
-    [Community Membership](https://github.com/open-telemetry/community/blob/main/community-membership.md)
-    and the
-    [social media guide](https://github.com/open-telemetry/community/blob/main/social-media-guide.md).
-  - [Contributing Guidelines](/docs/contributing/) As part of this, they will
-    review those documents and provide feedback for improving them via issues or
-    pull requests.
+- `docs-approvers`(또는 `docs-maintainers`) 그룹에 추가된다.
+- `#otel-comms`, `#otel-maintainers`, 팀 내부 비공개 Slack 채널에
+  추가된다.
+- [SIG Comms 회의](https://groups.google.com/a/opentelemetry.io/g/calendar-comms)와
+  [메인테이너 회의](https://groups.google.com/a/opentelemetry.io/g/calendar-maintainer-meeting)의
+  캘린더 초대에 등록하도록
+  요청받는다.
+- SIG Comms의 현재 회의 시간이 본인에게 맞는지 확인하고, 맞지 않으면 기존
+  승인자 및 메인테이너와 협력해 모두에게 맞는 시간을 찾도록
+  요청받는다.
+- 기여자를 위한 다음 리소스를 검토하도록 요청받는다.
+  - [커뮤니티 리소스](https://github.com/open-telemetry/community/), 특히
+    [커뮤니티 멤버십](https://github.com/open-telemetry/community/blob/main/community-membership.md)
+    문서와
+    [소셜 미디어 가이드](https://github.com/open-telemetry/community/blob/main/social-media-guide.md).
+  - [기여 지침](/docs/contributing/). 이 과정에서 해당 문서들을 검토하고
+    이슈나 풀 리퀘스트를 통해 개선 피드백을
+    제공한다.
 
-Additional valuable resources to review are
+그 밖에 검토하면 좋은 리소스는 다음과 같다.
 
-- [Hugo documentation](https://gohugo.io/documentation/)
-- [Docsy documentation](https://www.docsy.dev/docs/)
-- [Marketing guidelines](/community/marketing-guidelines/), including the Linux
-  Foundation’s branding and
-  [trademark usage guidelines](https://www.linuxfoundation.org/legal/trademark-usage).
-  Those are especially valuable when reviewing entries to the registry,
-  integrations, vendors, adopters or distributions.
+- [Hugo 문서](https://gohugo.io/documentation/)
+- [Docsy 문서](https://www.docsy.dev/docs/)
+- Linux Foundation의 브랜딩과
+  [상표 사용 지침](https://www.linuxfoundation.org/legal/trademark-usage)을 포함한
+  [마케팅 지침](/community/marketing-guidelines/).
+  레지스트리, 통합, 벤더, 도입 사례, 배포판 항목을 리뷰할 때 특히
+  유용하다.
 
-## Collaboration
+## 협업
 
-- Approvers and maintainers have different work schedules and circumstances.
-  That's why all communication is assumed to be asynchronous and they should not
-  feel obligated to reply outside of their normal schedule.
-- When an approver or maintainer won't be available to contribute for an
-  extended period of time (more than a few days or a week) or won't be available
-  in that period of time, they should communicate this using the
-  [#otel-comms](https://cloud-native.slack.com/archives/C02UN96HZH6) channel and
-  updating the GitHub status.
-- Approver and maintainer adhere to the
-  [OTel Code of Conduct](https://github.com/open-telemetry/community/?tab=coc-ov-file#opentelemetry-community-code-of-conduct)
-  and the [Community Values](/community/mission/#community-values). They are
-  friendly and helpful towards contributors. In the case of a conflict,
-  misunderstanding or any other kind of situation that makes an
-  approver/maintainer feel uncomfortable they can step back from a conversation,
-  issue or PR and ask another approver/maintainer to step in.
+- 승인자와 메인테이너는 근무 일정과 상황이 저마다 다르다. 그래서 모든
+  소통은 비동기라고 가정하며, 평소 일정 밖에 답해야 한다고
+  느낄 필요는 없다.
+- 승인자나 메인테이너가 긴 기간(며칠 또는 일주일 이상) 기여할 수 없거나 그
+  기간에 자리를 비우게 되면,
+  [#otel-comms](https://cloud-native.slack.com/archives/C02UN96HZH6) 채널로 알리고
+  GitHub 상태를 갱신해야 한다.
+- 승인자와 메인테이너는
+  [OTel 행동 강령](https://github.com/open-telemetry/community/?tab=coc-ov-file#opentelemetry-community-code-of-conduct)과
+  [커뮤니티 가치](/community/mission/#community-values)를 지킨다. 기여자에게
+  친절하고 도움이 되게 대한다. 갈등, 오해, 그 밖에
+  승인자/메인테이너가 불편함을 느끼는 상황이 생기면 대화, 이슈, PR에서
+  물러나 다른 승인자/메인테이너에게 대신 맡아 달라고 요청할 수 있다.
 
-## Triage
+## 분류(Triage)
 
-### Issues
+### 이슈
 
-- Incoming issues are triaged by `@open-telemetry/docs-triagers` team.
-- As a first step, a triager will read through an issue title and description
-  and apply the following labelling:
-  - Mandatory: A `sig:*`, `lang:*` or docs-team label to determine (co)ownership
-    of the issue:
-    - A `sig:*` label if the issue is related to content or a question that is
-      co-owned by a SIG (e.g. a question around the Collector will be labelled
-      `sig:collector`).
-    - A `lang:*` label if the issue is related to content or a question that is
-      related to a specific localization.
-    - A docs-team label (`docs`, `blog` or `docs:*`) if the issue is related to
-      content or a question that is solely owned by the docs team (SIG Comms):
+- 들어오는 이슈는 `@open-telemetry/docs-triagers` 팀이 분류한다.
+- 첫 단계로 분류 담당자가 이슈 제목과 설명을 읽고 다음 레이블을
+  적용한다.
+  - 필수: 이슈의 (공동) 소유권을 정하는 `sig:*`, `lang:*` 또는 문서 팀
+    레이블:
+    - 이슈가 SIG가 공동 소유하는 콘텐츠나 질문과 관련되면 `sig:*`
+      레이블(예: 컬렉터에 관한 질문에는 `sig:collector`
+      레이블을 붙인다).
+    - 이슈가 특정 로컬라이제이션과 관련된 콘텐츠나 질문이면 `lang:*`
+      레이블.
+    - 이슈가 문서 팀(SIG Comms)만 소유하는 콘텐츠나 질문과 관련되면 문서 팀
+      레이블(`docs`, `blog`, `docs:*`):
       - `docs`
       - `blog`
       - `docs:admin`
@@ -90,30 +84,30 @@ Additional valuable resources to review are
       - `docs:mobile`
       - `docs:registry`
       - `docs:ux`
-  - Mandatory: A `triage:*` label:
+  - 필수: `triage:*` 레이블:
     - `triage:accepted`, `triage:accepted:needs-pr`
     - `triage:deciding`, `triage:deciding:blocked`, `triage:deciding:needs-info`
     - `triage:rejected`, `triage:rejected:duplicate`, `triage:rejected:invalid`,
       `triage:rejected:wontfix`
-  - Mandatory: Set the "type" of the issue as follows:
-    - issue type `Bug` for bugs
-    - issue type `Feature` for feature requests
-    - issue type `Task` for other actionable work
-    - label `type:question` for questions
-    - label `type:copyedit` for copy edits
-    - label `type:feedback` for page feedback
-    - move the issue to "discussions" if it seems to be a non workable
-      open-ended conversation
-  - Optional: An estimate label if applicable:
+  - 필수: 이슈의 "type"을 다음과 같이 설정한다.
+    - 버그는 이슈 유형 `Bug`
+    - 기능 요청은 이슈 유형 `Feature`
+    - 그 밖의 실행 가능한 작업은 이슈 유형 `Task`
+    - 질문은 `type:question` 레이블
+    - 교정은 `type:copyedit` 레이블
+    - 페이지 피드백은 `type:feedback` 레이블
+    - 처리할 수 없는 열린 결말의 대화로 보이면 이슈를 "discussions"로
+      옮긴다
+  - 선택: 해당하면 추정 레이블:
     - `e0-minutes`
     - ...
     - `e4-months`
-  - Optional (and only set by maintainers): A priority label:
+  - 선택(메인테이너만 설정): 우선순위 레이블:
     - `p0-critical`
     - `p1-high`
     - `p2-medium`
     - `p3-low`
-  - Optional: Any of the following special tags:
+  - 선택: 다음 특수 태그 중 해당하는 것:
     - `good first issue`
     - `help wanted`
     - `contribfest`
@@ -121,128 +115,123 @@ Additional valuable resources to review are
     - `blocked`
     - `forever`
     - `stale`
-    - `parked` (see below)
-- The issue forms pre-apply some of these labels and types (`docs`, `blog`,
-  `type:feedback`, `Bug`, `Feature`). Confirm them, add any the form failed to
-  apply (labels can go missing on issues from external filers), or replace them.
-- Automation will mark an issue in `triage:deciding` with `triage:followup` for
-  re-triage after 14 days of inactivitiy on an issue. A `triage:followup` label
-  should be removed within 7 days. Pinging the participants and removing the
-  label is sufficient activity.
-- Close an issue as _completed_ only when its request has been fulfilled, and as
-  a _duplicate_ when it duplicates another issue. Otherwise, close it as _not
-  planned_ with one of these labels:
-  - `parked`: nobody has the capacity to take the issue further for now. Add the
-    label, leave the other labels as they are, and comment. For an issue not
-    labeled `CI/infra`, for example:
+    - `parked`(아래 참고)
+- 이슈 양식이 이 레이블과 유형 중 일부(`docs`, `blog`,
+  `type:feedback`, `Bug`, `Feature`)를 미리 적용한다. 이를 확인하고, 양식이
+  적용하지 못한 것(외부 작성자의 이슈에는 레이블이 빠질 수 있다)을 추가하거나
+  교체한다.
+- 자동화는 이슈가 14일 동안 활동이 없으면 재분류를 위해 `triage:deciding`
+  상태의 이슈에 `triage:followup`을 표시한다. `triage:followup` 레이블은 7일
+  이내에 제거해야 한다. 참여자를 호출하고 레이블을 제거하면
+  충분한 활동이다.
+- 이슈는 요청이 이행된 경우에만 *completed*로, 다른 이슈와 중복되면
+  *duplicate*로 닫는다. 그 밖에는 다음 레이블 중 하나를 붙여 *not
+  planned*로 닫는다.
+  - `parked`: 지금은 이슈를 더 진행할 여력이 있는 사람이 없다. 레이블을
+    추가하고 다른 레이블은 그대로 둔 채 댓글을 남긴다. `CI/infra` 레이블이
+    없는 이슈의 예:
     > This issue isn't declined; we're parking it for lack of capacity. To pick
     > it up, comment here. For details, see
     > [parked issues](/docs/contributing/issues/#parked).
-  - `triage:rejected*`: the request is declined. Leave a short rationale for the
-    triagers who check the [declined issues](https://github.com/open-telemetry/opentelemetry.io/issues?q=is%3Aissue+is%3Aclosed+label%3Atriage%3Arejected%2Ctriage%3Arejected%3Awontfix).
-- Review the [parked issues](https://github.com/open-telemetry/opentelemetry.io/issues?q=is%3Aissue+label%3Aparked) periodically.
+  - `triage:rejected*`: 요청을 거절한다. [거절된 이슈](https://github.com/open-telemetry/opentelemetry.io/issues?q=is%3Aissue+is%3Aclosed+label%3Atriage%3Arejected%2Ctriage%3Arejected%3Awontfix)를
+    확인하는 분류 담당자를 위해 짧은 근거를 남긴다.
+- [보류 이슈](https://github.com/open-telemetry/opentelemetry.io/issues?q=is%3Aissue+label%3Aparked)를 주기적으로 검토한다.
 
-### PRs
+### PR
 
-- PRs must have a linked issue labelled `triage:accepted` with the following
-  exceptions:
-  - Automatic PRs
-  - hotfixes by maintainers/approvers
-- Automation will ensure that PRs are
-  [labelled](https://github.com/open-telemetry/opentelemetry.io/blob/main/.github/component-label-map.yml)
-  and
-  [assigned](https://github.com/open-telemetry/opentelemetry.io/blob/main/.github/component-owners.yml)
-  to the appropriate co-owning SIG or localization team.
-- PRs should have the same co-ownership labels as issues
-- If the PR is co-owned by a SIG, this group is responsible for doing a first
-  review to ensure that the content is technically correct.
-- If the PR is co-owned by a language team, this group is responsible for
-  ensuring that the translation of the content is correct.
-- The main responsibility of docs team is to ensure, that the PR is in line with
-  the overall goals of the project, is put in the right place within the
-  structure and follows the style and content guides of the project.
-- PRs which are missing something to be merged, should be labeled accordingly:
+- PR에는 `triage:accepted` 레이블이 붙은 이슈가 연결되어 있어야 한다. 예외는
+  다음과 같다.
+  - 자동 PR
+  - 메인테이너/승인자의 핫픽스
+- 자동화가 PR에
+  [레이블](https://github.com/open-telemetry/opentelemetry.io/blob/main/.github/component-label-map.yml)을 붙이고
+  적절한 공동 소유 SIG나 로컬라이제이션 팀에
+  [할당](https://github.com/open-telemetry/opentelemetry.io/blob/main/.github/component-owners.yml)한다.
+- PR에는 이슈와 같은 공동 소유권 레이블이 있어야 한다
+- SIG가 공동 소유하는 PR은 해당 그룹이 1차 리뷰를 맡아 콘텐츠가 기술적으로
+  정확한지 확인한다.
+- 언어 팀이 공동 소유하는 PR은 해당 그룹이 콘텐츠 번역이 올바른지
+  확인할 책임이 있다.
+- 문서 팀의 주된 책임은 PR이 프로젝트의 전체 목표에 맞고, 구조 안의 올바른
+  위치에 놓였으며, 프로젝트의 스타일 및 콘텐츠 가이드를 따르는지 확인하는
+  것이다.
+- 머지에 필요한 것이 빠진 PR에는 그에 맞는 레이블을 붙여야 한다.
   - `missing:cla`
   - `missing:docs-approval`
   - `missing:sig-approval`
   - `blocked`
-- Automation will mark a PR as `stale` to request a re-review after 21 days of
-  inactivity. A `stale` label should be removed within 14 days. Pinging the
-  participants and removing the label is sufficient activity.
-- PRs are never auto-closed.
+- 자동화는 21일 동안 활동이 없으면 재리뷰를 요청하기 위해 PR을 `stale`로
+  표시한다. `stale` 레이블은 14일 이내에 제거해야 한다. 참여자를 호출하고
+  레이블을 제거하면 충분한 활동이다.
+- PR은 자동으로 닫지 않는다.
 
-## Code reviews
+## 코드 리뷰
 
-### General
+### 일반
 
-- If the PR branch is `out-of-date with the base branch`, they do not need to be
-  updated continuously: every update triggers all the PR CI checks to be run!
-  It's often enough to update them before merging.
-- A PR by non-maintainers should **never** update git sub modules. This happens
-  by accident from time to time. Let the PR author know that they should not
-  worry about it, we will fix this before merging, but in the future they should
-  make sure that they work from an up-to-date fork.
-- If the contributor is having trouble signing the CLA or used the wrong email
-  by mistake in one of their commits, ask them to fix the issue or rebase the
-  pull request. Worst case scenario, close and re-open the PR to trigger a new
-  CLA check.
-- Words unknown to cSpell can be added to the ignore list in one of three
-  places:
-  - **Page front matter**: Generally preferred for one-off words that are
-    unlikely to appear elsewhere. See [Spell Checking](/docs/contributing/style-guide/#spell-checking).
-  - **Locale dictionary**: Preferred for words likely to be used across multiple
-    pages in the same language, such as `.cspell/en-words.txt`.
-  - **Shared (all-locales) word list**: `.cspell/all-words.txt`. Preferred for
-    terms whose spelling is valid across all languages, such as product names or
-    people's names. See [Spell Checking](/docs/contributing/style-guide/#spell-checking).
+- PR 브랜치가 `out-of-date with the base branch`여도 계속 갱신할 필요는 없다.
+  갱신할 때마다 모든 PR CI 검사가 실행된다! 대개 머지하기 전에 갱신하면
+  충분하다.
+- 메인테이너가 아닌 사람의 PR은 git 서브모듈을 **절대** 갱신해서는 안 된다.
+  가끔 실수로 이런 일이 생긴다. PR 작성자에게 걱정하지 말라고, 머지 전에
+  우리가 고치겠지만 앞으로는 최신 포크에서 작업하는지 확인해야 한다고
+  알려 준다.
+- 기여자가 CLA 서명에 어려움을 겪거나 커밋 중 하나에 실수로 잘못된 이메일을
+  사용했다면, 문제를 고치거나 풀 리퀘스트를 rebase해 달라고 요청한다. 최악의
+  경우에는 PR을 닫았다가 다시 열어 새 CLA 검사를
+  실행한다.
+- cSpell이 모르는 단어는 다음 세 곳 중 하나의 무시 목록에 추가할 수
+  있다.
+  - **페이지 front matter**: 다른 곳에 나올 가능성이 낮은 일회성 단어에
+    대체로 권장한다. [맞춤법 검사](/docs/contributing/style-guide/#spell-checking)를 참고한다.
+  - **로케일 사전**: `.cspell/en-words.txt`처럼 같은 언어의 여러 페이지에서
+    쓰일 가능성이 있는 단어에 권장한다.
+  - **공유(전체 로케일) 단어 목록**: `.cspell/all-words.txt`. 제품 이름이나
+    사람 이름처럼 모든 언어에서 철자가 유효한 용어에
+    권장한다. [맞춤법 검사](/docs/contributing/style-guide/#spell-checking)를 참고한다.
 
-  Reviewers and approvers can determine if the placement is appropriate during
-  the review process.
+  리뷰어와 승인자는 리뷰 과정에서 배치 위치가 적절한지 판단할 수 있다.
 
-### Co-owned PRs
+### 공동 소유 PR
 
-PRs with changes to documentation co-owned by a SIG (collector, demo,
-language-specific...) should aim for two approvals: one by a docs approver and
-one by a SIG approver:
+SIG(컬렉터, demo, 언어별 SIG 등)가 공동 소유하는 문서를 변경하는 PR은 문서 승인자와 SIG 승인자에게 각각 하나씩, 두 건의 승인을 받는 것을 목표로 한다.
 
-- Doc approver label such PRs with `sig:<name>` and tag the SIG `-approvers`
-  group on that PR.
-- After a doc approver has reviewed and approved the PR, they can add the label
-  [`sig-approval-missing`](https://github.com/open-telemetry/opentelemetry.io/labels/sig-approval-missing).
-  This signals to the SIG that they need to handle the PR.
-- If no SIG approval is given within a certain grace period (two weeks in
-  general, but may be less in urgent cases), docs maintainer may use their own
-  judgement to merge that PR.
+- 문서 승인자는 이런 PR에 `sig:<name>` 레이블을 붙이고 해당 PR에서 SIG의
+  `-approvers` 그룹을 태그한다.
+- 문서 승인자가 PR을 리뷰해 승인한 뒤에는
+  [`sig-approval-missing`](https://github.com/open-telemetry/opentelemetry.io/labels/sig-approval-missing) 레이블을 추가할 수 있다.
+  이는 SIG에게 해당 PR을 처리해야 한다는 신호다.
+- 일정 유예 기간(일반적으로 2주, 긴급한 경우에는 더 짧을 수 있음) 안에 SIG
+  승인이 없으면, 문서 메인테이너가 자체 판단으로 해당 PR을
+  머지할 수 있다.
 
-### PRs from bots
+### 봇이 만든 PR
 
-PRs created by bots can be merged by the following practice:
+봇이 만든 PR은 다음 관행에 따라 머지할 수 있다.
 
-- PRs that auto-update versions in the registry can be fixed, approved and
-  merged immediately.
-- PRs that auto-update the versions of SDKs, zero-code instrumentations or the
-  collector can be approved and merged except the corresponding SIG signals that
-  merging should be postponed.
-- PRs that auto-update the version of any specification often require updates to
-  scripts for the CI checks to pass. In that case
-  [@chalin](https://github.com/chalin/) will handle the PR. Otherwise those PRs
-  can as well be approved and merged except the corresponding SIG signals that
-  merging should be postponed.
+- 레지스트리의 버전을 자동 갱신하는 PR은 바로 고치고, 승인하고, 머지할 수
+  있다.
+- SDK, 제로 코드 계측, 컬렉터의 버전을 자동 갱신하는 PR은 해당 SIG가 머지를
+  연기해야 한다고 알리는 경우를 제외하고 승인해 머지할 수
+  있다.
+- 명세 버전을 자동 갱신하는 PR은 CI 검사를 통과시키려면 스크립트를 갱신해야
+  하는 경우가 많다. 그런 경우에는
+  [@chalin](https://github.com/chalin/)이 PR을 처리한다. 그 밖에는 해당 SIG가
+  머지를 연기해야 한다고 알리는 경우를 제외하고 승인해 머지할 수
+  있다.
 
-### Translation PRs
+### 번역 PR
 
-PRs with changes to translations should aim for two approvals: one by a docs
-approver and one by a translation approver. Similar practices apply as suggested
-for the co-owned PRs.
+번역을 변경하는 PR은 문서 승인자와 번역 승인자에게 각각 하나씩, 두 건의 승인을 받는 것을 목표로 한다. 공동 소유 PR에 제안한 것과 비슷한 관행을 적용한다.
 
-## Merging PRs
+## PR 머지
 
-The following workflow can be applied by maintainers to merge PRs:
+메인테이너는 다음 워크플로로 PR을 머지할 수 있다.
 
-- Make sure that a PR has all approvals and all CI checks pass.
-- If the branch is out-of-date, rebase update it via the GitHub UI.
-- The update will trigger all CI checks to run again, wait for them to pass or
-  execute a script like the following to make it happen in the background:
+- PR에 필요한 승인이 모두 있고 모든 CI 검사가 통과했는지 확인한다.
+- 브랜치가 최신이 아니면 GitHub UI에서 rebase 방식으로 갱신한다.
+- 갱신하면 모든 CI 검사가 다시 실행되므로, 통과를 기다리거나 다음과 같은
+  스크립트를 실행해 백그라운드에서 처리한다.
 
   ```shell
   export PR=<ID OF THE PR>; gh pr checks ${PR} --watch && gh pr merge ${PR} --squash
@@ -250,33 +239,27 @@ The following workflow can be applied by maintainers to merge PRs:
 
 <a id="spec-integration-branches"></a>
 
-## Specification PRs and integration branches
+## 명세 PR과 통합 브랜치
 
-The website continuously integrates unreleased changes from the
-[opentelemetry-specification](https://github.com/open-telemetry/opentelemetry-specification) and [semantic-conventions](https://github.com/open-telemetry/semantic-conventions) repositories. Two
-scheduled workflows ([details](/site/build/ci-workflows/#spec-integration-branches)) run daily and keep a draft
-"integration" PR current with the next dev version:
+웹사이트는 [opentelemetry-specification](https://github.com/open-telemetry/opentelemetry-specification) 및 [semantic-conventions](https://github.com/open-telemetry/semantic-conventions) 리포지터리의 미출시 변경 사항을 지속적으로 통합한다. 두 개의 예약 워크플로([자세히](/site/build/ci-workflows/#spec-integration-branches))가 매일 실행되어 초안 상태의 "통합" PR을 다음 dev 버전에 맞춰 최신으로 유지한다.
 
-- Branch pattern: `otelbot/spec-integration-vX.Y.Z-dev` and
+- 브랜치 패턴: `otelbot/spec-integration-vX.Y.Z-dev`와
   `otelbot/semconv-integration-vX.Y.Z-dev`.
-- List of live branches: [spec](https://github.com/open-telemetry/opentelemetry.io/branches/all?query=spec-integration) · [semconv](https://github.com/open-telemetry/opentelemetry.io/branches/all?query=semconv-integration).
+- 활성 브랜치 목록: [spec](https://github.com/open-telemetry/opentelemetry.io/branches/all?query=spec-integration) · [semconv](https://github.com/open-telemetry/opentelemetry.io/branches/all?query=semconv-integration).
 
-### Spec / semconv SIG maintainers
+### Spec / semconv SIG 메인테이너
 
-Just before cutting a release:
+릴리스를 만들기 직전:
 
-1. Find the latest integration branch for your spec at the links given in the
-   previous section (e.g. `otelbot/spec-integration-v1.56.0-dev`).
-2. Open the associated PR (linked from the branch page).
-3. Trigger a fresh run of the [specs-integration.yml](https://github.com/open-telemetry/opentelemetry.io/actions/workflows/specs-integration.yml) workflow to pick up your
-   latest changes.
-4. If the PR checks are green, the spec is safe to release. If not, ping
-   `@open-telemetry/docs-maintainers` so we can address breakage before the
-   release goes out.
+1. 앞 섹션의 링크에서 해당 명세의 최신 통합 브랜치를
+   찾는다(예: `otelbot/spec-integration-v1.56.0-dev`).
+2. 연결된 PR을 연다(브랜치 페이지에 링크가 있다).
+3. 최신 변경 사항을 가져오도록 [specs-integration.yml](https://github.com/open-telemetry/opentelemetry.io/actions/workflows/specs-integration.yml) 워크플로를 새로
+   실행한다.
+4. PR 검사가 통과하면 명세를 릴리스해도 안전하다. 그렇지 않으면 릴리스 전에
+   깨진 부분을 처리할 수 있도록
+   `@open-telemetry/docs-maintainers`를 호출한다.
 
-### Comms SIG maintainers
+### Comms SIG 메인테이너
 
-Throughout the month, regularly check the integration PRs and commit incremental
-fixes to keep their CI checks green. Catching breakage early — while the
-upstream change set is still small — is much easier than firefighting on release
-day.
+한 달 내내 통합 PR을 정기적으로 확인하고, CI 검사가 통과 상태를 유지하도록 점진적인 수정을 커밋한다. 업스트림 변경 묶음이 아직 작을 때 깨진 부분을 일찍 잡는 것이 릴리스 당일에 급히 수습하는 것보다 훨씬 쉽다.

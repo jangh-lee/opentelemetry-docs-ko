@@ -1,21 +1,16 @@
 ---
-title: Ad Service
+title: Ad 서비스
 sidebar:
   label: Ad
 ---
 
-This service determines appropriate ads to serve to users based on context keys.
-The ads will be for products available in the store.
+이 서비스는 컨텍스트 키를 바탕으로 사용자에게 제공할 광고를 결정한다. 광고 대상은 상점에서 구매할 수 있는 상품이다.
 
-[Ad service source](https://github.com/open-telemetry/opentelemetry-demo/blob/main/src/ad/)
+[Ad 서비스 소스](https://github.com/open-telemetry/opentelemetry-demo/blob/main/src/ad/)
 
-## Auto-instrumentation
+## 자동 계측
 
-This service relies on the OpenTelemetry Java agent to automatically instrument
-libraries such as gRPC, and to configure the OpenTelemetry SDK. The agent is
-passed into the process using the `-javaagent` command line argument. Command
-line arguments are added through the `JAVA_TOOL_OPTIONS` in the `Dockerfile`,
-and leveraged during the automatically generated Gradle startup script.
+이 서비스는 OpenTelemetry Java 에이전트를 사용해 gRPC 같은 라이브러리를 자동 계측하고 OpenTelemetry SDK를 구성한다. 에이전트는 `-javaagent` 커맨드라인 인자로 프로세스에 전달된다. 커맨드라인 인자는 `Dockerfile`의 `JAVA_TOOL_OPTIONS`로 추가되며, 자동 생성된 Gradle 시작 스크립트에서 사용된다.
 
 ```dockerfile
 ENV JAVA_TOOL_OPTIONS="-javaagent:/usr/src/app/opentelemetry-javaagent.jar -Xmx128m -Xss512k -XX:TieredStopAtLevel=1"
@@ -23,13 +18,9 @@ ENV JAVA_TOOL_OPTIONS="-javaagent:/usr/src/app/opentelemetry-javaagent.jar -Xmx1
 
 <a id="declarative-configuration"></a>
 
-### Declarative configuration
+### 선언적 구성
 
-Instead of `OTEL_*` environment variables, the Java agent is configured with a
-[declarative configuration file](/docs/zero-code/java/agent/declarative-configuration/):
-the `otel-config.yml` file at the root of the demo repository. Docker Compose
-mounts the file into the container and points the agent at it through
-`OTEL_CONFIG_FILE`:
+Java 에이전트는 `OTEL_*` 환경 변수 대신 [선언적 구성 파일](/docs/zero-code/java/agent/declarative-configuration/)로 구성한다. 이 파일은 데모 리포지터리 루트의 `otel-config.yml`이다. Docker Compose는 이 파일을 컨테이너에 마운트하고 `OTEL_CONFIG_FILE`로 에이전트에 파일 위치를 알려 준다.
 
 ```yaml
 ad:
@@ -39,11 +30,7 @@ ad:
     - ./otel-config.yml:/otel-config.yml
 ```
 
-The file references environment variables such as `OTEL_EXPORTER_OTLP_ENDPOINT`
-and `OTEL_RESOURCE_ATTRIBUTES`, and its `service` resource detector reads
-`OTEL_SERVICE_NAME`, so those still need to be set. Its
-`instrumentation/development.java` section holds settings specific to the Java
-agent:
+이 파일은 `OTEL_EXPORTER_OTLP_ENDPOINT`, `OTEL_RESOURCE_ATTRIBUTES` 같은 환경 변수를 참조하고, `service` 리소스 감지기는 `OTEL_SERVICE_NAME`을 읽는다. 따라서 이 변수들은 여전히 설정해야 한다. 파일의 `instrumentation/development.java` 섹션에는 Java 에이전트 전용 설정이 들어 있다.
 
 ```yaml
 instrumentation/development:
@@ -57,63 +44,52 @@ instrumentation/development:
       internal_telemetry_version: latest
 ```
 
-- `log4j_appender` captures the listed Log4j context (MDC) entries as log record
-  attributes. See [Logs](#logs).
-- `otel_sdk.internal_telemetry_version` enables the experimental SDK
-  self-observability metrics (`otel.sdk.*`).
+- `log4j_appender`는 나열한 Log4j 컨텍스트(MDC) 항목을 로그 레코드 속성으로 수집한다. [로그](#logs)를 참고한다.
+- `otel_sdk.internal_telemetry_version`은 실험적 SDK 자체 옵저버빌리티 메트릭(`otel.sdk.*`)을 활성화한다.
 
-## Traces
+## 트레이스
 
-### Add attributes to auto-instrumented spans
+### 자동 계측된 스팬에 속성 추가하기
 
-Within the execution of auto-instrumented code you can get current span from
-context.
+자동 계측된 코드가 실행되는 동안에는 컨텍스트에서 현재 스팬을 가져올 수 있다.
 
 ```java
 Span span = Span.current();
 ```
 
-Adding attributes to a span is accomplished using `setAttribute` on the span
-object. In the `getAds` function multiple attributes are added to the span.
+스팬에 속성을 추가하려면 스팬 객체의 `setAttribute`를 사용한다. `getAds` 함수에서는 스팬에 여러 속성을 추가한다.
 
 ```java
 span.setAttribute("demo.ad.context_keys", req.getContextKeysList().toString());
 span.setAttribute("demo.ad.context_keys.count", req.getContextKeysCount());
 ```
 
-### Add span events
+### 스팬 이벤트 추가하기
 
-Adding an event to a span is accomplished using `addEvent` on the span object.
-In the `getAds` function an event with an attribute is added when an exception
-is caught.
+스팬에 이벤트를 추가하려면 스팬 객체의 `addEvent`를 사용한다. `getAds` 함수에서는 예외를 잡으면 속성이 있는 이벤트를 추가한다.
 
 ```java
 span.addEvent("Error", Attributes.of(AttributeKey.stringKey("exception.message"), e.getMessage()));
 ```
 
-### Setting span status
+### 스팬 상태 설정하기
 
-If the result of the operation is an error, the span status should be set
-accordingly using `setStatus` on the span object. In the `getAds` function the
-span status is set when an exception is caught.
+작업 결과가 오류이면 스팬 객체의 `setStatus`를 사용해 스팬 상태를 그에 맞게 설정해야 한다. `getAds` 함수에서는 예외를 잡으면 스팬 상태를 설정한다.
 
 ```java
 span.setStatus(StatusCode.ERROR);
 ```
 
-### Create new spans
+### 새 스팬 생성하기
 
-New spans can be created and started using
-`Tracer.spanBuilder("spanName").startSpan()`. Newly created spans should be set
-into context using `Span.makeCurrent()`. The `getRandomAds` function will create
-a new span, set it into context, perform an operation, and finally end the span.
+새 스팬은 `Tracer.spanBuilder("spanName").startSpan()`으로 생성하고 시작할 수 있다. 새로 만든 스팬은 `Span.makeCurrent()`를 사용해 컨텍스트에 설정해야 한다. `getRandomAds` 함수는 새 스팬을 생성해 컨텍스트에 설정하고, 작업을 수행한 뒤 마지막에 스팬을 종료한다.
 
 ```java
-// create and start a new span manually
+// 새 스팬을 직접 생성하고 시작한다
 Tracer tracer = GlobalOpenTelemetry.getTracer("ad");
 Span span = tracer.spanBuilder("getRandomAds").startSpan();
 
-// put the span into context, so if any child span is started the parent will be set properly
+// 스팬을 컨텍스트에 넣어, 자식 스팬이 시작되면 부모가 올바르게 설정되게 한다
 try (Scope ignored = span.makeCurrent()) {
 
   Collection<Ad> allAds = adsMap.values();
@@ -127,14 +103,11 @@ try (Scope ignored = span.makeCurrent()) {
 }
 ```
 
-## Metrics
+## 메트릭
 
-### Initializing Metrics
+### 메트릭 초기화하기
 
-Similar to creating spans, the first step in creating metrics is initializing a
-`Meter` instance, e.g. `GlobalOpenTelemetry.getMeter("ad")`. From there, use the
-various builder methods available on the `Meter` instance to create the desired
-metric instrument, e.g.:
+스팬을 만들 때와 마찬가지로, 메트릭을 만드는 첫 단계는 `GlobalOpenTelemetry.getMeter("ad")`처럼 `Meter` 인스턴스를 초기화하는 것이다. 그런 다음 `Meter` 인스턴스의 여러 빌더 메서드를 사용해 원하는 메트릭 측정 도구(instrument)를 생성한다. 예시는 다음과 같다.
 
 ```java
 meter
@@ -145,15 +118,9 @@ meter
 
 <a id="bridging-non-otel-custom-metrics-prometheus-client-library"></a>
 
-### Bridging non-OTel custom metrics (Prometheus client library)
+### OTel 이외의 사용자 정의 메트릭 연결하기(Prometheus 클라이언트 라이브러리)
 
-The Ad service also exposes a small set of custom metrics using the
-[Prometheus Java client library](https://github.com/prometheus/client_java)
-rather than the OpenTelemetry SDK. These metrics are exposed on a separate HTTP
-endpoint (`/metrics` on `AD_PROMETHEUS_PORT`, default `9465`) and scraped by the
-OpenTelemetry Collector's
-[`prometheus` receiver](https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/receiver/prometheusreceiver),
-which forwards them into the same pipeline as the OTel SDK metrics:
+Ad 서비스는 OpenTelemetry SDK가 아닌 [Prometheus Java 클라이언트 라이브러리](https://github.com/prometheus/client_java)를 사용해 소수의 사용자 정의 메트릭도 노출한다. 이 메트릭은 별도의 HTTP 엔드포인트(`AD_PROMETHEUS_PORT`의 `/metrics`, 기본값 `9465`)에서 노출되며, OpenTelemetry 컬렉터(Collector)의 [`prometheus` 리시버](https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/receiver/prometheusreceiver)가 스크레이프해 OTel SDK 메트릭과 같은 파이프라인으로 전달한다.
 
 ```java
 private static final Counter adsServedCounter =
@@ -168,15 +135,10 @@ HTTPServer prometheusServer =
 ```
 
 :::note
-This is intentionally included to illustrate a **common pattern during OTel
-adoption**: organizations frequently already own significant Prometheus
-instrumentation -- in libraries, third-party exporters, or legacy services --
-and want to ingest those metrics into an OpenTelemetry-native pipeline without
-rewriting everything upfront. The Collector's `prometheus` receiver is the
-bridge that makes this possible.
+이는 **OTel 도입 과정의 흔한 패턴**을 보여 주려고 일부러 포함한 것이다. 조직은 라이브러리, 서드파티 익스포터, 레거시 서비스에 이미 상당한 Prometheus 계측을 갖춘 경우가 많고, 처음부터 모두 다시 작성하지 않고 그 메트릭을 OpenTelemetry 네이티브 파이프라인으로 수집하려 한다. 컬렉터의 `prometheus` 리시버가 이를 가능하게 하는 연결 고리다.
 :::
 
-The Collector configuration that wires this up:
+이를 연결하는 컬렉터 구성은 다음과 같다.
 
 ```yaml
 receivers:
@@ -189,11 +151,7 @@ receivers:
             - targets: ['ad:${env:AD_PROMETHEUS_PORT}']
 ```
 
-Metrics scraped by the Prometheus receiver carry the `service.name` from the
-scrape job, `ad`, but no `service.namespace`. The Collector's
-`transform/scraped_metrics_resource` processor sets `service.namespace` on them,
-so they share the `opentelemetry-demo/ad` Prometheus job with the metrics the
-service sends over OTLP:
+Prometheus 리시버가 스크레이프한 메트릭에는 스크레이프 잡에서 온 `service.name` 값 `ad`는 있지만 `service.namespace`는 없다. 컬렉터의 `transform/scraped_metrics_resource` 프로세서가 이 메트릭에 `service.namespace`를 설정하므로, 서비스가 OTLP로 보내는 메트릭과 같은 `opentelemetry-demo/ad` Prometheus 잡을 공유한다.
 
 ```yaml
 transform/scraped_metrics_resource:
@@ -208,61 +166,43 @@ transform/scraped_metrics_resource:
 ```
 
 :::tip
-**Recommendation**: treat this as a _transitional_ pattern. For new custom
-metrics, use the OpenTelemetry SDK directly. For existing Prometheus-client
-metrics, migrate incrementally as you touch the surrounding code, or in a
-focused refactor.
+**권장 사항**: 이 방식은 _과도기_ 패턴으로 취급한다. 새 사용자 정의 메트릭에는 OpenTelemetry SDK를 직접 사용한다. 기존 Prometheus 클라이언트 메트릭은 주변 코드를 손댈 때 점진적으로 옮기거나, 범위를 좁힌 리팩터링으로 마이그레이션한다.
 
-Common challenges when mixing OpenTelemetry and Prometheus telemetry:
+OpenTelemetry 텔레메트리와 Prometheus 텔레메트리를 함께 사용할 때 흔히 겪는 문제는 다음과 같다.
 
-- **Identity misalignment**: `service.name` and `service.instance.id` may not
-  align across the two pipelines.
-- **Dual mental models**: Prometheus and OTel use different concepts (labels
-  vs. attributes, different semantic conventions) with separate APIs,
-  ingestion pipelines, and potentially different enrichment rules.
-- **Inconsistent code**: mixing Prometheus client calls for older metrics with
-  OTel API calls for newer ones leaves the codebase without a single idiomatic
-  style.
+- **식별 정보 불일치**: `service.name`과 `service.instance.id`가 두 파이프라인에서 일치하지 않을 수 있다.
+- **이중 멘탈 모델**: Prometheus와 OTel은 서로 다른 개념(레이블 대 속성, 서로 다른 시맨틱 컨벤션)을 사용하며, API와 수집 파이프라인이 별개이고 보강 규칙도 다를 수 있다.
+- **일관성 없는 코드**: 오래된 메트릭에는 Prometheus 클라이언트 호출을, 새 메트릭에는 OTel API 호출을 섞어 쓰면 코드베이스에 하나의 관용적 스타일이 남지 않는다.
 :::
 
-### Current Metrics Produced
+### 현재 생성되는 메트릭
 
-Note that all the metric names below appear in Prometheus/Grafana with `.`
-characters transformed to `_`.
+아래의 모든 메트릭 이름은 Prometheus/Grafana에서 `.` 문자가 `_`로 바뀌어 표시된다.
 
-#### Custom metrics
+#### 사용자 정의 메트릭
 
-The following custom metrics are currently available:
+현재 제공되는 사용자 정의 메트릭은 다음과 같다.
 
-- `demo.ad.requests` (OpenTelemetry SDK): A counter of ad requests with
-  dimensions describing whether the request was targeted with context keys or
-  not, and whether the response was targeted or random ads.
-- `demo_ad_served_total` (Prometheus client library, scraped by the Collector):
-  A counter of ads served, labeled by `category` (e.g. `telescopes`,
-  `binoculars`, `random`). See
-  [Bridging non-OTel custom metrics](#bridging-non-otel-custom-metrics-prometheus-client-library)
-  above.
+- `demo.ad.requests`(OpenTelemetry SDK): 광고 요청 카운터. 요청이 컨텍스트 키로 타기팅되었는지 여부와, 응답이 타기팅 광고인지 무작위 광고인지를 나타내는 차원이 있다.
+- `demo_ad_served_total`(Prometheus 클라이언트 라이브러리, 컬렉터가 스크레이프): 제공한 광고의 카운터. `category` 레이블(예: `telescopes`, `binoculars`, `random`)이 붙는다. 위의 [OTel 이외의 사용자 정의 메트릭 연결하기](#bridging-non-otel-custom-metrics-prometheus-client-library)를 참고한다.
 
-#### Auto-instrumented metrics
+#### 자동 계측 메트릭
 
-The following auto-instrumented metrics are available for the application:
+이 애플리케이션에서는 다음 자동 계측 메트릭을 사용할 수 있다.
 
-- [Runtime metrics for the JVM](/docs/specs/semconv/runtime/jvm-metrics/).
-- [Latency metrics for RPCs](/docs/specs/semconv/rpc/rpc-metrics/#rpc-server)
-- SDK self-observability metrics (`otel.sdk.*`), enabled through the
-  [declarative configuration](#declarative-configuration).
+- [JVM 런타임 메트릭](/docs/specs/semconv/runtime/jvm-metrics/).
+- [RPC 지연 시간 메트릭](/docs/specs/semconv/rpc/rpc-metrics/#rpc-server)
+- [선언적 구성](#declarative-configuration)으로 활성화한 SDK 자체 옵저버빌리티 메트릭(`otel.sdk.*`).
 
 <a id="logs"></a>
 
-## Logs
+## 로그
 
-Ad Service uses Log4J, which is automatically configured by the OTel Java agent.
+Ad 서비스는 Log4J를 사용하며, OTel Java 에이전트가 이를 자동으로 구성한다.
 
-It includes the trace context in log records, enabling log correlation with
-traces.
+에이전트는 로그 레코드에 트레이스 컨텍스트를 포함해 로그와 트레이스를 연관 지을 수 있게 한다.
 
-When serving ads, the `getAds` function puts the request and response types into
-the Log4j context before logging:
+광고를 제공할 때 `getAds` 함수는 로그를 남기기 전에 요청 타입과 응답 타입을 Log4j 컨텍스트에 넣는다.
 
 ```java
 try (CloseableThreadContext.Instance ignored =
@@ -278,6 +218,4 @@ try (CloseableThreadContext.Instance ignored =
 }
 ```
 
-The Java agent is configured to capture these context entries as log record
-attributes through the `log4j_appender` section of the
-[declarative configuration](#declarative-configuration).
+Java 에이전트는 [선언적 구성](#declarative-configuration)의 `log4j_appender` 섹션을 통해 이 컨텍스트 항목을 로그 레코드 속성으로 수집하도록 구성되어 있다.

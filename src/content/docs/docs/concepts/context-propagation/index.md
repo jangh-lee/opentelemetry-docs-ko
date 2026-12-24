@@ -1,166 +1,109 @@
 ---
-title: Context propagation
-description: Learn about the concept that enables Distributed Tracing.
+title: 컨텍스트 전파
+description: 분산 트레이싱을 가능하게 하는 개념을 알아본다.
 ---
 
-With context propagation, [signals](/docs/concepts/signals/) ([traces](/docs/concepts/signals/traces/),
-[metrics](/docs/concepts/signals/metrics/), and [logs](/docs/concepts/signals/logs/)) can be correlated
-with each other, regardless of where they are generated. Although not limited to
-tracing, context propagation allows [traces](/docs/concepts/signals/traces/) to build causal
-information about a system across services that are arbitrarily distributed
-across process and network boundaries.
+컨텍스트 전파를 사용하면 [시그널](/docs/concepts/signals/)([트레이스](/docs/concepts/signals/traces/), [메트릭](/docs/concepts/signals/metrics/), [로그](/docs/concepts/signals/logs/))을 어디에서 생성했는지와 관계없이 서로 연관 지을 수 있다. 트레이싱에만 국한되지 않지만, 컨텍스트 전파를 통해 [트레이스](/docs/concepts/signals/traces/)는 프로세스와 네트워크 경계를 넘어 임의로 분산된 서비스 전반의 시스템 인과 정보를 만들 수 있다.
 
-To understand context propagation, you need to understand two separate concepts:
-context and propagation.
+컨텍스트 전파를 이해하려면 컨텍스트와 전파라는 두 가지 개념을 알아야 한다.
 
 <a id="context"></a>
 
-## Context
+## 컨텍스트
 
-Context is an object that contains the information for the sending and receiving
-service, or [execution unit](/docs/specs/otel/glossary/#execution-unit), to
-correlate one signal with another.
+컨텍스트는 송신 서비스와 수신 서비스, 또는 [실행 단위](/docs/specs/otel/glossary/#execution-unit)가 한 시그널을 다른 시그널과 연관 짓기 위한 정보를 담은 객체다.
 
-When Service A calls Service B, Service A includes a trace ID and a span ID as
-part of the context. Service B uses these values to create a new span that
-belongs to the same trace, setting the span from Service A as its parent. This
-makes it possible to track the full flow of a request across service boundaries.
+서비스 A가 서비스 B를 호출할 때 서비스 A는 컨텍스트의 일부로 트레이스 ID와 스팬 ID를 포함한다. 서비스 B는 이 값을 사용해 같은 트레이스에 속하는 새 스팬을 만들고 서비스 A의 스팬을 부모로 설정한다. 이렇게 하면 서비스 경계를 넘는 요청의 전체 흐름을 추적할 수 있다.
 
 <a id="propagation"></a>
 
-## Propagation
+## 전파
 
-Propagation is the mechanism that moves context between services and processes.
-It serializes or deserializes the context object and provides the relevant
-information to be propagated from one service to another.
+전파는 서비스와 프로세스 사이에서 컨텍스트를 옮기는 메커니즘이다. 컨텍스트 객체를 직렬화하거나 역직렬화하고, 한 서비스에서 다른 서비스로 전파할 관련 정보를 제공한다.
 
-Propagation is usually handled by instrumentation libraries and is transparent
-to the user. In the event that you need to manually propagate context, you can
-use the [Propagators API](/docs/specs/otel/context/api-propagators/).
+전파는 보통 계측 라이브러리가 처리하며 사용자에게는 드러나지 않는다. 컨텍스트를 직접 전파해야 할 때는 [Propagators API](/docs/specs/otel/context/api-propagators/)를 사용할 수 있다.
 
-OpenTelemetry maintains several official propagators. The default propagator
-uses the headers specified by the
-[W3C TraceContext](https://www.w3.org/TR/trace-context/) specification.
+OpenTelemetry는 몇 가지 공식 전파자(propagator)를 유지한다. 기본 전파자는 [W3C TraceContext](https://www.w3.org/TR/trace-context/) 명세가 지정하는 헤더를 사용한다.
 
-## Example
+## 예시
 
-A service called `Frontend` that provides different HTTP endpoints such as
-`POST /cart/add` and `GET /checkout/` reaches out to a downstream service
-`Product Catalog` via an HTTP endpoint `GET /product` to receive details on
-products that a user wants to add to the cart or that are part of the checkout.
-To understand activities in the `Product Catalog` service within the context of
-requests coming from `Frontend`, the context (here: Trace ID and Span ID as
-"Parent ID") is propagated using the `traceparent` header as it is defined in
-the W3C TraceContext specification. This means the IDs are embedded in the
-fields of the header:
+`POST /cart/add`와 `GET /checkout/` 같은 여러 HTTP 엔드포인트를 제공하는 `Frontend` 서비스가, 사용자가 장바구니에 담으려 하거나 결제에 포함된 상품의 상세 정보를 받기 위해 HTTP 엔드포인트 `GET /product`로 다운스트림 서비스 `Product Catalog`를 호출한다. `Frontend`에서 온 요청의 컨텍스트에서 `Product Catalog` 서비스의 활동을 파악하려면, W3C TraceContext 명세에 정의된 `traceparent` 헤더를 사용해 컨텍스트(여기서는 Trace ID와 "Parent ID"인 Span ID)를 전파한다. 즉, ID가 헤더 필드에 포함된다.
 
 ```text
 <version>-<trace-id>-<parent-id>-<trace-flags>
 ```
 
-For example:
+예를 들면 다음과 같다.
 
 ```text
 00-a0892f3577b34da6a3ce929d0e0e4736-f03067aa0ba902b7-01
 ```
 
-### Traces
+### 트레이스
 
-As mentioned, context propagation allows traces to build causal information
-across services. In this example, the two calls to the HTTP endpoint
-`GET /product` of service `Product Catalog` can be correlated with their
-upstream calls in service `Frontend` by extracting the remote context from the
-`traceparent` header and injecting it into the local context to set the Trace ID
-and Parent ID. With that, it is possible in a [backend](/ecosystem/vendors) like
-[Jaeger](https://jaegertracing.io) to see two requests as spans of one trace.
+앞에서 설명했듯이 컨텍스트 전파를 통해 트레이스는 서비스 전반의 인과 정보를 만들 수 있다. 이 예에서 `Product Catalog` 서비스의 HTTP 엔드포인트 `GET /product`에 대한 두 호출은, `traceparent` 헤더에서 원격 컨텍스트를 추출해 로컬 컨텍스트에 주입하고 Trace ID와 Parent ID를 설정함으로써 `Frontend` 서비스의 업스트림 호출과 연관 지을 수 있다. 그러면 [Jaeger](https://jaegertracing.io) 같은 [백엔드](/ecosystem/vendors)에서 두 요청을 한 트레이스의 스팬으로 볼 수 있다.
 
-![Context propagation example showing trace correlation across services](../../../../../assets/docs/concepts/context-propagation/context-propagation-example.svg)
+![서비스 간 트레이스 상관관계를 보여 주는 컨텍스트 전파 예](../../../../../assets/docs/concepts/context-propagation/context-propagation-example.svg)
 
-### Logs
+### 로그
 
-OpenTelemetry SDKs are able to automatically correlate logs with traces. This
-means they can inject context (Trace ID, Span ID) into a log record. This not
-only enables you to see logs in the context of the trace and span they belong
-to, but it also enables you to see logs that belong together across service or
-execution unit boundaries.
+OpenTelemetry SDK는 로그를 트레이스와 자동으로 연관 지을 수 있다. 즉, 로그 레코드에 컨텍스트(Trace ID, Span ID)를 주입할 수 있다. 그러면 로그를 그것이 속한 트레이스와 스팬의 컨텍스트에서 볼 수 있을 뿐 아니라, 서비스나 실행 단위 경계를 넘어 함께 속하는 로그도 볼 수 있다.
 
-### Metrics
+### 메트릭
 
-In the case of metrics, context propagation enables you to aggregate
-measurements in that context. For example, instead of only looking at the
-response time of all the `GET /product` requests, you can also get metrics for
-combinations of `POST /cart/add > GET /product` and
-`GET /checkout > GET /product`.
+메트릭의 경우 컨텍스트 전파를 사용하면 그 컨텍스트 안에서 측정값을 집계할 수 있다. 예를 들어 모든 `GET /product` 요청의 응답 시간만 보는 대신 `POST /cart/add > GET /product`와 `GET /checkout > GET /product` 조합별 메트릭도 얻을 수 있다.
 
-| Name                            | Calls Per Second | Average Response Time |
+| 이름 | 초당 호출 수 | 평균 응답 시간 |
 | ------------------------------- | ---------------- | --------------------- |
 | `* > GET /product`              | 370              | 300ms                 |
 | `POST /cart/add > GET /product` | 330              | 130ms                 |
 | `GET /checkout > GET /product`  | 40               | 1703ms                |
 
-## Custom Context Propagation
+## 사용자 정의 컨텍스트 전파
 
-For most use cases, you will find
-[instrumentation libraries or native library instrumentation](/docs/concepts/instrumentation/libraries/)
-that handle the context propagation for you. In some cases no such support is
-available and you want to create that support for yourself. To do so you need to
-leverage the previously mentioned Propagators API:
+대부분의 유스케이스에서는 컨텍스트 전파를 대신 처리해 주는 [계측 라이브러리 또는 라이브러리 자체 계측](/docs/concepts/instrumentation/libraries/)이 있다. 이런 지원이 없어 직접 만들어야 하는 경우도 있다. 그러려면 앞에서 언급한 Propagators API를 활용해야 한다.
 
-- On the side of the sender, the context is
-  [injected](/docs/specs/otel/context/api-propagators/#inject) into the carrier,
-  for example, into the headers of an HTTP request. In other cases, you need to
-  find a place that can store metadata for your request.
-- On the receiving side, the context is
-  [extracted](/docs/specs/otel/context/api-propagators/#extract) from the
-  carrier. Again, in the case of HTTP, this is retrieved from the headers. In
-  other cases, you pick the place you chose on the sending side to store the
-  context.
+- 송신 측에서는 컨텍스트를 캐리어(carrier)에
+  [주입](/docs/specs/otel/context/api-propagators/#inject)한다. 예를 들어 HTTP
+  요청의 헤더에 주입한다. 다른 경우에는 요청의 메타데이터를 저장할 수 있는
+  곳을 찾아야 한다.
+- 수신 측에서는 캐리어에서 컨텍스트를
+  [추출](/docs/specs/otel/context/api-propagators/#extract)한다. HTTP라면 헤더에서
+  가져온다. 다른 경우에는 송신 측에서 컨텍스트를 저장하려고 고른 곳을 사용한다.
 
-Note that it is possible to propagate context in protocols that do not have a
-dedicated field for metadata, but you have to make sure that on the receiving
-side they are extracted and removed before the data is processed, otherwise you
-may create undefined behavior.
+메타데이터 전용 필드가 없는 프로토콜에서도 컨텍스트를 전파할 수 있다. 다만 수신 측에서 데이터를 처리하기 전에 컨텍스트를 추출해 제거해야 하며, 그러지 않으면 정의되지 않은 동작이 생길 수 있다.
 
-For the following languages a step-by-step tutorial exists for custom context
-propagation:
+다음 언어에는 사용자 정의 컨텍스트 전파를 위한 단계별 튜토리얼이 있다.
 
 - [Erlang](/docs/languages/erlang/propagation/#manual-context-propagation)
 - [JavaScript](/docs/languages/js/propagation/#manual-context-propagation)
 - [PHP](/docs/languages/php/propagation/#manual-context-propagation)
 - [Python](/docs/languages/python/propagation/#manual-context-propagation)
 
-## Security best practices
+## 보안 모범 사례
 
-Propagation involves sending and receiving data across service boundaries, which
-can have security implications.
+전파는 서비스 경계를 넘어 데이터를 주고받는 일이므로 보안에 영향을 줄 수 있다.
 
-### External services
+### 외부 서비스
 
-When your service interacts with external services (services you do not own or
-trust), consider the following:
+서비스가 외부 서비스(소유하지 않거나 신뢰하지 않는 서비스)와 상호 작용할 때는 다음을 고려한다.
 
-- **Incoming context**: Be cautious when accepting context from external
-  sources. Malicious actors could send forged trace headers to manipulate your
-  tracing data or potentially exploit vulnerabilities in context parsing. You
-  might want to ignore or sanitize incoming context from untrusted sources.
-- **Outgoing context**: Be mindful of what you propagate to external services.
-  Internal trace IDs, span IDs, or baggage items might reveal sensitive
-  information about your internal architecture or business logic. You may want
-  to configure your propagators to not send context to external or public-facing
-  endpoints.
+- **들어오는 컨텍스트**: 외부 소스의 컨텍스트를 받아들일 때는 주의한다. 악의적인
+  행위자가 위조한 트레이스 헤더를 보내 트레이싱 데이터를 조작하거나 컨텍스트
+  파싱의 취약점을 악용할 수 있다. 신뢰할 수 없는 소스에서 들어오는 컨텍스트는
+  무시하거나 정제하는 것이 좋다.
+- **나가는 컨텍스트**: 외부 서비스로 무엇을 전파하는지 유의한다. 내부 트레이스
+  ID, 스팬 ID, 배기지 항목이 내부 아키텍처나 비즈니스 로직에 관한 민감한 정보를
+  드러낼 수 있다. 외부 또는 공개 엔드포인트에는 컨텍스트를 보내지 않도록
+  전파자를 구성할 수 있다.
 
-### Baggage
+### 배기지
 
-[Baggage](/docs/concepts/signals/baggage/) allows you to propagate arbitrary key-value
-pairs. Since this data is propagated across service boundaries, avoid putting
-sensitive information (like user credentials, API keys, or PII) in baggage, as
-it might be logged or sent to untrusted downstream services.
+[배기지(baggage)](/docs/concepts/signals/baggage/)를 사용하면 임의의 키-값 쌍을 전파할 수 있다. 이 데이터는 서비스 경계를 넘어 전파되므로, 로그에 남거나 신뢰할 수 없는 다운스트림 서비스로 전송될 수 있다. 따라서 민감한 정보(사용자 자격 증명, API 키, PII 등)는 배기지에 넣지 않는다.
 
-## Support in Language SDKs
+## 언어 SDK의 지원
 
-For the individual language-specific implementations of the OpenTelemetry API &
-SDK, you will find details on the support of context propagation in the
-respective documentation pages:
+OpenTelemetry API & SDK의 언어별 구현에서 컨텍스트 전파를 지원하는 상세 내용은 각 문서 페이지에서 확인할 수 있다.
 
 - [C++](/docs/languages/cpp/instrumentation/#context-propagation)
 - .NET
@@ -174,13 +117,10 @@ respective documentation pages:
 - Rust
 - Swift
 
-:::note[Help wanted]
-For languages .NET, Rust, and Swift, the language-specific documentation for
-context propagation is missing. If you know any of those languages and are
-interested to help, [learn how you can contribute](/docs/contributing/)!
+:::note[도움을 기다립니다]
+.NET, Rust, Swift 언어는 컨텍스트 전파에 관한 언어별 문서가 없다. 이 언어 중 하나를 알고 있고 도울 뜻이 있다면 [기여 방법을 알아본다](/docs/contributing/)!
 :::
 
-## Specification
+## 명세
 
-To learn more about context propagation, see the
-[Context specification](/docs/specs/otel/context/).
+컨텍스트 전파에 대해 더 알아보려면 [Context 명세](/docs/specs/otel/context/)를 참고한다.

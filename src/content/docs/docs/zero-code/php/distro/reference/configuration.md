@@ -1,19 +1,18 @@
 ---
-title: Configuration
-description: Configuration options for OpenTelemetry PHP Distro.
+title: 구성
+description: OpenTelemetry PHP Distro의 구성 옵션.
 ---
 
-OpenTelemetry PHP Distro supports standard OpenTelemetry SDK configuration and
-distro-specific options.
+OpenTelemetry PHP Distro는 표준 OpenTelemetry SDK 구성과 배포판 전용 옵션을 지원한다.
 
-## Configuration method
+## 구성 방법
 
-Configure via environment variables available to PHP processes:
+PHP 프로세스에서 사용할 수 있는 환경 변수로 구성한다.
 
-- `OTEL_*` for OpenTelemetry standard options
-- `OTEL_PHP_*` for distro-specific options
+- OpenTelemetry 표준 옵션은 `OTEL_*`
+- 배포판 전용 옵션은 `OTEL_PHP_*`
 
-Example:
+예:
 
 ```sh
 export OTEL_EXPORTER_OTLP_ENDPOINT="https://your-endpoint:443/"
@@ -21,33 +20,32 @@ export OTEL_EXPORTER_OTLP_HEADERS="Authorization=Bearer <token>"
 export OTEL_PHP_LOG_LEVEL_STDERR="INFO"
 ```
 
-## OpenTelemetry options
+## OpenTelemetry 옵션
 
-The distro supports standard OpenTelemetry PHP SDK options.
+배포판은 표준 OpenTelemetry PHP SDK 옵션을 지원한다.
 
-| Option                                  | Default                 | Accepted values                  | Description                                |
+| 옵션 | 기본값 | 허용 값 | 설명 |
 | --------------------------------------- | ----------------------- | -------------------------------- | ------------------------------------------ |
 | `OTEL_EXPORTER_OTLP_ENDPOINT`           | `http://localhost:4318` | URL                              | OTLP endpoint URL                          |
-| `OTEL_EXPORTER_OTLP_HEADERS`            | (empty)                 | `key=value,key2=value2`          | OTLP request headers                       |
-| `OTEL_EXPORTER_OTLP_INSECURE`           | `false`                 | `true` or `false`                | Disable TLS verification (testing only)    |
-| `OTEL_EXPORTER_OTLP_CERTIFICATE`        | (empty)                 | Filesystem path (PEM)            | CA certificate path for OTLP TLS           |
-| `OTEL_EXPORTER_OTLP_CLIENT_CERTIFICATE` | (empty)                 | Filesystem path (PEM)            | Client certificate for OTLP mTLS           |
-| `OTEL_EXPORTER_OTLP_CLIENT_KEY`         | (empty)                 | Filesystem path (PEM)            | Client key for OTLP mTLS                   |
-| `OTEL_EXPORTER_OTLP_CLIENT_KEYPASS`     | (empty)                 | String                           | Passphrase for encrypted OTLP client key   |
-| `OTEL_SERVICE_NAME`                     | `unknown_service`       | String                           | Value of `service.name` resource attribute |
+| `OTEL_EXPORTER_OTLP_HEADERS` | (empty) | `key=value,key2=value2` | OTLP 요청 헤더 |
+| `OTEL_EXPORTER_OTLP_INSECURE` | `false` | `true` or `false` | TLS 검증 비활성화(테스트 전용) |
+| `OTEL_EXPORTER_OTLP_CERTIFICATE` | (empty) | Filesystem path (PEM) | OTLP TLS용 CA 인증서 경로 |
+| `OTEL_EXPORTER_OTLP_CLIENT_CERTIFICATE` | (empty) | Filesystem path (PEM) | OTLP mTLS용 클라이언트 인증서 |
+| `OTEL_EXPORTER_OTLP_CLIENT_KEY` | (empty) | Filesystem path (PEM) | OTLP mTLS용 클라이언트 키 |
+| `OTEL_EXPORTER_OTLP_CLIENT_KEYPASS` | (empty) | String | 암호화된 OTLP 클라이언트 키의 암호 |
+| `OTEL_SERVICE_NAME` | `unknown_service` | String | `service.name` 리소스 속성의 값 |
 | `OTEL_RESOURCE_ATTRIBUTES`              | (empty)                 | `key=value,key2=value2`          | Resource attributes                        |
 | `OTEL_TRACES_SAMPLER`                   | `parentbased_always_on` | Sampler name                     | Trace sampler                              |
 | `OTEL_TRACES_SAMPLER_ARG`               | (empty)                 | String/number                    | Sampler argument                           |
-| `OTEL_LOG_LEVEL`                        | `info`                  | `error`, `warn`, `info`, `debug` | SDK internal log level                     |
+| `OTEL_LOG_LEVEL` | `info` | `error`, `warn`, `info`, `debug` | SDK 내부 로그 레벨 |
 
-## Distro-specific options (`OTEL_PHP_*`)
+## 배포판 전용 옵션(`OTEL_PHP_*`)
 
-All `OTEL_PHP_*` options can be set as environment variables or in `php.ini`.
+모든 `OTEL_PHP_*` 옵션은 환경 변수나 `php.ini`에서 설정할 수 있다.
 
-For `php.ini`, use the `opentelemetry_distro.` prefix and lowercase option
-names.
+`php.ini`에서는 `opentelemetry_distro.` 접두사와 소문자 옵션 이름을 사용한다.
 
-Example:
+예:
 
 ```sh
 export OTEL_PHP_ENABLED=true
@@ -57,144 +55,127 @@ export OTEL_PHP_ENABLED=true
 opentelemetry_distro.enabled=true
 ```
 
-### General configuration
+### 일반 구성
 
-| Option                                               | Default | Accepted values   | Description                                                                                                                      |
+| 옵션 | 기본값 | 허용 값 | 설명 |
 | ---------------------------------------------------- | ------- | ----------------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| `OTEL_PHP_ENABLED`                                   | `true`  | `true` or `false` | Enables automatic bootstrap                                                                                                      |
-| `OTEL_PHP_OPENTELEMETRY_EXTENSION_EMULATION_ENABLED` | `true`  | `true` or `false` | Enables registration of an emulated `opentelemetry` extension, allowing auto-instrumentations to work without `opentelemetry.so` |
-| `OTEL_PHP_NATIVE_OTLP_SERIALIZER_ENABLED`            | `true`  | `true` or `false` | Enables native OTLP protobuf serializer                                                                                          |
+| `OTEL_PHP_ENABLED` | `true` | `true` or `false` | 자동 부트스트랩을 활성화한다 |
+| `OTEL_PHP_OPENTELEMETRY_EXTENSION_EMULATION_ENABLED` | `true` | `true` or `false` | 에뮬레이션한 `opentelemetry` 익스텐션 등록을 활성화해, `opentelemetry.so` 없이도 자동 계측이 동작하게 한다 |
+| `OTEL_PHP_NATIVE_OTLP_SERIALIZER_ENABLED` | `true` | `true` or `false` | 네이티브 OTLP protobuf 직렬화기를 활성화한다 |
 
-### Asynchronous data sending
+### 비동기 데이터 전송
 
-| Option                                      | Default | Accepted values                       | Description                              |
+| 옵션 | 기본값 | 허용 값 | 설명 |
 | ------------------------------------------- | ------- | ------------------------------------- | ---------------------------------------- |
-| `OTEL_PHP_ASYNC_TRANSPORT`                  | `true`  | `true` or `false`                     | Enables background transfer of telemetry |
-| `OTEL_PHP_ASYNC_TRANSPORT_SHUTDOWN_TIMEOUT` | `30s`   | Duration (`ms`, `s`, `m`)             | Flush timeout at shutdown                |
-| `OTEL_PHP_MAX_SEND_QUEUE_SIZE`              | `2MB`   | Integer with optional `B`, `MB`, `GB` | Max async buffer size per worker         |
+| `OTEL_PHP_ASYNC_TRANSPORT` | `true` | `true` or `false` | 텔레메트리의 백그라운드 전송을 활성화한다 |
+| `OTEL_PHP_ASYNC_TRANSPORT_SHUTDOWN_TIMEOUT` | `30s` | Duration (`ms`, `s`, `m`) | 종료 시 플러시 타임아웃 |
+| `OTEL_PHP_MAX_SEND_QUEUE_SIZE` | `2MB` | Integer with optional `B`, `MB`, `GB` | 워커당 최대 비동기 버퍼 크기 |
 
-### Logging
+### 로깅
 
-| Option                      | Default | Accepted values                                                 | Description            |
+| 옵션 | 기본값 | 허용 값 | 설명 |
 | --------------------------- | ------- | --------------------------------------------------------------- | ---------------------- |
-| `OTEL_PHP_LOG_FILE`         | (empty) | Filesystem path                                                 | Log output file path   |
-| `OTEL_PHP_LOG_LEVEL_FILE`   | `OFF`   | `OFF`, `CRITICAL`, `ERROR`, `WARNING`, `INFO`, `DEBUG`, `TRACE` | File sink log level    |
-| `OTEL_PHP_LOG_LEVEL_STDERR` | `OFF`   | `OFF`, `CRITICAL`, `ERROR`, `WARNING`, `INFO`, `DEBUG`, `TRACE` | Stderr sink log level  |
-| `OTEL_PHP_LOG_LEVEL_SYSLOG` | `OFF`   | `OFF`, `CRITICAL`, `ERROR`, `WARNING`, `INFO`, `DEBUG`, `TRACE` | Syslog sink log level  |
-| `OTEL_PHP_LOG_FEATURES`     | (empty) | `FEATURE=LEVEL,...`                                             | Per-feature log levels |
+| `OTEL_PHP_LOG_FILE` | (empty) | Filesystem path | 로그 출력 파일 경로 |
+| `OTEL_PHP_LOG_LEVEL_FILE` | `OFF` | `OFF`, `CRITICAL`, `ERROR`, `WARNING`, `INFO`, `DEBUG`, `TRACE` | 파일 싱크 로그 레벨 |
+| `OTEL_PHP_LOG_LEVEL_STDERR` | `OFF` | `OFF`, `CRITICAL`, `ERROR`, `WARNING`, `INFO`, `DEBUG`, `TRACE` | stderr 싱크 로그 레벨 |
+| `OTEL_PHP_LOG_LEVEL_SYSLOG` | `OFF` | `OFF`, `CRITICAL`, `ERROR`, `WARNING`, `INFO`, `DEBUG`, `TRACE` | syslog 싱크 로그 레벨 |
+| `OTEL_PHP_LOG_FEATURES` | (empty) | `FEATURE=LEVEL,...` | 기능별 로그 레벨 |
 
-### Transaction span
+### 트랜잭션 스팬
 
-| Option                                  | Default | Accepted values           | Description                 |
+| 옵션 | 기본값 | 허용 값 | 설명 |
 | --------------------------------------- | ------- | ------------------------- | --------------------------- |
-| `OTEL_PHP_TRANSACTION_SPAN_ENABLED`     | `true`  | `true` or `false`         | Auto root span for web SAPI |
-| `OTEL_PHP_TRANSACTION_SPAN_ENABLED_CLI` | `true`  | `true` or `false`         | Auto root span for CLI      |
-| `OTEL_PHP_TRANSACTION_URL_GROUPS`       | (empty) | Comma-separated wildcards | URL grouping patterns       |
+| `OTEL_PHP_TRANSACTION_SPAN_ENABLED` | `true` | `true` or `false` | 웹 SAPI의 자동 루트 스팬 |
+| `OTEL_PHP_TRANSACTION_SPAN_ENABLED_CLI` | `true` | `true` or `false` | CLI의 자동 루트 스팬 |
+| `OTEL_PHP_TRANSACTION_URL_GROUPS` | (empty) | Comma-separated wildcards | URL 그룹화 패턴 |
 
-### Attribute-based instrumentation
+### 어트리뷰트 기반 계측
 
-| Option                        | Default | Accepted values   | Description                                                                                                                                                                       |
+| 옵션 | 기본값 | 허용 값 | 설명 |
 | ----------------------------- | ------- | ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `OTEL_PHP_ATTR_HOOKS_ENABLED` | `false` | `true` or `false` | Enables `#[WithSpan]` / `#[SpanAttribute]` attribute-based span creation. See [Attribute-based instrumentation](/docs/zero-code/php/distro/reference/attribute-instrumentation/). |
+| `OTEL_PHP_ATTR_HOOKS_ENABLED` | `false` | `true` or `false` | `#[WithSpan]` / `#[SpanAttribute]` 어트리뷰트 기반 스팬 생성을 활성화한다. [어트리뷰트 기반 계측](/docs/zero-code/php/distro/reference/attribute-instrumentation/)을 참고한다. |
 
-### Scoped dependencies bridge
+### 스코프 의존성 브리지
 
-| Option                                | Default | Accepted values   | Description                                                                                                                                                                                        |
+| 옵션 | 기본값 | 허용 값 | 설명 |
 | ------------------------------------- | ------- | ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `OTEL_PHP_SCOPED_DEPS_BRIDGE_ENABLED` | `false` | `true` or `false` | Lets the application's own OpenTelemetry usage share the distro's runtime (tracer provider, context) so its spans join the distro's traces. See [note below](#scoped-dependencies-bridge-interop). |
+| `OTEL_PHP_SCOPED_DEPS_BRIDGE_ENABLED` | `false` | `true` or `false` | 애플리케이션 자체의 OpenTelemetry 사용이 배포판의 런타임(tracer provider, context)을 공유해, 그 스팬이 배포판의 트레이스에 합류하게 한다. [아래 설명](#scoped-dependencies-bridge-interop)을 참고한다. |
 
-### Inferred spans
+### 추론 스팬
 
-| Option                                       | Default | Accepted values           | Description                           |
+| 옵션 | 기본값 | 허용 값 | 설명 |
 | -------------------------------------------- | ------- | ------------------------- | ------------------------------------- |
-| `OTEL_PHP_INFERRED_SPANS_ENABLED`            | `false` | `true` or `false`         | Enables inferred spans                |
-| `OTEL_PHP_INFERRED_SPANS_REDUCTION_ENABLED`  | `true`  | `true` or `false`         | Reduces consecutive duplicate frames  |
-| `OTEL_PHP_INFERRED_SPANS_STACKTRACE_ENABLED` | `true`  | `true` or `false`         | Attaches stacktrace to inferred spans |
-| `OTEL_PHP_INFERRED_SPANS_SAMPLING_INTERVAL`  | `50ms`  | Duration (`ms`, `s`, `m`) | Stacktrace sampling interval          |
-| `OTEL_PHP_INFERRED_SPANS_MIN_DURATION`       | `0`     | Duration (`ms`, `s`, `m`) | Minimum inferred span duration        |
+| `OTEL_PHP_INFERRED_SPANS_ENABLED` | `false` | `true` or `false` | 추론 스팬을 활성화한다 |
+| `OTEL_PHP_INFERRED_SPANS_REDUCTION_ENABLED` | `true` | `true` or `false` | 연속으로 중복된 프레임을 줄인다 |
+| `OTEL_PHP_INFERRED_SPANS_STACKTRACE_ENABLED` | `true` | `true` or `false` | 추론 스팬에 스택 트레이스를 첨부한다 |
+| `OTEL_PHP_INFERRED_SPANS_SAMPLING_INTERVAL` | `50ms` | Duration (`ms`, `s`, `m`) | 스택 트레이스 샘플링 간격 |
+| `OTEL_PHP_INFERRED_SPANS_MIN_DURATION` | `0` | Duration (`ms`, `s`, `m`) | 추론 스팬의 최소 지속 시간 |
 
-### Central configuration (OpAMP)
+### 중앙 구성(OpAMP)
 
-| Option                              | Default | Accepted values                        | Description                                                                                                                |
+| 옵션 | 기본값 | 허용 값 | 설명 |
 | ----------------------------------- | ------- | -------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
-| `OTEL_PHP_OPAMP_ENDPOINT`           | (empty) | HTTP/HTTPS URL ending with `/v1/opamp` | OpAMP endpoint                                                                                                             |
-| `OTEL_PHP_OPAMP_HEADERS`            | (empty) | `key=value,key2=value2`                | OpAMP request headers                                                                                                      |
-| `OTEL_PHP_OPAMP_HEARTBEAT_INTERVAL` | `30s`   | Duration (`ms`, `s`, `m`)              | The interval between heartbeat messages sent to the OpAMP server.                                                          |
-| `OTEL_PHP_OPAMP_POLLING_INTERVAL`   | `30s`   | Duration (`ms`, `s`, `m`)              | The interval at which the agent polls the OpAMP server for updated configuration. Independent from the heartbeat interval. |
-| `OTEL_PHP_OPAMP_SEND_TIMEOUT`       | `10s`   | Duration (`ms`, `s`, `m`)              | OpAMP send timeout                                                                                                         |
+| `OTEL_PHP_OPAMP_ENDPOINT` | (empty) | HTTP/HTTPS URL ending with `/v1/opamp` | OpAMP 엔드포인트 |
+| `OTEL_PHP_OPAMP_HEADERS` | (empty) | `key=value,key2=value2` | OpAMP 요청 헤더 |
+| `OTEL_PHP_OPAMP_HEARTBEAT_INTERVAL` | `30s` | Duration (`ms`, `s`, `m`) | OpAMP 서버로 보내는 하트비트 메시지의 간격. |
+| `OTEL_PHP_OPAMP_POLLING_INTERVAL` | `30s` | Duration (`ms`, `s`, `m`) | 에이전트가 갱신된 구성을 확인하려고 OpAMP 서버를 폴링하는 간격. 하트비트 간격과 독립적이다. |
+| `OTEL_PHP_OPAMP_SEND_TIMEOUT` | `10s` | Duration (`ms`, `s`, `m`) | OpAMP 전송 타임아웃 |
 | `OTEL_PHP_OPAMP_SEND_MAX_RETRIES`   | `3`     | Integer >= 0                           | Retry count                                                                                                                |
 | `OTEL_PHP_OPAMP_SEND_RETRY_DELAY`   | `10s`   | Duration (`ms`, `s`, `m`)              | Retry delay                                                                                                                |
-| `OTEL_PHP_OPAMP_INSECURE`           | `false` | `true` or `false`                      | Disable TLS verification (testing only)                                                                                    |
-| `OTEL_PHP_OPAMP_CERTIFICATE`        | (empty) | Filesystem path (PEM)                  | CA certificate path for OpAMP TLS                                                                                          |
-| `OTEL_PHP_OPAMP_CLIENT_CERTIFICATE` | (empty) | Filesystem path (PEM)                  | Client certificate path for OpAMP mTLS                                                                                     |
-| `OTEL_PHP_OPAMP_CLIENT_KEY`         | (empty) | Filesystem path (PEM)                  | Client key path for OpAMP mTLS                                                                                             |
-| `OTEL_PHP_OPAMP_CLIENT_KEYPASS`     | (empty) | String                                 | Passphrase for encrypted client key                                                                                        |
+| `OTEL_PHP_OPAMP_INSECURE` | `false` | `true` or `false` | TLS 검증 비활성화(테스트 전용) |
+| `OTEL_PHP_OPAMP_CERTIFICATE` | (empty) | Filesystem path (PEM) | OpAMP TLS용 CA 인증서 경로 |
+| `OTEL_PHP_OPAMP_CLIENT_CERTIFICATE` | (empty) | Filesystem path (PEM) | OpAMP mTLS용 클라이언트 인증서 경로 |
+| `OTEL_PHP_OPAMP_CLIENT_KEY` | (empty) | Filesystem path (PEM) | OpAMP mTLS용 클라이언트 키 경로 |
+| `OTEL_PHP_OPAMP_CLIENT_KEYPASS` | (empty) | String | 암호화된 클라이언트 키의 암호 |
 
-### Supportability
+### 지원 편의성
 
-| Option                         | Default | Accepted values   | Description                                                                                                                                          |
+| 옵션 | 기본값 | 허용 값 | 설명 |
 | ------------------------------ | ------- | ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `OTEL_PHP_SCOPED_DEPS_ENABLED` | `true`  | `true` or `false` | Controls whether scoped (namespace-prefixed) or original dependencies are used by the distro. See [note below](#scoped-dependencies-bridge-interop). |
+| `OTEL_PHP_SCOPED_DEPS_ENABLED` | `true` | `true` or `false` | 배포판이 스코프(네임스페이스 접두사 적용) 의존성과 원본 의존성 중 무엇을 사용할지 제어한다. [아래 설명](#scoped-dependencies-bridge-interop)을 참고한다. |
 
-## Notes
+## 참고 사항
 
-- Background transfer works with OTLP HTTP/protobuf mode.
-- `OTEL_PHP_AUTOLOAD_ENABLED` is enforced as enabled by the distro runtime.
-- The distro package includes multiple dependencies (OpenTelemetry SDK, various
-  auto-instrumentation packages, and their transitive dependencies). To prevent
-  namespace conflicts with the application's own dependencies, the distro uses
-  **scoped** (namespace-prefixed) dependencies by default. To fall back to
-  unscoped dependencies, set `OTEL_PHP_SCOPED_DEPS_ENABLED=false`.
+- 백그라운드 전송은 OTLP HTTP/protobuf 모드에서 동작한다.
+- `OTEL_PHP_AUTOLOAD_ENABLED`는 배포판 런타임이 활성화 상태로 강제한다.
+- 배포판 패키지에는 여러 의존성(OpenTelemetry SDK, 다양한 자동 계측 패키지, 그
+  전이 의존성)이 포함된다. 애플리케이션 자체 의존성과의 네임스페이스 충돌을
+  막으려고 배포판은 기본적으로 **스코프**(네임스페이스 접두사 적용) 의존성을
+  사용한다. 스코프를 적용하지 않은 의존성으로 되돌리려면
+  `OTEL_PHP_SCOPED_DEPS_ENABLED=false`를 설정한다.
 
 <a id="scoped-dependencies-bridge-interop"></a>
 
-### Scoped dependencies bridge interop
+### 스코프 의존성 브리지 상호 운용
 
-By default the distro's OpenTelemetry runtime is **scoped**: its classes live
-under a unique namespace prefix, separate from the standard `OpenTelemetry\*`
-classes an application would install via Composer. As a result, the
-application's own OpenTelemetry usage runs against a separate runtime and its
-spans are neither exported nor connected to the distro's traces.
+기본적으로 배포판의 OpenTelemetry 런타임은 **스코프**가 적용되어 있다. 배포판의 클래스는 고유한 네임스페이스 접두사 아래에 있으며, 애플리케이션이 Composer로 설치하는 표준 `OpenTelemetry\*` 클래스와 분리된다. 따라서 애플리케이션 자체의 OpenTelemetry 사용은 별도 런타임에서 동작하며, 그 스팬은 내보내지지 않고 배포판의 트레이스에도 연결되지 않는다.
 
-Setting `OTEL_PHP_SCOPED_DEPS_BRIDGE_ENABLED=true` bridges the two: before the
-application's Composer autoloader runs, the distro registers class aliases
-mapping the unscoped `OpenTelemetry\*` API onto its scoped implementation. The
-application's own OpenTelemetry usage then transparently uses the distro's
-tracer provider and context, so its spans are exported and correctly parented
-within the distro's traces.
+`OTEL_PHP_SCOPED_DEPS_BRIDGE_ENABLED=true`를 설정하면 둘을 연결한다. 애플리케이션의 Composer 오토로더가 실행되기 전에 배포판이 스코프 없는 `OpenTelemetry\*` API를 자신의 스코프 구현에 매핑하는 클래스 별칭을 등록한다. 그러면 애플리케이션 자체의 OpenTelemetry 사용이 배포판의 tracer provider와 context를 투명하게 사용하므로, 그 스팬이 내보내지고 배포판의 트레이스 안에서 올바른 부모를 가진다.
 
-This option has no effect when scoping is disabled
-(`OTEL_PHP_SCOPED_DEPS_ENABLED=false`): without scoping the distro already uses
-the unscoped `OpenTelemetry\*` classes, so sharing happens without any bridging.
+스코프를 비활성화하면(`OTEL_PHP_SCOPED_DEPS_ENABLED=false`) 이 옵션은 효과가 없다. 스코프가 없으면 배포판이 이미 스코프 없는 `OpenTelemetry\*` 클래스를 사용하므로 브리지 없이도 공유된다.
 
-## File-based configuration (declarative)
+## 파일 기반 구성(선언적)
 
-As an alternative to environment variables, you can configure the SDK using a
-YAML configuration file by setting the `OTEL_CONFIG_FILE` environment variable:
+환경 변수 대신 `OTEL_CONFIG_FILE` 환경 변수를 설정해 YAML 구성 파일로 SDK를 구성할 수 있다.
 
 ```sh
 export OTEL_CONFIG_FILE=/path/to/otel-config.yaml
 ```
 
-When `OTEL_CONFIG_FILE` is set:
+`OTEL_CONFIG_FILE`을 설정하면 다음과 같이 동작한다.
 
-- The SDK reads all configuration from the YAML file instead of individual
-  `OTEL_*` environment variables.
-- Environment variable substitution (`${MY_VAR:-default}`) is supported within
-  the YAML file.
-- Central configuration (OpAMP) is automatically disabled — file-based and
-  remote configuration are mutually exclusive.
-- Distro-specific options (`OTEL_PHP_*`) continue to work as they are native
-  extension options, independent of the SDK.
+- SDK는 개별 `OTEL_*` 환경 변수 대신 YAML 파일에서 모든 구성을 읽는다.
+- YAML 파일 안에서 환경 변수 치환(`${MY_VAR:-default}`)을 지원한다.
+- 중앙 구성(OpAMP)은 자동으로 비활성화된다. 파일 기반 구성과 원격 구성은 상호
+  배타적이다.
+- 배포판 전용 옵션(`OTEL_PHP_*`)은 SDK와 독립적인 네이티브 익스텐션 옵션이므로
+  계속 동작한다.
 
 <a id="distro-resource-detector"></a>
 
-### Distro resource detector
+### 배포판 리소스 감지기
 
-The distro provides a `distro` resource detector that adds
-`telemetry.distro.name` and `telemetry.distro.version` resource attributes. To
-activate it in file-based configuration, add it to the
-`resource.detection/development.detectors` section:
+배포판은 `telemetry.distro.name`과 `telemetry.distro.version` 리소스 속성을 추가하는 `distro` 리소스 감지기를 제공한다. 파일 기반 구성에서 활성화하려면 `resource.detection/development.detectors` 섹션에 추가한다.
 
 ```yaml
 file_format: '1.0-rc.2'
@@ -234,15 +215,12 @@ logger_provider:
             endpoint: http://localhost:4318/v1/logs
 ```
 
-For the full YAML schema, see the
-[OpenTelemetry Configuration Schema](https://github.com/open-telemetry/opentelemetry-configuration/blob/main/schema-docs.md).
+전체 YAML 스키마는 [OpenTelemetry Configuration Schema](https://github.com/open-telemetry/opentelemetry-configuration/blob/main/schema-docs.md)를 참고한다.
 
-### Limitations
+### 한계
 
-- Central configuration (OpAMP) is not available when file-based configuration
-  is active.
-- Resource detectors registered via `Registry::registerResourceDetector()` (for
-  example, cloud provider detectors from `opentelemetry-php-contrib`) are not
-  automatically active. They must provide a `ComponentProvider` and be
-  explicitly listed in the YAML `resource.detection/development.detectors`
-  section.
+- 파일 기반 구성이 활성화되어 있으면 중앙 구성(OpAMP)을 사용할 수 없다.
+- `Registry::registerResourceDetector()`로 등록한 리소스 감지기(예:
+  `opentelemetry-php-contrib`의 클라우드 프로바이더 감지기)는 자동으로 활성화되지
+  않는다. `ComponentProvider`를 제공하고 YAML의
+  `resource.detection/development.detectors` 섹션에 명시적으로 나열해야 한다.

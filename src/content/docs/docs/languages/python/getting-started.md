@@ -1,38 +1,31 @@
 ---
-title: Getting Started by Example
-description: Get telemetry for your app in less than 5 minutes!
+title: 예제로 시작하기
+description: 5분 안에 앱의 텔레메트리를 얻는다!
 ---
 
-This page will show you how to get started with OpenTelemetry in Python.
+이 페이지에서는 Python에서 OpenTelemetry를 시작하는 방법을 설명한다.
 
-You will learn how you can instrument a simple Python application automatically,
-in such a way that [traces](/docs/concepts/signals/traces/), [metrics](/docs/concepts/signals/metrics/), and [logs](/docs/concepts/signals/logs/) are emitted to the
-console.
+간단한 Python 애플리케이션을 자동으로 계측해 [트레이스](/docs/concepts/signals/traces/), [메트릭](/docs/concepts/signals/metrics/), [로그](/docs/concepts/signals/logs/)를 콘솔로 내보내는 방법을 배운다.
 
-## Prerequisites
+## 사전 요구 사항
 
-Ensure that you have the following installed locally:
+다음이 로컬에 설치되어 있는지 확인한다.
 
 - [Python 3](https://www.python.org/)
 
 :::note
-On Windows, Python is typically invoked using `python` rather than `python3`.
-The following examples show the correct commands for your operating system.
+Windows에서는 보통 `python3` 대신 `python`으로 Python을 실행한다. 다음 예시는 운영 체제에 맞는 명령을 보여준다.
 :::
 
-## Example Application
+## 예제 애플리케이션
 
-The following example uses a basic [Flask](https://flask.palletsprojects.com/)
-application. If you are not using Flask, that's OK — you can use OpenTelemetry
-Python with other web frameworks as well, such as Django and FastAPI. For a
-complete list of libraries for supported frameworks, see the
-[registry](/ecosystem/registry/?component=instrumentation&language=python).
+다음 예시는 기본적인 [Flask](https://flask.palletsprojects.com/) 애플리케이션을 사용한다. Flask를 쓰지 않아도 괜찮다. OpenTelemetry Python은 Django, FastAPI 같은 다른 웹 프레임워크와도 함께 쓸 수 있다. 지원하는 프레임워크용 라이브러리 전체 목록은 [레지스트리](/ecosystem/registry/?component=instrumentation&language=python)를 참고한다.
 
-For more elaborate examples, see [examples](https://opentelemetry-python.readthedocs.io/en/stable/examples/).
+더 정교한 예시는 [예시](https://opentelemetry-python.readthedocs.io/en/stable/examples/)를 참고한다.
 
-## Installation
+## 설치
 
-To begin, set up an environment in a new directory:
+먼저 새 디렉터리에 환경을 설정한다.
 
 <div class="otel-tabs">
 <input type="radio" name="tabs-117" id="tab-117-1" checked /><label for="tab-117-1">Linux/macOS</label>
@@ -59,15 +52,15 @@ python -m venv venv
 </section>
 </div>
 
-Now install Flask:
+이제 Flask를 설치한다.
 
 ```shell
 pip install flask
 ```
 
-### Create and launch an HTTP Server
+### HTTP 서버 만들고 실행하기
 
-Create a file `app.py` and add the following code to it:
+`app.py` 파일을 만들고 다음 코드를 추가한다.
 
 ```python
 from random import randint
@@ -94,40 +87,33 @@ def roll():
     return randint(1, 6)
 ```
 
-Run the application with the following command and open
-<http://localhost:8080/rolldice> in your web browser to ensure it is working.
+다음 명령으로 애플리케이션을 실행하고 웹 브라우저에서 <http://localhost:8080/rolldice>를 열어 동작하는지 확인한다.
 
 ```sh
 flask run -p 8080
 ```
 
-## Instrumentation
+## 계측
 
-Zero-code instrumentation will generate telemetry data on your behalf. There are
-several options you can take, covered in more detail in
-[Zero-code Instrumentation](/docs/zero-code/python/). Here we'll use the
-`opentelemetry-instrument` agent.
+제로 코드 계측은 텔레메트리 데이터를 대신 생성해 준다. 선택할 수 있는 방법은 여러 가지이며 [제로 코드 계측](/docs/zero-code/python/)에서 자세히 다룬다. 여기서는 `opentelemetry-instrument` 에이전트를 사용한다.
 
-Install the `opentelemetry-distro` package, which contains the OpenTelemetry
-API, SDK and also the tools `opentelemetry-bootstrap` and
-`opentelemetry-instrument` you will use below.
+`opentelemetry-distro` 패키지를 설치한다. 이 패키지에는 OpenTelemetry API와 SDK, 그리고 아래에서 사용할 `opentelemetry-bootstrap`, `opentelemetry-instrument` 도구가 들어 있다.
 
 ```shell
 pip install opentelemetry-distro
 ```
 
-Run the `opentelemetry-bootstrap` command:
+`opentelemetry-bootstrap` 명령을 실행한다.
 
 ```shell
 opentelemetry-bootstrap -a install
 ```
 
-This will install Flask instrumentation.
+이 명령은 Flask 계측을 설치한다.
 
-## Run the instrumented app
+## 계측한 앱 실행
 
-You can now run your instrumented app with `opentelemetry-instrument` and have
-it print to the console for now:
+이제 `opentelemetry-instrument`로 계측한 앱을 실행하고 우선 콘솔에 출력하게 할 수 있다.
 
 <div class="otel-tabs">
 <input type="radio" name="tabs-118" id="tab-118-1" checked /><label for="tab-118-1">Linux/macOS</label>
@@ -158,12 +144,10 @@ opentelemetry-instrument `
 </section>
 </div>
 
-Open <http://localhost:8080/rolldice> in your web browser and reload the page a
-few times. After a while you should see the spans printed in the console, such
-as the following:
+웹 브라우저에서 <http://localhost:8080/rolldice>를 열고 페이지를 몇 번 새로 고친다. 잠시 후 다음과 같은 스팬이 콘솔에 출력된다.
 
 <details>
-<summary>View example output</summary>
+<summary>예시 출력 보기</summary>
 
 ```json
 {
@@ -226,17 +210,14 @@ as the following:
 
 </details>
 
-The generated span tracks the lifetime of a request to the `/rolldice` route.
+생성된 스팬은 `/rolldice` 라우트로 들어온 요청의 수명을 추적한다.
 
-The log line emitted during the request contains the same trace ID and span ID
-and is exported to the console via the log exporter.
+요청 처리 중에 내보낸 로그 줄에는 같은 트레이스 ID와 스팬 ID가 들어 있으며, 로그 익스포터를 통해 콘솔로 내보내진다.
 
-Send a few more requests to the endpoint, and then either wait for a little bit
-or terminate the app and you'll see metrics in the console output, such as the
-following:
+엔드포인트에 요청을 몇 번 더 보낸 다음, 잠시 기다리거나 앱을 종료하면 콘솔 출력에서 다음과 같은 메트릭을 볼 수 있다.
 
 <details>
-<summary>View example output</summary>
+<summary>예시 출력 보기</summary>
 
 ```json
 {
@@ -326,18 +307,13 @@ following:
 
 </details>
 
-## Add manual instrumentation to automatic instrumentation
+## 자동 계측에 수동 계측 추가
 
-Automatic instrumentation captures telemetry at the edges of your systems, such
-as inbound and outbound HTTP requests, but it doesn't capture what's going on in
-your application. For that you'll need to write some
-[manual instrumentation](/docs/languages/python/instrumentation/). Here's how you can easily link up
-manual instrumentation with automatic instrumentation.
+자동 계측은 인바운드와 아웃바운드 HTTP 요청처럼 시스템 경계에서 텔레메트리를 수집하지만, 애플리케이션 내부에서 일어나는 일은 포착하지 못한다. 이를 위해서는 [수동 계측](/docs/languages/python/instrumentation/)을 직접 작성해야 한다. 수동 계측을 자동 계측과 간단히 연결하는 방법은 다음과 같다.
 
-### Traces
+### 트레이스
 
-First, modify `app.py` to include code that initializes a tracer and uses it to
-create a trace that's a child of the one that's automatically generated:
+먼저 `app.py`를 수정해 트레이서를 초기화하고, 이 트레이서로 자동 생성된 트레이스의 자식 트레이스를 만드는 코드를 넣는다.
 
 ```python
 from random import randint
@@ -355,14 +331,14 @@ def roll_dice():
     return str(roll())
 
 def roll():
-    # This creates a new span that's the child of the current one
+    # 현재 스팬의 자식인 새 스팬을 만든다
     with tracer.start_as_current_span("roll") as rollspan:
         res = randint(1, 6)
         rollspan.set_attribute("roll.value", res)
         return res
 ```
 
-Now run the app again:
+이제 앱을 다시 실행한다.
 
 <div class="otel-tabs">
 <input type="radio" name="tabs-119" id="tab-119-1" checked /><label for="tab-119-1">Linux/macOS</label>
@@ -393,12 +369,10 @@ opentelemetry-instrument `
 </section>
 </div>
 
-When you send a request to the server, you'll see two spans in the trace emitted
-to the console, and the one called `roll` registers its parent as the
-automatically created one:
+서버에 요청을 보내면 콘솔로 내보낸 트레이스에 스팬 두 개가 보이고, `roll`이라는 스팬은 자동으로 생성된 스팬을 부모로 등록한다.
 
 <details>
-<summary>View example output</summary>
+<summary>예시 출력 보기</summary>
 
 ```json
 {
@@ -476,17 +450,14 @@ automatically created one:
 
 </details>
 
-The `parent_id` of `roll` is the same as the `span_id` for `/rolldice`,
-indicating a parent-child relationship!
+`roll`의 `parent_id`가 `/rolldice`의 `span_id`와 같다. 즉 두 스팬은 부모-자식 관계다!
 
-### Metrics
+### 메트릭
 
-Now modify `app.py` to include code that initializes a meter and uses it to
-create a counter instrument which counts the number of rolls for each possible
-roll value:
+이제 `app.py`를 수정해 미터를 초기화하고, 이 미터로 주사위 값별 굴림 횟수를 세는 카운터 측정 도구(instrument)를 만드는 코드를 넣는다.
 
 ```python
-# These are the necessary import declarations
+# 필요한 import 선언이다
 from opentelemetry import trace
 from opentelemetry import metrics
 
@@ -499,7 +470,7 @@ tracer = trace.get_tracer("diceroller.tracer")
 # Acquire a meter.
 meter = metrics.get_meter("diceroller.meter")
 
-# Now create a counter instrument to make measurements with
+# 이제 측정에 사용할 카운터 측정 도구를 만든다
 roll_counter = meter.create_counter(
     "dice.rolls",
     description="The number of rolls by roll value",
@@ -511,12 +482,12 @@ logger = logging.getLogger(__name__)
 
 @app.route("/rolldice")
 def roll_dice():
-    # This creates a new span that's the child of the current one
+    # 현재 스팬의 자식인 새 스팬을 만든다
     with tracer.start_as_current_span("roll") as roll_span:
         player = request.args.get('player', default = None, type = str)
         result = str(roll())
         roll_span.set_attribute("roll.value", result)
-        # This adds 1 to the counter for the given roll value
+        # 해당 주사위 값의 카운터에 1을 더한다
         roll_counter.add(1, {"roll.value": result})
         if player:
             logger.warning("%s is rolling the dice: %s", player, result)
@@ -528,7 +499,7 @@ def roll():
     return randint(1, 6)
 ```
 
-Now run the app again:
+이제 앱을 다시 실행한다.
 
 <div class="otel-tabs">
 <input type="radio" name="tabs-120" id="tab-120-1" checked /><label for="tab-120-1">Linux/macOS</label>
@@ -559,11 +530,10 @@ opentelemetry-instrument `
 </section>
 </div>
 
-When you send a request to the server, you'll see the roll counter metric
-emitted to the console, with separate counts for each roll value:
+서버에 요청을 보내면 콘솔로 내보낸 roll 카운터 메트릭이 주사위 값별로 따로 집계된 것을 볼 수 있다.
 
 <details>
-<summary>View example output</summary>
+<summary>예시 출력 보기</summary>
 
 ```json
 {
@@ -717,25 +687,20 @@ emitted to the console, with separate counts for each roll value:
 
 </details>
 
-## Send telemetry to an OpenTelemetry Collector
+## OpenTelemetry 컬렉터로 텔레메트리 보내기
 
-The [OpenTelemetry Collector](/docs/collector/) is a critical component of most
-production deployments. Some examples of when it's beneficial to use a
-collector:
+[OpenTelemetry 컬렉터(Collector)](/docs/collector/)는 대부분의 프로덕션 배포에서 핵심 컴포넌트다. 컬렉터를 사용하면 좋은 경우는 다음과 같다.
 
-- A single telemetry sink shared by multiple services, to reduce overhead of
-  switching exporters
-- Aggregating traces across multiple services, running on multiple hosts
-- A central place to process traces prior to exporting them to a backend
+- 여러 서비스가 텔레메트리 수신처 하나를 공유해 익스포터 교체 부담을
+  줄이는 경우
+- 여러 호스트에서 실행되는 여러 서비스의 트레이스를 모으는 경우
+- 백엔드로 내보내기 전에 한곳에서 트레이스를 처리하는 경우
 
-Unless you have just a single service or are experimenting, you'll want to use a
-collector in production deployments.
+서비스가 하나뿐이거나 실험하는 경우가 아니라면 프로덕션 배포에서는 컬렉터를 사용하는 것이 좋다.
 
-### Configure and run a local collector
+### 로컬 컬렉터 구성과 실행
 
-First, save the following collector configuration code to a file. On
-Linux/macOS, save it to `/tmp/otel-collector-config.yaml`. On Windows, save it
-to `$env:TEMP\otel-collector-config.yaml`:
+먼저 다음 컬렉터 구성 코드를 파일로 저장한다. Linux/macOS에서는 `/tmp/otel-collector-config.yaml`에, Windows에서는 `$env:TEMP\otel-collector-config.yaml`에 저장한다.
 
 ```yaml
 # otel-collector-config.yaml
@@ -747,7 +712,7 @@ receivers:
       http:
         endpoint: 0.0.0.0:4318
 exporters:
-  # NOTE: Prior to v0.86.0 use `logging` instead of `debug`.
+  # 참고: v0.86.0 이전에는 `debug` 대신 `logging`을 사용한다.
   debug:
     verbosity: detailed
 service:
@@ -763,8 +728,7 @@ service:
       exporters: [debug]
 ```
 
-Then run the docker command to acquire and run the collector based on this
-configuration:
+그런 다음 docker 명령을 실행해 컬렉터를 내려받고 이 구성으로 실행한다.
 
 <div class="otel-tabs">
 <input type="radio" name="tabs-121" id="tab-121-1" checked /><label for="tab-121-1">Linux/macOS</label>
@@ -791,25 +755,23 @@ docker run -p 4317:4317 `
 </section>
 </div>
 
-You will now have a collector instance running locally, listening on port 4317.
+이제 로컬에서 컬렉터 인스턴스가 실행되며 4317 포트에서 수신 대기한다.
 
-### Modify the command to export spans and metrics via OTLP
+### 스팬과 메트릭을 OTLP로 내보내도록 명령 수정
 
-The next step is to modify the command to send spans and metrics to the
-collector via OTLP instead of the console.
+다음 단계에서는 스팬과 메트릭을 콘솔이 아니라 OTLP로 컬렉터에 보내도록 명령을 수정한다.
 
-To do this, install the OTLP exporter package:
+이를 위해 OTLP 익스포터 패키지를 설치한다.
 
 ```shell
 pip install opentelemetry-exporter-otlp
 ```
 
-The `opentelemetry-instrument` agent will detect the package you just installed
-and default to OTLP export when it's run next.
+`opentelemetry-instrument` 에이전트는 방금 설치한 패키지를 감지해, 다음 실행부터 기본적으로 OTLP로 내보낸다.
 
-### Run the application
+### 애플리케이션 실행
 
-Run the application like before, but don't export to the console:
+콘솔로 내보내지 않고 앞에서처럼 애플리케이션을 실행한다.
 
 <div class="otel-tabs">
 <input type="radio" name="tabs-122" id="tab-122-1" checked /><label for="tab-122-1">Linux/macOS</label>
@@ -830,15 +792,12 @@ opentelemetry-instrument --logs_exporter otlp flask run -p 8080
 </section>
 </div>
 
-By default, `opentelemetry-instrument` exports traces and metrics over OTLP/gRPC
-and will send them to `localhost:4317`, which is what the collector is listening
-on.
+기본적으로 `opentelemetry-instrument`는 트레이스와 메트릭을 OTLP/gRPC로 내보내며 컬렉터가 수신 대기 중인 `localhost:4317`로 보낸다.
 
-When you access the `/rolldice` route now, you'll see output in the collector
-process instead of the flask process, which should look something like this:
+이제 `/rolldice` 경로에 접속하면 flask 프로세스가 아니라 컬렉터 프로세스에서 출력이 보이며, 다음과 비슷한 모습이다.
 
 <details>
-<summary>View example output</summary>
+<summary>예시 출력 보기</summary>
 
 ```text
 2022-06-09T20:43:39.915Z        DEBUG   debugexporter/debug_exporter.go:51  ResourceSpans #0
@@ -916,22 +875,12 @@ Value: 1
 
 </details>
 
-## Next steps
+## 다음 단계
 
-There are several options available for automatic instrumentation and Python.
-See [Zero-code Instrumentation](/docs/zero-code/python/) to learn about them and
-how to configure them.
+Python의 자동 계측에는 여러 옵션이 있다. 옵션과 구성 방법은 [제로 코드 계측](/docs/zero-code/python/)을 참고한다.
 
-There's a lot more to manual instrumentation than just creating a child span. To
-learn details about initializing manual instrumentation and many more parts of
-the OpenTelemetry API you can use, see
-[Manual Instrumentation](/docs/languages/python/instrumentation/).
+수동 계측에는 자식 스팬을 만드는 것 말고도 훨씬 많은 내용이 있다. 수동 계측 초기화와 사용할 수 있는 OpenTelemetry API의 다양한 부분은 [수동 계측](/docs/languages/python/instrumentation/)을 참고한다.
 
-There are several options for exporting your telemetry data with OpenTelemetry.
-To learn how to export your data to a preferred backend, see
-[Exporters](/docs/languages/python/exporters/).
+OpenTelemetry로 텔레메트리 데이터를 내보내는 방법은 여러 가지가 있다. 원하는 백엔드로 데이터를 내보내는 방법은 [익스포터](/docs/languages/python/exporters/)를 참고한다.
 
-If you'd like to explore a more complex example, take a look at the
-[OpenTelemetry Demo](/docs/demo/), which includes the Python based
-[Recommendation Service](/docs/demo/services/recommendation/) and
-[Load Generator](/docs/demo/services/load-generator/).
+더 복잡한 예시를 살펴보려면 [OpenTelemetry Demo](/docs/demo/)를 본다. 여기에는 Python 기반 [Recommendation Service](/docs/demo/services/recommendation/)와 [Load Generator](/docs/demo/services/load-generator/)가 포함되어 있다.

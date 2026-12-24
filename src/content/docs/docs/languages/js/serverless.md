@@ -1,38 +1,33 @@
 ---
-title: Serverless
-description: Instrument your serverless functions with OpenTelemetry JavaScript
+title: 서버리스
+description: OpenTelemetry JavaScript로 서버리스 함수를 계측한다
 ---
 
-This guide shows how to get started with tracing serverless functions using
-OpenTelemetry instrumentation libraries.
+이 가이드는 OpenTelemetry 계측 라이브러리로 서버리스 함수 트레이싱을 시작하는 방법을 보여준다.
 
 :::note
-The OpenTelemetry documentation assume that the compiled application is run as
-[CommonJS](https://nodejs.org/api/modules.html#modules-commonjs-modules).
+OpenTelemetry 문서는 컴파일한 애플리케이션이 [CommonJS](https://nodejs.org/api/modules.html#modules-commonjs-modules)로 실행된다고 가정한다.
 :::
 
 ## AWS Lambda
 
 :::note
-You can also automatically instrument your AWS Lambda functions by using the
-[community provided Lambda layers](/docs/platforms/faas/lambda-auto-instrument/).
+[커뮤니티가 제공하는 Lambda 레이어](/docs/platforms/faas/lambda-auto-instrument/)를 사용하면 AWS Lambda 함수를 자동으로 계측할 수도 있다.
 :::
 
-The following show how to use Lambda wrappers with OpenTelemetry to instrument
-AWS Lambda functions manually and send traces to a configured backend.
+다음은 OpenTelemetry와 Lambda 래퍼를 사용해 AWS Lambda 함수를 수동으로 계측하고, 구성한 백엔드로 트레이스를 보내는 방법이다.
 
-If you are interested in a plug and play user experience, see
-[OpenTelemetry Lambda Layers](https://github.com/open-telemetry/opentelemetry-lambda).
+바로 꽂아 쓰는 방식에 관심이 있다면 [OpenTelemetry Lambda Layers](https://github.com/open-telemetry/opentelemetry-lambda)를 참고한다.
 
-### Dependencies
+### 의존성
 
-First, create an empty `package.json`:
+먼저 빈 `package.json`을 만든다.
 
 ```sh
 npm init -y
 ```
 
-Then install the required dependencies:
+그런 다음 필요한 의존성을 설치한다.
 
 ```sh
 npm install \
@@ -43,10 +38,9 @@ npm install \
   @opentelemetry/sdk-trace
 ```
 
-### AWS Lambda wrapper code
+### AWS Lambda 래퍼 코드
 
-This file contains all the OpenTelemetry logic, which enables tracing. Save the
-following code as `lambda-wrapper.js`.
+이 파일에는 트레이싱을 활성화하는 모든 OpenTelemetry 로직이 들어 있다. 다음 코드를 `lambda-wrapper.js`로 저장한다.
 
 ```javascript
 /* lambda-wrapper.js */
@@ -101,22 +95,15 @@ registerInstrumentations({
 });
 ```
 
-Replace `<backend_url>` with the URL of your favorite backend to export all
-traces to it. If you don't have one setup already, you can check out
-[Jaeger](https://www.jaegertracing.io/) or [Zipkin](https://zipkin.io/).
+`<backend_url>`은 모든 트레이스를 내보낼 원하는 백엔드의 URL로 바꾼다. 아직 설정한 백엔드가 없다면 [Jaeger](https://www.jaegertracing.io/)나 [Zipkin](https://zipkin.io/)을 살펴본다.
 
-Note that `disableAwsContextPropagation` is set to true. The reason for this is
-that the Lambda instrumentation tries to use the X-Ray context headers by
-default, unless active tracing is enabled for this function, this results in a
-non-sampled context, which creates a `NonRecordingSpan`.
+`disableAwsContextPropagation`이 true로 설정되어 있다는 점에 유의한다. Lambda 계측은 기본적으로 X-Ray 컨텍스트 헤더를 사용하려 하는데, 이 함수에 active tracing이 활성화되어 있지 않으면 샘플링되지 않은 컨텍스트가 만들어지고 `NonRecordingSpan`이 생성되기 때문이다.
 
-More details can be found in the instrumentation
-[documentation](https://www.npmjs.com/package/@opentelemetry/instrumentation-aws-lambda).
+자세한 내용은 계측 [문서](https://www.npmjs.com/package/@opentelemetry/instrumentation-aws-lambda)를 참고한다.
 
-### AWS Lambda function handler
+### AWS Lambda 함수 핸들러
 
-Now that you have a Lambda wrapper, create a simple handler that serves as a
-Lambda function. Save the following code as `handler.js`.
+Lambda 래퍼를 만들었으니 Lambda 함수 역할을 하는 간단한 핸들러를 만든다. 다음 코드를 `handler.js`로 저장한다.
 
 ```javascript
 /* handler.js */
@@ -154,19 +141,18 @@ exports.handler = async (event) => {
 };
 ```
 
-### Deployment
+### 배포
 
-There are multiple ways of deploying your Lambda function:
+Lambda 함수를 배포하는 방법은 여러 가지이다.
 
 - [AWS Console](https://aws.amazon.com/console/)
 - [AWS CLI](https://aws.amazon.com/cli/)
 - [Serverless Framework](https://github.com/serverless/serverless)
 - [Terraform](https://github.com/hashicorp/terraform)
 
-Here we will be using Serverless Framework, more details can be found in the
-[Setting Up Serverless Framework guide](https://www.serverless.com/framework/docs/getting-started).
+여기서는 Serverless Framework를 사용한다. 자세한 내용은 [Serverless Framework 설정 가이드](https://www.serverless.com/framework/docs/getting-started)를 참고한다.
 
-Create a file called `serverless.yml`:
+`serverless.yml`이라는 파일을 생성한다.
 
 ```yaml
 service: lambda-otel-native
@@ -182,60 +168,45 @@ functions:
     handler: handler.hello
 ```
 
-For OpenTelemetry to work properly, `lambda-wrapper.js` must be included before
-any other file: the `NODE_OPTIONS` setting ensures this.
+OpenTelemetry가 제대로 동작하려면 `lambda-wrapper.js`가 다른 모든 파일보다 먼저 포함되어야 한다. `NODE_OPTIONS` 설정이 이를 보장한다.
 
-Note if you are not using Serverless Framework to deploy your Lambda function,
-you must manually add this environment variable using the AWS Console UI.
+Serverless Framework를 사용하지 않고 Lambda 함수를 배포한다면 AWS Console UI에서 이 환경 변수를 직접 추가해야 한다.
 
-Finally, run the following command to deploy the project to AWS:
+마지막으로 다음 명령을 실행해 프로젝트를 AWS에 배포한다.
 
 ```shell
 serverless deploy
 ```
 
-You can now invoke the newly deployed Lambda function by using the AWS Console
-UI. You should expect to see spans related to the invocation of the Lambda
-function.
+이제 AWS Console UI에서 새로 배포한 Lambda 함수를 호출할 수 있다. Lambda 함수 호출과 관련된 스팬을 볼 수 있어야 한다.
 
-### Visiting the backend
+### 백엔드 확인
 
-You should now be able to view traces produced by OpenTelemetry from your Lambda
-function in the backend!
+이제 백엔드에서 Lambda 함수의 OpenTelemetry가 생성한 트레이스를 볼 수 있어야 한다!
 
-## GCP function
+## GCP 함수
 
-The following shows how to instrument
-[HTTP triggered function](https://docs.cloud.google.com/run/docs/write-functions)
-using the Google Cloud Platform (GCP) UI.
+다음은 Google Cloud Platform(GCP) UI를 사용해 [HTTP 트리거 함수](https://docs.cloud.google.com/run/docs/write-functions)를 계측하는 방법이다.
 
-### Creating function
+### 함수 생성
 
-Login to GCP and create or select a project where your function should be
-placed. In the side menu go to _Serverless_ and select _Cloud Functions_. Next,
-click on _Create Function_, and select
-[2nd generation](https://cloud.google.com/blog/products/serverless/cloud-functions-2nd-generation-now-generally-available)
-for your environment, provide a function name and select your region.
+GCP에 로그인해 함수를 둘 프로젝트를 만들거나 선택한다. 사이드 메뉴에서 *Serverless*로 이동해 *Cloud Functions*를 선택한다. 다음으로 *Create Function*을 클릭하고, 환경으로 [2nd generation](https://cloud.google.com/blog/products/serverless/cloud-functions-2nd-generation-now-generally-available)을 선택한 뒤, 함수 이름을 입력하고 리전을 선택한다.
 
-### Setup environment variable for otelwrapper
+### otelwrapper용 환경 변수 설정
 
-If closed, open the _Runtime, build, connections and security settings_ menu and
-scroll down and add the environment variable `NODE_OPTIONS` with the following
-value:
+닫혀 있으면 _Runtime, build, connections and security settings_ 메뉴를 열고 아래로 스크롤해 다음 값의 환경 변수 `NODE_OPTIONS`를 추가한다.
 
 ```shell
 --require ./otelwrapper.js
 ```
 
-### Select runtime
+### 런타임 선택
 
-On the next screen (_Code_), select Node.js version 16 for your runtime.
+다음 화면(_Code_)에서 런타임으로 Node.js 16 버전을 선택한다.
 
-### Create OTel wrapper
+### OTel 래퍼 생성
 
-Create a new file called `otelwrapper.js`, that will be used to instrument your
-service. Please make sure that you provide a `SERVICE_NAME` and that you set the
-`<address for your backend>`.
+서비스를 계측하는 데 사용할 `otelwrapper.js` 파일을 새로 생성한다. `SERVICE_NAME`을 입력하고 `<address for your backend>`를 설정해야 한다.
 
 ```javascript
 /* otelwrapper.js */
@@ -296,9 +267,9 @@ registerInstrumentations({
 });
 ```
 
-### Add package dependencies
+### 패키지 의존성 추가
 
-Add the following to your `package.json`:
+`package.json`에 다음을 추가한다.
 
 ```json
 {
@@ -315,10 +286,9 @@ Add the following to your `package.json`:
 }
 ```
 
-### Add HTTP call to function
+### 함수에 HTTP 호출 추가
 
-The following code makes a call to the OpenTelemetry web site to demonstrate an
-outbound call.
+다음 코드는 외부 호출을 보여주기 위해 OpenTelemetry 웹사이트를 호출한다.
 
 ```javascript
 /* index.js */
@@ -337,16 +307,14 @@ functions.http('helloHttp', (req, res) => {
 });
 ```
 
-### Backend
+### 백엔드
 
-If you run OTel collector in GCP VM you are likely to need to
-[create VPC access connector](https://cloud.google.com/vpc/docs/configure-serverless-vpc-access)
-to be able to send traces.
+GCP VM에서 OTel 컬렉터를 실행한다면 트레이스를 보낼 수 있도록 [VPC access connector를 생성](https://cloud.google.com/vpc/docs/configure-serverless-vpc-access)해야 할 가능성이 높다.
 
-### Deploy
+### 배포
 
-Select Deploy in UI and await deployment to be ready.
+UI에서 Deploy를 선택하고 배포가 준비될 때까지 기다린다.
 
-### Testing
+### 테스트
 
-You can test the function using cloud shell from test tab.
+test 탭의 cloud shell에서 함수를 테스트할 수 있다.

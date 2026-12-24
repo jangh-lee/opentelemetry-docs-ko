@@ -1,72 +1,42 @@
 ---
-title: Designing instrumentation to detect missing telemetry
-description: Instrument application workflows to distinguish expected quiet periods from missing work or telemetry.
+title: 누락된 텔레메트리를 감지하는 계측 설계
+description: 예상된 조용한 기간과 누락된 작업 또는 텔레메트리를 구분할 수 있도록 애플리케이션 워크플로를 계측한다.
 sidebar:
-  label: Detecting missing telemetry
+  label: 누락된 텔레메트리 감지
 ---
 
-When telemetry you expected doesn't show up, there are a few possible
-explanations:
+예상한 텔레메트리가 나타나지 않을 때는 몇 가지 설명이 가능하다.
 
-- No work happened, so there was nothing to record.
-- Work started but stopped before it reached an instrumented step.
-- The work ran and was recorded, but the telemetry never reached your backend.
+- 작업이 없어서 기록할 것이 없었다.
+- 작업이 시작되었지만 계측한 단계에 도달하기 전에 멈췄다.
+- 작업이 실행되고 기록되었지만 텔레메트리가 백엔드에 도달하지 못했다.
 
-An empty query alone doesn't distinguish these cases. Expectations about when
-work should happen give you a starting point. Instrumentation at the workflow's
-boundaries then helps you check how far that work progressed.
+빈 조회 결과만으로는 이 경우들을 구분할 수 없다. 언제 작업이 일어나야 하는지에 대한 기대가 출발점이 된다. 그런 다음 워크플로 경계의 계측으로 작업이 어디까지 진행되었는지 확인할 수 있다.
 
-Consider a service that processes files. A caller uploads a file, the service
-queues it, and a worker processes it. The examples below follow that file from
-acceptance to a result the caller can retrieve.
+파일을 처리하는 서비스를 생각해 보자. 호출자가 파일을 업로드하면 서비스가 큐에 넣고 워커가 처리한다. 아래 예는 파일이 접수되어 호출자가 가져갈 수 있는 결과가 될 때까지의 과정을 따라간다.
 
-## Define expected activity
+## 예상 활동 정의
 
-Whether a quiet period is a problem depends on the application. A scheduled job
-has a known start time and an expected completion window. A service driven by
-requests might have no work overnight, while a deployment or planned maintenance
-can explain a gap at another time. Those expectations determine when an empty
-query is worth investigating.
+조용한 기간이 문제인지는 애플리케이션에 따라 다르다. 예약된 작업은 시작 시각과 예상 완료 시간 범위가 정해져 있다. 요청으로 구동되는 서비스는 밤새 작업이 없을 수 있고, 다른 시간의 공백은 배포나 계획된 유지 보수로 설명할 수 있다. 빈 조회 결과를 언제 조사할지는 이런 기대가 결정한다.
 
-For the file service, completion means the caller can read the result from its
-destination. A successful upload or a finished computation is an earlier
-milestone. This leaves two delays to document separately.
+파일 서비스에서 완료란 호출자가 대상에서 결과를 읽을 수 있는 상태를 뜻한다. 업로드 성공이나 계산 완료는 그보다 앞선 이정표다. 따라서 따로 문서화해야 할 지연이 두 가지다.
 
-- The time from accepting a file to making its result available to the caller.
-- The time for telemetry about that work to become queryable in the backend.
+- 파일을 접수한 때부터 호출자가 결과를 사용할 수 있게 될 때까지의 시간.
+- 그 작업에 관한 텔레메트리를 백엔드에서 조회할 수 있게 될 때까지의 시간.
 
-A slow worker affects the first delay. A delayed telemetry export affects the
-second. Using one window for both can make it harder to tell which path needs
-attention.
+느린 워커는 첫 번째 지연에 영향을 준다. 지연된 텔레메트리 내보내기는 두 번째에 영향을 준다. 두 지연에 하나의 시간 범위를 쓰면 어느 경로를 살펴야 하는지 알기 어려워질 수 있다.
 
-OpenTelemetry records and exports signals, but it doesn't know what you expect.
-You set up missing-data alerts and their evaluation windows in your monitoring
-system, using the expectations above.
+OpenTelemetry는 시그널을 기록하고 내보내지만, 무엇을 기대하는지는 모른다. 데이터 누락 알림과 평가 시간 범위는 위의 기대를 바탕으로 모니터링 시스템에서 설정한다.
 
-## Count workflow milestones
+## 워크플로 이정표 계수
 
-Workflow counters provide an aggregate view of progress. With
-[code-based instrumentation](/docs/concepts/instrumentation/code-based/), the
-application increments one counter when it accepts an item and another when that
-item reaches a final outcome. The count of items still in progress includes
-queued work and anything waiting for a retry.
+워크플로 카운터는 진행 상황을 집계한 관점을 제공한다. [코드 기반 계측](/docs/concepts/instrumentation/code-based/)을 사용하면 애플리케이션은 항목을 접수할 때 카운터 하나를 증가시키고, 그 항목이 최종 결과에 도달할 때 다른 카운터를 증가시킨다. 아직 진행 중인 항목 수에는 큐에 대기 중인 작업과 재시도를 기다리는 작업이 모두 포함된다.
 
-These measurements need to cover the same set of jobs. For example, the queue
-can report waiting jobs while workers report their own active jobs. Adding
-several workers' observations of the same shared queue would count those jobs
-more than once. An
-[observable UpDownCounter](/docs/concepts/signals/metrics/#metric-instruments)
-fits existing counts that can be added across instances. An observable gauge can
-report a shared total, provided queries avoid adding repeated observations of
-that total.
+이 측정값들은 같은 작업 집합을 다뤄야 한다. 예를 들어 큐가 대기 중인 작업을 보고하고 워커는 각자의 활성 작업을 보고할 수 있다. 여러 워커가 같은 공유 큐를 관측한 값을 더하면 그 작업을 여러 번 세게 된다. [observable UpDownCounter](/docs/concepts/signals/metrics/#metric-instruments)는 인스턴스 간에 더할 수 있는 기존 개수에 적합하다. observable gauge는 공유 총합을 보고할 수 있지만, 조회에서 그 총합의 반복 관측값을 더하지 않아야 한다.
 
-In this example, a file rejected at upload never entered the workflow, so it
-isn't counted. A file that was accepted and then failed validation did enter, so
-it counts as accepted with an unsuccessful outcome. Cancellation and expiry are
-unsuccessful outcomes too, if the service supports them. The application counts
-each item once when it accepts the item and once when the item finishes.
+이 예에서 업로드 시점에 거부된 파일은 워크플로에 들어온 적이 없으므로 세지 않는다. 접수된 뒤 유효성 검사에 실패한 파일은 워크플로에 들어왔으므로, 결과가 실패인 접수 항목으로 센다. 서비스가 지원한다면 취소와 만료도 실패 결과다. 애플리케이션은 각 항목을 접수할 때 한 번, 끝날 때 한 번 센다.
 
-Over any interval, the counts for a workflow should balance:
+어떤 구간에서든 워크플로의 개수는 균형이 맞아야 한다.
 
 ```text
 in progress at start + accepted during interval
@@ -74,101 +44,62 @@ in progress at start + accepted during interval
     + in progress at end
 ```
 
-For example, suppose 10 files are in progress at the start and 100 are accepted
-during the interval. If 92 complete and 3 end unsuccessfully, 15 should still be
-in progress at the end.
+예를 들어 시작 시점에 파일 10개가 진행 중이고 구간 동안 100개가 접수되었다고 하자. 92개가 완료되고 3개가 실패로 끝났다면 종료 시점에는 15개가 진행 중이어야 한다.
 
-A few workflow behaviors need explicit counting rules.
+몇 가지 워크플로 동작에는 명시적인 계수 규칙이 필요하다.
 
-- **Retries.** A retry is another attempt at the same item, not a new item. Your
-  instrumentation should count acceptance only once and record the final outcome
-  only when the item succeeds or no further attempts remain.
-- **Duplicate deliveries.** Deduplication keeps a repeated queue message from
-  being counted as new work or producing a second final outcome.
-- **Fan-out.** When one input produces several outputs, separate output counters
-  keep those measurements distinct from the input count.
+- **재시도.** 재시도는 새 항목이 아니라 같은 항목에 대한 또 한 번의 시도다.
+  계측은 접수를 한 번만 세고, 항목이 성공하거나 더 이상 시도가 남지 않았을 때만
+  최종 결과를 기록해야 한다.
+- **중복 전달.** 중복 제거를 하면 반복된 큐 메시지가 새 작업으로 계수되거나 두
+  번째 최종 결과를 만드는 것을 막을 수 있다.
+- **팬아웃.** 입력 하나가 출력 여러 개를 만들면, 출력 카운터를 따로 두어 그
+  측정값을 입력 개수와 구분한다.
 
-Checking the balance requires each counter's increase over the interval and the
-in-progress count at both ends. For cumulative counters, the backend's
-calculation of interval increases must account for resets after process
-restarts. A rate measures items per unit of time, so you must convert it to an
-interval count before using it in this equation.
+균형을 확인하려면 구간 동안 각 카운터의 증가분과 양 끝의 진행 중 개수가 필요하다. 누적 카운터의 경우, 백엔드가 구간 증가분을 계산할 때 프로세스 재시작 후의 리셋을 고려해야 한다. rate는 단위 시간당 항목 수를 측정하므로, 이 식에 쓰기 전에 구간 개수로 변환해야 한다.
 
-Collection delays can cause a temporary mismatch while recent samples are still
-arriving. Jobs can also change state between measurements. Allow for the
-documented observation delay when you distinguish these timing effects from a
-sustained mismatch that needs investigation.
+수집 지연 때문에 최근 샘플이 아직 도착하는 동안 일시적인 불일치가 생길 수 있다. 측정 사이에 작업 상태가 바뀔 수도 있다. 이런 시간 차 효과를 조사가 필요한 지속적 불일치와 구분할 때는 문서화한 관측 지연을 허용한다.
 
-Even with those allowances, metrics provide an approximate check. A process can
-fail between updating application state and incrementing a counter, or before an
-increment is exported. Accounting for a counter reset cannot recover
-measurements that were never observed. Check the application's own retained
-records when the counts disagree or you need an exact answer.
+이런 여유를 두어도 메트릭은 근사적인 확인만 제공한다. 프로세스는 애플리케이션 상태를 갱신하고 카운터를 증가시키기 전에, 또는 증가분을 내보내기 전에 실패할 수 있다. 카운터 리셋을 고려해도 한 번도 관측되지 않은 측정값은 복구할 수 없다. 개수가 맞지 않거나 정확한 답이 필요하면 애플리케이션이 자체 보관하는 기록을 확인한다.
 
-Keep metric attributes to a small, fixed set of values, such as workflow type or
-outcome. File identifiers and trace IDs don't belong in metric attributes. See
-[metric cardinality limits](/docs/concepts/signals/metrics/#cardinality-limits)
-for what happens to queries when there are too many attribute combinations.
+메트릭 속성은 워크플로 유형이나 결과처럼 작고 고정된 값 집합으로 제한한다. 파일 식별자와 트레이스 ID는 메트릭 속성에 넣지 않는다. 속성 조합이 너무 많을 때 조회가 어떻게 되는지는 [메트릭 카디널리티 제한](/docs/concepts/signals/metrics/#cardinality-limits)을 참고한다.
 
-## Use traces and logs to investigate gaps
+## 트레이스와 로그로 공백 조사
 
-When counters show a gap, available traces and logs can help locate it. Spans
-around upload, queueing, processing, and writing the result show the steps that
-were observed. [Context propagation](/docs/concepts/context-propagation/)
-connects those steps across services. For queued work, the context travels with
-the message. A worker that starts a separate trace can use
-[span links](/docs/concepts/signals/traces/#span-links) to preserve the
-connection to the request that caused it.
+카운터에 공백이 보이면, 사용할 수 있는 트레이스와 로그가 위치를 찾는 데 도움이 된다. 업로드, 큐잉, 처리, 결과 쓰기 주위의 스팬은 관측된 단계를 보여 준다. [컨텍스트 전파](/docs/concepts/context-propagation/)는 이 단계를 서비스를 넘어 연결한다. 큐에 넣는 작업에서는 컨텍스트가 메시지와 함께 이동한다. 별도의 트레이스를 시작하는 워커는 [스팬 링크](/docs/concepts/signals/traces/#span-links)로 원인이 된 요청과의 연결을 유지할 수 있다.
 
-Trace context in logs lets you correlate available records for an affected item.
-An application identifier, such as a file ID, can also connect those logs to
-application state when your data handling policy permits recording it. The
-guidance on [handling sensitive data](/docs/security/handling-sensitive-data/)
-applies to identifiers and payload details recorded for this purpose.
+로그의 트레이스 컨텍스트를 사용하면 영향받은 항목의 남아 있는 기록을 상관 지을 수 있다. 데이터 처리 정책이 기록을 허용하면, 파일 ID 같은 애플리케이션 식별자로 그 로그를 애플리케이션 상태와 연결할 수도 있다. 이 용도로 기록하는 식별자와 페이로드 세부 정보에는 [민감한 데이터 처리](/docs/security/handling-sensitive-data/) 지침이 적용된다.
 
-A missing span doesn't mean the step didn't run.
-[Sampling](/docs/concepts/sampling/) or filtering might have dropped it. That's
-why updates to workflow counters need to be independent of trace sampling.
-Retained application records can provide additional evidence, but they might not
-describe every intermediate step.
+스팬이 없다고 해서 그 단계가 실행되지 않았다는 뜻은 아니다. [샘플링](/docs/concepts/sampling/)이나 필터링으로 버려졌을 수 있다. 그래서 워크플로 카운터 갱신은 트레이스 샘플링과 독립적이어야 한다. 보관 중인 애플리케이션 기록이 추가 증거가 될 수 있지만, 모든 중간 단계를 설명하지는 않을 수 있다.
 
-## Test the workflow end to end
+## 워크플로를 처음부터 끝까지 테스트
 
-An end to end test sends a file through the service and checks that its result
-can be read at the destination within the expected window. The test's telemetry
-has a separate arrival window to check. Test data and, where needed, an isolated
-destination help avoid affecting real users.
+엔드 투 엔드 테스트는 파일을 서비스에 보내고, 예상 시간 범위 안에 대상에서 결과를 읽을 수 있는지 확인한다. 테스트의 텔레메트리는 확인할 도착 시간 범위가 따로 있다. 테스트 데이터와, 필요한 경우 격리된 대상을 사용하면 실제 사용자에게 영향을 주지 않을 수 있다.
 
-The result of a synthetic test depends on which path it exercises and what
-evidence the check expects.
+합성 테스트의 결과는 어떤 경로를 실행하는지와 검사가 어떤 증거를 기대하는지에 달려 있다.
 
-- If a check depends on a particular telemetry record, the configured sampling
-  and filtering policies need to retain it. Otherwise its absence could be an
-  expected collection decision.
-- A passing test covers the route it takes. It doesn't show that all application
-  work is being observed.
-- Sending test data straight to a Collector checks the pipeline from the
-  Collector onward, but not whether your application emits telemetry when real
-  work runs.
-- Data in the Collector's debug exporter confirms that it reached that point in
-  the pipeline. It doesn't establish that an SDK produced it or that the
-  production backend received it.
+- 검사가 특정 텔레메트리 기록에 의존한다면, 구성한 샘플링과 필터링 정책이 그
+  기록을 유지해야 한다. 그렇지 않으면 기록이 없는 것이 예상된 수집 결정일 수
+  있다.
+- 테스트 통과는 그 테스트가 지나간 경로를 보장할 뿐이다. 애플리케이션의 모든
+  작업이 관측되고 있음을 보여 주지는 않는다.
+- 테스트 데이터를 컬렉터로 바로 보내면 컬렉터 이후의 파이프라인은 확인하지만,
+  실제 작업이 실행될 때 애플리케이션이 텔레메트리를 내보내는지는 확인하지
+  못한다.
+- 컬렉터의 debug 익스포터에 데이터가 있으면 파이프라인의 그 지점까지 도달했음을
+  확인한다. SDK가 생성했는지나 프로덕션 백엔드가 받았는지는 입증하지 못한다.
 
-For more on debugging the Collector side, see the
-[pipeline troubleshooting checklist](/docs/collector/troubleshooting/#checklist-for-debugging-complex-pipelines).
+컬렉터 쪽 디버깅에 대한 자세한 내용은 [파이프라인 문제 해결 체크리스트](/docs/collector/troubleshooting/#checklist-for-debugging-complex-pipelines)를 참고한다.
 
-## Monitor the telemetry pipeline
+## 텔레메트리 파이프라인 모니터링
 
-The telemetry pipeline can fail even while the application is processing work
-normally. Its health needs a separate set of checks.
+애플리케이션이 정상적으로 작업을 처리하는 중에도 텔레메트리 파이프라인은 실패할 수 있다. 파이프라인의 상태는 별도의 검사로 확인해야 한다.
 
-- Collector [data flow](/docs/collector/internal-telemetry/#data-flow), along
-  with its queue and export failure metrics.
-- Whether those metrics themselves keep arriving. An observation path that
-  doesn't depend on the application's telemetry pipeline can keep reporting when
-  that pipeline fails.
-- Whether expected data can be queried in the backend. A healthy Collector and a
-  successful export don't guarantee that a record was stored or made queryable.
+- 컬렉터의 [데이터 흐름](/docs/collector/internal-telemetry/#data-flow)과 큐 및
+  내보내기 실패 메트릭.
+- 이 메트릭 자체가 계속 도착하는지 여부. 애플리케이션의 텔레메트리 파이프라인에
+  의존하지 않는 관측 경로는 그 파이프라인이 실패해도 계속 보고할 수 있다.
+- 예상한 데이터를 백엔드에서 조회할 수 있는지 여부. 컬렉터가 정상이고 내보내기가
+  성공해도 기록이 저장되거나 조회 가능해졌다고 보장할 수는 없다.
 
-For an overview of these patterns, see
-[When Missing Telemetry Is the Signal](/blog/2026/when-missing-telemetry-is-the-signal).
+이 패턴의 개요는 [When Missing Telemetry Is the Signal](/blog/2026/when-missing-telemetry-is-the-signal)을 참고한다.

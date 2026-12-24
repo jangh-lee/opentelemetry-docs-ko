@@ -1,22 +1,20 @@
 ---
-title: OpenTelemetry Requirements
+title: OpenTelemetry 요구 사항
 sidebar:
-  label: OTel Requirements
+  label: OTel 요구 사항
 ---
 
-The following requirements were decided upon to define what OpenTelemetry (OTel)
-signals the application will produce & when support for future SDKs should be
-added:
+애플리케이션이 어떤 OpenTelemetry(OTel) 시그널을 생성할지와 향후 SDK 지원을 언제 추가할지 정하기 위해 다음 요구 사항을 결정했다.
 
-1. The demo must produce OTel logs, traces, & metrics out of the box for
-   languages that have a GA SDK.
-2. Languages that have a Beta SDK available may be included but are not required
-   like GA SDKs.
-3. Native OTel metrics should be produced where possible.
-4. Both manual instrumentation and instrumentation libraries
-   (auto-instrumentation) should be demonstrated in each language.
-5. All data should be exported to the Collector first.
-6. The Collector must be configurable to allow for a variety of consumption
-   experiences but default tools must be selected for each signal.
-7. The demo application architecture using the Collector should be designed to
-   be a best practices reference architecture.
+1. 데모는 GA SDK가 있는 언어에 대해 OTel 로그, 트레이스, 메트릭을 별도 설정
+   없이 생성해야 한다.
+2. 베타 SDK가 있는 언어는 포함할 수 있지만, GA SDK처럼 필수는
+   아니다.
+3. 가능하면 네이티브 OTel 메트릭을 생성해야 한다.
+4. 각 언어에서 수동 계측과 계측 라이브러리(자동 계측)를 모두 보여줘야
+   한다.
+5. 모든 데이터는 먼저 컬렉터로 내보내야 한다.
+6. 컬렉터는 다양한 소비 경험을 허용하도록 구성할 수 있어야 하지만, 시그널마다
+   기본 도구를 선택해야 한다.
+7. 컬렉터를 사용하는 데모 애플리케이션 아키텍처는 모범 사례 참조
+   아키텍처가 되도록 설계해야 한다.

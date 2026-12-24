@@ -1,13 +1,11 @@
 ---
-title: Processors
-description: List of available OpenTelemetry Collector processors
+title: 프로세서
+description: 사용할 수 있는 OpenTelemetry 컬렉터 프로세서 목록
 ---
 
-Processors transform, filter, and enrich telemetry data as it flows through the
-pipeline. For more information on how to configure processors, see the
-[Collector configuration documentation](/docs/collector/configuration/#processors).
+프로세서는 파이프라인을 흐르는 텔레메트리 데이터를 변환, 필터링, 보강한다. 프로세서를 구성하는 방법은 [컬렉터 구성 문서](/docs/collector/configuration/#processors)를 참고한다.
 
-| Name | Distributions | Traces | Metrics | Logs |
+| 이름 | 배포판 | 트레이스 | 메트릭 | 로그 |
 | --- | --- | --- | --- | --- |
 | [Adaptive Tail Sampling Processor](https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/v0.167.0/processor/adaptivetailsamplingprocessor) | contrib | alpha | - | - |
 | [Attributes Processor](https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/v0.167.0/processor/attributesprocessor) | contrib, core, K8s | beta | beta | beta |

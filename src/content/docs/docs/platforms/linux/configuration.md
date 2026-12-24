@@ -1,113 +1,75 @@
 ---
-title: Configuration
-description: Point the OpenTelemetry auto-instrumentation on a Linux host at your Collector or backend.
+title: 구성
+description: Linux 호스트의 OpenTelemetry 자동 계측이 컬렉터나 백엔드를 가리키도록 설정한다.
 ---
 
-After [installing](/docs/platforms/linux/installation/) the system packages, the
-[OpenTelemetry Injector](https://github.com/open-telemetry/opentelemetry-injector)
-instruments supported applications and exports telemetry using OTLP to
-`localhost` by default: port `4317` for OTLP/gRPC and port `4318` for OTLP/HTTP.
-This page describes how to get that telemetry to your backend, either through a
-local Collector or directly, and how to configure the SDKs for each.
+시스템 패키지를 [설치](/docs/platforms/linux/installation/)하면 [OpenTelemetry Injector](https://github.com/open-telemetry/opentelemetry-injector)가 지원 애플리케이션을 계측하고, 기본적으로 `localhost`로 OTLP를 사용해 텔레메트리를 내보낸다. OTLP/gRPC는 `4317` 포트, OTLP/HTTP는 `4318` 포트다. 이 페이지는 로컬 컬렉터를 거치거나 직접 전송해 텔레메트리를 백엔드로 보내는 방법과 각각의 SDK 구성 방법을 설명한다.
 
 <a id="run-a-local-collector"></a>
 
-## Run a local Collector (recommended)
+## 로컬 컬렉터 실행(권장)
 
-The recommended setup is to run an [OpenTelemetry Collector](/docs/collector/)
-on the host that receives the telemetry on `localhost` and forwards it to your
-backend. This way, all the applications on the host share one egress point, one
-set of credentials, and one place to apply processing such as batching, retries,
-resource enrichment, or attribute scrubbing before the data leaves the host.
+권장 구성은 호스트에서 [OpenTelemetry 컬렉터](/docs/collector/)를 실행해 `localhost`에서 텔레메트리를 받고 백엔드로 전달하는 것이다. 이렇게 하면 호스트의 모든 애플리케이션이 하나의 송신 지점과 하나의 자격 증명 세트를 공유하고, 데이터가 호스트를 벗어나기 전에 배치, 재시도, 리소스 보강, 속성 제거 같은 처리를 한곳에서 적용할 수 있다.
 
 :::note
-The Collector is not yet part of the base metapackage; you install and run it
-separately for now. To set it up, follow
-[Install the Collector on Linux](/docs/collector/install/binary/linux/), then
-[configure](/docs/collector/configuration/) an exporter for your backend.
+컬렉터는 아직 기본 메타패키지에 포함되지 않으므로 당분간은 별도로 설치해 실행한다. 설정하려면 [Linux에 컬렉터 설치](/docs/collector/install/binary/linux/)를 따른 다음, 백엔드용 익스포터를 [구성](/docs/collector/configuration/)한다.
 :::
 
-If you don't run a local Collector, configure the SDKs to export to your backend
-directly instead, as described in the next section.
+로컬 컬렉터를 실행하지 않는다면, 다음 섹션의 설명대로 SDK가 백엔드로 직접 내보내도록 구성한다.
 
-## Configure the SDKs
+## SDK 구성
 
-All the SDK settings in this section go into the injector environment file,
-`/etc/opentelemetry/injector/default_env.conf`. The injector applies every
-variable in that file to every process it instruments, unless the process
-already sets that variable in its own environment. Restart your applications for
-changes to take effect.
+이 섹션의 모든 SDK 설정은 인젝터 환경 파일 `/etc/opentelemetry/injector/default_env.conf`에 넣는다. 인젝터는 이 파일의 모든 변수를 계측하는 모든 프로세스에 적용한다. 다만 프로세스가 자체 환경에 해당 변수를 이미 설정한 경우는 예외다. 변경 사항을 적용하려면 애플리케이션을 재시작한다.
 
-### With a configuration file
+### 구성 파일 사용
 
-The recommended way to configure the SDKs is a
-[declarative configuration](/docs/languages/sdk-configuration/declarative-configuration/)
-file. You rarely need to write one from scratch: each language package ships a
-reference file at `/etc/opentelemetry/<language>/otel-config.yaml`, where
-`<language>` is `java`, `nodejs`, `dotnet`, or `python`. The schema is the same
-for all languages, but each reference file only contains the sections that its
-SDK needs. Copy or adapt a reference file to a location of your choice.
+SDK를 구성하는 권장 방법은 [선언적 구성](/docs/languages/sdk-configuration/declarative-configuration/) 파일이다. 처음부터 직접 작성해야 하는 경우는 드물다. 각 언어 패키지는 `/etc/opentelemetry/<language>/otel-config.yaml`에 참조 파일을 제공하며, 여기서 `<language>`는 `java`, `nodejs`, `dotnet`, `python` 중 하나다. 스키마는 모든 언어에서 같지만, 각 참조 파일에는 해당 SDK에 필요한 섹션만 들어 있다. 참조 파일을 원하는 위치에 복사하거나 수정해 사용한다.
 
-The reference files export using OTLP/HTTP and read the exporter endpoint,
-headers, and service name from the standard environment variables, so you set
-your destination in `default_env.conf`:
+참조 파일은 OTLP/HTTP로 내보내며 익스포터 엔드포인트, 헤더, 서비스 이름을 표준 환경 변수에서 읽는다. 따라서 전송 대상은 `default_env.conf`에 설정한다.
 
 <div class="otel-tabs">
 <input type="radio" name="tabs-127" id="tab-127-1" checked /><label for="tab-127-1">Local Collector</label>
 <section>
 
-When `OTEL_EXPORTER_OTLP_ENDPOINT` is not set, the reference files export to
-`http://localhost:4318`, where a local Collector receives OTLP/HTTP. You don't
-need to set anything.
+`OTEL_EXPORTER_OTLP_ENDPOINT`가 설정되지 않으면 참조 파일은 `http://localhost:4318`로 내보내며, 여기서 로컬 컬렉터가 OTLP/HTTP를 수신한다. 아무것도 설정할 필요가 없다.
 
 </section>
 <input type="radio" name="tabs-127" id="tab-127-2" /><label for="tab-127-2">Backend</label>
 <section>
 
-Set the endpoint and any headers your backend requires, for example an API key:
+엔드포인트와 백엔드에 필요한 헤더(예: API 키)를 설정한다.
 
 ```ini
 OTEL_EXPORTER_OTLP_ENDPOINT=https://otlp.example.com
 OTEL_EXPORTER_OTLP_HEADERS=api-key=REPLACE_ME
 ```
 
-The reference files append the signal path, such as `/v1/traces`, to
-`OTEL_EXPORTER_OTLP_ENDPOINT`. Set it to the base URL of an OTLP/HTTP endpoint.
+참조 파일은 `OTEL_EXPORTER_OTLP_ENDPOINT` 뒤에 `/v1/traces` 같은 시그널 경로를 붙인다. 이 변수에는 OTLP/HTTP 엔드포인트의 기본 URL을 설정한다.
 
 </section>
 </div>
 
-Then activate your configuration file by adding `OTEL_CONFIG_FILE` to
-`default_env.conf`:
+그런 다음 `default_env.conf`에 `OTEL_CONFIG_FILE`을 추가해 구성 파일을 활성화한다.
 
 ```ini
 OTEL_CONFIG_FILE=/etc/opentelemetry/config.yaml
 ```
 
 :::note
-For .NET, file-based configuration also requires
-`OTEL_EXPERIMENTAL_FILE_BASED_CONFIGURATION_ENABLED=true`. Without it, the
-configuration file is silently ignored.
+.NET의 경우 파일 기반 구성에는 `OTEL_EXPERIMENTAL_FILE_BASED_CONFIGURATION_ENABLED=true`도 필요하다. 이 설정이 없으면 구성 파일은 아무 알림 없이 무시된다.
 :::
 
-Once `OTEL_CONFIG_FILE` is set, the SDKs ignore the other `OTEL_*` environment
-variables, except for those that the configuration file reads explicitly.
-Configure everything else, such as sampling, in the configuration file.
+`OTEL_CONFIG_FILE`을 설정하면 SDK는 구성 파일이 명시적으로 읽는 것을 제외한 다른 `OTEL_*` 환경 변수를 무시한다. 샘플링 같은 나머지 항목은 구성 파일에서 설정한다.
 
-### With environment variables
+### 환경 변수 사용
 
-If you prefer not to use a configuration file, set standard OpenTelemetry
-[environment variables](/docs/languages/sdk-configuration/) in
-`default_env.conf`. Without `OTEL_EXPORTER_OTLP_PROTOCOL`, the Python
-auto-instrumentation exports using OTLP/gRPC, while the other languages use
-OTLP/HTTP, so set it explicitly:
+구성 파일을 사용하지 않으려면 `default_env.conf`에 표준 OpenTelemetry [환경 변수](/docs/languages/sdk-configuration/)를 설정한다. `OTEL_EXPORTER_OTLP_PROTOCOL`이 없으면 Python 자동 계측은 OTLP/gRPC로 내보내고 다른 언어는 OTLP/HTTP를 사용하므로, 이 값을 명시적으로 설정한다.
 
 <div class="otel-tabs">
 <input type="radio" name="tabs-128" id="tab-128-1" checked /><label for="tab-128-1">Local Collector</label>
 <section>
 
-The SDKs already export to `localhost` by default. To send all languages to the
-Collector's OTLP/HTTP port:
+SDK는 이미 기본적으로 `localhost`로 내보낸다. 모든 언어를 컬렉터의 OTLP/HTTP 포트로 보내려면 다음과 같이 설정한다.
 
 ```ini
 OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4318
@@ -118,8 +80,7 @@ OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf
 <input type="radio" name="tabs-128" id="tab-128-2" /><label for="tab-128-2">Backend</label>
 <section>
 
-Set the endpoint, the protocol, and any headers your backend requires, for
-example an API key:
+엔드포인트, 프로토콜, 백엔드에 필요한 헤더(예: API 키)를 설정한다.
 
 ```ini
 OTEL_EXPORTER_OTLP_ENDPOINT=https://otlp.example.com
@@ -130,18 +91,13 @@ OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf
 </section>
 </div>
 
-You can configure other SDK behavior the same way, such as
-`OTEL_RESOURCE_ATTRIBUTES` or the sampler settings.
+`OTEL_RESOURCE_ATTRIBUTES`나 샘플러 설정 같은 다른 SDK 동작도 같은 방식으로 구성할 수 있다.
 
 :::note
-Variables in `default_env.conf` apply to every instrumented process. If you
-set `OTEL_SERVICE_NAME` there, all your applications report the same service
-name. To name each application, set `OTEL_SERVICE_NAME` in the application's
-own environment instead, for example with `Environment=` in its systemd unit.
+`default_env.conf`의 변수는 계측되는 모든 프로세스에 적용된다. 여기에 `OTEL_SERVICE_NAME`을 설정하면 모든 애플리케이션이 같은 서비스 이름을 보고한다. 애플리케이션마다 이름을 지정하려면, systemd 유닛의 `Environment=`처럼 애플리케이션 자체 환경에 `OTEL_SERVICE_NAME`을 설정한다.
 :::
 
-## Next steps
+## 다음 단계
 
-- Learn more about the [OpenTelemetry Collector](/docs/collector/).
-- Review the available
-  [SDK environment variables](/docs/languages/sdk-configuration/).
+- [OpenTelemetry 컬렉터](/docs/collector/)를 자세히 알아본다.
+- 사용할 수 있는 [SDK 환경 변수](/docs/languages/sdk-configuration/)를 살펴본다.

@@ -1,27 +1,23 @@
 ---
 title: Swift
-description: A language-specific implementation of OpenTelemetry in Swift.
+description: OpenTelemetry의 Swift 언어 구현.
 ---
 
-Welcome to the OpenTelemetry Swift documentation. This section introduces
-how to use OpenTelemetry with Swift to generate and collect telemetry data
-such as metrics, logs, and traces using the OpenTelemetry API and SDKs.
+OpenTelemetry Swift 문서에 오신 것을 환영한다. 이 절에서는 OpenTelemetry API와 SDK를 사용해 Swift에서 메트릭, 로그, 트레이스 같은 텔레메트리 데이터를 생성하고 수집하는 방법을 소개한다.
 
-These pages are intended to help you get started and understand the current
-capabilities and status of OpenTelemetry Swift.
+이 문서들은 시작하는 데 도움을 주고 OpenTelemetry Swift의 현재 기능과 상태를 이해할 수 있게 하기 위한 것이다.
 
-## Status and Releases
+## 상태와 릴리스
 
-The current status of the major functional components for OpenTelemetry
-Swift is as follows:
+OpenTelemetry Swift의 주요 기능 컴포넌트의 현재 상태는 다음과 같다.
 
-| Traces              | Metrics              | Logs              |
+| Traces | Metrics | Logs |
 | ------------------- | -------------------- | ----------------- |
 | [Stable](/docs/specs/otel/versioning-and-stability/#stable) | [Development](/docs/specs/otel/versioning-and-stability/#development) | [Development](/docs/specs/otel/versioning-and-stability/#development) |
 
-For releases, including the [latest release](https://github.com/open-telemetry/opentelemetry-swift/releases/latest), see [Releases](https://github.com/open-telemetry/opentelemetry-swift/releases). 
+[최신 릴리스](https://github.com/open-telemetry/opentelemetry-swift/releases/latest)를 비롯한 릴리스는 [Releases](https://github.com/open-telemetry/opentelemetry-swift/releases)를 참고한다.
 
-## Further Reading
+## 더 읽을거리
 
-- [OpenTelemetry for Swift on GitHub](https://github.com/open-telemetry/opentelemetry-swift)
-- [Installation](https://github.com/open-telemetry/opentelemetry-swift#installation)
+- [GitHub의 Swift용 OpenTelemetry](https://github.com/open-telemetry/opentelemetry-swift)
+- [설치](https://github.com/open-telemetry/opentelemetry-swift#installation)

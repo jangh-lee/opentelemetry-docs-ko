@@ -1,83 +1,81 @@
 ---
-title: Using instrumentation libraries
+title: 계측 라이브러리 사용하기
 sidebar:
-  label: Libraries
+  label: 라이브러리
 ---
 
-When you develop an app, you might use third-party libraries and frameworks to
-accelerate your work. If you then instrument your app using OpenTelemetry, you
-might want to avoid spending additional time to manually add traces, logs, and
-metrics to the third-party libraries and frameworks you use.
+앱을 개발할 때 작업 속도를 높이려고 서드파티 라이브러리와 프레임워크를 사용할 수
+있다. 이때 OpenTelemetry로 앱을 계측한다면, 사용하는 서드파티 라이브러리와
+프레임워크에 트레이스, 로그, 메트릭을 직접 추가하는 데 시간을 더 들이고 싶지 않을
+것이다.
 
-Many libraries and frameworks already support OpenTelemetry or are supported
-through OpenTelemetry
-[instrumentation](/docs/concepts/instrumentation/libraries/), so that they can
-generate telemetry you can export to an observability backend.
+많은 라이브러리와 프레임워크는 이미 OpenTelemetry를 지원하거나 OpenTelemetry
+[계측](/docs/concepts/instrumentation/libraries/)으로 지원되므로, 옵저버빌리티
+백엔드로 내보낼 수 있는 텔레메트리를 생성할 수 있다.
 
-If you are instrumenting an app or service that use third-party libraries or
-frameworks, follow these instructions to learn how to use natively instrumented
-libraries and instrumentation libraries for your dependencies.
+서드파티 라이브러리나 프레임워크를 사용하는 앱 또는 서비스를 계측한다면, 다음
+안내에 따라 의존성에 네이티브 계측 라이브러리와 계측 라이브러리를 사용하는 방법을
+알아본다.
 
-## Use natively instrumented libraries
+## 네이티브로 계측된 라이브러리 사용
 
-If a library comes with OpenTelemetry support by default, you can get traces,
-metrics, and logs emitted from that library by adding and setting up the
-OpenTelemetry SDK with your app.
+라이브러리가 OpenTelemetry 지원을 기본 제공한다면, 앱에 OpenTelemetry SDK를
+추가하고 설정하는 것만으로 그 라이브러리가 내보내는 트레이스, 메트릭, 로그를 얻을
+수 있다.
 
-The library might require some additional configuration for the instrumentation.
-Go to the documentation for that library to learn more.
+라이브러리에 따라 계측을 위한 추가 구성이 필요할 수 있다. 자세한 내용은 해당
+라이브러리의 문서를 참고한다.
 
 - [ASP.NET Core](https://learn.microsoft.com/aspnet/core/log-mon/metrics/metrics)
-- [Azure SDK Instrumentation](https://github.com/Azure/azure-sdk-for-net/blob/main/sdk/core/Azure.Core/samples/Diagnostics.md#opentelemetry-configuration)
-- [FusionCache .NET caching library](https://github.com/ZiggyCreatures/FusionCache/blob/main/docs/OpenTelemetry.md)
+- [Azure SDK 계측](https://github.com/Azure/azure-sdk-for-net/blob/main/sdk/core/Azure.Core/samples/Diagnostics.md#opentelemetry-configuration)
+- [FusionCache .NET 캐싱 라이브러리](https://github.com/ZiggyCreatures/FusionCache/blob/main/docs/OpenTelemetry.md)
 - [.NET HttpClient](https://learn.microsoft.com/dotnet/core/diagnostics/built-in-metrics-system-net)
-- [MassTransit .NET client](https://masstransit.io/documentation/configuration/observability)
-- [nservicebus OpenTelemetry Integration](https://docs.particular.net/nservicebus/operations/opentelemetry)
+- [MassTransit .NET 클라이언트](https://masstransit.io/documentation/configuration/observability)
+- [nservicebus OpenTelemetry 통합](https://docs.particular.net/nservicebus/operations/opentelemetry)
 - [ThrottlingTroll](https://github.com/ThrottlingTroll/ThrottlingTroll/wiki#telemetry)
 
-:::note[Help wanted]
-If you are aware of a .NET library that has OpenTelemetry natively
-integrated, [let us know](https://github.com/open-telemetry/opentelemetry.io/issues/new/choose).
+:::note[도움을 기다립니다]
+OpenTelemetry를 네이티브로 통합한 .NET 라이브러리를 알고 있다면
+[알려 주기 바란다](https://github.com/open-telemetry/opentelemetry.io/issues/new/choose).
 :::
 
-## Use Instrumentation Libraries
+## 계측 라이브러리 사용
 
-If a library does not come with OpenTelemetry out of the box, you can use
-[instrumentation libraries](/docs/specs/otel/glossary/#instrumentation-library)
-in order to generate telemetry data for a library or framework.
+라이브러리가 OpenTelemetry를 기본 제공하지 않는다면
+[계측 라이브러리](/docs/specs/otel/glossary/#instrumentation-library)를 사용해
+라이브러리나 프레임워크의 텔레메트리 데이터를 생성할 수 있다.
 
-For example,
-[the instrumentation library for ASP.NET Core](https://www.nuget.org/packages/OpenTelemetry.Instrumentation.AspNetCore)
-will automatically create [spans](/docs/concepts/signals/traces/#spans) and
-[metrics](/docs/concepts/signals/metrics/) based on the inbound HTTP requests.
+예를 들어
+[ASP.NET Core용 계측 라이브러리](https://www.nuget.org/packages/OpenTelemetry.Instrumentation.AspNetCore)는
+인바운드 HTTP 요청을 기반으로 [스팬](/docs/concepts/signals/traces/#spans)과
+[메트릭](/docs/concepts/signals/metrics/)을 자동으로 생성한다.
 
-## Setup
+## 준비
 
-Each instrumentation library is a NuGet package, and installing them is
-typically done like so:
+각 계측 라이브러리는 NuGet 패키지이며, 보통 다음과 같이 설치한다.
 
 ```sh
 dotnet add package OpenTelemetry.Instrumentation.{library-name-or-type}
 ```
 
-It is typically then registered at application startup time, such as when
-creating a [TracerProvider](/docs/concepts/signals/traces/#tracer-provider).
+그런 다음 보통
+[TracerProvider](/docs/concepts/signals/traces/#tracer-provider)를 만들 때처럼
+애플리케이션 시작 시점에 등록한다.
 
-## Note on Versioning
+## 버전 관리에 관한 참고
 
-The Semantic Conventions (Standards) for attribute names are not currently
-stable therefore the instrumentation library is currently not in a released
-state. That doesn't mean that the functionality itself is not stable, only that
-the names of some of the attributes may change in the future, some may be added,
-some may be removed. This means that you need to use the `--prerelease` flag, or
-install a specific version of the package
+속성 이름에 관한 시맨틱 컨벤션(표준)이 아직 안정 상태가 아니므로, 계측
+라이브러리도 현재 정식 릴리스 상태가 아니다. 기능 자체가 안정적이지 않다는 뜻은
+아니며, 다만 일부 속성의 이름이 앞으로 바뀌거나, 추가되거나, 제거될 수 있다는
+뜻이다. 따라서 `--prerelease` 플래그를 사용하거나 특정 버전의 패키지를 설치해야
+한다.
 
-## Example with ASP.NET Core and HttpClient
+## ASP.NET Core와 HttpClient 예제
 
-As an example, here's how you can instrument inbound and output requests from an
-ASP.NET Core app.
+예를 들어 ASP.NET Core 앱의 인바운드 요청과 아웃바운드 요청은 다음과 같이 계측할
+수 있다.
 
-First, get the appropriate packages of OpenTelemetry Core:
+먼저 OpenTelemetry Core의 해당 패키지를 받는다.
 
 ```sh
 dotnet add package OpenTelemetry
@@ -85,14 +83,14 @@ dotnet add package OpenTelemetry.Extensions.Hosting
 dotnet add package OpenTelemetry.Exporter.Console
 ```
 
-Then you can install the instrumentation libraries:
+그런 다음 계측 라이브러리를 설치할 수 있다.
 
 ```sh
 dotnet add package OpenTelemetry.Instrumentation.AspNetCore --prerelease
 dotnet add package OpenTelemetry.Instrumentation.Http --prerelease
 ```
 
-Next, configure each instrumentation library at startup and use them!
+다음으로, 시작 시점에 각 계측 라이브러리를 구성하고 사용한다!
 
 ```csharp
 using OpenTelemetry.Resources;
@@ -129,38 +127,34 @@ app.MapGet("/hello", async () =>
 app.Run();
 ```
 
-When you run this code and access the `/hello` endpoint, the instrumentation
-libraries will:
+이 코드를 실행하고 `/hello` 엔드포인트에 접속하면 계측 라이브러리가 다음을
+수행한다.
 
-- Start a new trace
-- Generate a span representing the request made to the endpoint
-- Generate a child span representing the HTTP GET made to `https://example.com/`
+- 새 트레이스를 시작한다
+- 엔드포인트로 들어온 요청을 나타내는 스팬을 생성한다
+- `https://example.com/`로 보낸 HTTP GET을 나타내는 자식 스팬을 생성한다
 
-If you add more instrumentation libraries, then you get more spans for each of
-those.
+계측 라이브러리를 더 추가하면 각 라이브러리의 스팬이 더 생긴다.
 
-## Available instrumentation libraries
+## 사용할 수 있는 계측 라이브러리
 
-A full list of instrumentation libraries produced by OpenTelemetry is available
-from the [opentelemetry-dotnet](https://github.com/open-telemetry/opentelemetry-dotnet) repository.
+OpenTelemetry가 제작한 계측 라이브러리의 전체 목록은
+[opentelemetry-dotnet](https://github.com/open-telemetry/opentelemetry-dotnet) 리포지터리에서 볼 수 있다.
 
-You can also find more instrumentations available in the
-[registry](/ecosystem/registry/?language=dotnet&component=instrumentation).
+[레지스트리](/ecosystem/registry/?language=dotnet&component=instrumentation)에서
+더 많은 계측을 찾을 수도 있다.
 
-## Next steps
+## 다음 단계
 
-After you have set up instrumentation libraries, you may want to add your own
-[instrumentation](/docs/languages/dotnet/instrumentation/) to your code, to
-collect custom telemetry data.
+계측 라이브러리를 설정한 뒤에는 사용자 정의 텔레메트리 데이터를 수집하기 위해
+코드에 직접 [계측](/docs/languages/dotnet/instrumentation/)을 추가할 수도 있다.
 
-If you are using .NET Framework 4.x instead of modern .NET, refer to the
-[.NET Framework docs](/docs/languages/dotnet/netframework/) to configure
-OpenTelemetry and instrumentation libraries on .NET Framework.
+최신 .NET 대신 .NET Framework 4.x를 사용한다면
+[.NET Framework 문서](/docs/languages/dotnet/netframework/)를 참고해 .NET
+Framework에서 OpenTelemetry와 계측 라이브러리를 구성한다.
 
-You'll also want to configure an appropriate exporter to
-[export your telemetry data](/docs/languages/dotnet/exporters/) to one or more
-telemetry backends.
+[텔레메트리 데이터를 내보낼](/docs/languages/dotnet/exporters/) 수 있도록 적절한
+익스포터를 구성해 하나 이상의 텔레메트리 백엔드로 보내는 것도 좋다.
 
-You can also check the
-[automatic instrumentation for .NET](/docs/zero-code/dotnet/), which is currently
-in beta.
+현재 베타 상태인
+[.NET 자동 계측](/docs/zero-code/dotnet/)도 확인해 볼 수 있다.

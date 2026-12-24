@@ -1,19 +1,13 @@
 ---
-title: Annotations
-description: Using instrumentation annotations with a Java agent.
+title: 어노테이션
+description: Java 에이전트에서 계측 어노테이션 사용.
 ---
 
-For most users, the out-of-the-box instrumentation is completely sufficient and
-nothing more needs to be done. Sometimes, however, users wish to create
-[spans](/docs/concepts/signals/traces/#spans) for their own custom code without
-having to change much code. The `WithSpan` and `SpanAttribute` annotations
-support those use cases.
+대부분의 사용자에게는 기본 제공 계측으로 충분하며 더 할 일이 없다. 하지만 코드를 많이 바꾸지 않고 자신의 사용자 정의 코드에 [스팬](/docs/concepts/signals/traces/#spans)을 만들고 싶을 때가 있다. `WithSpan`과 `SpanAttribute` 어노테이션이 이런 유스케이스를 지원한다.
 
-## Dependencies
+## 의존성
 
-You'll need to add a dependency on the
-`opentelemetry-instrumentation-annotations` library to use the `@WithSpan`
-annotation.
+`@WithSpan` 어노테이션을 사용하려면 `opentelemetry-instrumentation-annotations` 라이브러리 의존성을 추가해야 한다.
 
 <div class="otel-tabs">
 <input type="radio" name="tabs-130" id="tab-130-1" checked /><label for="tab-130-1">Maven</label>
@@ -44,10 +38,9 @@ dependencies {
 </section>
 </div>
 
-## Creating spans around methods with `@WithSpan`
+## `@WithSpan`으로 메서드 주위에 스팬 만들기
 
-To create a [span](/docs/concepts/signals/traces/#spans) that instruments a
-particular method, annotate the method with `@WithSpan`.
+특정 메서드를 계측하는 [스팬](/docs/concepts/signals/traces/#spans)을 만들려면 메서드에 `@WithSpan` 어노테이션을 붙인다.
 
 ```java
 import io.opentelemetry.instrumentation.annotations.WithSpan;
@@ -60,14 +53,9 @@ public class MyClass {
 }
 ```
 
-Each time the application invokes the annotated method, it creates a span that
-denotes its duration and provides any thrown exceptions. By default, the span
-name will be `<className>.<methodName>`, unless a name is provided through the
-`value` annotation parameter.
+애플리케이션이 어노테이션이 붙은 메서드를 호출할 때마다 실행 시간을 나타내고 던져진 예외를 담는 스팬이 생성된다. 어노테이션의 `value` 파라미터로 이름을 지정하지 않으면 스팬 이름은 기본적으로 `<className>.<methodName>`이 된다.
 
-If the return type of the method annotated by `@WithSpan` is one of the
-[future- or promise-like](https://en.wikipedia.org/wiki/Futures_and_promises)
-types listed below, then the span will not be ended until the future completes.
+`@WithSpan`이 붙은 메서드의 반환 타입이 아래 나열한 [future 또는 promise 계열](https://en.wikipedia.org/wiki/Futures_and_promises) 타입 중 하나면, future가 완료될 때까지 스팬이 종료되지 않는다.
 
 - [java.util.concurrent.CompletableFuture](https://docs.oracle.com/javase/8/docs/api/java/util/concurrent/CompletableFuture.html)
 - [java.util.concurrent.CompletionStage](https://docs.oracle.com/javase/8/docs/api/java/util/concurrent/CompletionStage.html)
@@ -82,18 +70,17 @@ types listed below, then the span will not be ended until the future completes.
 - [io.reactivex.Flowable](https://reactivex.io/RxJava/2.x/javadoc/index.html?io/reactivex/Flowable.html)
 - [io.reactivex.parallel.ParallelFlowable](https://reactivex.io/RxJava/2.x/javadoc/index.html?io/reactivex/parallel/ParallelFlowable.html)
 
-### Parameters
+### 파라미터
 
-The `@WithSpan` attribute supports the following optional parameters to allow
-customization of spans:
+`@WithSpan` 속성은 스팬을 사용자 정의할 수 있도록 다음 선택 파라미터를 지원한다.
 
-| name             | type              | default    | description                                                                                                                                  |
+| 이름 | 타입 | 기본값 | 설명 |
 | ---------------- | ----------------- | ---------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| `value`          | `String`          | `""`       | The span name. If not specified, the default `<className>.<methodName>` is used.                                                             |
-| `kind`           | `SpanKind` (enum) | `INTERNAL` | The [kind of span](/docs/specs/otel/trace/api/#spankind).                                                                                    |
-| `inheritContext` | `boolean`         | `true`     | Since 2.14.0. Controls whether or not the new span will be parented in the existing (current) context. If `false`, a new context is created. |
+| `value` | `String` | `""` | 스팬 이름이다. 지정하지 않으면 기본값 `<className>.<methodName>`을 사용한다. |
+| `kind` | `SpanKind` (enum) | `INTERNAL` | [스팬 종류](/docs/specs/otel/trace/api/#spankind)다. |
+| `inheritContext` | `boolean` | `true` | 2.14.0부터 지원한다. 새 스팬을 기존(현재) 컨텍스트의 자식으로 둘지 제어한다. `false`면 새 컨텍스트를 만든다. |
 
-Example parameter usage:
+파라미터 사용 예:
 
 ```java
 @WithSpan(kind = SpanKind.CLIENT, inheritContext = false, value = "my span name")
@@ -107,13 +94,9 @@ public void myOtherMethod() {
 }
 ```
 
-## Adding attributes to the span with `@SpanAttribute`
+## `@SpanAttribute`로 스팬에 속성 추가
 
-When a [span](/docs/concepts/signals/traces/#spans) is created for an annotated
-method, the values of the arguments to the method invocation can be
-automatically added as [attributes](/docs/concepts/signals/traces/#attributes)
-to the created span. Simply annotate the method parameters with the
-`@SpanAttribute` annotation:
+어노테이션이 붙은 메서드에 [스팬](/docs/concepts/signals/traces/#spans)이 생성될 때, 메서드 호출 인자의 값을 생성된 스팬의 [속성](/docs/concepts/signals/traces/#attributes)으로 자동 추가할 수 있다. 메서드 파라미터에 `@SpanAttribute` 어노테이션을 붙이기만 하면 된다.
 
 ```java
 import io.opentelemetry.instrumentation.annotations.SpanAttribute;
@@ -129,40 +112,28 @@ public class MyClass {
 }
 ```
 
-Unless specified as an argument to the annotation, the attribute name will be
-derived from the formal parameter names if they are compiled into the `.class`
-files by passing the `-parameters` option to the `javac` compiler.
+어노테이션의 인자로 지정하지 않으면, `javac` 컴파일러에 `-parameters` 옵션을 전달해 형식 파라미터 이름이 `.class` 파일에 컴파일된 경우 속성 이름은 그 이름에서 가져온다.
 
-## Suppressing `@WithSpan` instrumentation
+## `@WithSpan` 계측 억제
 
-Suppressing `@WithSpan` is useful if you have code that is over-instrumented
-using `@WithSpan` and you want to suppress some of them without modifying the
-code.
+`@WithSpan` 억제는 `@WithSpan`으로 과하게 계측한 코드가 있고 코드를 수정하지 않고 일부를 억제하려 할 때 유용하다.
 
-- System property: `otel.instrumentation.opentelemetry-instrumentation-annotations.exclude-methods`
-- Environment variable: `OTEL_INSTRUMENTATION_OPENTELEMETRY_INSTRUMENTATION_ANNOTATIONS_EXCLUDE_METHODS`
+- 시스템 속성: `otel.instrumentation.opentelemetry-instrumentation-annotations.exclude-methods`
+- 환경 변수: `OTEL_INSTRUMENTATION_OPENTELEMETRY_INSTRUMENTATION_ANNOTATIONS_EXCLUDE_METHODS`
 
-Suppress
-`@WithSpan` instrumentation for specific methods. Format is
-`my.package.MyClass1[method1,method2];my.package.MyClass2[method3]`.
+특정 메서드의 `@WithSpan` 계측을 억제한다. 형식은 `my.package.MyClass1[method1,method2];my.package.MyClass2[method3]`이다.
 
-## Creating spans around methods with `otel.instrumentation.methods.include`
+## `otel.instrumentation.methods.include`로 메서드 주위에 스팬 만들기
 
-In cases where you are unable to modify the code, you can still configure the
-Java agent to capture spans around specific methods.
+코드를 수정할 수 없는 경우에도 특정 메서드 주위의 스팬을 수집하도록 Java 에이전트를 구성할 수 있다.
 
-- System property: `otel.instrumentation.methods.include`
-- Environment variable: `OTEL_INSTRUMENTATION_METHODS_INCLUDE`
+- 시스템 속성: `otel.instrumentation.methods.include`
+- 환경 변수: `OTEL_INSTRUMENTATION_METHODS_INCLUDE`
 
-Add
-instrumentation for specific methods in lieu of `@WithSpan`. Format is
-`my.package.MyClass1[method1,method2];my.package.MyClass2[method3]`.
+`@WithSpan` 대신 특정 메서드의 계측을 추가한다. 형식은 `my.package.MyClass1[method1,method2];my.package.MyClass2[method3]`이다.
 
-If a method is overloaded (appears more than once on the same class with the
-same name but different parameters), all versions of the method will be
-instrumented.
+메서드가 오버로드된 경우(같은 클래스에 이름은 같고 파라미터가 다른 메서드가 둘 이상인 경우) 해당 메서드의 모든 버전이 계측된다.
 
-## Next steps
+## 다음 단계
 
-Beyond the use of annotations, the OpenTelemetry API allows you to obtain a
-tracer that can be used for [custom instrumentation](/docs/zero-code/java/agent/api/).
+어노테이션 외에도 OpenTelemetry API로 [사용자 정의 계측](/docs/zero-code/java/agent/api/)에 사용할 트레이서를 얻을 수 있다.

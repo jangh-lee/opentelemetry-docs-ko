@@ -1,169 +1,67 @@
 ---
-title: Scaling the Collector
+title: 컬렉터 스케일링
 ---
 
-When planning your observability pipeline with the OpenTelemetry Collector, you
-should consider ways to scale the pipeline as your telemetry collection
-increases.
+OpenTelemetry 컬렉터로 옵저버빌리티 파이프라인을 계획할 때는 텔레메트리 수집량이 늘어남에 따라 파이프라인을 스케일하는 방법을 고려해야 한다.
 
-The following sections will guide you through the planning phase discussing
-which components to scale, how to determine when it’s time to scale up, and how
-to execute the plan.
+다음 절에서는 어떤 컴포넌트를 스케일할지, 스케일 업할 시점을 어떻게 판단할지, 계획을 어떻게 실행할지를 다루며 계획 단계를 안내한다.
 
-## What to Scale
+## 스케일 대상
 
-While the OpenTelemetry Collector handles all telemetry signal types in a single
-binary, the reality is that each type may have different scaling needs and might
-require different scaling strategies. Start by looking at your workload to
-determine which signal type is expected to have the biggest share of the load
-and which formats are expected to be received by the Collector. For instance,
-scaling a scraping cluster differs significantly from scaling log receivers.
-Think also about how elastic the workload is: do you have peaks at specific
-times of the day, or is the load similar across all 24 hours? Once you gather
-that information, you will understand what needs to be scaled.
+OpenTelemetry 컬렉터는 모든 텔레메트리 시그널 유형을 하나의 바이너리에서 처리하지만, 실제로는 유형마다 스케일링 요구와 전략이 다를 수 있다. 먼저 워크로드를 살펴 어떤 시그널 유형이 부하에서 가장 큰 비중을 차지할지, 컬렉터가 어떤 형식을 받게 될지 파악한다. 예를 들어 스크레이핑 클러스터를 스케일하는 것은 로그 리시버를 스케일하는 것과 크게 다르다. 워크로드가 얼마나 탄력적인지도 생각한다. 하루 중 특정 시간에 피크가 있는가, 아니면 24시간 내내 부하가 비슷한가? 이 정보를 모으면 무엇을 스케일해야 하는지 알 수 있다.
 
-For example, suppose you have hundreds of Prometheus endpoints to be scraped, a
-terabyte of logs coming from fluentd instances every minute, and some
-application metrics and traces arriving in OTLP format from your newest
-microservices. In that scenario, you’ll want an architecture that can scale each
-signal individually: scaling the Prometheus receivers requires coordination
-among the scrapers to decide which scraper goes to which endpoint. In contrast,
-we can horizontally scale the stateless log receivers on demand. Having the OTLP
-receiver for metrics and traces in a third cluster of Collectors would allow us
-to isolate failures and iterate faster without fear of restarting a busy
-pipeline. Given that the OTLP receiver enables the ingestion of all telemetry
-types, we can keep the application metrics and traces on the same instance,
-scaling them horizontally when needed.
+예를 들어 스크레이프할 프로메테우스 엔드포인트가 수백 개 있고, fluentd 인스턴스에서 매분 1테라바이트의 로그가 들어오며, 최신 마이크로서비스에서 애플리케이션 메트릭과 트레이스가 OTLP 형식으로 도착한다고 하자. 이 경우에는 시그널마다 따로 스케일할 수 있는 아키텍처가 필요하다. 프로메테우스 리시버를 스케일하려면 어떤 스크레이퍼가 어떤 엔드포인트를 맡을지 스크레이퍼 사이에 조율해야 한다. 반면 상태 비저장 로그 리시버는 필요에 따라 수평으로 스케일할 수 있다. 메트릭과 트레이스용 OTLP 리시버를 세 번째 컬렉터 클러스터에 두면 장애를 격리하고, 바쁜 파이프라인을 재시작할 걱정 없이 더 빠르게 개선할 수 있다. OTLP 리시버는 모든 텔레메트리 유형을 수집할 수 있으므로 애플리케이션 메트릭과 트레이스는 같은 인스턴스에 두고 필요할 때 수평으로 스케일할 수 있다.
 
-## When to Scale
+## 스케일 시점
 
-Once again, we should understand our workload to decide when it’s time to scale
-up or down, but a few metrics emitted by the Collector can give you good hints
-on when to take action.
+스케일 업이나 다운 시점을 결정하려면 이번에도 워크로드를 이해해야 하지만, 컬렉터가 내보내는 몇 가지 메트릭이 조치 시점을 알려 주는 좋은 단서가 된다.
 
-One helpful hint the Collector can give you when the memory_limiter processor is
-part of the pipeline is the metric `otelcol_processor_refused_spans` . This
-processor allows you to restrict the amount of memory the Collector can use.
-While the Collector may consume a bit more than the maximum amount configured in
-this processor, new data will eventually be blocked from passing through the
-pipeline by the memory_limiter, which will record the fact in this metric. The
-same metric exists for all other telemetry data types. If data is being refused
-from entering the pipeline too often, you’ll probably want to scale up your
-Collector cluster. You can scale down once the memory consumption across the
-nodes is significantly lower than the limit set in this processor.
+파이프라인에 memory_limiter 프로세서가 있을 때 컬렉터가 주는 유용한 단서 하나는 `otelcol_processor_refused_spans` 메트릭이다. 이 프로세서는 컬렉터가 사용할 수 있는 메모리양을 제한한다. 컬렉터가 이 프로세서에 구성한 최대치보다 조금 더 소비할 수는 있지만, 결국 memory_limiter가 새 데이터의 파이프라인 통과를 차단하고 그 사실을 이 메트릭에 기록한다. 다른 모든 텔레메트리 데이터 유형에도 같은 메트릭이 있다. 데이터가 파이프라인 진입을 너무 자주 거부당한다면 컬렉터 클러스터를 스케일 업해야 할 것이다. 노드 전반의 메모리 소비가 이 프로세서에 설정한 한도보다 훨씬 낮아지면 스케일 다운할 수 있다.
 
-Another set of metrics to keep in sight are the ones related to the queue sizes
-for exporters: `otelcol_exporter_queue_capacity` and
-`otelcol_exporter_queue_size`. The Collector will queue data in memory while
-waiting for a worker to become available to send the data. If there aren’t
-enough workers or the backend is too slow, data starts piling up in the queue.
-Once the queue has hit its capacity (`otelcol_exporter_queue_size` >
-`otelcol_exporter_queue_capacity`) it rejects data
-(`otelcol_exporter_enqueue_failed_spans`). Adding more workers will often make
-the Collector export more data, which might not necessarily be what you want
-(see [When NOT to scale](#when-not-to-scale)). The general guidance is to
-monitor queue size and consider scaling up when it reaches 60-70% of capacity,
-and scaling down if it's consistently low, while maintaining a minimum number of
-replicas, for example three, for resilience.
+함께 지켜봐야 할 또 다른 메트릭은 익스포터 큐 크기와 관련된 `otelcol_exporter_queue_capacity`와 `otelcol_exporter_queue_size`다. 컬렉터는 데이터를 보낼 워커가 비기를 기다리는 동안 데이터를 메모리 큐에 쌓는다. 워커가 부족하거나 백엔드가 너무 느리면 데이터가 큐에 쌓이기 시작한다. 큐가 용량에 도달하면(`otelcol_exporter_queue_size` >
+`otelcol_exporter_queue_capacity`) 데이터를 거부한다(`otelcol_exporter_enqueue_failed_spans`). 워커를 늘리면 컬렉터가 더 많은 데이터를 내보내는 경우가 많지만, 이것이 꼭 원하는 결과는 아닐 수 있다([스케일하지 말아야 할 때](#when-not-to-scale) 참고). 일반적인 지침은 큐 크기를 모니터링하다가 용량의 60~70%에 도달하면 스케일 업을 고려하고, 계속 낮으면 스케일 다운하되 복원력을 위해 최소 레플리카 수(예: 3개)를 유지하는 것이다.
 
-It’s also worth getting familiar with the components that you intend to use, as
-different components might produce other metrics. For instance, the
-[load-balancing exporter will record timing information about the export operations](https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/exporter/loadbalancingexporter#metrics),
-exposing this as part of the histogram `otelcol_loadbalancer_backend_latency`.
-You can extract this information to determine whether all backends are taking a
-similar amount of time to process requests: single backends being slow might
-indicate problems external to the Collector.
+컴포넌트마다 다른 메트릭을 생성할 수 있으므로 사용하려는 컴포넌트를 익혀 두는 것도 좋다. 예를 들어 [load-balancing 익스포터는 내보내기 작업의 타이밍 정보를 기록해](https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/exporter/loadbalancingexporter#metrics) `otelcol_loadbalancer_backend_latency` 히스토그램의 일부로 노출한다. 이 정보를 추출해 모든 백엔드가 비슷한 시간에 요청을 처리하는지 판단할 수 있다. 특정 백엔드만 느리다면 컬렉터 외부의 문제일 수 있다.
 
-For receivers doing scraping, such as the Prometheus receiver, the scraping
-should be scaled, or sharded, once the time it takes to finish scraping all
-targets often becomes critically close to the scrape interval. When that
-happens, it’s time to add more scrapers, usually new instances of the Collector.
+프로메테우스 리시버처럼 스크레이핑을 하는 리시버는 모든 대상의 스크레이핑을 마치는 데 걸리는 시간이 스크레이프 간격에 위험할 만큼 자주 근접하면 스케일하거나 샤딩해야 한다. 이때는 스크레이퍼를 추가해야 하며, 보통 컬렉터 인스턴스를 새로 추가한다.
 
 <a id="when-not-to-scale"></a>
 
-### When NOT to scale
+### 스케일하지 말아야 할 때
 
-Perhaps as important as knowing when to scale is to understand which signs
-indicate that a scaling operation won’t bring any benefits. One example is when
-a telemetry database can’t keep up with the load: adding Collectors to the
-cluster won’t help without scaling up the database. Similarly, when the network
-connection between the Collector and the backend is saturated, adding more
-Collectors might cause a harmful side effect.
+스케일할 때를 아는 것만큼 중요한 것은 스케일 작업이 아무 이득을 주지 않는다는 신호를 이해하는 것이다. 한 예로 텔레메트리 데이터베이스가 부하를 감당하지 못하는 경우가 있다. 데이터베이스를 스케일 업하지 않고 클러스터에 컬렉터를 추가해도 도움이 되지 않는다. 마찬가지로 컬렉터와 백엔드 사이의 네트워크 연결이 포화 상태라면 컬렉터를 추가하는 것이 오히려 해로운 부작용을 일으킬 수 있다.
 
-Again, one way to catch this situation is by looking at the metrics
-`otelcol_exporter_queue_size` and `otelcol_exporter_queue_capacity`. If you keep
-having the queue size close to the queue capacity, it’s a sign that exporting
-data is slower than receiving data. You can try to increase the queue capacity,
-which will cause the Collector to consume more memory, but it will also give
-some room for the backend to breathe without permanently dropping telemetry
-data. But if you keep increasing the queue capacity and the queue size keeps
-rising at the same proportion, it’s indicative that you might want to look
-outside of the Collector. It’s also important to note that adding more workers
-here would not be helpful: you’ll only be putting more pressure on a system
-already suffering from a high load.
+이 상황을 파악하는 방법 하나도 `otelcol_exporter_queue_size`와 `otelcol_exporter_queue_capacity` 메트릭을 보는 것이다. 큐 크기가 계속 큐 용량에 가깝다면 데이터를 내보내는 속도가 받는 속도보다 느리다는 신호다. 큐 용량을 늘려 볼 수 있다. 그러면 컬렉터의 메모리 소비는 늘지만, 텔레메트리 데이터를 영구적으로 버리지 않고 백엔드가 숨을 돌릴 여유가 생긴다. 하지만 큐 용량을 계속 늘려도 큐 크기가 같은 비율로 계속 커진다면 컬렉터 외부를 살펴봐야 할 수 있다는 뜻이다. 여기서 워커를 늘리는 것도 도움이 되지 않는다는 점에 유의해야 한다. 이미 높은 부하에 시달리는 시스템에 압력만 더할 뿐이다.
 
-Another sign that the backend might be having problems is an increase in the
-`otelcol_exporter_send_failed_spans` metric: this indicates that sending data to
-the backend failed permanently. Scaling up the Collector will likely only worsen
-the situation when this is consistently happening.
+백엔드에 문제가 있을 수 있다는 또 다른 신호는 `otelcol_exporter_send_failed_spans` 메트릭의 증가다. 이는 백엔드로의 데이터 전송이 영구적으로 실패했음을 나타낸다. 이런 일이 계속 발생할 때 컬렉터를 스케일 업하면 상황이 더 나빠질 가능성이 높다.
 
-## How to Scale
+## 스케일 방법
 
-At this point, we know which parts of our pipeline needs scaling. Regarding
-scaling, we have three types of components: stateless, scrapers, and stateful.
+이제 파이프라인의 어느 부분을 스케일해야 하는지 알았다. 스케일링 측면에서 컴포넌트는 상태 비저장, 스크레이퍼, 상태 저장의 세 유형이 있다.
 
-Most Collector components are stateless. Even if they hold some state in memory,
-it isn’t relevant for scaling purposes.
+컬렉터 컴포넌트는 대부분 상태 비저장이다. 메모리에 어떤 상태를 보관하더라도 스케일링에는 영향이 없다.
 
-Scrapers, like the Prometheus receiver, are configured to obtain telemetry data
-from external locations. The receiver will then scrape target by target, putting
-data into the pipeline.
+프로메테우스 리시버 같은 스크레이퍼는 외부 위치에서 텔레메트리 데이터를 가져오도록 구성한다. 리시버는 대상을 하나씩 스크레이프해 데이터를 파이프라인에 넣는다.
 
-Components like the tail sampling processor cannot be easily scaled, as they
-keep some relevant state in memory for their business. Those components require
-some careful consideration before being scaled up.
+tail sampling 프로세서 같은 컴포넌트는 동작에 필요한 상태를 메모리에 보관하므로 쉽게 스케일할 수 없다. 이런 컴포넌트는 스케일 업하기 전에 신중히 검토해야 한다.
 
-### Scaling stateless collectors and using load balancers
+### 상태 비저장 컬렉터 스케일링과 로드 밸런서 사용
 
-The good news is that most of the time, scaling the Collector is easy, as it’s
-just a matter of adding new replicas and distributing traffic among them using a
-load balancer.
+다행히 대부분의 경우 컬렉터 스케일링은 쉽다. 레플리카를 새로 추가하고 로드 밸런서로 트래픽을 분산하면 된다.
 
-A load balancer is essential when you need to:
+로드 밸런서는 다음이 필요할 때 필수다.
 
-- Distribute incoming telemetry traffic across multiple instances of stateless
-  collectors to prevent any single instance from being overwhelmed.
-- Improve the availability and fault tolerance of your collection pipeline. If
-  one Collector instance fails, the load balancer can redirect traffic to
-  healthy instances.
-- Horizontally scale your Collector tier based on demand.
+- 들어오는 텔레메트리 트래픽을 여러 상태 비저장 컬렉터 인스턴스에 분산해 특정
+  인스턴스에 과부하가 걸리지 않게 한다.
+- 수집 파이프라인의 가용성과 장애 허용성을 높인다. 컬렉터 인스턴스 하나가
+  실패하면 로드 밸런서가 정상 인스턴스로 트래픽을 돌릴 수 있다.
+- 수요에 따라 컬렉터 계층을 수평으로 스케일한다.
 
-When operating in Kubernetes environments, leverage robust, off-the-shelf load
-balancing and rate-limiting solutions provided by service meshes, such as Istio
-or Linkerd, or cloud provider load balancers. These systems offer mature
-features for traffic management, resilience, and observability that often go
-beyond basic load distribution.
+쿠버네티스 환경에서 운영할 때는 이스티오(Istio)나 Linkerd 같은 서비스 메시, 또는 클라우드 제공업체 로드 밸런서가 제공하는 검증된 기성 로드 밸런싱 및 속도 제한 솔루션을 활용한다. 이런 시스템은 단순한 부하 분산을 넘어서는 트래픽 관리, 복원력, 옵저버빌리티의 성숙한 기능을 제공한다.
 
-When gRPC is used to receive the data, a common scenario with OTLP, use a load
-balancer that understands gRPC (L7 load balancer). Standard L4 load balancers
-might establish a persistent connection to a single backend Collector instance,
-negating the benefits of scaling, as clients will always hit the same backing
-Collector. You should still consider splitting your collection pipeline with
-reliability in mind. For instance, when your workloads run on Kubernetes, you
-might want to use DaemonSets to have a Collector on the same physical node as
-your workloads and a remote central Collector responsible for pre-processing the
-data before sending the data to the storage. When the number of nodes is low and
-the number of pods is high, Sidecars might make more sense, as you’ll get a
-better load balancing for the gRPC connections among Collector layers without
-needing a gRPC-specific load balancer. Using a Sidecar also makes sense to avoid
-bringing down a crucial component for all pods in a node when one DaemonSet pod
-fails.
+OTLP에서 흔히 그렇듯 데이터 수신에 gRPC를 사용한다면 gRPC를 이해하는 로드 밸런서(L7 로드 밸런서)를 사용한다. 표준 L4 로드 밸런서는 백엔드 컬렉터 인스턴스 하나에 지속 연결을 맺을 수 있다. 그러면 클라이언트가 항상 같은 뒤쪽 컬렉터에 접속하므로 스케일링 이점이 사라진다. 또한 신뢰성을 고려해 수집 파이프라인을 분리하는 것도 검토해야 한다. 예를 들어 워크로드가 쿠버네티스에서 실행된다면, 데몬셋(DaemonSet)으로 워크로드와 같은 물리 노드에 컬렉터를 두고, 데이터를 저장소로 보내기 전에 전처리하는 원격 중앙 컬렉터를 둘 수 있다. 노드 수가 적고 파드 수가 많으면 사이드카(sidecar)가 더 적합할 수 있다. gRPC 전용 로드 밸런서 없이도 컬렉터 계층 사이의 gRPC 연결이 더 잘 분산되기 때문이다. 사이드카를 사용하면 데몬셋 파드 하나가 실패할 때 노드의 모든 파드에 중요한 컴포넌트가 중단되는 것도 피할 수 있다.
 
-The sidecar pattern consists in adding a container into the workload pod. The
-[OpenTelemetry Operator](/docs/platforms/kubernetes/operator/) can automatically
-add that for you. To accomplish that, you’ll need an OpenTelemetry Collector CR
-and you’ll need to annotate your PodSpec or Pod telling the operator to inject a
-sidecar:
+사이드카 패턴은 워크로드 파드에 컨테이너를 추가하는 방식이다. [OpenTelemetry Operator](/docs/platforms/kubernetes/operator/)가 자동으로 추가해 줄 수 있다. 이를 위해서는 OpenTelemetry 컬렉터 CR이 필요하며, PodSpec이나 파드에 어노테이션을 달아 Operator에게 사이드카를 주입하도록 알려야 한다.
 
 ```yaml
 ---
@@ -182,7 +80,7 @@ spec:
     processors:
 
     exporters:
-      # Note: Prior to v0.86.0 use the `logging` instead of `debug`.
+      # 참고: v0.86.0 이전에는 `debug` 대신 `logging`을 사용한다.
       debug:
 
     service:
@@ -207,8 +105,7 @@ spec:
           protocol: TCP
 ```
 
-In case you prefer to bypass the operator and add a sidecar manually, here’s an
-example:
+Operator를 거치지 않고 사이드카를 직접 추가하려면 다음 예를 참고한다.
 
 ```yaml
 apiVersion: v1
@@ -245,31 +142,15 @@ spec:
             path: collector.yaml
 ```
 
-### Scaling the Scrapers
+### 스크레이퍼 스케일링
 
-Some receivers are actively obtaining telemetry data to place in the pipeline,
-like the host_metrics and prometheus receivers. While getting host metrics isn’t
-something we’d typically scale up, we might need to split the job of scraping
-thousands of endpoints for the Prometheus receiver. And we can’t simply add more
-instances with the same configuration, as each Collector would try to scrape the
-same endpoints as every other Collector in the cluster, causing even more
-problems, like out-of-order samples.
+host_metrics와 prometheus 리시버처럼 일부 리시버는 파이프라인에 넣을 텔레메트리 데이터를 능동적으로 가져온다. 호스트 메트릭 수집은 보통 스케일 업할 대상이 아니지만, 프로메테우스 리시버는 수천 개 엔드포인트의 스크레이핑 작업을 나눠야 할 수 있다. 같은 구성의 인스턴스를 단순히 추가해서는 안 된다. 각 컬렉터가 클러스터의 다른 모든 컬렉터와 같은 엔드포인트를 스크레이프하려 해서 순서가 뒤바뀐 샘플 같은 더 많은 문제가 생긴다.
 
-The solution is to shard the endpoints by Collector instances so that if we add
-another replica of the Collector, each one will act on a different set of
-endpoints.
+해결책은 엔드포인트를 컬렉터 인스턴스별로 샤딩해, 컬렉터 레플리카를 추가하면 각자 다른 엔드포인트 집합을 맡게 하는 것이다.
 
-One way of doing that is by having one configuration file for each Collector so
-that each Collector would discover only the relevant endpoints for that
-Collector. For instance, each Collector could be responsible for one Kubernetes
-namespace or specific labels on the workloads.
+한 가지 방법은 컬렉터마다 구성 파일을 따로 두어 각 컬렉터가 자신과 관련된 엔드포인트만 발견하게 하는 것이다. 예를 들어 각 컬렉터가 쿠버네티스 네임스페이스 하나나 워크로드의 특정 레이블을 담당할 수 있다.
 
-Another way of scaling the Prometheus receiver is to use the
-[Target Allocator](/docs/platforms/kubernetes/operator/target-allocator/): it’s
-an extra binary that can be deployed as part of the OpenTelemetry Operator and
-will distribute Prometheus scrape targets for a given configuration across the
-cluster of Collectors. You can use a Custom Resource (CR) like the following to
-make use of the Target Allocator:
+프로메테우스 리시버를 스케일하는 또 다른 방법은 [Target Allocator](/docs/platforms/kubernetes/operator/target-allocator/)를 사용하는 것이다. Target Allocator는 OpenTelemetry Operator의 일부로 배포할 수 있는 추가 바이너리로, 주어진 구성의 프로메테우스 스크레이프 대상을 컬렉터 클러스터에 분배한다. 다음과 같은 사용자 정의 리소스(CR)로 Target Allocator를 사용할 수 있다.
 
 ```yaml
 apiVersion: opentelemetry.io/v1alpha1
@@ -291,7 +172,7 @@ spec:
             - targets: [ '0.0.0.0:8888' ]
 
     exporters:
-      # Note: Prior to v0.86.0 use the `logging` instead of `debug`.
+      # 참고: v0.86.0 이전에는 `debug` 대신 `logging`을 사용한다.
       debug:
 
     service:
@@ -302,12 +183,11 @@ spec:
           exporters: [debug]
 ```
 
-After the reconciliation, the OpenTelemetry Operator will convert the
-Collector’s configuration into the following:
+조정(reconciliation)이 끝나면 OpenTelemetry Operator는 컬렉터 구성을 다음과 같이 변환한다.
 
 ```yaml
 exporters:
-   # Note: Prior to v0.86.0 use the `logging` instead of `debug`.
+   # 참고: v0.86.0 이전에는 `debug` 대신 `logging`을 사용한다.
    debug: null
  receivers:
    prometheus:
@@ -337,45 +217,17 @@ service:
        - prometheus
 ```
 
-Note how the Operator added a `global` section and a `new http_sd_configs` to
-the `otel-collector` scrape config, pointing to a Target Allocator instance it
-provisioned. Now, to scale the collectors, change the “replicas” attribute of
-the CR and the Target Allocator will distribute the load accordingly by
-providing a custom `http_sd_config` per collector instance (pod).
+Operator가 `otel-collector` 스크레이프 구성에 `global` 섹션과 `new http_sd_configs`를 추가해, 자신이 프로비저닝한 Target Allocator 인스턴스를 가리키게 한 점에 주목한다. 이제 컬렉터를 스케일하려면 CR의 “replicas” 속성을 바꾼다. 그러면 Target Allocator가 컬렉터 인스턴스(파드)마다 사용자 정의 `http_sd_config`를 제공해 부하를 알맞게 분배한다.
 
-### Scaling Stateful Collectors
+### 상태 저장 컬렉터 스케일링
 
-Certain components might hold data in memory, yielding different results when
-scaled up. It is the case for the tail-sampling processor, which holds spans in
-memory for a given period, evaluating the sampling decision only when the trace
-is considered complete. Scaling a Collector cluster by adding more replicas
-means that different collectors will receive spans for a given trace, causing
-each collector to evaluate whether that trace should be sampled, potentially
-coming to different answers. This behavior results in traces missing spans,
-misrepresenting what happened in that transaction.
+일부 컴포넌트는 데이터를 메모리에 보관하므로 스케일 업하면 결과가 달라질 수 있다. tail-sampling 프로세서가 그런 경우다. 이 프로세서는 스팬을 일정 기간 메모리에 보관하고 트레이스가 완료되었다고 판단할 때에만 샘플링 결정을 평가한다. 레플리카를 추가해 컬렉터 클러스터를 스케일하면 서로 다른 컬렉터가 같은 트레이스의 스팬을 받는다. 그러면 컬렉터마다 그 트레이스를 샘플링할지 따로 평가해 서로 다른 답을 낼 수 있다. 이 동작은 트레이스에서 스팬이 누락되게 만들어 해당 트랜잭션에서 일어난 일을 잘못 보여 준다.
 
-A similar situation happens when using the span-to-metrics processor to generate
-service metrics. When different collectors receive data related to the same
-service, aggregations based on the service name will be inaccurate.
+span-to-metrics 프로세서로 서비스 메트릭을 생성할 때도 비슷한 상황이 생긴다. 서로 다른 컬렉터가 같은 서비스와 관련된 데이터를 받으면 서비스 이름 기준의 집계가 부정확해진다.
 
-To overcome this, you can deploy a layer of Collectors containing the
-load-balancing exporter in front of your Collectors doing the tail-sampling or
-the span-to-metrics processing. The load-balancing exporter will hash the trace
-ID or the service name consistently and determine which collector backend should
-receive spans for that trace. You can configure the load-balancing exporter to
-use the list of hosts behind a given DNS A entry, such as a Kubernetes headless
-service. When the deployment backing that service is scaled up or down, the
-load-balancing exporter will eventually see the updated list of hosts.
-Alternatively, you can specify a list of static hosts to be used by the
-load-balancing exporter. You can scale up the layer of Collectors configured
-with the load-balancing exporter by increasing the number of replicas. Note that
-each Collector will potentially run the DNS query at different times, causing a
-difference in the cluster view for a few moments. We recommend lowering the
-interval value so that the cluster view is different only for a short period in
-highly-elastic environments.
+이를 해결하려면 tail-sampling이나 span-to-metrics 처리를 하는 컬렉터 앞에 load-balancing 익스포터를 포함한 컬렉터 계층을 배포한다. load-balancing 익스포터는 트레이스 ID나 서비스 이름을 일관되게 해싱해 어느 컬렉터 백엔드가 그 트레이스의 스팬을 받을지 결정한다. load-balancing 익스포터는 쿠버네티스 헤드리스 서비스처럼 지정한 DNS A 항목 뒤의 호스트 목록을 사용하도록 구성할 수 있다. 그 서비스를 뒷받침하는 디플로이먼트(Deployment)가 스케일 업되거나 다운되면 load-balancing 익스포터는 결국 갱신된 호스트 목록을 보게 된다. 또는 load-balancing 익스포터가 사용할 정적 호스트 목록을 지정할 수도 있다. load-balancing 익스포터를 구성한 컬렉터 계층은 레플리카 수를 늘려 스케일 업할 수 있다. 각 컬렉터가 서로 다른 시점에 DNS 질의를 실행할 수 있어 잠시 클러스터 뷰가 달라질 수 있다는 점에 유의한다. 탄력성이 큰 환경에서는 interval 값을 낮춰 클러스터 뷰가 다른 시간이 짧게 유지되게 하는 것이 좋다.
 
-Here’s an example configuration using a DNS A record (Kubernetes service otelcol
-on the observability namespace) as the input for the backend information:
+다음은 백엔드 정보의 입력으로 DNS A 레코드(observability 네임스페이스의 쿠버네티스 서비스 otelcol)를 사용하는 구성 예다.
 
 ```yaml
 receivers:

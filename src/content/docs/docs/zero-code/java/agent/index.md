@@ -1,12 +1,7 @@
 ---
-title: Java Agent
+title: Java 에이전트
 sidebar:
   label: Agent
 ---
 
-Zero-code instrumentation with Java uses a Java agent JAR attached to any Java
-8+ application. It dynamically injects bytecode to capture telemetry from many
-popular libraries and frameworks. It can be used to capture telemetry data at
-the "edges" of an app or service, such as inbound requests, outbound HTTP calls,
-database calls, and so on. To learn how to manually instrument your service or
-app code, see [Manual instrumentation](/docs/languages/java/instrumentation/).
+Java의 제로 코드 계측은 Java 8 이상의 모든 애플리케이션에 연결하는 Java 에이전트 JAR을 사용한다. 이 에이전트는 바이트코드를 동적으로 주입해 널리 쓰이는 여러 라이브러리와 프레임워크에서 텔레메트리를 수집한다. 인바운드 요청, 아웃바운드 HTTP 호출, 데이터베이스 호출처럼 앱이나 서비스의 "가장자리"에서 텔레메트리 데이터를 수집하는 데 쓸 수 있다. 서비스나 앱 코드를 수동으로 계측하는 방법은 [수동 계측](/docs/languages/java/instrumentation/)을 참고한다.

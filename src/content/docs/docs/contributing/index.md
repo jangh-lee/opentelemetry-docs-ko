@@ -1,133 +1,113 @@
 ---
-title: Contributing
+title: 기여하기
 ---
 
-## Thank you for your interest!
+## 관심 가져 주셔서 감사합니다!
 
-Thank you for your interest in contributing to OpenTelemetry. Contributors help
-sustain OpenTelemetry, and every contribution helps make the project better for
-the entire community.
+OpenTelemetry 기여에 관심을 가져 주어 고맙다. 기여자는 OpenTelemetry를 지탱하는 힘이며, 모든 기여는 커뮤니티 전체를 위해 프로젝트를 더 좋게 만든다.
 
-Here is some advice to help you get started:
+시작에 도움이 될 조언은 다음과 같다.
 
-- **Contributions can come out of necessity:** While we do appreciate regular
-  contributors, it is alright to contribute out of necessity, such as if you
-  find a bug in the Collector, or wish to develop a feature your team needs.
+- **필요에 의한 기여도 좋다:** 정기적인 기여자는 물론 반갑지만, 컬렉터에서
+  버그를 발견했거나 팀에 필요한 기능을 개발하려는 것처럼 필요에 의해
+  기여해도 괜찮다.
 
-- **Spotted a gap? That counts too:** OpenTelemetry is a large project, and even
-  with the best efforts of contributors and maintainers, gaps in documentation
-  and functionality are inevitable. If you notice one, filing an issue or
-  submitting a fix is a meaningful contribution.
+- **빈틈을 발견했다면 그것도 기여다:** OpenTelemetry는 큰 프로젝트라서
+  기여자와 메인테이너가 최선을 다해도 문서와 기능에 빈틈이 생기기 마련이다.
+  빈틈을 발견해 이슈를 등록하거나 수정을 제출하는 것은
+  의미 있는 기여다.
 
-- **Response times may vary:** Contributors and maintainers often work on
-  OpenTelemetry in their own time, and are frequently juggling multiple things.
-  Don't be discouraged if you don't hear back immediately.
+- **응답 시간은 다를 수 있다:** 기여자와 메인테이너는 개인 시간에
+  OpenTelemetry 작업을 하는 경우가 많고, 여러 일을 동시에 처리하곤 한다.
+  바로 답이 없더라도 낙담하지 않는다.
 
-- **You don't need to be an OTel expert:** Your existing skills and professional
-  context are themselves useful. SREs, DevRel folks, and non-native English
-  speakers all bring diverse perspectives that actively benefit the project.
+- **OTel 전문가가 아니어도 된다:** 이미 가진 기술과 직무 맥락 자체가
+  도움이 된다. SRE, DevRel 담당자, 영어가 모국어가 아닌 사람 모두
+  프로젝트에 실질적으로 보탬이 되는 다양한 관점을 가져온다.
 
 <a id="first-time-contributing"></a>
 
-### <i class='far fa-exclamation-triangle text-warning '></i> First time contributing?
+### <i class='far fa-exclamation-triangle text-warning '></i> 처음 기여하는가?
 
-- **[Choose an issue](/docs/contributing/issues/#fixing-an-existing-issue)** with the following labels:
+- 다음 레이블이 붙은 <strong>[이슈를 선택](/docs/contributing/issues/#fixing-an-existing-issue)</strong>한다.
   - [Good first issue](https://github.com/open-telemetry/opentelemetry.io/issues?q=state%3Aopen%20label%3A%22good%20first%20issue%22)
   - [Help wanted](https://github.com/open-telemetry/opentelemetry.io/issues?q=state%3Aopen%20label%3A%22help%20wanted%22)
 
-  :::caution[We do not assign issues]
-  We **_do not_ assign issues** to those who have not already made
-  contributions to the [OpenTelemetry organization](https://github.com/open-telemetry), unless part of a
-  confirmed mentorship or onboarding process.
+  :::caution[이슈를 할당하지 않는다]
+  확정된 멘토링이나 온보딩 과정의 일부가 아니라면, [OpenTelemetry 조직](https://github.com/open-telemetry)에 기여한 적이 없는 사람에게는 **이슈를 _할당하지 않는다_**.
   :::
 
-- Make sure to [choose an issue](/docs/contributing/issues/#fixing-an-existing-issue) that matches your level of **experience**
-and **understanding** of OpenTelemetry. Avoid overreaching your capabilities.
+- OpenTelemetry **경험**과 **이해도**에 맞는 [이슈를 고른다](/docs/contributing/issues/#fixing-an-existing-issue). 능력 밖의 이슈는 맡지 않는다.
 
-- Read our [Generative AI contribution policy](/docs/contributing/pull-requests/#using-ai)
+- [생성형 AI 기여 정책](/docs/contributing/pull-requests/#using-ai)을 읽는다
 
-- Join the
-  [#opentelemetry-new-contributors](https://cloud-native.slack.com/archives/C09H3MNMBQV)
-  Slack channel to learn about development etiquette and connect with other new
-  contributors.
+- [#opentelemetry-new-contributors](https://cloud-native.slack.com/archives/C09H3MNMBQV)
+  Slack 채널에 참여해 개발 에티켓을 배우고 다른 신규 기여자와
+  교류한다.
 
-- Want to work on other issues or larger changes? [Discuss it with maintainers
-  first](/docs/contributing/issues/#fixing-an-existing-issue).
+- 다른 이슈나 더 큰 변경을 작업하고 싶다면 [먼저 메인테이너와
+  논의한다](/docs/contributing/issues/#fixing-an-existing-issue).
 
-## Jump right in!
+## 바로 시작하기
 
-What do you want to do?
+무엇을 하려고 하는가?
 
-- Correct a **typo or other quick fixes**, see
-  [Submitting content using GitHub](/docs/contributing/pull-requests/#changes-using-github)
-- Add or update a homepage announcement, see
-  [Homepage announcements](/site/build/announcements/)
-- For more significant contributions, read the pages in this section starting
-  with:
-  - [Prerequisites](/docs/contributing/prerequisites/)
-  - [Issues](/docs/contributing/issues/)
-  - [Submitting content](/docs/contributing/pull-requests/)
+- **오타나 그 밖의 간단한 수정**은
+  [GitHub로 콘텐츠 제출](/docs/contributing/pull-requests/#changes-using-github)을 참고한다
+- 홈페이지 공지를 추가하거나 갱신하려면
+  [홈페이지 공지](/site/build/announcements/)를 참고한다
+- 더 큰 규모의 기여는 이 섹션의 페이지를 다음 순서로 시작해
+  읽는다.
+  - [사전 준비](/docs/contributing/prerequisites/)
+  - [이슈](/docs/contributing/issues/)
+  - [콘텐츠 제출](/docs/contributing/pull-requests/)
 
-## What can I contribute to?
+## 무엇에 기여할 수 있는가?
 
-OpenTelemetry is a large project with many ways to get involved. Documentation
-is one entry point, but far from the only one.
+OpenTelemetry는 참여할 수 있는 길이 많은 큰 프로젝트다. 문서는 하나의 입구일 뿐 유일한 입구와는 거리가 멀다.
 
-### Documentation
+### 문서
 
-OpenTelemetry documentation contributors can:
+OpenTelemetry 문서 기여자는 다음을 할 수 있다.
 
-- Improve existing or create new content
-- [Submit a blog post](/docs/contributing/blog/) or case study
-- Add to or update the [OpenTelemetry Registry](/ecosystem/registry/)
-- Improve the code that builds the site
+- 기존 콘텐츠를 개선하거나 새 콘텐츠 작성
+- [블로그 글](/docs/contributing/blog/)이나 사례 연구 제출
+- [OpenTelemetry Registry](/ecosystem/registry/)에 추가하거나 갱신
+- 사이트를 빌드하는 코드 개선
 
-The pages in this section describe how to contribute to OpenTelemetry
-**documentation**.
+이 섹션의 페이지는 OpenTelemetry **문서**에 기여하는 방법을 설명한다.
 
-### Code contributions
+### 코드 기여
 
-For guidance on contributing code to the OpenTelemetry project, see the
-community [OpenTelemetry New Contributor Guide](https://github.com/open-telemetry/community/blob/main/guides/contributor). Every [OTel repository](https://github.com/open-telemetry)
-for language implementations, the Collector, and conventions has its own
-project-specific contributing guide.
+OpenTelemetry 프로젝트에 코드를 기여하는 방법은 커뮤니티의 [OpenTelemetry 신규 기여자 가이드](https://github.com/open-telemetry/community/blob/main/guides/contributor)를 참고한다. 언어 구현, 컬렉터, 컨벤션을 위한 모든 [OTel 리포지터리](https://github.com/open-telemetry)에는 프로젝트별 기여 가이드가 따로 있다.
 
-The [OTel Demo](https://github.com/open-telemetry/opentelemetry-demo) is a good
-starting point if you want to dip your feet into code contributions. It features
-15+ services across multiple languages, giving you a concrete feel for how
-instrumentation works in practice across real distributed systems.
+코드 기여에 발을 들여놓고 싶다면 [OTel Demo](https://github.com/open-telemetry/opentelemetry-demo)가 좋은 출발점이다. 여러 언어로 된 15개 이상의 서비스가 있어, 실제 분산 시스템 전반에서 계측이 어떻게 동작하는지 구체적으로 느낄 수 있다.
 
-### SIG participation
+### SIG 참여
 
-Joining a Special Interest Group (SIG) is one of the most effective ways to
-contribute to OTel. SIGs focus on specific areas of the project, such as
-language-specific SDKs, the Collector, end users, contributor experience, and
-more.
+Special Interest Group(SIG) 가입은 OTel에 기여하는 가장 효과적인 방법 중 하나다. SIG는 언어별 SDK, 컬렉터, 최종 사용자, 기여자 경험 등 프로젝트의 특정 영역에 집중한다.
 
-SIG participation helps you:
+SIG에 참여하면 다음에 도움이 된다.
 
-- Gain insight into current priorities within a smaller, focused section of the
-  OpenTelemetry project
-- Connect with maintainers, approvers, and other contributors
-- Bring your own topics and help decide the direction of the project
+- OpenTelemetry 프로젝트의 더 작고 집중된 영역 안에서 현재 우선순위를
+  파악한다
+- 메인테이너, 승인자, 다른 기여자와 교류한다
+- 자신의 주제를 가져와 프로젝트의 방향을 정하는 데 참여한다
 
-The
-[OTel community repository](https://github.com/open-telemetry/community#specification-sigs)
-lists all active SIGs with calendar invite and Slack channel links.
+[OTel community 리포지터리](https://github.com/open-telemetry/community#specification-sigs)에는 모든 활성 SIG가 캘린더 초대 및 Slack 채널 링크와 함께 정리되어 있다.
 
-### Community
+### 커뮤니티
 
-Contributing to OTel doesn't mean limiting yourself to writing code or docs. You
-can also:
+OTel 기여가 코드나 문서 작성에만 국한되는 것은 아니다. 다음과 같은 활동도 할 수 있다.
 
-- Volunteer for note-taking at SIG meetings
-- Help organize community events, like the OpenTelemetry Contributor Day at
-  KubeCon
-- Contribute to [localization efforts](/docs/contributing/localization/) to help make OTel
-  accessible to developers in different languages
-- Participate in the
-  [End-User SIG](https://cloud-native.slack.com/archives/C01RT3MSWGZ) by sharing
-  your practitioner experience, or contribute to community podcasts like
-  [OTel Me](https://www.youtube.com/playlist?list=PLVYDBkQ1TdywIl9xKEo5_u7zlwY38dW43)
-  and
+- SIG 회의의 회의록 작성 자원
+- KubeCon의 OpenTelemetry Contributor Day 같은 커뮤니티 행사 준비
+  지원
+- [로컬라이제이션 활동](/docs/contributing/localization/)에 기여해 다양한 언어의 개발자가
+  OTel에 접근할 수 있게 돕기
+- [End-User SIG](https://cloud-native.slack.com/archives/C01RT3MSWGZ)에 참여해
+  실무자 경험을 공유하거나,
+  [OTel Me](https://www.youtube.com/playlist?list=PLVYDBkQ1TdywIl9xKEo5_u7zlwY38dW43)와
   [OTel in Practice](https://www.youtube.com/playlist?list=PLVYDBkQ1TdyxKgdGE4ThYLkNRCuLLYy9x)
+  같은 커뮤니티 팟캐스트에
+  기여하기

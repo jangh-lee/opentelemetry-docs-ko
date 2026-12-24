@@ -1,15 +1,10 @@
 ---
-title: Blueprints
-description: Blueprints for best practices when adopting and implementing OpenTelemetry in common environments
+title: 블루프린트
+description: 일반적인 환경에서 OpenTelemetry를 도입하고 구현할 때의 모범 사례를 담은 블루프린트
 ---
 
-Blueprints are living documents that solve common OpenTelemetry adoption and
-implementation challenges in a given environment.
+블루프린트는 특정 환경에서 흔히 겪는 OpenTelemetry 도입 및 구현 과제를 해결하는, 계속 갱신되는 문서다.
 
-Each blueprint is tightly scoped to address specific challenges, so you might
-need to refer to multiple blueprints, depending on your environment.
+각 블루프린트는 특정 과제를 다루도록 범위를 좁게 정하므로, 환경에 따라 여러 블루프린트를 참고해야 할 수 있다.
 
-If you want to propose a blueprint to share best practices for adopting
-OpenTelemetry in a new environment, let us know! Please see our guidance on
-[how to contribute](/docs/guidance/#how-to-contribute) to start the process towards crafting
-a new blueprint.
+새로운 환경에서 OpenTelemetry를 도입하는 모범 사례를 공유할 블루프린트를 제안하고 싶다면 알려 주기 바란다! 새 블루프린트를 만드는 절차를 시작하려면 [기여 방법](/docs/guidance/#how-to-contribute) 안내를 참고한다.

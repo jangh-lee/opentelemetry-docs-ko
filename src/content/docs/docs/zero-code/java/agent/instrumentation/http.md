@@ -1,106 +1,91 @@
 ---
-title: HTTP instrumentation configuration
+title: HTTP 계측 구성
 sidebar:
   label: HTTP
 ---
 
 <a id="capturing-http-request-and-response-headers"></a>
 
-## Capturing HTTP request and response headers
+## HTTP 요청 및 응답 헤더 수집
 
-You can configure the agent to capture predefined HTTP headers as span
-attributes, according to the
-[semantic convention](/docs/specs/semconv/http/http-spans/). Use the following
-properties to define which HTTP headers you want to capture:
+[시맨틱 컨벤션](/docs/specs/semconv/http/http-spans/)에 따라 미리 정의한 HTTP 헤더를 스팬 속성으로 수집하도록 에이전트를 구성할 수 있다. 다음 속성으로 수집할 HTTP 헤더를 정의한다.
 
-- System property: `otel.instrumentation.http.client.capture-request-headers`
-- Environment variable: `OTEL_INSTRUMENTATION_HTTP_CLIENT_CAPTURE_REQUEST_HEADERS`
+- 시스템 속성: `otel.instrumentation.http.client.capture-request-headers`
+- 환경 변수: `OTEL_INSTRUMENTATION_HTTP_CLIENT_CAPTURE_REQUEST_HEADERS`
 
-A comma-separated list of HTTP header names. HTTP client instrumentations will
-capture HTTP request header values for all configured header names.
+HTTP 헤더 이름을 쉼표로 구분한 목록이다. HTTP 클라이언트 계측은 구성된 모든 헤더 이름의 HTTP 요청 헤더 값을 수집한다.
 
-- System property: `otel.instrumentation.http.client.capture-response-headers`
-- Environment variable: `OTEL_INSTRUMENTATION_HTTP_CLIENT_CAPTURE_RESPONSE_HEADERS`
+- 시스템 속성: `otel.instrumentation.http.client.capture-response-headers`
+- 환경 변수: `OTEL_INSTRUMENTATION_HTTP_CLIENT_CAPTURE_RESPONSE_HEADERS`
 
-A comma-separated list of HTTP header names. HTTP client instrumentations will
-capture HTTP response header values for all configured header names.
+HTTP 헤더 이름을 쉼표로 구분한 목록이다. HTTP 클라이언트 계측은 구성된 모든 헤더 이름의 HTTP 응답 헤더 값을 수집한다.
 
-- System property: `otel.instrumentation.http.server.capture-request-headers`
-- Environment variable: `OTEL_INSTRUMENTATION_HTTP_SERVER_CAPTURE_REQUEST_HEADERS`
+- 시스템 속성: `otel.instrumentation.http.server.capture-request-headers`
+- 환경 변수: `OTEL_INSTRUMENTATION_HTTP_SERVER_CAPTURE_REQUEST_HEADERS`
 
-A comma-separated list of HTTP header names. HTTP server instrumentations will
-capture HTTP request header values for all configured header names.
+HTTP 헤더 이름을 쉼표로 구분한 목록이다. HTTP 서버 계측은 구성된 모든 헤더 이름의 HTTP 요청 헤더 값을 수집한다.
 
-- System property: `otel.instrumentation.http.server.capture-response-headers`
-- Environment variable: `OTEL_INSTRUMENTATION_HTTP_SERVER_CAPTURE_RESPONSE_HEADERS`
+- 시스템 속성: `otel.instrumentation.http.server.capture-response-headers`
+- 환경 변수: `OTEL_INSTRUMENTATION_HTTP_SERVER_CAPTURE_RESPONSE_HEADERS`
 
-A comma-separated list of HTTP header names. HTTP server instrumentations will
-capture HTTP response header values for all configured header names.
+HTTP 헤더 이름을 쉼표로 구분한 목록이다. HTTP 서버 계측은 구성된 모든 헤더 이름의 HTTP 응답 헤더 값을 수집한다.
 
-These configuration options are supported by all HTTP client and server
-instrumentations.
+이 구성 옵션은 모든 HTTP 클라이언트 및 서버 계측에서 지원한다.
 
-> **Note**: The property/environment variable names listed in the table are
-> still experimental, and thus are subject to change.
+> **참고**: 표에 나열한 속성/환경 변수 이름은 아직 실험적이므로 변경될 수 있다.
 
-## Capturing servlet request parameters
+## 서블릿 요청 파라미터 수집
 
-You can configure the agent to capture predefined HTTP request parameters as
-span attributes for requests that are handled by the Servlet API. Use the
-following property to define which servlet request parameters you want to
-capture:
+Servlet API가 처리하는 요청에서, 미리 정의한 HTTP 요청 파라미터를 스팬 속성으로 수집하도록 에이전트를 구성할 수 있다. 다음 속성으로 수집할 서블릿 요청 파라미터를 정의한다.
 
-- System property: `otel.instrumentation.servlet.experimental.capture-request-parameters`
-- Environment variable: `OTEL_INSTRUMENTATION_SERVLET_EXPERIMENTAL_CAPTURE_REQUEST_PARAMETERS`
+- 시스템 속성: `otel.instrumentation.servlet.experimental.capture-request-parameters`
+- 환경 변수: `OTEL_INSTRUMENTATION_SERVLET_EXPERIMENTAL_CAPTURE_REQUEST_PARAMETERS`
 
-A comma-separated list of request parameter names.
+요청 파라미터 이름을 쉼표로 구분한 목록이다.
 
-> **Note**: The property/environment variable names listed in the table are
-> still experimental, and thus are subject to change.
+> **참고**: 표에 나열한 속성/환경 변수 이름은 아직 실험적이므로 변경될 수 있다.
 
 <a id="configuring-known-http-methods"></a>
 
-## Configuring known HTTP methods
+## 알려진 HTTP 메서드 구성
 
-Configures the instrumentation to recognize an alternative set of HTTP request
-methods. All other methods will be treated as `_OTHER`.
+계측이 인식할 HTTP 요청 메서드 집합을 다르게 구성한다. 그 밖의 메서드는 모두 `_OTHER`로 처리된다.
 
-- System property: `otel.instrumentation.http.known-methods`
-- Environment variable: `OTEL_INSTRUMENTATION_HTTP_KNOWN_METHODS`
-- Default: `CONNECT,DELETE,GET,HEAD,OPTIONS,PATCH,POST,PUT,TRACE`
+- 시스템 속성: `otel.instrumentation.http.known-methods`
+- 환경 변수: `OTEL_INSTRUMENTATION_HTTP_KNOWN_METHODS`
+- 기본값: `CONNECT,DELETE,GET,HEAD,OPTIONS,PATCH,POST,PUT,TRACE`
 
-A comma-separated list of known HTTP methods.
+알려진 HTTP 메서드를 쉼표로 구분한 목록이다.
 
 <a id="enabling-experimental-http-telemetry"></a>
 
-## Enabling experimental HTTP telemetry
+## 실험적 HTTP 텔레메트리 활성화
 
-You can configure the agent to capture additional experimental HTTP telemetry
-data.
+실험적 HTTP 텔레메트리 데이터를 추가로 수집하도록 에이전트를 구성할 수 있다.
 
-- System property: `otel.instrumentation.http.client.emit-experimental-telemetry`
-- Environment variable: `OTEL_INSTRUMENTATION_HTTP_CLIENT_EMIT_EXPERIMENTAL_TELEMETRY`
-- Default: `false`
+- 시스템 속성: `otel.instrumentation.http.client.emit-experimental-telemetry`
+- 환경 변수: `OTEL_INSTRUMENTATION_HTTP_CLIENT_EMIT_EXPERIMENTAL_TELEMETRY`
+- 기본값: `false`
 
-Enables the experimental HTTP client telemetry.
+실험적 HTTP 클라이언트 텔레메트리를 활성화한다.
 
-- System property: `otel.instrumentation.http.server.emit-experimental-telemetry`
-- Environment variable: `OTEL_INSTRUMENTATION_HTTP_SERVER_EMIT_EXPERIMENTAL_TELEMETRY`
-- Default: `false`
+- 시스템 속성: `otel.instrumentation.http.server.emit-experimental-telemetry`
+- 환경 변수: `OTEL_INSTRUMENTATION_HTTP_SERVER_EMIT_EXPERIMENTAL_TELEMETRY`
+- 기본값: `false`
 
-Enables the experimental HTTP server telemetry.
+실험적 HTTP 서버 텔레메트리를 활성화한다.
 
-For client and server spans, the following attributes are added:
+클라이언트 스팬과 서버 스팬에는 다음 속성이 추가된다.
 
-- `http.request.body.size` and `http.response.body.size`: The size of the
-  request and response bodies, respectively.
+- `http.request.body.size`와 `http.response.body.size`: 각각 요청 본문과 응답
+  본문의 크기.
 
-For client metrics, the following metrics are created:
+클라이언트 메트릭으로는 다음 메트릭이 생성된다.
 
 - [http.client.request.body.size](/docs/specs/semconv/http/http-metrics/#metric-httpclientrequestbodysize)
 - [http.client.response.body.size](/docs/specs/semconv/http/http-metrics/#metric-httpclientresponsebodysize)
 
-For server metrics, the following metrics are created:
+서버 메트릭으로는 다음 메트릭이 생성된다.
 
 - [http.server.active_requests](/docs/specs/semconv/http/http-metrics/#metric-httpserveractive_requests)
 - [http.server.request.body.size](/docs/specs/semconv/http/http-metrics/#metric-httpserverrequestbodysize)

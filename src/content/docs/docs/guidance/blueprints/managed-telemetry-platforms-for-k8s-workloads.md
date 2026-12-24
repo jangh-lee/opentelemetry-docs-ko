@@ -1,88 +1,41 @@
 ---
-title: Managed Telemetry Platforms for Kubernetes Workloads
+title: Kubernetes 워크로드를 위한 관리형 텔레메트리 플랫폼
 sidebar:
-  label: Managed Telemetry Platforms for K8s Workloads
+  label: K8s 워크로드용 관리형 텔레메트리 플랫폼
 ---
 
-## Summary
+## 요약
 
-This blueprint provides strategic guidance for organizations aiming to follow
-Platform Engineering practices to ease adoption of OpenTelemetry tooling and
-standards across their engineering teams. This includes usage of SDKs,
-instrumentation libraries, configuration patterns, and Collector architectures
-to provide centrally managed telemetry platforms paired with self-serve tooling
-designed to be consumed “as-a-service”.
+이 블루프린트는 플랫폼 엔지니어링 관행에 따라 엔지니어링 팀 전반에서 OpenTelemetry 도구와 표준을 쉽게 도입하려는 조직에 전략적 지침을 제공한다. 여기에는 SDK, 계측 라이브러리, 구성 패턴, 컬렉터(Collector) 아키텍처를 활용해, “서비스형(as-a-service)”으로 사용하도록 설계된 셀프 서비스 도구와 중앙 관리형 텔레메트리 플랫폼을 제공하는 방법이 포함된다.
 
-It is aimed at organizations operating in cloud and Kubernetes environments,
-wishing to provide a consistent, scalable, and governed telemetry platform
-across workloads owned by highly autonomous product teams, achieving the
-following outcomes:
+클라우드와 Kubernetes 환경에서 운영하며, 자율성이 높은 제품 팀이 소유한 워크로드 전반에 일관되고 확장 가능하며 거버넌스를 갖춘 텔레메트리 플랫폼을 제공하려는 조직을 대상으로 한다. 목표로 하는 결과는 다음과 같다.
 
-- Consistent SDK and instrumentation configuration, improving time-to-value by
-  facilitating adoption of organization-specific standards across all workloads,
-  reducing cognitive load for product teams.
-- Cohesive semantic conventions that allow for telemetry correlation between
-  signals, applications, and domains, from client-side to infrastructure,
-  providing high-quality telemetry to be utilized by manual or automatic
-  analysis.
-- Elimination of Collector configuration sprawl, reducing operational toil
-  through consolidation of telemetry pipelines.
-- Resilient, scalable, and reliable ingest pipelines for all telemetry signals
-  avoiding single points of failure.
-- Centralized telemetry governance and data optimization to reduce operational
-  costs and carbon emissions by minimizing storage, network transfer, and
-  compute requirements of telemetry processing.
-- Future-proof telemetry pipelines that shield product teams from changes in the
-  underlying observability backend, enabling data migrations or multi-vendor
-  strategies with minimal changes to application instrumentation or collection
-  infrastructure.
+- SDK와 계측 구성이 일관되어, 모든 워크로드에서 조직별 표준을 쉽게 도입하게 함으로써 가치 실현 시간을 단축하고 제품 팀의 인지 부하를 줄인다.
+- 클라이언트 측부터 인프라까지 시그널, 애플리케이션, 도메인 사이의 텔레메트리를 연관 지을 수 있는 일관된 시맨틱 컨벤션으로, 수동 또는 자동 분석에 활용할 고품질 텔레메트리를 제공한다.
+- 컬렉터 구성의 난립을 없애고, 텔레메트리 파이프라인을 통합해 반복 운영 작업을 줄인다.
+- 단일 장애 지점이 없는, 모든 텔레메트리 시그널을 위한 복원력 있고 확장 가능하며 신뢰할 수 있는 수집 파이프라인.
+- 텔레메트리 거버넌스와 데이터 최적화를 중앙화해, 텔레메트리 처리에 필요한 저장, 네트워크 전송, 컴퓨팅을 최소화함으로써 운영 비용과 탄소 배출을 줄인다.
+- 미래에 대비한 텔레메트리 파이프라인이 기반 옵저버빌리티 백엔드의 변화로부터 제품 팀을 보호해, 애플리케이션 계측이나 수집 인프라를 최소한만 바꾸고도 데이터 마이그레이션이나 멀티 벤더 전략을 실행할 수 있다.
 
-## Background
+## 배경
 
-As organizations increase the rate of adoption of cloud native standards and
-modern software delivery practices, they often adopt federated models where
-teams, or business units, operate with high autonomy and are made responsible
-for the full Software Development Lifecycle (SDLC) of their systems, from
-designing to operating software in production.
+조직은 클라우드 네이티브 표준과 현대적 소프트웨어 전달 관행의 도입 속도를 높이면서, 팀이나 사업 부문이 높은 자율성을 갖고 시스템의 설계부터 프로덕션 운영까지 전체 소프트웨어 개발 수명 주기(SDLC)를 책임지는 연합형 모델을 채택하는 경우가 많다.
 
-This “you build, you run it” model is designed to empower product delivery,
-however it can inadvertently create fragmented service management practices and
-cluttered observability landscapes that fail to reap the benefits of
-OpenTelemetry and modern observability tooling. Product teams prioritize feature
-delivery over Non-Functional Requirements (NFRs), like telemetry
-instrumentation, and see these tasks as a burden on their delivery goals.
+이 “직접 만들고 직접 운영한다(you build, you run it)” 모델은 제품 전달에 힘을 실으려는 것이지만, 의도치 않게 파편화된 서비스 관리 관행과 어지러운 옵저버빌리티 환경을 만들어 OpenTelemetry와 현대적 옵저버빌리티 도구의 이점을 거두지 못할 수 있다. 제품 팀은 텔레메트리 계측 같은 비기능 요구 사항(NFR)보다 기능 전달을 우선하며, 이런 작업을 전달 목표에 부담이 되는 것으로 본다.
 
-To address this, organizations are widely adopting cloud native Platform
-Engineering models to reduce cognitive load and abstract complexity. By treating
-observability as a curated internal [platform product](https://platformengineering.org/talks-library/platform-as-a-product), organizations can
-offer a paved road, or a golden path, that ensures high-quality, contextual
-observability with minimal friction, while allowing teams to remain focused on
-instrumenting domain-specific concepts impossible to capture in out-of-the-box
-telemetry.
+이를 해결하려고 조직들은 인지 부하를 줄이고 복잡성을 추상화하는 클라우드 네이티브 플랫폼 엔지니어링 모델을 널리 도입하고 있다. 옵저버빌리티를 잘 다듬은 내부 [플랫폼 제품](https://platformengineering.org/talks-library/platform-as-a-product)으로 다루면, 조직은 마찰을 최소화하면서 컨텍스트가 풍부한 고품질 옵저버빌리티를 보장하는 포장된 길, 즉 골든 패스를 제공할 수 있다. 동시에 팀은 기본 제공 텔레메트리로는 담을 수 없는 도메인 고유 개념의 계측에 계속 집중할 수 있다.
 
-## Common challenges
+## 공통 과제
 
-Organizations operating in these federated, distributed environments typically
-face a distinct set of challenges that hinder effective observability and cloud
-native maturity.
+이런 연합형 분산 환경을 운영하는 조직은 대개 효과적인 옵저버빌리티와 클라우드 네이티브 성숙도를 가로막는 고유한 과제에 직면한다.
 
 <a id="challenge-1"></a>
 
-### 1. Inconsistent configuration and low adoption of organization standards
+### 1. 일관성 없는 구성과 낮은 조직 표준 도입률
 
-In environments where product teams operate with autonomy, distinct ways of
-configuring individual applications and services for observability may coexist,
-while still operating under a shared compute layer. This includes setting up
-OpenTelemetry SDKs for applications, configuring instrumentation packages and
-libraries, or deciding how to propagate observability context from/to their
-dependencies.
+제품 팀이 자율적으로 일하는 환경에서는 공유 컴퓨팅 계층 위에서 운영하면서도, 개별 애플리케이션과 서비스의 옵저버빌리티를 구성하는 서로 다른 방식이 공존할 수 있다. 여기에는 애플리케이션용 OpenTelemetry SDK 설정, 계측 패키지와 라이브러리 구성, 의존성과 옵저버빌리티 컨텍스트를 주고받는 방식 결정이 포함된다.
 
-Organizations may have a set of documented engineering standards they wish all
-engineers to follow, but they often rely on manual implementation of these
-standards by each individual team, including configuration and code-level
-changes. This is often treated by teams as an afterthought, not part of the
-software design process, and focused on a particular application without
-considering the overall distributed system in a holistic way.
+조직에는 모든 엔지니어가 따르기를 바라는 문서화된 엔지니어링 표준이 있을 수 있지만, 구성 변경과 코드 수준 변경을 포함해 각 팀이 이 표준을 직접 구현하는 데 의존하는 경우가 많다. 팀은 이를 소프트웨어 설계 과정의 일부가 아니라 나중에 생각할 일로 취급하고, 분산 시스템 전체를 총체적으로 고려하지 않은 채 특정 애플리케이션에만 집중하는 경우가 많다.
 
 ```mermaid
 ---
@@ -135,221 +88,102 @@ flowchart LR
   L_Collector_MetricsDB@{ animation: fast }
 ```
 
-This leads to:
+그 결과는 다음과 같다.
 
-- **Inconsistent [Semantic Conventions](/docs/concepts/semantic-conventions/):** Telemetry lacks common
-  [Resource](/docs/concepts/resources/) attributes (e.g., `service.version`, `k8s.cluster.name`,
-  `example.cost.center`), breaking correlation across different signals,
-  applications, and system layers, and limiting the usefulness of observability
-  data for automatic analysis.
-- **Context silos:** Without consistent [context propagation](/docs/concepts/context-propagation/) (e.g. W3C Trace
-  Context) baked into every SDK, distributed traces break at service boundaries,
-  making it impossible to tie backend performance regressions to customer-facing
-  business impact.
-- **SDK version fragmentation**: Widely different versions of OpenTelemetry SDKs
-  running in production, introducing maintenance and security concerns.
-- **High cognitive load:** Developers must manually configure SDKs and
-  instrumentation packages for every new service, increasing toil and the risk
-  of misconfiguration.
-- **Reduced velocity:** Any change in engineering standards related to telemetry
-  instrumentation, or any change in the underlying observability backend such as
-  data or protocol migrations, creates friction and reduces overall velocity in
-  the organization as technology adoption is ultimately hampered by manual
-  implementation.
+- **일관성 없는 [시맨틱 컨벤션](/docs/concepts/semantic-conventions/):** 텔레메트리에 공통 [리소스](/docs/concepts/resources/) 속성(예: `service.version`, `k8s.cluster.name`, `example.cost.center`)이 없어 서로 다른 시그널, 애플리케이션, 시스템 계층 간의 상관 분석이 깨지고, 자동 분석에 대한 옵저버빌리티 데이터의 유용성이 제한된다.
+- **컨텍스트 사일로:** 모든 SDK에 일관된 [컨텍스트 전파](/docs/concepts/context-propagation/)(예: W3C Trace Context)가 내장되어 있지 않으면 분산 트레이스가 서비스 경계에서 끊겨, 백엔드 성능 저하를 고객이 겪는 비즈니스 영향과 연결할 수 없다.
+- **SDK 버전 파편화**: 크게 다른 버전의 OpenTelemetry SDK가 프로덕션에서 실행되어 유지보수와 보안 문제를 일으킨다.
+- **높은 인지 부하:** 개발자가 새 서비스마다 SDK와 계측 패키지를 직접 구성해야 해 반복 수작업과 설정 오류 위험이 커진다.
+- **개발 속도 저하:** 텔레메트리 계측에 관한 엔지니어링 표준이 바뀌거나, 데이터 또는 프로토콜 마이그레이션처럼 기반 옵저버빌리티 백엔드가 바뀌면 마찰이 생기고, 결국 수작업 구현이 기술 도입을 가로막아 조직의 전체 속도가 떨어진다.
 
 <a id="challenge-2"></a>
 
-### 2. Collector configuration sprawl across clusters
+### 2. 클러스터 전반의 컬렉터 구성 난립
 
-As OpenTelemetry adoption scales, and organizations deploy across tens or
-hundreds of Kubernetes clusters, managing individual OpenTelemetry Collector
-configurations manually across these environments creates a maintenance burden.
-This is especially challenging in organizations where different Collector
-deployments are handled by different teams.
+OpenTelemetry 도입이 확대되고 조직이 수십, 수백 개의 Kubernetes 클러스터에 배포하면, 이 환경 전반에서 개별 OpenTelemetry 컬렉터 구성을 수동으로 관리하는 일이 유지보수 부담이 된다. 서로 다른 컬렉터 배포를 서로 다른 팀이 담당하는 조직에서는 특히 어렵다.
 
-This leads to:
+그 결과는 다음과 같다.
 
-- **Configuration drift:** Different clusters end up with varying parsing rules,
-  filtering logic, and endpoint configurations, causing unpredictable telemetry
-  behavior.
-- **Lack of separation of concerns:** There is no clear distinction between the
-  different types of telemetry processing done at different layers of Collectors
-  (e.g. where to transform, where to sample) which can lead to inconsistent or
-  incomplete data.
-- **Manual toil:** Platform teams spend an excessive amount of time on
-  repetitive configuration tasks and manual updates, rather than building
-  scalable solutions.
-- **Unreliable rollouts:** Without version-controlled, auditable deployments,
-  applying a fix or a new configuration across the fleet becomes highly risky
-  and error-prone.
+- **구성 드리프트:** 클러스터마다 파싱 규칙, 필터링 로직, 엔드포인트 구성이 달라져 텔레메트리 동작을 예측할 수 없게 된다.
+- **관심사 분리 부족:** 컬렉터의 여러 계층에서 수행하는 텔레메트리 처리 유형(예: 어디서 변환하고 어디서 샘플링할지)이 명확히 구분되지 않아, 데이터가 일관되지 않거나 불완전해질 수 있다.
+- **반복 수작업:** 플랫폼 팀이 확장 가능한 솔루션을 만들기보다 반복적인 구성 작업과 수동 업데이트에 지나치게 많은 시간을 쓴다.
+- **신뢰할 수 없는 롤아웃:** 버전 관리되고 감사 가능한 배포가 없으면, 플릿 전체에 수정이나 새 구성을 적용하는 일이 매우 위험하고 오류가 생기기 쉽다.
 
 <a id="challenge-3"></a>
 
-### 3. Data pipelines not optimized for observability data requirements
+### 3. 옵저버빌리티 데이터 요구 사항에 최적화되지 않은 데이터 파이프라인
 
-In some legacy instrumentation models, applications or instrumentation agents
-often export telemetry directly to telemetry backends. This model lacks a way to
-process and transform telemetry between the application and the backend,
-reducing data sovereignty. It can also add extra complexity if the backend is a
-third-party vendor, or any endpoint requiring public traffic or authentication.
-Managing credentials across thousands of applications can be challenging, and
-sporadic network connectivity issues between a single exporter and a public
-endpoint can create service interruptions.
+일부 레거시 계측 모델에서는 애플리케이션이나 계측 에이전트가 텔레메트리 백엔드로 직접 텔레메트리를 내보내는 경우가 많다. 이 모델에는 애플리케이션과 백엔드 사이에서 텔레메트리를 처리하고 변환할 방법이 없어 데이터 주권이 약해진다. 백엔드가 서드파티 벤더이거나 공용 트래픽 또는 인증이 필요한 엔드포인트라면 복잡성이 늘어날 수도 있다. 수천 개 애플리케이션의 자격 증명을 관리하기는 어려울 수 있으며, 단일 익스포터와 공용 엔드포인트 사이의 간헐적인 네트워크 연결 문제가 서비스 중단을 일으킬 수 있다.
 
-Conversely, in environments where data pipelines are centralized, data
-requirements for telemetry data are often mixed with those for other types of
-data. This can lead to solutions that are optimized for completeness (e.g. audit
-logging, financial data reporting) rather than context-aware transformations and
-low-latency processing. This increases the time between data emission and
-actionable insights, necessary to maintain reliable operations.
+반대로 데이터 파이프라인을 중앙화한 환경에서는 텔레메트리 데이터의 요구 사항이 다른 유형의 데이터 요구 사항과 섞이는 경우가 많다. 이렇게 되면 컨텍스트를 인식하는 변환과 저지연 처리보다 완전성(예: 감사 로깅, 재무 데이터 보고)에 최적화된 솔루션이 나올 수 있다. 그 결과 데이터 생성부터, 안정적인 운영 유지에 필요한 실행 가능한 인사이트를 얻기까지의 시간이 늘어난다.
 
-This leads to:
+그 결과는 다음과 같다.
 
-- **Single points of failure:** Direct egress from hundreds of individual
-  applications to the internet strips the organization of central network
-  governance and load balanced exports.
-- **Latency and operational value:** Ultimately, stale observability data is
-  almost as good as no observability data. Overly complex logging pipelines can
-  introduce significant lag, rendering real-time operational alerts useless
-  during a major incident.
-- **Lack of central control:** Platform teams cannot easily reroute data, change
-  vendors, or apply global network policies when configurations are deeply
-  embedded within individual applications.
+- **단일 장애 지점:** 수백 개의 개별 애플리케이션이 인터넷으로 직접 송신하면, 조직은 중앙 네트워크 거버넌스와 로드 밸런싱된 내보내기를 잃는다.
+- **지연 시간과 운영 가치:** 결국 오래된 옵저버빌리티 데이터는 옵저버빌리티 데이터가 없는 것이나 다름없다. 지나치게 복잡한 로깅 파이프라인은 상당한 지연을 일으켜, 중대 인시던트 중에 실시간 운영 경보를 쓸모없게 만들 수 있다.
+- **중앙 제어 부족:** 구성이 개별 애플리케이션 깊숙이 박혀 있으면 플랫폼 팀은 데이터 경로를 바꾸거나, 벤더를 교체하거나, 전역 네트워크 정책을 적용하기 어렵다.
 
-:::note[Help wanted]
-The scope of this blueprint is defined by common challenges faced by platform
-teams to provide pipelines optimized for low-latency and efficient resource
-usage. In certain scenarios, like those requiring audit logging or business
-reporting, balancing completeness or durability guarantees is critical. These
-challenges are out of scope for this blueprint and may be targeted in a
-separate blueprint. See our [guidance](/docs/guidance/) if you are interested in
-contributing.
+:::note[도움을 기다립니다]
+이 블루프린트의 범위는 저지연과 효율적인 리소스 사용에 최적화된 파이프라인을 제공하려는 플랫폼 팀이 흔히 겪는 과제로 정의한다. 감사 로깅이나 비즈니스 보고가 필요한 시나리오처럼 일부 상황에서는 완전성이나 내구성 보장의 균형을 맞추는 것이 중요하다. 이런 과제는 이 블루프린트의 범위를 벗어나며 별도 블루프린트에서 다룰 수 있다. 기여에 관심이 있다면 [지침](/docs/guidance/)을 참고한다.
 :::
 
 <a id="challenge-4"></a>
 
-### 4. Lack of telemetry governance and low ROI
+### 4. 텔레메트리 거버넌스 부재와 낮은 ROI
 
-Without centralized governance and measurable adoption of observability
-standards, autonomous teams may generate vast amounts of low-value data,
-reducing the signal-to-noise ratio. OpenTelemetry signals are often not used for
-their intended purpose, ultimately making their production harder to maintain
-for platform teams (e.g. having to ensure fast and accurate querying over days
-or weeks of individual logs simply to compute the number of requests for a given
-service). As traffic grows and telemetry volume increases, teams in charge of
-observability have no scalable way of ensuring data quality across their
-landscape.
+중앙 거버넌스와 측정 가능한 옵저버빌리티 표준 도입이 없으면, 자율적인 팀이 가치가 낮은 데이터를 대량으로 생성해 신호 대 잡음비가 낮아질 수 있다. OpenTelemetry 시그널이 본래 목적대로 사용되지 않는 경우가 많아, 결국 플랫폼 팀이 이를 유지하기가 더 어려워진다(예: 특정 서비스의 요청 수를 계산하기 위해서만 며칠 또는 몇 주치 개별 로그를 빠르고 정확하게 쿼리할 수 있어야 한다). 트래픽이 늘고 텔레메트리 양이 증가하면, 옵저버빌리티 담당 팀은 전체 환경의 데이터 품질을 확보할 확장 가능한 방법을 잃는다.
 
-This leads to:
+그 결과는 다음과 같다.
 
-- **Unattributed data quality issues**: As consistent semantic conventions are
-  not enforced, platform teams cannot associate telemetry spend or data quality
-  with specific business units or engineering teams.
-- **Inefficient data types:** Organizations incur heavy storage and indexing
-  costs for raw logs or other signals when not used for their intended purpose,
-  while reducing the overall quality of the insights extracted from
-  observability data.
-- **Unnecessary costs**: Increasing costs associated with data storage, network
-  egress, or ingest into a particular backend, incurred from data that does not
-  always improve the insights one may require to operate systems reliably.
-- **Carbon emissions**: Processing of low-value data can be detrimental to
-  achieving green software targets, including scope 3 emissions from embedded
-  carbon present in the devices necessary for fast retrieval of observability
-  data, e.g. SSDs.
-- **High cognitive load**: Large data volumes not only result in unnecessary
-  costs, they may also increase noise, forcing users and agents to filter
-  through low-quality data to find relevant telemetry.
+- **귀속되지 않는 데이터 품질 문제**: 일관된 시맨틱 컨벤션이 강제되지 않으면, 플랫폼 팀은 텔레메트리 지출이나 데이터 품질을 특정 사업 부문이나 엔지니어링 팀과 연결할 수 없다.
+- **비효율적인 데이터 유형:** 원시 로그나 다른 시그널을 본래 목적대로 사용하지 않으면 조직은 막대한 저장 및 인덱싱 비용을 부담하면서도, 옵저버빌리티 데이터에서 얻는 인사이트의 전반적 품질은 떨어진다.
+- **불필요한 비용**: 시스템을 안정적으로 운영하는 데 필요한 인사이트를 늘 개선하지는 않는 데이터 때문에 저장, 네트워크 송신, 특정 백엔드로의 수집 비용이 늘어난다.
+- **탄소 배출**: 가치가 낮은 데이터를 처리하면 친환경 소프트웨어 목표 달성에 해가 될 수 있다. 옵저버빌리티 데이터를 빠르게 조회하는 데 필요한 장치(예: SSD)의 내재 탄소에서 비롯되는 scope 3 배출도 여기에 포함된다.
+- **높은 인지 부하**: 대량의 데이터는 불필요한 비용뿐 아니라 잡음도 늘려, 사용자와 에이전트가 관련 텔레메트리를 찾으려고 저품질 데이터를 걸러야 하게 만들 수 있다.
 
-:::note[Help wanted]
-Multi-tenant environments often deal with strict compliance requirements
-(GDPR, HIPAA, PCI) and security concerns such as authentication and encryption
-between pipeline layers. These challenges are out of scope for this blueprint
-and may be targeted in a separate blueprint. See our [guidance](/docs/guidance/) if you are
-interested in contributing.
+:::note[도움을 기다립니다]
+멀티 테넌트 환경은 엄격한 컴플라이언스 요구 사항(GDPR, HIPAA, PCI)과, 파이프라인 계층 간 인증 및 암호화 같은 보안 문제를 다루는 경우가 많다. 이런 과제는 이 블루프린트의 범위를 벗어나며 별도 블루프린트에서 다룰 수 있다. 기여에 관심이 있다면 [지침](/docs/guidance/)을 참고한다.
 :::
 
 <a id="challenge-5"></a>
 
-### 5. Low observability and operational efficiency of SDKs and data pipelines
+### 5. SDK와 데이터 파이프라인의 낮은 옵저버빌리티와 운영 효율
 
-One of the challenges of operating OpenTelemetry SDKs and Collectors in
-production is identifying if, and when, the default configuration applied for
-aspects regarding queuing, retrying, or batching of telemetry data is not
-optimal for a particular environment. OpenTelemetry’s sensible defaults may not
-be suitable either to implement a leaner approach on resource utilization, or
-higher reliability guarantees. This may depend on architectural patterns in use,
-e.g. exporting to a local cluster endpoint may require less buffering than a
-public internet endpoint.
+프로덕션에서 OpenTelemetry SDK와 컬렉터를 운영할 때의 과제 중 하나는, 텔레메트리 데이터의 큐잉, 재시도, 배치에 적용한 기본 구성이 특정 환경에 최적이 아닌지, 언제 그런지를 파악하는 것이다. OpenTelemetry의 합리적인 기본값은 리소스 사용을 더 가볍게 하는 방식이나 더 높은 신뢰성 보장 어느 쪽에도 적합하지 않을 수 있다. 이는 사용하는 아키텍처 패턴에 따라 달라질 수 있다. 예를 들어 로컬 클러스터 엔드포인트로 내보낼 때는 공용 인터넷 엔드포인트보다 버퍼링이 덜 필요할 수 있다.
 
-This leads to:
+그 결과는 다음과 같다.
 
-- **Silent data drops and export failures:** Data exports suffer from failures
-  to export to backends, or Collectors, ultimately dropping data, without those
-  errors being observed or alerted on.
-- **Unnecessary resource utilization:** Operators overprovision resources on
-  SDKs and Collectors, increasing resource utilization, potentially affecting
-  performance overhead and cost.
+- **조용한 데이터 드롭과 내보내기 실패:** 백엔드나 컬렉터로의 데이터 내보내기가 실패해 결국 데이터가 버려지지만, 이런 오류가 관찰되거나 경보로 알려지지 않는다.
+- **불필요한 리소스 사용:** 운영자가 SDK와 컬렉터에 리소스를 과도하게 프로비저닝해 리소스 사용률이 늘고, 성능 오버헤드와 비용에 영향을 줄 수 있다.
 
-## General Guidelines
+## 일반 지침
 
 <a id="guideline-1"></a>
 
-### 1. Centralize default, extensible configuration for SDKs and instrumentation packages
+### 1. SDK와 계측 패키지의 확장 가능한 기본 구성을 중앙화한다
 
-**Challenges addressed**: [1](#challenge-1), [4](#challenge-4) |
-**Implementation actions**: [1](#action-1), [2](#action-2)
+**해결하는 과제**: [1](#challenge-1), [4](#challenge-4) | **구현 작업**: [1](#action-1), [2](#action-2)
 
-We recommend teams in charge of observability tooling maintain a set of
-resources (see [Action 1](#action-1)) to provide basic, out-of-the-box
-configuration for [SDKs](/docs/languages/sdk-configuration/) and [instrumentation libraries](/docs/concepts/instrumentation/libraries/). The aim is for
-applications deployed in a Kubernetes cluster to emit a basic level of
-telemetry, and to propagate context from and to dependencies, with minimal input
-required from application owners, e.g. at most adding an annotation, or calling
-a shared internal library.
+옵저버빌리티 도구를 담당하는 팀이 [SDK](/docs/languages/sdk-configuration/)와 [계측 라이브러리](/docs/concepts/instrumentation/libraries/)의 기본 구성을 바로 사용할 수 있게 제공하는 리소스 모음을 유지하기를 권장한다([작업 1](#action-1) 참고). 목표는 Kubernetes 클러스터에 배포한 애플리케이션이, 예를 들어 기껏해야 어노테이션을 추가하거나 공유 내부 라이브러리를 호출하는 정도의 최소 입력만으로, 기본 수준의 텔레메트리를 생성하고 의존성과 컨텍스트를 주고받게 하는 것이다.
 
-Platform teams should ensure that this base configuration remains extensible,
-allowing application owners to control different aspects of the SDK (e.g. buffer
-sizes, exporter retries) and instrumentation libraries, to meet the requirements
-specific to their applications.
+플랫폼 팀은 이 기본 구성이 확장 가능하게 유지되도록 해야 한다. 그래야 애플리케이션 소유자가 자기 애플리케이션 고유의 요구를 충족하도록 SDK(예: 버퍼 크기, 익스포터 재시도)와 계측 라이브러리의 여러 측면을 제어할 수 있다.
 
-By implementing this guideline, organizations can expect to achieve:
+조직은 이 지침을 구현해 다음을 기대할 수 있다.
 
-- **Cohesive organization standards:** Specific organization standards (e.g.
-  resource attributes, exporter endpoint, etc) are applied automatically across
-  the stack.
-- **Consistent context propagation:** Trace Context is propagated between
-  services using compatible propagator configurations.
-- **Lower cognitive load:** Application owners can abstract themselves from
-  lower-level configuration, such as that related to setting up the
-  OpenTelemetry SDK.
-- **Easier maintenance:** Effort to adopt engineering standards and best
-  practices in observability is minimized, as new standards can be rolled out
-  via version bumps of internal tooling.
+- **일관된 조직 표준:** 조직별 표준(예: 리소스 속성, 익스포터 엔드포인트 등)이 스택 전반에 자동으로 적용된다.
+- **일관된 컨텍스트 전파:** 호환되는 전파자 구성을 사용해 서비스 간에 Trace Context가 전파된다.
+- **낮은 인지 부하:** 애플리케이션 소유자가 OpenTelemetry SDK 설정 같은 저수준 구성을 신경 쓰지 않아도 된다.
+- **더 쉬운 유지보수:** 새 표준을 내부 도구의 버전 업으로 롤아웃할 수 있어, 옵저버빌리티의 엔지니어링 표준과 모범 사례를 도입하는 노력이 최소화된다.
 
 <a id="guideline-2"></a>
 
-### 2. Establish shared ownership for telemetry production
+### 2. 텔레메트리 생성에 대한 공동 책임을 확립한다
 
-**Challenges addressed**: [4](#challenge-4), [5](#challenge-5) |
-**Implementation actions**: [1](#action-1), [2](#action-2), [5](#action-5)
+**해결하는 과제**: [4](#challenge-4), [5](#challenge-5) | **구현 작업**: [1](#action-1), [2](#action-2), [5](#action-5)
 
-To balance governance and autonomy, platform teams operating in the environments
-described in this blueprint should aim to “shift left” on instrumentation,
-ensuring that application owners have full control and ownership of the
-telemetry emitted by their applications. Default configurations mentioned in
-[Guideline 1](#guideline-1) should ensure that provenance of data is guaranteed,
-including technical attributes (e.g. cluster, deployment, pod) and
-organizational information (e.g. team, business domain), with the aim of making
-it trivial to identify the source of telemetry, and the owning team.
+거버넌스와 자율성의 균형을 맞추려면, 이 블루프린트에서 설명한 환경의 플랫폼 팀은 계측을 “시프트 레프트”해, 애플리케이션 소유자가 자기 애플리케이션이 생성하는 텔레메트리를 완전히 제어하고 소유하게 해야 한다. [지침 1](#guideline-1)의 기본 구성은 기술 속성(예: 클러스터, 디플로이먼트, 파드)과 조직 정보(예: 팀, 비즈니스 도메인)를 포함해 데이터의 출처가 보장되도록 해, 텔레메트리의 소스와 담당 팀을 쉽게 식별할 수 있게 해야 한다.
 
-OpenTelemetry [client design principles](/docs/specs/otel/library-guidelines/#opentelemetry-client-generic-design) establish a clear separation between
-the API, being a no-op implementation by default, and the SDK, which provides an
-implementation for that API when registered. This provides a clear separation of
-responsibilities, and allows application owners to rely solely on the
-OpenTelemetry API, focusing their efforts on enriching telemetry with
-domain-specific context (e.g., business transactions, user IDs) that is
-impossible to capture generically, while relying on the provided default
-configuration to produce telemetry out of the box.
+OpenTelemetry [클라이언트 설계 원칙](/docs/specs/otel/library-guidelines/#opentelemetry-client-generic-design)은 기본적으로 no-op 구현인 API와, 등록 시 그 API의 구현을 제공하는 SDK를 명확히 분리한다. 이렇게 책임이 명확히 나뉘므로, 애플리케이션 소유자는 OpenTelemetry API에만 의존해 일반적인 방법으로는 담을 수 없는 도메인 고유 컨텍스트(예: 비즈니스 트랜잭션, 사용자 ID)로 텔레메트리를 풍부하게 하는 데 집중하면서, 제공되는 기본 구성에 의존해 텔레메트리를 바로 생성할 수 있다.
 
 ```mermaid
 ---
@@ -412,59 +246,28 @@ flowchart TD
     L_BaseConfig_Config@{ animation: slow }
 ```
 
-This model relies on OpenTelemetry’s API design to abstract implementation
-details. We recommend considering direct usage of the different signal APIs and
-avoiding building further abstractions around them, unless these provide more
-value than simply hiding implementation details. When required, SDK features
-(e.g. [Metric Views](/docs/specs/otel/metrics/sdk/#view), or [Span Processors](/docs/specs/otel/trace/sdk/#span-processor)) can be utilized to transform
-telemetry at the application level (see [Guideline 4](#guideline-4)).
+이 모델은 OpenTelemetry의 API 설계를 이용해 구현 세부 사항을 추상화한다. 각 시그널 API를 직접 사용하는 것을 고려하고, 구현 세부 사항을 감추는 것 이상의 가치가 없다면 그 위에 추가 추상화를 만들지 않기를 권장한다. 필요하면 SDK 기능(예: [메트릭 뷰](/docs/specs/otel/metrics/sdk/#view)나 [Span Processor](/docs/specs/otel/trace/sdk/#span-processor))을 활용해 애플리케이션 수준에서 텔레메트리를 변환할 수 있다([지침 4](#guideline-4) 참고).
 
-:::note[Help wanted]
-[Weaver](https://github.com/open-telemetry/weaver) can help teams to manage organization-specific semantic
-convention registries, and to measure and validate adherence to those,
-ensuring instrumentation quality by design. Learn more about Weaver in [this
-blogpost](/blog/2025/otel-weaver/). Semantic conventions governance is out of scope for this
-blueprint and may be targeted in a future blueprint. See our [guidance](/docs/guidance/) if
-you are interested in contributing.
+:::note[도움을 기다립니다]
+[Weaver](https://github.com/open-telemetry/weaver)는 팀이 조직별 시맨틱 컨벤션 레지스트리를 관리하고 준수 여부를 측정하고 검증하도록 도와, 설계 단계부터 계측 품질을 확보하게 한다. Weaver에 관한 자세한 내용은 [이 블로그 글](/blog/2025/otel-weaver/)에서 볼 수 있다. 시맨틱 컨벤션 거버넌스는 이 블루프린트의 범위를 벗어나며 향후 블루프린트에서 다룰 수 있다. 기여에 관심이 있다면 [지침](/docs/guidance/)을 참고한다.
 :::
 
-Ultimately, application owners should remain owners of the telemetry data
-emitted by their applications (both manually and automatically instrumented),
-and be accountable for its quality and resiliency. This includes monitoring and
-alerting on [SDK telemetry](/docs/specs/semconv/otel/sdk-metrics/), automatically configured by the platform team
-in languages that support it, and optimize their configuration according to
-their specific application needs. This involves tuning SDK components like the
-`BatchSpanProcessor` or the `PeriodicMetricReader` to change buffer sizes, retry
-queues, cardinality limits, or timeouts, as required by their telemetry volumes.
+결국 애플리케이션 소유자는 자기 애플리케이션이 생성하는 텔레메트리 데이터(수동 계측과 자동 계측 모두)의 소유자로 남아야 하며, 그 품질과 복원력에 책임을 져야 한다. 여기에는 지원하는 언어에서 플랫폼 팀이 자동으로 구성하는 [SDK 텔레메트리](/docs/specs/semconv/otel/sdk-metrics/)를 모니터링하고 경보를 설정하는 것, 그리고 애플리케이션의 특정 요구에 맞춰 구성을 최적화하는 것이 포함된다. 텔레메트리 양에 따라 `BatchSpanProcessor`나 `PeriodicMetricReader` 같은 SDK 컴포넌트를 조정해 버퍼 크기, 재시도 큐, 카디널리티 한도, 타임아웃을 바꾸는 일이 여기에 해당한다.
 
-By implementing this guideline, organizations can expect to achieve:
+조직은 이 지침을 구현해 다음을 기대할 수 있다.
 
-- **Correlation to business outcomes:** Telemetry emitted by applications
-  contains the necessary domain and business logic context to correlate user
-  experience to technical components and infrastructure.
-- **Clear ownership and responsibilities:** Provenance of data is ensured,
-  allowing teams to measure telemetry quality and ensure standards are adopted
-  at scale.
-- **Improved usage of telemetry signals:** As application owners become more
-  familiar with OpenTelemetry signals, guided by organization standards, their
-  optimal usage of OpenTelemetry APIs will improve.
-- **Reliable telemetry production:** Monitoring internal SDK metrics provides
-  application or platform owners with the necessary information to optimize
-  aspects regarding queuing, retrying, or batching of telemetry data.
+- **비즈니스 결과와의 연관:** 애플리케이션이 생성하는 텔레메트리에 사용자 경험을 기술 컴포넌트 및 인프라와 연관 짓는 데 필요한 도메인 및 비즈니스 로직 컨텍스트가 담긴다.
+- **명확한 소유와 책임:** 데이터 출처가 보장되어, 팀이 텔레메트리 품질을 측정하고 표준이 대규모로 도입되도록 할 수 있다.
+- **텔레메트리 시그널 활용 향상:** 애플리케이션 소유자가 조직 표준의 안내를 받아 OpenTelemetry 시그널에 익숙해질수록 OpenTelemetry API를 더 잘 활용하게 된다.
+- **신뢰할 수 있는 텔레메트리 생성:** 내부 SDK 메트릭을 모니터링하면 애플리케이션 또는 플랫폼 소유자가 텔레메트리 데이터의 큐잉, 재시도, 배치를 최적화하는 데 필요한 정보를 얻는다.
 
 <a id="guideline-3"></a>
 
-### 3. Maintain a set of centrally managed Collector Gateways
+### 3. 중앙에서 관리하는 컬렉터 게이트웨이를 유지한다
 
-**Challenges addressed**: [2](#challenge-2), [3](#challenge-3),
-[4](#challenge-4) | **Implementation actions**: [1](#action-1), [3](#action-3),
-[5](#action-5)
+**해결하는 과제**: [2](#challenge-2), [3](#challenge-3), [4](#challenge-4) | **구현 작업**: [1](#action-1), [3](#action-3), [5](#action-5)
 
-We recommend that telemetry in this type of Kubernetes environment is
-automatically ingested into a centralized layer deployed as an OpenTelemetry
-[Collector Gateway.](/docs/collector/deploy/gateway/) The base configuration provided as part of
-[Guideline 1](#guideline-1) should ensure that telemetry is exported to this
-layer using OTLP.
+이런 Kubernetes 환경에서는 텔레메트리가 OpenTelemetry [컬렉터 게이트웨이](/docs/collector/deploy/gateway/)로 배포한 중앙 계층에 자동으로 수집되게 하기를 권장한다. [지침 1](#guideline-1)에서 제공하는 기본 구성은 텔레메트리가 OTLP를 사용해 이 계층으로 내보내지도록 해야 한다.
 
 ```mermaid
 ---
@@ -513,101 +316,36 @@ flowchart LR
     L_C3_Backend@{ animation: fast }
 ```
 
-In multi-tenant environments, multiple Collector Gateways may need to be chained
-to accommodate for different scenarios. For instance, multi-cluster setups with
-local Gateways per cluster and a global Gateway for tail-sampling (see
-[Guideline 4](#guideline-4)), or namespace-scoped Gateways managed by
-independent teams, feeding into a cluster-wide Gateway in heavily federated
-environments.
+멀티 테넌트 환경에서는 다양한 시나리오에 대응하기 위해 여러 컬렉터 게이트웨이를 연결해야 할 수 있다. 예를 들어 클러스터별 로컬 게이트웨이와 테일 샘플링용 전역 게이트웨이를 둔 멀티 클러스터 구성([지침 4](#guideline-4) 참고)이나, 연합이 강한 환경에서 독립 팀이 관리하는 네임스페이스 범위 게이트웨이가 클러스터 전체 게이트웨이로 데이터를 보내는 구성이 있다.
 
-Ideally, base SDK configuration should automatically select the most optimal
-Collector endpoint and any necessary credentials according to information
-available in the application environment (e.g. locality-based traffic routing,
-conditionally changing server address depending on environment name, etc).
+이상적으로는 기본 SDK 구성이 애플리케이션 환경에서 얻을 수 있는 정보에 따라 가장 적합한 컬렉터 엔드포인트와 필요한 자격 증명을 자동으로 선택해야 한다(예: 위치 기반 트래픽 라우팅, 환경 이름에 따른 조건부 서버 주소 변경 등).
 
-Finally, depending on organization-specific conditions, different OpenTelemetry
-signals may be given different non-functional requirements. For instance, due to
-their stable telemetry volumes and their use in critical alerts, metrics may be
-assigned higher reliability requirements than spans, favoring dropping data on
-the latter before affecting the former. To accommodate for these conditions
-platform teams may consider different options, including:
+마지막으로 조직별 조건에 따라 OpenTelemetry 시그널마다 서로 다른 비기능 요구 사항을 둘 수 있다. 예를 들어 메트릭은 텔레메트리 양이 안정적이고 중요한 경보에 쓰이므로 스팬보다 높은 신뢰성 요구 사항을 부여해, 메트릭에 영향을 주기 전에 스팬 데이터를 먼저 버리도록 할 수 있다. 이런 조건에 대응하기 위해 플랫폼 팀은 다음을 비롯한 여러 방안을 고려할 수 있다.
 
-- **Isolated Gateways per signal:** Deploy separate Gateways for logs, metrics,
-  and spans. Isolated deployments simplify compute resource allocation and
-  capacity planning per signal, but shared processor configuration must be
-  duplicated across Gateways. This can be managed through external templating
-  tools, e.g. Kapitan, Kustomize, or using multiple config [locations](/docs/collector/configuration/#location) to
-  override each other. However, it may increase maintenance toil.
-- **Multiple memory limiters on a single Gateway:** Defining separate
-  [memory_limiter](https://github.com/open-telemetry/opentelemetry-collector/tree/main/processor/memorylimiterprocessor/README.md) configurations per signal, with different thresholds.
-  This relies on the OTLP receiver in front of a `memory_limiter` returning a
-  retryable error code to OTLP clients (e.g. SDKs or other Collectors) when
-  telemetry is refused, applying backpressure as required. Pipelines with lower
-  priority can then be configured with lower memory limiter thresholds in order
-  to apply backpressure earlier, leaving memory headroom for higher priority
-  pipelines.
+- **시그널별 격리 게이트웨이:** 로그, 메트릭, 스팬에 별도의 게이트웨이를 배포한다. 배포를 격리하면 시그널별 컴퓨팅 리소스 할당과 용량 계획이 단순해지지만, 공유 프로세서 구성을 게이트웨이마다 중복해야 한다. Kapitan, Kustomize 같은 외부 템플릿 도구나, 여러 구성 [위치](/docs/collector/configuration/#location)를 사용해 서로 재정의하는 방식으로 관리할 수 있다. 다만 반복 유지보수 작업이 늘 수 있다.
+- **단일 게이트웨이의 여러 메모리 리미터:** 시그널별로 임계값이 다른 별도의 [memory_limiter](https://github.com/open-telemetry/opentelemetry-collector/tree/main/processor/memorylimiterprocessor/README.md) 구성을 정의한다. 이 방식은 `memory_limiter` 앞의 OTLP 리시버가 텔레메트리를 거부할 때 OTLP 클라이언트(예: SDK나 다른 컬렉터)에 재시도 가능한 오류 코드를 반환해, 필요에 따라 백프레셔를 적용하는 데 의존한다. 그러면 우선순위가 낮은 파이프라인은 메모리 리미터 임계값을 더 낮게 설정해 더 일찍 백프레셔를 적용하고, 우선순위가 높은 파이프라인에 메모리 여유를 남길 수 있다.
 
-Platform engineers should make use of [internal Collector telemetry](/docs/collector/internal-telemetry/) to
-ensure the reliability of the data ingested, processed, and exported by their
-pipelines, and optimize their configuration accordingly. This includes
-configuring components like the `memory_limiter`, or OTLP options like
-`sending_queue` or `retry_on_failure`. These metrics should be used to avoid
-default CPU-based autoscaling of Collector Gateways, scaling fleets based on
-pipeline queue depth or memory consumption, to handle sudden telemetry spikes.
+플랫폼 엔지니어는 [컬렉터 내부 텔레메트리](/docs/collector/internal-telemetry/)를 활용해 파이프라인이 수집, 처리, 내보내는 데이터의 신뢰성을 확보하고 그에 맞춰 구성을 최적화해야 한다. 여기에는 `memory_limiter` 같은 컴포넌트나 `sending_queue`, `retry_on_failure` 같은 OTLP 옵션 구성이 포함된다. 이 메트릭을 사용해 컬렉터 게이트웨이의 기본 CPU 기반 오토스케일링을 피하고, 갑작스러운 텔레메트리 급증에 대응하도록 파이프라인 큐 깊이나 메모리 소비량을 기준으로 플릿을 스케일해야 한다.
 
-By implementing this guideline, organizations can expect to achieve:
+조직은 이 지침을 구현해 다음을 기대할 수 있다.
 
-- **Pipelines optimized for observability data requirements:** By combining OTLP
-  exporter and receiver configurations with load-balanced, reliable Collector
-  pipelines, teams are able to fulfil their reliability requirements on a
-  per-signal basis.
-- **Efficient use of compute resources:** Horizontally scaled, centralized
-  Gateways utilize compute resources more efficiently than per-node DaemonSets
-  or per-pod Sidecars in heterogeneous, multi-tenant environments. DaemonSets
-  normally have to be over provisioned to handle variable node sizes (i.e. a
-  single node may serve 4 or 40 application pods) and variable per-pod telemetry
-  volume that fluctuates over time. Keeping per-node footprints small matters as
-  teams often struggle to schedule workloads on smaller nodes. A central Gateway
-  tier scales independently, sized to total telemetry volume.
-- **Consolidated Collector configuration:** As described in
-  [Action 3](#action-3), this model allows for a consolidated deployment of
-  Collector configuration across multiple layers, minimizing maintenance toil
-  and reducing risk of change failure.
+- **옵저버빌리티 데이터 요구 사항에 최적화된 파이프라인:** OTLP 익스포터 및 리시버 구성을 로드 밸런싱된 신뢰할 수 있는 컬렉터 파이프라인과 결합해, 팀이 시그널별로 신뢰성 요구 사항을 충족할 수 있다.
+- **컴퓨팅 리소스의 효율적 사용:** 이기종 멀티 테넌트 환경에서 수평 확장된 중앙 게이트웨이는 노드별 DaemonSet이나 파드별 사이드카보다 컴퓨팅 리소스를 효율적으로 사용한다. DaemonSet은 다양한 노드 크기(노드 하나가 애플리케이션 파드 4개를 담당할 수도, 40개를 담당할 수도 있다)와 시간에 따라 변하는 파드별 텔레메트리 양을 감당하려면 대개 과잉 프로비저닝해야 한다. 팀은 작은 노드에 워크로드를 스케줄하는 데 어려움을 겪는 경우가 많으므로 노드당 점유를 작게 유지하는 것이 중요하다. 중앙 게이트웨이 계층은 전체 텔레메트리 양에 맞춰 독립적으로 스케일한다.
+- **통합된 컬렉터 구성:** [작업 3](#action-3)에서 설명하듯, 이 모델은 여러 계층에 걸친 컬렉터 구성을 통합 배포할 수 있게 해 반복 유지보수 작업을 최소화하고 변경 실패 위험을 줄인다.
 
 <a id="guideline-4"></a>
 
-### 4. Efficiently aggregate, process, and sample telemetry at different layers
+### 4. 여러 계층에서 텔레메트리를 효율적으로 집계, 처리, 샘플링한다
 
-**Challenges addressed**: [3](#challenge-3), [4](#challenge-4) |
-**Implementation actions**: [2](#action-2), [4](#action-4)
+**해결하는 과제**: [3](#challenge-3), [4](#challenge-4) | **구현 작업**: [2](#action-2), [4](#action-4)
 
-At an application level, OpenTelemetry client design decouples instrumentation
-APIs and their SDK implementations. This allows instrumentation authors
-(including application or library owners) to use the API to [record
-measurements](/docs/specs/otel/metrics/#programming-model), [create spans](/docs/specs/otel/trace/api/#span-creation), or [emit log records](/docs/specs/otel/logs/api/#emit-a-logrecord), without having
-to define how those will be aggregated in memory, processed, and ultimately
-exported. This decision can be deferred to the moment when [meter](/docs/specs/otel/metrics/sdk/#meterprovider),
-[tracer](/docs/specs/otel/trace/sdk/#tracer-provider), and [logger](/docs/specs/otel/logs/sdk/#loggerprovider) providers are created as part of the SDK setup.
-Configuration of these aspects should be shared, with platform teams providing a
-basic layer of configuration, and application owners extending that
-configuration for their particular use cases.
+애플리케이션 수준에서 OpenTelemetry 클라이언트 설계는 계측 API와 그 SDK 구현을 분리한다. 그 덕분에 계측 작성자(애플리케이션 또는 라이브러리 소유자 포함)는 메모리에서 어떻게 집계하고, 처리하고, 최종적으로 내보낼지 정의하지 않고도 API를 사용해 [측정값을 기록](/docs/specs/otel/metrics/#programming-model)하고, [스팬을 생성](/docs/specs/otel/trace/api/#span-creation)하고, [로그 레코드를 생성](/docs/specs/otel/logs/api/#emit-a-logrecord)할 수 있다. 이 결정은 SDK 설정의 일부로 [미터](/docs/specs/otel/metrics/sdk/#meterprovider), [트레이서](/docs/specs/otel/trace/sdk/#tracer-provider), [로거](/docs/specs/otel/logs/sdk/#loggerprovider) 프로바이더를 생성하는 시점까지 미룰 수 있다. 이 측면의 구성은 공유해야 하며, 플랫폼 팀이 기본 계층의 구성을 제공하고 애플리케이션 소유자가 각자의 유스케이스에 맞게 확장한다.
 
-At a distributed system level, different [trace sampling](/docs/concepts/sampling/) techniques may be
-used to efficiently store the most valuable traces in a consistent manner. See
-[Appendix 1](#appendix-1) for an introduction to these techniques.
+분산 시스템 수준에서는 여러 [트레이스 샘플링](/docs/concepts/sampling/) 기법을 사용해 가장 가치 있는 트레이스를 일관되게 효율적으로 저장할 수 있다. 이 기법의 소개는 [부록 1](#appendix-1)을 참고한다.
 
-When trace sampling is implemented, consistent use of semantic conventions
-becomes crucial. Metrics provide complete (yet aggregated) views of telemetry,
-using [Exemplars](/docs/specs/otel/metrics/sdk/#exemplar) to correlate to high granularity trace spans for a given
-operation, which can then link to logs and other telemetry signals (e.g.
-profiles). Using standard semantic conventions and consistent _Resource_
-attributes also empowers correlation between these signals, allowing operators
-to “zoom in” from long-term, aggregated metric streams to highly-granular,
-contextual traces.
+트레이스 샘플링을 구현하면 시맨틱 컨벤션의 일관된 사용이 중요해진다. 메트릭은 텔레메트리의 완전하지만 집계된 관점을 제공하며, [이그젬플러(exemplar)](/docs/specs/otel/metrics/sdk/#exemplar)를 사용해 특정 작업의 고정밀 트레이스 스팬과 연관 지을 수 있고, 이 스팬은 다시 로그와 다른 텔레메트리 시그널(예: 프로파일)로 연결된다. 표준 시맨틱 컨벤션과 일관된 _Resource_ 속성을 사용하면 이 시그널 간의 상관 분석도 가능해져, 운영자가 장기간의 집계된 메트릭 스트림에서 매우 세밀하고 컨텍스트가 풍부한 트레이스로 “확대”해 들어갈 수 있다.
 
-The following diagram provides a summary of different layers where aggregation,
-processing, and sampling may be configured in a tail-sampling, multi-cluster
-scenario.
+다음 다이어그램은 테일 샘플링을 사용하는 멀티 클러스터 시나리오에서 집계, 처리, 샘플링을 구성할 수 있는 여러 계층을 요약한다.
 
 ```mermaid
 ---
@@ -695,417 +433,317 @@ flowchart LR
     L_Sampling_Backend@{ animation: fast }
 ```
 
-Generally, processing of telemetry should be done as close as possible to the
-application layer, avoiding compute and transfer costs. However, deferring
-processing decisions to different Collector layers may be desirable in certain
-situations, such as facilitating maintenance, enforcing standards, performing
-advanced filtering/transformations with [OTTL](https://github.com/open-telemetry/opentelemetry-collector-contrib/blob/main/pkg/ottl/README.md), or securing pipelines with
-[redaction](https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/processor/redactionprocessor/README.md) rules to ensure sensitive information never reaches a particular
-backend.
+일반적으로 텔레메트리 처리는 컴퓨팅과 전송 비용을 피하도록 애플리케이션 계층에 최대한 가깝게 수행해야 한다. 그러나 유지보수를 쉽게 하거나, 표준을 적용하거나, [OTTL](https://github.com/open-telemetry/opentelemetry-collector-contrib/blob/main/pkg/ottl/README.md)로 고급 필터링/변환을 수행하거나, 민감 정보가 특정 백엔드에 절대 도달하지 않도록 [redaction](https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/processor/redactionprocessor/README.md) 규칙으로 파이프라인을 보호하는 등 특정 상황에서는 처리 결정을 여러 컬렉터 계층으로 미루는 것이 바람직할 수 있다.
 
-By combining intelligent sampling, metric aggregation at different layers, and
-central transform/filter processors to reduce noisy telemetry, this architecture
-can reduce transfer and compute costs while preserving operational visibility
-for engineering teams.
+이 아키텍처는 지능형 샘플링, 여러 계층의 메트릭 집계, 잡음이 많은 텔레메트리를 줄이는 중앙 변환/필터 프로세서를 결합해, 엔지니어링 팀의 운영 가시성을 유지하면서 전송 및 컴퓨팅 비용을 줄일 수 있다.
 
-By implementing this guideline, organizations can expect to achieve:
+조직은 이 지침을 구현해 다음을 기대할 수 있다.
 
-- **Efficient telemetry volumes:** Optimal use of OpenTelemetry signals,
-  sampling, and aggregation provide telemetry volumes that allow organizations
-  to balance between high-granularity, cost, and observability requirements.
-- **Efficient use of compute resources:** Position data processing at different
-  levels limits data transfer and compute resources associated with data that
-  can be aggregated or filtered at early stages.
-- **Central governance and guardrails:** Platform teams have a central point to
-  control data emissions, allowing them to filter, transform, redact, or
-  completely block telemetry that does not follow organization standards or
-  adhere to data volume limits, safeguarding the organization from emitting
-  unwanted data to backends.
+- **효율적인 텔레메트리 양:** OpenTelemetry 시그널, 샘플링, 집계를 최적으로 활용하면 조직이 높은 세분성, 비용, 옵저버빌리티 요구 사항 사이에서 균형을 맞출 수 있는 텔레메트리 양이 된다.
+- **컴퓨팅 리소스의 효율적 사용:** 데이터 처리를 여러 계층에 배치하면, 초기 단계에서 집계하거나 필터링할 수 있는 데이터에 드는 데이터 전송과 컴퓨팅 리소스를 제한할 수 있다.
+- **중앙 거버넌스와 가드레일:** 플랫폼 팀이 데이터 방출을 제어하는 중앙 지점을 갖게 되어, 조직 표준을 따르지 않거나 데이터 양 한도를 지키지 않는 텔레메트리를 필터링, 변환, 삭제(redact)하거나 완전히 차단해, 조직이 원치 않는 데이터를 백엔드로 내보내지 않도록 보호할 수 있다.
 
-## Implementation
+## 구현
 
 <a id="action-1"></a>
 
-### 1. Use OpenTelemetry Operator, or internal shared packages, for application-level configuration
+### 1. 애플리케이션 수준 구성에 OpenTelemetry Operator 또는 내부 공유 패키지 사용하기
 
-**Guidelines implemented:** [1](#guideline-1)
+**구현하는 지침:** [1](#guideline-1)
 
-If the environment in scope is in the supported [Kubernetes versions](https://github.com/open-telemetry/opentelemetry-operator/blob/main/docs/getting-started/compatibility.md#compatibility-matrix) and
-[instrumented languages](https://github.com/open-telemetry/opentelemetry-operator/blob/main/docs/auto-instrumentation/README.md), we recommend prioritizing the use of the
-[OpenTelemetry Operator for Kubernetes](/docs/platforms/kubernetes/operator/) for [auto-instrumentation](/docs/platforms/kubernetes/operator/automatic/). This
-involves:
+대상 환경이 지원하는 [Kubernetes 버전](https://github.com/open-telemetry/opentelemetry-operator/blob/main/docs/getting-started/compatibility.md#compatibility-matrix)과 [계측 지원 언어](https://github.com/open-telemetry/opentelemetry-operator/blob/main/docs/auto-instrumentation/README.md)에 해당하면, [자동 계측](/docs/platforms/kubernetes/operator/automatic/)에 [Kubernetes용 OpenTelemetry Operator](/docs/platforms/kubernetes/operator/)를 우선 사용하기를 권장한다. 여기에는 다음이 포함된다.
 
-- Installing the OpenTelemetry Operator.
-- Creating the relevant `Instrumentation` CRs to configure SDKs and
-  instrumentation.
-- Adding annotations to individual pods or namespaces (to instrument all pods in
-  a namespace).
+- OpenTelemetry Operator 설치.
+- SDK와 계측을 구성하는 데 필요한 `Instrumentation` CR 생성.
+- 개별 파드 또는 네임스페이스(네임스페이스의 모든 파드를 계측하려면)에 어노테이션 추가.
 
-If deploying the OpenTelemetry Operator is not possible/compatible, we recommend
-providing application owners with build-time resources to easily configure the
-OpenTelemetry SDK and instrumentation libraries. This can be implemented
-following two main models:
+OpenTelemetry Operator를 배포할 수 없거나 호환되지 않으면, 애플리케이션 소유자가 OpenTelemetry SDK와 계측 라이브러리를 쉽게 구성할 수 있는 빌드 시점 리소스를 제공하기를 권장한다. 두 가지 주요 모델로 구현할 수 있다.
 
-- For languages supported by [zero-code instrumentation](/docs/zero-code/), we recommend
-  providing base container images to download instrumentation agents/libraries,
-  provide default configuration, and configure the base `CMD` on the resulting
-  container image to utilize these settings.
-- For languages not supported by zero-code instrumentation, we recommend
-  providing shared [language-specific libraries](/docs/languages/) that take care of
-  configuring the OpenTelemetry SDK and instrumentation libraries
-  programmatically, providing hooks for users of said libraries to extend this
-  configuration as required.
+- [제로 코드 계측](/docs/zero-code/)을 지원하는 언어는, 계측 에이전트/라이브러리를 내려받고, 기본 구성을 제공하고, 결과 컨테이너 이미지의 기본 `CMD`가 이 설정을 사용하도록 구성하는 베이스 컨테이너 이미지를 제공하기를 권장한다.
+- 제로 코드 계측을 지원하지 않는 언어는, OpenTelemetry SDK와 계측 라이브러리 구성을 프로그래밍 방식으로 처리하고, 라이브러리 사용자가 필요에 따라 구성을 확장할 수 있는 훅을 제공하는 공유 [언어별 라이브러리](/docs/languages/)를 제공하기를 권장한다.
 
-This non-operator model puts application owners in charge of using these base
-container images or shared libraries in their codebase. While it may initially
-require more effort than auto-attached instrumentation, it provides a mechanism
-for platform teams to manage phased upgrades or configuration changes with minor
-version bumps of their internal libraries, requiring no further code changes
-from application owners.
+operator를 사용하지 않는 이 모델에서는 애플리케이션 소유자가 코드베이스에서 이 베이스 컨테이너 이미지나 공유 라이브러리를 사용할 책임을 진다. 처음에는 자동으로 연결되는 계측보다 노력이 더 들 수 있지만, 플랫폼 팀이 내부 라이브러리의 마이너 버전 업만으로 단계적 업그레이드나 구성 변경을 관리할 수 있어, 애플리케이션 소유자는 코드를 더 바꿀 필요가 없다.
 
-When managing centralized configuration in base container images or internal
-libraries, and when supported by the language, we recommend standardizing on the
-use of [declarative configuration](/docs/languages/sdk-configuration/declarative-configuration/). Although currently not fully supported
-by all languages, this YAML-based configuration model provides consistency in
-SDK and instrumentation configuration.
+베이스 컨테이너 이미지나 내부 라이브러리에서 중앙 구성을 관리할 때, 언어가 지원하면 [선언적 구성](/docs/languages/sdk-configuration/declarative-configuration/) 사용으로 표준화하기를 권장한다. 아직 모든 언어가 완전히 지원하지는 않지만, 이 YAML 기반 구성 모델은 SDK와 계측 구성에 일관성을 제공한다.
 
 <a id="action-2"></a>
 
-### 2. Include organization standards into default, extensible application-level configuration
+### 2. 확장 가능한 애플리케이션 수준 기본 구성에 조직 표준 포함하기
 
-**Guidelines implemented:** [1](#guideline-1), [2](#guideline-2),
-[4](#guideline-4)
+**구현하는 지침:** [1](#guideline-1), [2](#guideline-2), [4](#guideline-4)
 
-Regardless of how the configuration is delivered as part of
-[Action 1](#action-1), we recommend the platform team to include the following
-minimum base configuration as part of their offering:
+[작업 1](#action-1)에서 구성을 어떻게 전달하든, 플랫폼 팀이 제공하는 구성에 다음 최소 기본 구성을 포함하기를 권장한다.
 
-- **Exporters:** OTLP HTTP/protobuf (default) or OTLP gRPC configured to export
-  to the most optimal Collector (e.g. local Gateway in the same cluster). See
-  [Appendix 2](#appendix-2) and [Action 3](#action-3) for more details on side
-  effects of OTLP gRPC used with standard Kubernetes Services.
-  - **Note:** Backend/SaaS endpoints or API keys should not be included in
-    application-level configuration, as we recommend handling these at a
-    Collector Gateway.
-- **Propagators:** W3C Trace Context (`tracecontext`) to ensure distributed
-  traces do not break across service boundaries. If necessary, include legacy
-  formats as secondary options (Propagators API will prioritize in the order
-  they are configured).
-- **Resource detectors:** Auto-detectors for the underlying infrastructure
-  (e.g., cloud provider, Kubernetes, OS, container) to achieve consistency with
-  no manual input.
-- **Instrumentation libraries**: Ensure a minimal set of instrumentation
-  libraries are configured out of the box. If auto-instrumentation is being
-  used, platform teams should not default to enable all by instrumentation
-  libraries by default, carefully selecting the ones most critical to their
-  environment, prioritizing client and server instrumentation (e.g. gRPC, HTTP,
-  messaging, database).
-- **Processors, readers and views**: Settings specific to the backend in use
-  (e.g. aggregation temporality, export intervals, attribute limits) or
-  organization-wide standards (e.g. span/metric attributes).
-  - **Note:** Depending on language implementations, OTLP exporters may retry
-    when receiving retryable errors such as HTTP `429`, `503`, or gRPC
-    `UNAVAILABLE` with optional `RetryInfo`. However, these exporters do not
-    have the same capabilities as Collectors in terms of sending queues, and
-    will drop batches of data if unsuccessful. Platform teams should manage
-    sensible defaults for these buffer sizes and prioritize export to local
-    Collectors (e.g. cluster-local Gateway) to move telemetry out of the
-    application process as fast and reliably as possible. Application owners
-    should monitor [SDK telemetry](/docs/specs/semconv/otel/sdk-metrics/), when available, and react accordingly.
+- **익스포터:** 가장 적합한 컬렉터(예: 같은 클러스터의 로컬 게이트웨이)로 내보내도록 구성한 OTLP HTTP/protobuf(기본값) 또는 OTLP gRPC. 표준 Kubernetes 서비스에서 OTLP gRPC를 사용할 때의 부작용은 [부록 2](#appendix-2)와 [작업 3](#action-3)을 참고한다.
+  - **참고:** 백엔드/SaaS 엔드포인트나 API 키는 컬렉터 게이트웨이에서 처리하기를 권장하므로, 애플리케이션 수준 구성에 포함해서는 안 된다.
+- **전파자:** 분산 트레이스가 서비스 경계에서 끊기지 않도록 W3C Trace Context(`tracecontext`)를 사용한다. 필요하면 레거시 형식을 보조 옵션으로 포함한다(Propagators API는 구성한 순서대로 우선순위를 둔다).
+- **리소스 감지기:** 수동 입력 없이 일관성을 확보하도록 기반 인프라(예: 클라우드 제공업체, Kubernetes, OS, 컨테이너)를 위한 자동 감지기.
+- **계측 라이브러리**: 최소한의 계측 라이브러리 집합이 기본으로 구성되게 한다. 자동 계측을 사용하는 경우, 플랫폼 팀은 모든 계측 라이브러리를 기본으로 활성화해서는 안 되며, 환경에 가장 중요한 것을 신중히 선택하고 클라이언트 및 서버 계측(예: gRPC, HTTP, 메시징, 데이터베이스)을 우선한다.
+- **프로세서, 리더, 뷰**: 사용하는 백엔드에 특화된 설정(예: 집계 시간성, 내보내기 주기, 속성 한도)이나 조직 전체 표준(예: 스팬/메트릭 속성).
+  - **참고:** 언어 구현에 따라 OTLP 익스포터는 HTTP `429`, `503`, 또는 선택적 `RetryInfo`가 있는 gRPC `UNAVAILABLE` 같은 재시도 가능한 오류를 받으면 재시도할 수 있다. 그러나 이 익스포터는 전송 큐 면에서 컬렉터와 같은 기능이 없으며, 실패하면 데이터 배치를 버린다. 플랫폼 팀은 이 버퍼 크기의 합리적인 기본값을 관리하고, 텔레메트리를 최대한 빠르고 안정적으로 애플리케이션 프로세스 밖으로 옮기도록 로컬 컬렉터(예: 클러스터 로컬 게이트웨이)로 내보내기를 우선해야 한다. 애플리케이션 소유자는 [SDK 텔레메트리](/docs/specs/semconv/otel/sdk-metrics/)를 사용할 수 있으면 모니터링하고 그에 맞게 대응해야 한다.
 
-- **Organization-specific resource attributes:** Standard conventions critical
-  for routing, billing, and ownership. At a minimum, we recommend:
-  - `service.name` ideally extracted from existing environment variables or
-    labels injected via CI/CD tooling.
-  - `service.version` to identify telemetry source during blue/green deployments
-    or progressive rollouts.
-  - `service.namespace` or `service.owner` for resource ownership.
-  - `deployment.environment.name` (e.g. `production`, `staging`).
-  - Other attributes injected as environment variables via the Kubernetes
-    [Downward API](https://kubernetes.io/docs/concepts/workloads/pods/downward-api/) (i.e. `valueFrom.fieldRef.fieldPath`) standardized across
-    application deployment templates.
+- **조직별 리소스 속성:** 라우팅, 과금, 소유 관계에 중요한 표준 규칙. 최소한 다음을 권장한다.
+  - `service.name`: 이상적으로는 기존 환경 변수나 CI/CD 도구가 주입한 레이블에서 추출한다.
+  - `service.version`: 블루/그린 배포나 점진적 롤아웃 중에 텔레메트리 소스를 식별한다.
+  - `service.namespace` 또는 `service.owner`: 리소스 소유 관계.
+  - `deployment.environment.name`(예: `production`, `staging`).
+  - 애플리케이션 배포 템플릿 전반에서 표준화한, Kubernetes [Downward API](https://kubernetes.io/docs/concepts/workloads/pods/downward-api/)(즉, `valueFrom.fieldRef.fieldPath`)를 통해 환경 변수로 주입하는 기타 속성.
 
-Platform teams must provide ways for application owners to override and extend
-this default configuration. The mechanism to do so will depend on the methods
-established in [Action 1](#action-1) for providing OTel configuration. Possible
-options are documented in [Appendix 3](#appendix-3)
+플랫폼 팀은 애플리케이션 소유자가 이 기본 구성을 재정의하고 확장할 방법을 제공해야 한다. 그 메커니즘은 OTel 구성 제공을 위해 [작업 1](#action-1)에서 정한 방법에 따라 다르다. 가능한 옵션은 [부록 3](#appendix-3)에 정리되어 있다
 
 <a id="action-3"></a>
 
-### 3. Use OpenTelemetry Operator or Helm Charts to deploy Collector Gateways
+### 3. OpenTelemetry Operator 또는 Helm 차트로 컬렉터 게이트웨이 배포하기
 
-**Guidelines implemented:** [3](#guideline-3)
+**구현하는 지침:** [3](#guideline-3)
 
-To deploy centralized Gateway tiers, platform teams should standardize on either
-the [OpenTelemetry Operator](/docs/platforms/kubernetes/operator/) or the official [OpenTelemetry Helm
-Charts](/docs/platforms/kubernetes/helm/). Both support GitOps workflows, but they require specific
-architectural considerations for enterprise workloads:
+중앙 게이트웨이 계층을 배포할 때 플랫폼 팀은 [OpenTelemetry Operator](/docs/platforms/kubernetes/operator/) 또는 공식 [OpenTelemetry Helm 차트](/docs/platforms/kubernetes/helm/) 중 하나로 표준화해야 한다. 둘 다 GitOps 워크플로를 지원하지만, 엔터프라이즈 워크로드에서는 각각 고려해야 할 아키텍처 사항이 있다.
 
-- **OpenTelemetry Operator**: Ideal if the Operator is already used for
-  application auto-instrumentation ([Action 1](#action-1)). The Gateway can be
-  deployed by creating an `OpenTelemetryCollector` CR and setting
-  `mode: deployment` or `mode: statefulset` (depending on requirements). The
-  Operator abstracts away much of the Kubernetes boilerplate. See the Operator
-  [documentation](/docs/platforms/kubernetes/operator/horizontal-pod-autoscaling/) for further guidance on how to enable autoscaling.
-- **Official Helm Charts**: A better option if infrastructure teams prefer
-  granular control over native Kubernetes manifests (e.g., specific `Ingress`
-  configurations, `PodDisruptionBudgets`, or complex affinity rules) without
-  relying on CRDs.
+- **OpenTelemetry Operator**: 애플리케이션 자동 계측([작업 1](#action-1))에 이미 Operator를 사용한다면 이상적이다. `OpenTelemetryCollector` CR을 생성하고 (요구 사항에 따라) `mode: deployment` 또는 `mode: statefulset`을 설정해 게이트웨이를 배포할 수 있다. Operator는 Kubernetes 상용구의 상당 부분을 추상화한다. 오토스케일링 활성화 방법은 Operator [문서](/docs/platforms/kubernetes/operator/horizontal-pod-autoscaling/)를 참고한다.
+- **공식 Helm 차트**: 인프라 팀이 CRD에 의존하지 않고 네이티브 Kubernetes 매니페스트를 세밀하게 제어(예: 특정 `Ingress` 구성, `PodDisruptionBudgets`, 복잡한 어피니티 규칙)하기를 선호한다면 더 나은 선택이다.
 
-Regardless of the deployment tool chosen, the Gateway tier is a critical point,
-and owners should ensure resiliency is configured from the start:
+어떤 배포 도구를 선택하든 게이트웨이 계층은 핵심 지점이며, 소유자는 처음부터 복원력이 구성되게 해야 한다.
 
-- **Configure [memory_limiter](https://github.com/open-telemetry/opentelemetry-collector/tree/main/processor/memorylimiterprocessor/README.md)**: When configured as the first processor in
-  every Collector pipeline, this prevents Out-of-Memory (OOM) crashes during
-  massive telemetry spikes by forcing the Collector to drop data and/or apply
-  backpressure when memory usage hits a configured threshold. As mentioned in
-  [Guideline 3](#guideline-3), different `memory_limiter` processors per signal
-  may be required.
-- **Configure [otlp](https://github.com/open-telemetry/opentelemetry-collector/tree/main/exporter/otlpexporter/README.md) or [otlp_http](https://github.com/open-telemetry/opentelemetry-collector/blob/main/exporter/otlphttpexporter/README.md) exporter:** Ensure queues and
-  retries are aligned with expectations on reliability vs resource consumption,
-  handling transient backend failures before dropping data. In particular,
-  consider `sending_queue` options like `batch`, which allows for efficient
-  network transfer and backpressure propagation, and `block_on_overflow`, which
-  controls if the Collector should drop data or wait until space becomes
-  available if the queue (persistent or in-memory) is full.
-- **Consider [file_storage](https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/extension/storage/filestorage/README.md) extension**: If dropping data on extended
-  observability backend service interruptions is critical to the functioning of
-  the business, consider configuring `sending_queue.storage` in your OTLP
-  exporter with the [file_storage](https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/extension/storage/filestorage/README.md) extension. With this extension
-  configured, if the backend is unavailable or rate-limits exports, the
-  Collector will buffer data to disk and automatically retry, preventing data
-  loss. See [Appendix 4](#appendix-4) for notes on deploying the `file_storage`
-  extension.
-- **gRPC load balancing**: OTLP/gRPC can be very efficient, but standard
-  Kubernetes service routing can make it inefficient. See
-  [Appendix 2](#appendix-2) to implement gRPC load balancing, or consider
-  OTLP/HTTP (the default for most SDKs).
-- **Scale on memory and internal telemetry:** Utilize the Kubernetes Horizontal
-  Pod Autoscaler (HPA) combined with custom metrics (see [Action 5](#action-5)).
-  Configure the cluster to scale Gateway replicas based on memory utilization,
-  active connections, or pipeline queue depth.
-- **Configuration as code**: Store the Helm values or Operator CRs in a central
-  Git repository and use tools like ArgoCD or Flux to deploy them. This provides
-  an audit trail and allows for phased rollouts and instant rollbacks.
+- **[memory_limiter](https://github.com/open-telemetry/opentelemetry-collector/tree/main/processor/memorylimiterprocessor/README.md) 구성**: 모든 컬렉터 파이프라인의 첫 번째
+  프로세서로 구성하면, 메모리 사용량이 설정한 임계값에 도달했을 때 컬렉터가 데이터를
+  버리거나 백프레셔를 걸도록 강제해 대규모 텔레메트리 급증 중의
+  Out-of-Memory(OOM) 충돌을 막는다.
+  [가이드라인 3](#guideline-3)에서 설명한 대로 시그널마다 서로 다른
+  `memory_limiter` 프로세서가 필요할 수 있다.
+- **[otlp](https://github.com/open-telemetry/opentelemetry-collector/tree/main/exporter/otlpexporter/README.md) 또는 [otlp_http](https://github.com/open-telemetry/opentelemetry-collector/blob/main/exporter/otlphttpexporter/README.md) 익스포터 구성:** 큐와
+  재시도 설정이 안정성과 리소스 소비에 대한 기대치에 맞는지 확인하고,
+  데이터를 버리기 전에 일시적인 백엔드 장애를 처리하게 한다. 특히
+  효율적인 네트워크 전송과 백프레셔 전파를 가능하게 하는 `batch`,
+  큐(영속 큐 또는 인메모리 큐)가 가득 찼을 때 컬렉터가 데이터를 버릴지
+  공간이 생길 때까지 기다릴지를 제어하는 `block_on_overflow` 같은
+  `sending_queue` 옵션을 검토한다.
+- **[file_storage](https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/extension/storage/filestorage/README.md) 익스텐션 검토**: 옵저버빌리티 백엔드 서비스가 장시간
+  중단될 때 데이터가 버려지는 것이 업무 운영에 치명적이라면, OTLP
+  익스포터의 `sending_queue.storage`를 [file_storage](https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/extension/storage/filestorage/README.md) 익스텐션과 함께 구성하는 것을
+  검토한다. 이 익스텐션을 구성하면 백엔드를 사용할 수 없거나 내보내기에 속도
+  제한이 걸릴 때 컬렉터가 데이터를 디스크에 버퍼링하고 자동으로 재시도해 데이터
+  손실을 막는다. `file_storage` 익스텐션 배포 시 참고 사항은
+  [부록 4](#appendix-4)를 본다.
+- **gRPC 로드 밸런싱**: OTLP/gRPC는 매우 효율적일 수 있지만, 쿠버네티스의
+  표준 서비스 라우팅에서는 비효율적이 될 수 있다. gRPC 로드 밸런싱을 구현하려면
+  [부록 2](#appendix-2)를 보거나, OTLP/HTTP(대부분의 SDK 기본값)를
+  검토한다.
+- **메모리와 내부 텔레메트리 기준 스케일:** 쿠버네티스 Horizontal
+  Pod Autoscaler(HPA)를 사용자 정의 메트릭과 함께 활용한다([조치 5](#action-5) 참고).
+  메모리 사용률, 활성 연결 수, 파이프라인 큐 깊이를 기준으로 게이트웨이
+  레플리카를 스케일하도록 클러스터를 구성한다.
+- **코드형 구성(configuration as code)**: Helm 값이나 Operator CR을 중앙 Git
+  리포지터리에 저장하고 ArgoCD나 Flux 같은 도구로 배포한다. 이렇게 하면
+  감사 추적이 남고 단계적 롤아웃과 즉시 롤백이 가능하다.
 
 <a id="action-4"></a>
 
-### 4. Configure Collector processors for efficient telemetry volumes
+### 4. 효율적인 텔레메트리 볼륨을 위한 컬렉터 프로세서 구성
 
-**Guidelines implemented:** [4](#guideline-4)
+**구현하는 가이드라인:** [4](#guideline-4)
 
-To enrich telemetry with infrastructure context, reduce transfer and ingestion
-costs from low-value telemetry data, and enforce compliance before data leaves
-the corporate network, the platform team should consider configuring pipelines
-in Collector Gateways to execute the following processing steps (in order):
+텔레메트리를 인프라 컨텍스트로 보강하고, 가치가 낮은 텔레메트리 데이터의
+전송·수집 비용을 줄이며, 데이터가 사내 네트워크를 벗어나기 전에 규정 준수를
+강제하려면, 플랫폼 팀은 컬렉터 게이트웨이의 파이프라인에서 다음 처리 단계를
+(순서대로) 실행하도록 구성하는 것을 검토해야 한다.
 
-- [**k8s_attributes**](https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/processor/k8sattributesprocessor/README.md) **processor:** While some Kubernetes resource details
-  (like pod ID or namespace name) can be appended at the application level (see
-  [Action 2](#action-2)), the platform team must ensure 100% compliance for
-  unmanaged workloads. This includes fields not available via the Downward API.
-  Configure this processor to extract and append attributes like
-  `k8s.deployment.name`, `k8s.statefulset.name`, etc. based on the incoming
-  connection's pod IP. See [Appendix 5](#appendix-5) for details to consider
-  when using the `k8s_attributes` processor.
-- **Processors to filter and transform data:** As a fallback measure on
-  applications that could not apply these settings at the SDK level before being
-  sent to the Collector, use processors like [attributes](https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/processor/attributesprocessor/README.md), [filter](https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/processor/filterprocessor/README.md),
-  [redaction](https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/processor/redactionprocessor/README.md), [resource](https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/processor/resourceprocessor/README.md), or [transform](https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/processor/transformprocessor/README.md) to define rules to:
-  - Drop single-span traces and access logs for routine endpoints (`/health`,
-    `/metrics`, `/ready`) or non-actionable debug logs (`level=DEBUG` or
-    `level=TRACE`).
-  - Remove specific noisy attributes (e.g. `process.command_line`) that may be
-    less useful in Kubernetes environments where these attributes are present in
-    CI/CD pipelines.
-  - Any other processing to remove low-value, noisy telemetry.
-- [**tail_sampling**](https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/processor/tailsamplingprocessor/README.md) **processor:** Define strict retention policies, for
-  instance keeping 100% of traces containing errors or exceeding a latency
-  threshold, and a small baseline (e.g., 5%) of successful, normal-duration
-  requests. As documented in [Guideline 4](#guideline-4), this requires two
-  layers of collectors, using the [load_balancing](https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/exporter/loadbalancingexporter/README.md) exporter on the first
-  layer to route traces to the second layer based on Trace ID. See more
-  information about load balancing exporting in our [documentation](https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/exporter/loadbalancingexporter/README.md).
+- [**k8s_attributes**](https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/processor/k8sattributesprocessor/README.md) **프로세서:** 일부 쿠버네티스 리소스 정보(파드 ID나
+  네임스페이스 이름 등)는 애플리케이션 수준에서 덧붙일 수 있지만([조치 2](#action-2)
+  참고), 플랫폼 팀은 관리 대상이 아닌 워크로드에도 100% 준수를 보장해야 한다.
+  여기에는 Downward API로 얻을 수 없는 필드도 포함된다. 들어오는 연결의 파드 IP를
+  기준으로 `k8s.deployment.name`, `k8s.statefulset.name` 같은 속성을 추출해
+  덧붙이도록 이 프로세서를 구성한다. `k8s_attributes` 프로세서를 사용할 때
+  고려할 사항은 [부록 5](#appendix-5)를 본다.
+- **데이터를 필터링하고 변환하는 프로세서:** 컬렉터로 보내기 전에 SDK 수준에서
+  이 설정을 적용하지 못한 애플리케이션을 위한 대비책으로, [attributes](https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/processor/attributesprocessor/README.md), [filter](https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/processor/filterprocessor/README.md),
+  [redaction](https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/processor/redactionprocessor/README.md), [resource](https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/processor/resourceprocessor/README.md), [transform](https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/processor/transformprocessor/README.md) 같은 프로세서를 사용해 다음 규칙을 정의한다.
+  - 일상적인 엔드포인트(`/health`, `/metrics`, `/ready`)의 단일 스팬 트레이스와
+    액세스 로그, 또는 조치할 일이 없는 디버그 로그(`level=DEBUG` 또는
+    `level=TRACE`)를 버린다.
+  - 노이즈가 많은 특정 속성(예: `process.command_line`)을 제거한다. CI/CD
+    파이프라인에 이런 속성이 있는 쿠버네티스 환경에서는 유용성이 낮을 수
+    있다.
+  - 그 밖에 가치가 낮고 노이즈가 많은 텔레메트리를 제거하는 처리를 한다.
+- [**tail_sampling**](https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/processor/tailsamplingprocessor/README.md) **프로세서:** 엄격한 보존 정책을 정의한다. 예를 들어
+  오류가 있거나 지연 시간 임계값을 넘는 트레이스는 100% 보존하고, 정상 지속
+  시간으로 성공한 요청은 작은 기준 비율(예: 5%)만 보존한다.
+  [가이드라인 4](#guideline-4)에 설명한 대로 이 방식에는 컬렉터 두 계층이
+  필요하며, 첫 번째 계층에서 [load_balancing](https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/exporter/loadbalancingexporter/README.md) 익스포터를 사용해 Trace ID를
+  기준으로 트레이스를 두 번째 계층으로 라우팅한다. 로드 밸런싱 내보내기에 대한
+  자세한 내용은 [문서](https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/exporter/loadbalancingexporter/README.md)를 본다.
 
-This is not an exhaustive list, and OpenTelemetry Collectors have many
-[processors](/docs/collector/components/processor/) and [connectors](/docs/collector/components/connector/) that allow organizations to extract more
-value out of their telemetry data.
+이 목록이 전부는 아니다. OpenTelemetry 컬렉터에는 조직이 텔레메트리 데이터에서
+더 많은 가치를 끌어낼 수 있는 [프로세서](/docs/collector/components/processor/)와 [커넥터](/docs/collector/components/connector/)가 많이
+있다.
 
 <a id="action-5"></a>
 
-### 5. Monitor SDKs and Collectors to ensure reliability requirements
+### 5. 안정성 요구사항을 보장하기 위한 SDK와 컬렉터 모니터링
 
-**Guidelines implemented:** [2](#guideline-2), [3](#guideline-3)
+**구현하는 가이드라인:** [2](#guideline-2), [3](#guideline-3)
 
-OpenTelemetry SDKs and Collectors export standard telemetry describing the
-internal state of their components in operation. Application owners and platform
-teams should ensure these are produced reliably, monitored, and actioned as
-required.
+OpenTelemetry SDK와 컬렉터는 동작 중인 컴포넌트의 내부 상태를 설명하는 표준
+텔레메트리를 내보낸다. 애플리케이션 소유자와 플랫폼 팀은 이 텔레메트리가
+안정적으로 생성되고, 모니터링되며, 필요에 따라 조치되도록 해야 한다.
 
-To identify and monitor data loss occurring before telemetry even leaves the
-application process (e.g., if the SDK's internal queue fills up), we recommend:
+텔레메트리가 애플리케이션 프로세스를 벗어나기도 전에 발생하는 데이터
+손실(예: SDK 내부 큐가 가득 차는 경우)을 식별하고 모니터링하려면 다음을
+권장한다.
 
-- Where supported by the language ecosystem (e.g. Java via the
-  `opentelemetry-sdk` instrumentation library, or Go via the `sdk/metric`
-  package), enable SDK self-metrics to expose internal queue capacities, dropped
-  spans, and exporter latency. [OpenTelemetry SDK Semantic Conventions](/docs/specs/semconv/otel/)
-  define the telemetry to be produced by SDKs, but support varies depending on
-  language.
-- Languages lacking native SDK metric support for internal telemetry may still
-  support internal diagnostics in different ways (e.g. .NET's `EventSource`,
-  Java's `java.util.logging`, or Node.js's `diag`). Users should refer to
-  specific implementations to configure for their particular needs and
-  verbosity.
+- 언어 생태계가 지원하는 경우(예: Java는 `opentelemetry-sdk` 계측
+  라이브러리, Go는 `sdk/metric` 패키지) SDK 자체 메트릭을 활성화해 내부 큐
+  용량, 버려진 스팬, 익스포터 지연 시간을 노출한다.
+  SDK가 생성해야 하는 텔레메트리는 [OpenTelemetry SDK 시맨틱 컨벤션](/docs/specs/semconv/otel/)에
+  정의되어 있지만, 지원 수준은 언어마다 다르다.
+- 내부 텔레메트리용 SDK 메트릭을 기본 지원하지 않는 언어도 다른 방식으로
+  내부 진단을 지원할 수 있다(예: .NET의 `EventSource`, Java의
+  `java.util.logging`, Node.js의 `diag`). 사용자는 각 구현체를 참고해 필요와
+  로그 상세 레벨에 맞게 구성해야 한다.
 
-To monitor the health of the aggregation and processing tiers, the platform team
-must actively capture and alert on internal [Collector telemetry](/docs/collector/internal-telemetry/). We
-recommend following these steps:
+집계·처리 계층의 상태를 모니터링하려면 플랫폼 팀이 내부
+[컬렉터 텔레메트리](/docs/collector/internal-telemetry/)를 적극적으로 수집하고 알림을 설정해야 한다. 다음
+단계를 따르기를 권장한다.
 
-- **Export internal telemetry via OTLP:** Configure the `service.telemetry`
-  block to emit internal metrics via OTLP to the observability backend,
-  following company-wide standards. In addition to monitoring, these metrics
-  should also be used as the data source for autoscaling decisions (see
-  [Action 3](#action-3)). Please note, this OTLP configuration is separate from
-  the OTLP exporter configured on Collector pipelines.
-- **Monitor and troubleshoot:** Follow advice present in the [monitor](/docs/collector/internal-telemetry/) and
-  [troubleshoot](/docs/collector/troubleshooting/) sections of Collector documentation, and create the
-  necessary high-priority alerts to detect resource exhaustion and failed
-  receiving/exporting before data is dropped by individual replicas.
+- **OTLP로 내부 텔레메트리 내보내기:** 전사 표준에 따라 내부 메트릭을 OTLP로
+  옵저버빌리티 백엔드에 내보내도록 `service.telemetry` 블록을 구성한다. 이
+  메트릭은 모니터링뿐 아니라 오토스케일링 판단의 데이터 소스로도 사용해야
+  한다([조치 3](#action-3) 참고). 이 OTLP 구성은 컬렉터 파이프라인에 설정한
+  OTLP 익스포터와는 별개라는 점에 유의한다.
+- **모니터링과 문제 해결:** 컬렉터 문서의 [모니터링](/docs/collector/internal-telemetry/) 및
+  [문제 해결](/docs/collector/troubleshooting/) 절에 있는 조언을 따르고, 개별 레플리카에서 데이터가
+  버려지기 전에 리소스 고갈과 수신·내보내기 실패를 감지할 수 있도록 필요한
+  높은 우선순위의 알림을 만든다.
 
 <a id="reference-implementations"></a>
 
-## Reference Implementations
+## 참조 구현
 
-- [Adobe: An OpenTelemetry pipeline designed for simplicity at scale](/docs/guidance/reference-implementations/adobe/)
-- [Mastodon: Running OpenTelemetry Collectors in production with a small
-  team](/docs/guidance/reference-implementations/mastodon/)
-- [Skyscanner: Managing OpenTelemetry Collectors across 24 production
-  clusters](/docs/guidance/reference-implementations/skyscanner/)
+- [Adobe: 대규모에서도 단순하게 설계한 OpenTelemetry 파이프라인](/docs/guidance/reference-implementations/adobe/)
+- [Mastodon: 작은 팀이 프로덕션에서 OpenTelemetry 컬렉터
+  운영하기](/docs/guidance/reference-implementations/mastodon/)
+- [Skyscanner: 프로덕션 클러스터 24개에 걸친 OpenTelemetry 컬렉터
+  관리](/docs/guidance/reference-implementations/skyscanner/)
 
 <a id="appendix"></a>
 
-## Appendix
+## 부록
 
 <a id="appendix-1"></a>
 
-### 1. Distributed trace sampling techniques
+### 1. 분산 트레이스 샘플링 기법
 
-At a very high level, sampling can be mainly configured at two distinct layers:
+크게 보면 샘플링은 주로 서로 다른 두 계층에서 구성할 수 있다.
 
-- **SDK:** Head sampling configured at the SDK level provides an efficient use
-  of compute resources as unsampled traces are never recorded or exported by a
-  given application. However, sampling decisions need to be made at span
-  creation, normally resulting in probabilistic sampling, which could miss
-  critical traces (e.g. those containing errors).
-- **Collector**: Collectors empower two main sampling techniques:
-  - [_Probabilistic_](https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/processor/probabilisticsamplerprocessor/README.md) _sampling:_ Can be configured at any Collector layer
-    and does not require coordination between Collectors as long as the same
-    algorithm and seed are in use for the same trace.
-  - [_Tail_](https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/processor/tailsamplingprocessor/README.md) _sampling:_ A single Collector replica must store all spans for
-    a given trace in memory before making a decision. As single replica
-    deployment is not recommended in production environments, this model
-    normally requires one layer of Collectors to [load balance](https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/exporter/loadbalancingexporter/README.md) spans
-    according to trace ID and another to perform sampling.
+- **SDK:** SDK 수준에서 구성하는 헤드 샘플링은 샘플링되지 않은 트레이스를
+  애플리케이션이 기록하거나 내보내지 않으므로 컴퓨팅 리소스를 효율적으로
+  사용한다. 하지만 샘플링 결정을 스팬 생성 시점에 내려야 하므로 보통 확률적
+  샘플링이 되며, 중요한 트레이스(예: 오류가 있는 트레이스)를 놓칠 수
+  있다.
+- **컬렉터**: 컬렉터는 두 가지 주요 샘플링 기법을 지원한다.
+  - [_확률적_](https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/processor/probabilisticsamplerprocessor/README.md) _샘플링:_ 어느 컬렉터 계층에서나 구성할 수 있으며, 같은
+    트레이스에 같은 알고리즘과 시드를 사용하는 한 컬렉터 간 조율이
+    필요 없다.
+  - [_테일_](https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/processor/tailsamplingprocessor/README.md) _샘플링:_ 하나의 컬렉터 레플리카가 결정을 내리기 전에 해당
+    트레이스의 모든 스팬을 메모리에 저장해야 한다. 프로덕션 환경에서는 단일
+    레플리카 배포를 권장하지 않으므로, 이 모델에는 보통 trace ID에 따라
+    스팬을 [로드 밸런싱](https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/exporter/loadbalancingexporter/README.md)하는 컬렉터 계층 하나와 샘플링을 수행하는 또 하나의
+    계층이 필요하다.
 
-Tail sampling requires more resources to operate and maintain. However, it
-provides a richer way of defining sampling policies that allow organizations to
-efficiently store only the traces that are critical for their services
-operations. For instance, traces with durations longer than a particular
-threshold, or those containing errors across any span in a given trace.
+테일 샘플링은 운영하고 유지하는 데 더 많은 리소스가 든다. 대신 서비스 운영에
+중요한 트레이스만 효율적으로 저장할 수 있도록 샘플링 정책을 더 풍부하게 정의할
+수 있다. 예를 들어 지속 시간이 특정 임계값보다 긴 트레이스나, 트레이스 내
+어느 스팬에든 오류가 있는 트레이스를 저장할 수 있다.
 
-:::note[Help wanted]
-Distributed trace sampling is a complex topic in and on itself, designing a
-sampling architecture across all different layers. These challenges are out of
-scope for this blueprint and may be targeted in a separate blueprint. See our
-[guidance](/docs/guidance/) if you are interested in contributing.
+:::note[도움을 기다립니다]
+분산 트레이스 샘플링은 모든 계층에 걸친 샘플링 아키텍처를 설계해야 하는, 그
+자체로 복잡한 주제다. 이러한 과제는 이 블루프린트의 범위를 벗어나며 별도의
+블루프린트에서 다룰 수 있다. 기여에 관심이 있다면
+[가이드](/docs/guidance/)를 참고한다.
 :::
 
 <a id="appendix-2"></a>
 
-### 2. gRPC load balancing
+### 2. gRPC 로드 밸런싱
 
-gRPC relies on HTTP/2, multiplexing many requests over a single, long-lived TCP
-connection. Standard Kubernetes Services operate at Layer 4 (TCP) using
-`kube-proxy`, so they balance _connections_, not individual _requests_. When an
-SDK or a local Collector or application connects to a Gateway via a standard
-Kubernetes Service, it establishes one TCP connection and holds it open
-indefinitely. As a result, 100% of the telemetry from that agent will stream to
-a single Gateway pod.
+gRPC는 HTTP/2를 기반으로 하며, 오래 유지되는 단일 TCP 연결 위에서 많은 요청을
+다중화한다. 표준 쿠버네티스 서비스는 `kube-proxy`를 사용해 4계층(TCP)에서
+동작하므로 개별 *요청*이 아니라 *연결*을 분산한다. SDK나 로컬 컬렉터, 또는
+애플리케이션이 표준 쿠버네티스 서비스를 통해 게이트웨이에 연결하면 TCP 연결
+하나를 맺고 무기한 유지한다. 그 결과 해당 에이전트의 텔레메트리 100%가 게이트웨이
+파드 하나로 흘러간다.
 
-In high-throughput environments, this creates hot spots on specific Gateway
-replicas as newly scaled pods receive no traffic, undermining horizontal pod
-autoscaling and risking resource exhaustion on long-lived pods.
+처리량이 많은 환경에서는 새로 스케일한 파드가 트래픽을 받지 못해 특정
+게이트웨이 레플리카에 핫스팟이 생긴다. 이는 수평 파드 오토스케일링의 효과를
+떨어뜨리고, 오래 실행된 파드의 리소스가 고갈될 위험을 만든다.
 
-To distribute telemetry evenly, platform teams should consider one of the three
-following patterns:
+텔레메트리를 고르게 분산하려면 플랫폼 팀은 다음 세 가지 패턴 중 하나를
+검토해야 한다.
 
 <a id="client-side-load-balancing"></a>
 
-#### Client-side load balancing
+#### 클라이언트 측 로드 밸런싱
 
-OTLP gRPC exporters can perform the load balancing on the client side, querying
-Kubernetes DNS to discover the IPs of all available Gateway pods and distribute
-requests in a round-robin fashion across them.
+OTLP gRPC 익스포터는 클라이언트 측에서 로드 밸런싱을 할 수 있다. 쿠버네티스
+DNS에 질의해 사용 가능한 모든 게이트웨이 파드의 IP를 찾고, 라운드 로빈 방식으로
+요청을 분산한다.
 
-To achieve this, the Gateway tier should be deployed with a Headless Service so
-that DNS queries return a list of pod IPs rather than a single virtual IP.
+이를 위해서는 DNS 질의가 단일 가상 IP가 아니라 파드 IP 목록을 반환하도록
+게이트웨이 계층을 Headless 서비스와 함께 배포해야 한다.
 
-- **OpenTelemetry Operator:** If you deploy an `OpenTelemetryCollector` CR in
-  `statefulset` mode, the Operator automatically generates a headless service
-  named `{collector-name}-collector-headless.{namespace}.svc.cluster.local`. If
-  deployed as a `deployment`, you will have to manually create a headless
-  Kubernetes Service with `ClusterIP: None`.
-- **Helm Chart:** Set `service.clusterIP: None` when deploying the Gateway.
+- **OpenTelemetry Operator:** `OpenTelemetryCollector` CR을 `statefulset`
+  모드로 배포하면 Operator가 `{collector-name}-collector-headless.{namespace}.svc.cluster.local`이라는
+  headless 서비스를 자동으로 생성한다. `deployment`로 배포하면
+  `ClusterIP: None`인 headless 쿠버네티스 서비스를 직접
+  만들어야 한다.
+- **Helm 차트:** 게이트웨이를 배포할 때 `service.clusterIP: None`을 설정한다.
 
-The sending OTLP exporter should be configured to use the DNS resolver and the
-round-robin balancer. When configuring the OTLP exporter on the Collector (e.g.
-from local Collector to a Gateway):
+보내는 쪽 OTLP 익스포터는 DNS 리졸버와 라운드 로빈 밸런서를 사용하도록
+구성해야 한다. 컬렉터에서 OTLP 익스포터를 구성할 때(예: 로컬 컬렉터에서
+게이트웨이로)는 다음과 같다.
 
-- **`endpoint`** must start with `dns:///` to instruct the gRPC client to
-  perform continuous DNS resolution.
-- **`balancer_name`** should be set to `round_robin` (default in the Collector
-  since `v0.105.0`).
+- <strong>`endpoint`</strong>는 gRPC 클라이언트가 지속적으로 DNS를 조회하도록 반드시
+  `dns:///`로 시작해야 한다.
+- <strong>`balancer_name`</strong>은 `round_robin`으로 설정해야 한다(`v0.105.0`부터
+  컬렉터의 기본값).
 
-Specific client SDKs may configure gRPC clients in different ways. Refer to
-individual client implementations to configure client-side gRPC load balancing.
+클라이언트 SDK마다 gRPC 클라이언트를 구성하는 방법이 다를 수 있다. 클라이언트 측
+gRPC 로드 밸런싱을 구성하려면 각 클라이언트 구현체를 참고한다.
 
 <a id="layer-7-proxy-service-mesh"></a>
 
-#### Layer 7 Proxy / Service Mesh
+#### 7계층 프록시 / 서비스 메시
 
-In this approach, an HTTP/2-aware Layer 7 proxy is placed between the OTLP gRPC
-exporter and the Gateway tier. Because the proxy operates at Layer 7, it
-understands the HTTP/2 frames. It accepts the single long-lived TCP connection,
-inspects the individual gRPC requests, and distributes them evenly across all
-backend Gateway pods.
+이 방식에서는 OTLP gRPC 익스포터와 게이트웨이 계층 사이에 HTTP/2를 인식하는
+7계층 프록시를 둔다. 프록시는 7계층에서 동작하므로 HTTP/2 프레임을 이해한다.
+오래 유지되는 단일 TCP 연결을 받아 개별 gRPC 요청을 검사하고, 모든 백엔드
+게이트웨이 파드에 고르게 분산한다.
 
-**Implementation Methods:**
+**구현 방법:**
 
-- **Service Mesh (e.g., Istio, Linkerd):** If the cluster already runs a service
-  mesh, gRPC load balancing is handled automatically. The mesh sidecar (or
-  equivalent) intercepts the egress traffic from the edge agent and balances it
-  across the Gateway pods.
-- **Standalone Proxy (e.g., Envoy, NGINX):** Deploy an Envoy or NGINX proxy
-  (configured for `grpc_pass`) directly in front of the Gateway tier. The edge
-  agents point to the Proxy's Kubernetes Service, and the Proxy balances the
-  traffic to the Gateways.
-- **Ingress Controllers:** If SDKs or local Collectors are sending telemetry
-  from outside the cluster (or across clusters), ensure the Ingress Controller
-  (e.g., NGINX Ingress, Traefik, AWS ALB) is explicitly configured to support
-  gRPC and HTTP/2 backend routing.
+- **서비스 메시(예: Istio, Linkerd):** 클러스터에 이미 서비스 메시가 있으면
+  gRPC 로드 밸런싱이 자동으로 처리된다. 메시 사이드카(또는 이에 해당하는
+  것)가 엣지 에이전트의 송신 트래픽을 가로채 게이트웨이 파드에 분산한다.
+- **독립 프록시(예: Envoy, NGINX):** 게이트웨이 계층 바로 앞에
+  (`grpc_pass`용으로 구성한) Envoy 또는 NGINX 프록시를 배포한다. 엣지
+  에이전트는 프록시의 쿠버네티스 서비스를 가리키고, 프록시가 게이트웨이로 가는
+  트래픽을 분산한다.
+- **인그레스 컨트롤러:** SDK나 로컬 컬렉터가 클러스터 외부에서(또는 클러스터
+  간에) 텔레메트리를 보낸다면, 인그레스 컨트롤러(예: NGINX Ingress, Traefik,
+  AWS ALB)가 gRPC와 HTTP/2 백엔드 라우팅을 지원하도록 명시적으로 구성되어
+  있는지 확인한다.
 
 <a id="server-side-connection-recycling"></a>
 
-#### Server-side connection recycling
+#### 서버 측 연결 재순환
 
-Lastly, the Gateway OTLP gRPC receiver can be configured to close long-lived
-connections after a set duration using
-`keepalive.server_parameters.max_connection_age`. When a connection reaches this
-age, the server sends a `GoAway` frame, forcing the client to reconnect. On
-reconnection, standard Kubernetes Service routing redistributes the client
-across available Gateway pods.
+마지막으로, `keepalive.server_parameters.max_connection_age`를 사용해 게이트웨이
+OTLP gRPC 리시버가 오래 유지된 연결을 정해진 시간이 지나면 닫도록 구성할 수
+있다. 연결이 이 수명에 도달하면 서버가 `GoAway` 프레임을 보내 클라이언트가 다시
+연결하도록 강제한다. 다시 연결할 때 표준 쿠버네티스 서비스 라우팅이 클라이언트를
+사용 가능한 게이트웨이 파드에 재분배한다.
 
-This option requires zero client-side changes — only the Gateway receiver
-configuration needs updating:
+이 방법은 클라이언트 측 변경이 전혀 필요 없고 게이트웨이 리시버 구성만
+수정하면 된다.
 
 ```yaml
 receivers:
@@ -1118,106 +756,97 @@ receivers:
             max_connection_age_grace: 10s
 ```
 
-This approach is less precise than per-request balancing (traffic is only
-redistributed on reconnection, not per-request), and newly scaled pods will not
-receive traffic until existing connections expire. However, it is the simplest
-option as it requires no headless services, DNS resolvers, or L7 proxies.
+이 방식은 요청별 분산보다 덜 정밀하고(트래픽은 요청마다가 아니라 다시 연결할
+때만 재분배된다), 새로 스케일한 파드는 기존 연결이 만료될 때까지 트래픽을 받지
+못한다. 하지만 headless 서비스, DNS 리졸버, L7 프록시가 필요 없어 가장 간단한
+선택지다.
 
-#### Recommendation
+#### 권장 사항
 
-If the organization already runs a Service Mesh, the L7 proxy option requires
-zero configuration on the OpenTelemetry side. If there is no Service Mesh and
-traffic remains within the same cluster, client-side load balancing provides the
-most precise distribution. Server-side connection recycling is the simplest
-starting point when neither is available. Alternatively, including cases where
-operators don't have control over the receiving backend (e.g. connections routed
-via public internet), consider using OTLP/HTTP (see [Action 2](#action-2)) which
-operates over HTTP/1.1 or short-lived HTTP/2 connections and does not suffer
-from the same pinning behavior.
+조직에서 이미 서비스 메시를 운영한다면 L7 프록시 방식은 OpenTelemetry 쪽에
+아무 구성도 필요 없다. 서비스 메시가 없고 트래픽이 같은 클러스터 안에 머문다면
+클라이언트 측 로드 밸런싱이 가장 정밀하게 분산한다. 둘 다 사용할 수 없을 때는
+서버 측 연결 재순환이 가장 간단한 출발점이다. 또는 운영자가 수신 백엔드를 제어할
+수 없는 경우(예: 공용 인터넷으로 라우팅되는 연결)를 포함해, HTTP/1.1이나 수명이
+짧은 HTTP/2 연결로 동작하여 같은 고정 현상이 생기지 않는 OTLP/HTTP 사용을
+검토한다([조치 2](#action-2) 참고).
 
 <a id="appendix-3"></a>
 
-### 3. SDK config overrides
+### 3. SDK 구성 재정의
 
-Depending on the methods established in [Action 1](#action-1) for providing OTel
-configuration, the platform team must document exactly how developers inherit
-the baseline and how they can extend it:
+OTel 구성을 제공하기 위해 [조치 1](#action-1)에서 정한 방법에 따라, 플랫폼 팀은
+개발자가 기준 구성을 어떻게 상속받고 어떻게 확장할 수 있는지 정확히 문서화해야
+한다.
 
-- **OpenTelemetry Operator**: The platform team provisions a central
-  `Instrumentation` CR in the cluster. Application owners can opt in or out via
-  pod/namespace annotations.
-  - _Basic overrides:_ Application owners can override specific baseline
-    properties by injecting standard [environment variables](/docs/specs/otel/configuration/sdk-environment-variables/) directly into
-    their Pod spec. The [compliance matrix](https://github.com/open-telemetry/opentelemetry-specification/blob/main/spec-compliance-matrix.md#environment-variables) details support for different
-    environment variables per language. Additionally, some language
-    implementations (e.g. [Java](/docs/zero-code/java/agent/configuration/)) support configuring instrumentation
-    libraries via library-specific environment variables.
-  - _Complex overrides:_ If teams need to modify the `Instrumentation` CR itself
-    (e.g., to add custom samplers or specific auto-instrumentation libraries),
-    the platform team should manage the CR via Helm or Kustomize. This allows
-    the platform to maintain a base template while application owners provide
-    local overrides or value files that are merged before deployment into the
-    cluster.
-- **Base container images**: Similarly to above, teams may override specific
-  aspects via environment variables overriding defaults set in the base image.
-- **Internal libraries:** Internal shared libraries should provide the necessary
-  hooks for users to pass in standard configuration blocks as required. For
-  instance, in JavaScript a wrapper library to set up a Node SDK should allow
-  the user to provide standard [NodeSDKConfiguration](https://github.com/open-telemetry/opentelemetry-js/blob/main/experimental/packages/opentelemetry-sdk-node/src/types.ts) configurations like
-  `resource` or `traceExporter`.
-- **Declarative configuration**: Platform teams may utilize the environment
-  variable interpolation features of the file-based configuration and allow
-  application owners to set local environment variables that the base YAML file
-  reads, or, as the file-based configuration standard matures, use configuration
-  merging to blend a developer-provided `custom-otel.yaml` with the platform's
-  `base-otel.yaml`.
+- **OpenTelemetry Operator**: 플랫폼 팀이 클러스터에 중앙 `Instrumentation`
+  CR을 프로비저닝한다. 애플리케이션 소유자는 파드/네임스페이스 어노테이션으로
+  참여하거나 제외할 수 있다.
+  - _기본 재정의:_ 애플리케이션 소유자는 표준 [환경 변수](/docs/specs/otel/configuration/sdk-environment-variables/)를 파드 스펙에
+    직접 주입해 특정 기준 속성을 재정의할 수 있다. 언어별 환경 변수 지원
+    현황은 [준수 현황표](https://github.com/open-telemetry/opentelemetry-specification/blob/main/spec-compliance-matrix.md#environment-variables)에 자세히 나와
+    있다. 또한 일부 언어 구현체(예: [Java](/docs/zero-code/java/agent/configuration/))는 라이브러리별 환경
+    변수로 계측 라이브러리를 구성할 수 있다.
+  - _복잡한 재정의:_ 팀이 `Instrumentation` CR 자체를 수정해야 한다면(예:
+    사용자 정의 샘플러나 특정 자동 계측 라이브러리 추가) 플랫폼 팀이 Helm이나
+    Kustomize로 CR을 관리해야 한다. 이렇게 하면 플랫폼은 기본 템플릿을
+    유지하고, 애플리케이션 소유자는 클러스터에 배포하기 전에 병합되는 로컬
+    재정의나 값 파일을 제공할 수 있다.
+- **베이스 컨테이너 이미지**: 위와 비슷하게, 팀은 베이스 이미지에 설정된
+  기본값을 덮어쓰는 환경 변수로 특정 항목을 재정의할 수 있다.
+- **내부 라이브러리:** 내부 공유 라이브러리는 필요에 따라 사용자가 표준 구성
+  블록을 전달할 수 있는 훅(hook)을 제공해야 한다. 예를 들어 JavaScript에서
+  Node SDK를 설정하는 래퍼 라이브러리는 사용자가 `resource`나
+  `traceExporter` 같은 표준 [NodeSDKConfiguration](https://github.com/open-telemetry/opentelemetry-js/blob/main/experimental/packages/opentelemetry-sdk-node/src/types.ts) 구성을 제공할 수 있게
+  해야 한다.
+- **선언적 구성**: 플랫폼 팀은 파일 기반 구성의 환경 변수 보간 기능을 활용해
+  애플리케이션 소유자가 설정한 로컬 환경 변수를 기본 YAML 파일이 읽게 할 수
+  있다. 또는 파일 기반 구성 표준이 성숙하면 구성 병합을 사용해 개발자가 제공한
+  `custom-otel.yaml`을 플랫폼의 `base-otel.yaml`과 섞을 수 있다.
 
 <a id="appendix-4"></a>
 
-### 4. Deployment notes on `file_storage` extension
+### 4. `file_storage` 익스텐션 배포 참고 사항
 
-While using the [file_storage](https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/extension/storage/filestorage/README.md) extension and OTLP exporter's
-`sending_queue.storage` provides added completeness guarantees, it moves away
-from stateless deployments, requiring the Gateway to be deployed as a
-`StatefulSet` with `PersistentVolumeClaims`. As with OTLP exporter settings,
-operators must consider the trade-offs between the criticality of dropping data
-(in this case potentially stale data) and the cost of maintenance toil and
-support (e.g., managing disk pressure, volume resizing, etc).
+[file_storage](https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/extension/storage/filestorage/README.md) 익스텐션과 OTLP 익스포터의
+`sending_queue.storage`를 사용하면 완전성 보장이 더해지지만, 상태 비저장
+배포에서 벗어나게 되어 게이트웨이를 `PersistentVolumeClaims`가 있는
+`StatefulSet`으로 배포해야 한다. OTLP 익스포터 설정과 마찬가지로 운영자는
+데이터(이 경우 오래되었을 수 있는 데이터)를 버리는 일의 심각성과 유지보수 수고 및
+지원 비용(예: 디스크 압박 관리, 볼륨 크기 조정 등) 사이의 절충을 따져야
+한다.
 
-Additionally, enabling persistent queues delays backpressure propagation to
-downstream clients. Data is buffered to disk before memory pressure builds,
-meaning the `memory_limiter` will not trigger early backpressure. Once the
-persistent queue is full, the pipeline will block and the receiver will return
-retryable errors (e.g. `429`) to clients, signaling backpressure.
+또한 영속 큐를 활성화하면 다운스트림 클라이언트로의 백프레셔 전파가 늦어진다.
+메모리 압박이 쌓이기 전에 데이터가 디스크에 버퍼링되므로 `memory_limiter`가
+조기에 백프레셔를 걸지 않는다. 영속 큐가 가득 차면 파이프라인이 블록되고 리시버는
+클라이언트에 재시도 가능한 오류(예: `429`)를 반환해 백프레셔를 알린다.
 
-Operators must size the persistent queue and monitor disk usage accordingly.
+운영자는 이에 맞춰 영속 큐의 크기를 정하고 디스크 사용량을 모니터링해야 한다.
 
 <a id="appendix-5"></a>
 
-### 5. Deployment notes on `k8s_attributes` processor
+### 5. `k8s_attributes` 프로세서 배포 참고 사항
 
-If a proxy is placed between the pod emitting telemetry and the Collector
-processing it, ensure pass-through mode is enabled on the proxy so the Gateway
-sees the original Pod IP of the application, not the proxy's IP. Alternatively,
-inject fields available via Downward API (e.g. `k8s.pod.uid`) as Resource
-attributes when configuring OTel SDKs, and configure `k8s_attributes` pod
-association rules to match the incoming Resource attributes with a given Pod.
+텔레메트리를 내보내는 파드와 이를 처리하는 컬렉터 사이에 프록시가 있다면,
+게이트웨이가 프록시의 IP가 아니라 애플리케이션의 원래 파드 IP를 볼 수 있도록
+프록시에서 패스스루 모드를 활성화한다. 또는 OTel SDK를 구성할 때 Downward
+API로 얻을 수 있는 필드(예: `k8s.pod.uid`)를 리소스 속성으로 주입하고, 들어오는
+리소스 속성을 특정 파드와 매칭하도록 `k8s_attributes`의 파드 연관 규칙을
+구성한다.
 
-When using the `k8s_attributes` processor, the `ServiceAccount` used by the
-Collector must be granted RBAC `get`, `watch`, and `list` permissions on the
-Kubernetes resources corresponding to the attributes being extracted, e.g.
-`deployments` for `k8s.deployment.name` and `k8s.deployment.uid`. Missing any of
-these will result in the Collector silently skipping enrichment for the affected
-attributes.
+`k8s_attributes` 프로세서를 사용할 때는 컬렉터가 사용하는 `ServiceAccount`에
+추출하려는 속성에 해당하는 쿠버네티스 리소스의 RBAC `get`, `watch`, `list`
+권한을 부여해야 한다. 예를 들어 `k8s.deployment.name`과
+`k8s.deployment.uid`에는 `deployments` 권한이 필요하다. 하나라도 빠지면
+컬렉터는 영향받는 속성의 보강을 아무 알림 없이 건너뛴다.
 
-Finally, running this processor in a Gateway will cause higher memory
-utilization on each of the Collectors, scaling according to cluster size. The
-`k8s_attributes` processor keeps metadata in memory related to Objects in the
-cluster, and the more Objects there are to cache, the more memory the collector
-will consume.
+마지막으로, 게이트웨이에서 이 프로세서를 실행하면 각 컬렉터의 메모리 사용률이
+클러스터 크기에 비례해 높아진다. `k8s_attributes` 프로세서는 클러스터의
+오브젝트와 관련된 메타데이터를 메모리에 보관하며, 캐시할 오브젝트가 많을수록
+컬렉터가 더 많은 메모리를 소비한다.
 
-When run as a Gateway, each pod in the collector Deployment or StatefulSet has
-to remember ALL the metadata about the entire cluster (as opposed to running as
-a DaemonSet, where the pod only has to know about the metadata for its own
-node). The component documentation contains more details on [deployment and
-scaling considerations](https://github.com/open-telemetry/opentelemetry-collector-contrib/blob/main/processor/k8sattributesprocessor/README.md#production-deployment-guide).
+게이트웨이로 실행하면 컬렉터 디플로이먼트(Deployment) 또는
+스테이트풀셋(StatefulSet)의 각 파드가 클러스터 전체의 메타데이터를 모두 기억해야
+한다(데몬셋(DaemonSet)으로 실행하면 파드는 자기 노드의 메타데이터만 알면 된다).
+[배포 및 스케일링 고려 사항](https://github.com/open-telemetry/opentelemetry-collector-contrib/blob/main/processor/k8sattributesprocessor/README.md#production-deployment-guide)은
+컴포넌트 문서에 자세히 나와 있다.

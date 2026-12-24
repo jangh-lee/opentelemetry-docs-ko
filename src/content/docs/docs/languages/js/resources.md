@@ -1,49 +1,32 @@
 ---
-title: Resources
-description: Add details about your applications' environment to your telemetry
+title: 리소스
+description: 애플리케이션 환경에 관한 정보를 텔레메트리에 추가한다
 ---
 
-A [resource](/docs/concepts/resources/) represents the entity producing telemetry as
-resource attributes. For example, a process producing telemetry that is
-running in a container on Kubernetes has a process name, a pod name, a
-namespace, and possibly a deployment name. All four of these attributes can be
-included in the resource.
+[리소스](/docs/concepts/resources/)는 텔레메트리를 생성하는 엔티티를 리소스 속성으로 나타낸다. 예를 들어 쿠버네티스의 컨테이너에서 실행되며 텔레메트리를 생성하는 프로세스에는 프로세스 이름, 파드 이름, 네임스페이스, 그리고 디플로이먼트(Deployment) 이름이 있을 수 있다. 이 네 속성은 모두 리소스에 포함할 수 있다.
 
-In your observability backend, you can use resource information to better
-investigate interesting behavior. For example, if your trace or metrics data
-indicate latency in your system, you can narrow it down to a specific container,
-pod, or Kubernetes deployment.
+옵저버빌리티 백엔드에서 리소스 정보를 사용하면 흥미로운 동작을 더 잘 조사할 수 있다. 예를 들어 트레이스나 메트릭 데이터가 시스템의 지연을 나타내면 특정 컨테이너, 파드, 쿠버네티스 디플로이먼트로 범위를 좁힐 수 있다.
 
-Below you will find introductions on how to set up resource detection with the
-Node.js SDK.
+아래에서는 Node.js SDK로 리소스 감지를 설정하는 방법을 소개한다.
 
-## Setup
+## 준비
 
-Follow the instructions in the [Getting Started - Node.js](/docs/languages/js/getting-started/nodejs/), so that you have
-the files `package.json`, `app.js` (or `app.ts`) and `instrumentation.mjs` (or
-`instrumentation.ts`).
+[시작하기 - Node.js](/docs/languages/js/getting-started/nodejs/)의 안내를 따라 `package.json`, `app.js`(또는 `app.ts`), `instrumentation.mjs`(또는 `instrumentation.ts`) 파일을 준비한다.
 
 :::note
-The OpenTelemetry documentation assumes that the compiled application is run
-as [CommonJS](https://nodejs.org/api/modules.html#modules-commonjs-modules).
-If the application runs as ESM, add the loader hook as specified in the
-[ESM Support Doc](https://github.com/open-telemetry/opentelemetry-js/blob/main/doc/esm-support.md).
+OpenTelemetry 문서는 컴파일한 애플리케이션이 [CommonJS](https://nodejs.org/api/modules.html#modules-commonjs-modules)로 실행된다고 가정한다. 애플리케이션이 ESM으로 실행되면 [ESM 지원 문서](https://github.com/open-telemetry/opentelemetry-js/blob/main/doc/esm-support.md)에 명시된 대로 로더 훅(hook)을 추가한다.
 :::
 
-## Process & Environment Resource Detection
+## 프로세스와 환경 리소스 감지
 
-Out of the box, the Node.js SDK detects [process and process runtime
-resources](/docs/specs/semconv/resource/process/) and takes attributes from the environment variable
-`OTEL_RESOURCE_ATTRIBUTES`. You can verify what it detects by turning on
-diagnostic logging in your instrumentation file:
+Node.js SDK는 기본적으로 [프로세스 및 프로세스 런타임 리소스](/docs/specs/semconv/resource/process/)를 감지하고 환경 변수 `OTEL_RESOURCE_ATTRIBUTES`에서 속성을 가져온다. 계측 파일에서 진단 로깅을 켜면 무엇을 감지하는지 확인할 수 있다.
 
 ```javascript
-// For troubleshooting, set the log level to DiagLogLevel.DEBUG
+// 문제를 해결하려면 로그 레벨을 DiagLogLevel.DEBUG로 설정한다
 diag.setLogger(new DiagConsoleLogger(), DiagLogLevel.DEBUG);
 ```
 
-Run the application with some values set to `OTEL_RESOURCE_ATTRIBUTES`, e.g. we
-set the `host.name` to identify the [Host](/docs/specs/semconv/resource/host/):
+`OTEL_RESOURCE_ATTRIBUTES`에 값을 설정해 애플리케이션을 실행한다. 예를 들어 [호스트](/docs/specs/semconv/resource/host/)를 식별하도록 `host.name`을 설정한다.
 
 ```console
 $ env OTEL_RESOURCE_ATTRIBUTES="host.name=localhost" \
@@ -66,18 +49,11 @@ ProcessDetector found resource. Resource {
 ...
 ```
 
-## Adding resources with environment variables
+## 환경 변수로 리소스 추가하기
 
-In the above example, the SDK detected the process and also added the
-`host.name=localhost` attribute set via the environment variable automatically.
+위 예시에서 SDK는 프로세스를 감지하고, 환경 변수로 설정한 `host.name=localhost` 속성도 자동으로 추가했다.
 
-Below you will find instructions to get resources detected automatically for
-you. However, you might run into the situation that no detector exists for the
-resource you need. In that case, use the environment variable
-`OTEL_RESOURCE_ATTRIBUTES` to inject whatever you need. Additionally, you can
-use the environment variable `OTEL_SERVICE_NAME` to set value of the
-`service.name` resource attribute. For example, the following script adds
-[Service](/docs/specs/semconv/resource/#service), [Host](/docs/specs/semconv/resource/host/) and [OS](/docs/specs/semconv/resource/os/) resource attributes:
+아래에서는 리소스를 자동으로 감지하게 하는 방법을 안내한다. 하지만 필요한 리소스의 감지기가 없을 수도 있다. 그런 경우에는 환경 변수 `OTEL_RESOURCE_ATTRIBUTES`로 필요한 값을 주입한다. 또한 환경 변수 `OTEL_SERVICE_NAME`으로 `service.name` 리소스 속성 값을 설정할 수 있다. 예를 들어 다음 스크립트는 [서비스](/docs/specs/semconv/resource/#service), [호스트](/docs/specs/semconv/resource/host/), [OS](/docs/specs/semconv/resource/os/) 리소스 속성을 추가한다.
 
 ```console
 $ env OTEL_SERVICE_NAME="app.js" OTEL_RESOURCE_ATTRIBUTES="service.namespace=tutorial,service.version=1.0,service.instance.id=`uuidgen`,host.name=${HOSTNAME},host.type=`uname -m`,os.name=`uname -s`,os.version=`uname -r`" \
@@ -98,11 +74,9 @@ EnvDetector found resource. Resource {
 ...
 ```
 
-## Adding resources in code
+## 코드에서 리소스 추가하기
 
-Custom resources can also be configured in your code. The `NodeSDK` provides a
-configuration option, where you can set them. For example you can update your
-instrumentation file like the following to have `service.*` attributes set:
+사용자 정의 리소스는 코드에서도 구성할 수 있다. `NodeSDK`는 리소스를 설정하는 구성 옵션을 제공한다. 예를 들어 계측 파일을 다음과 같이 수정하면 `service.*` 속성이 설정된다.
 
 ```javascript
 ...
@@ -121,15 +95,12 @@ const sdk = new opentelemetry.NodeSDK({
 ```
 
 :::note
-If you set your resource attributes via environment variable and code, the
-values set via the environment variable take precedence.
+리소스 속성을 환경 변수와 코드 양쪽에 설정하면 환경 변수로 설정한 값이 우선한다.
 :::
 
-## Container Resource Detection
+## 컨테이너 리소스 감지
 
-Use the same setup (`package.json`, `app.js` and `instrumentation.mjs` with
-debugging turned on) and `Dockerfile` with the following content in the same
-directory:
+같은 설정(`package.json`, `app.js`, 디버깅을 켠 `instrumentation.mjs`)을 사용하고, 같은 디렉터리에 다음 내용의 `Dockerfile`을 둔다.
 
 ```dockerfile
 FROM node:latest
@@ -141,8 +112,7 @@ EXPOSE 8080
 CMD [ "node", "--import", "./instrumentation.mjs", "app.js" ]
 ```
 
-To make sure that you can stop your docker container with <kbd>Ctrl + C</kbd>
-(`SIGINT`) add the following to the bottom of `app.js`:
+<kbd>Ctrl + C</kbd>(`SIGINT`)로 도커 컨테이너를 중지할 수 있도록 `app.js` 맨 아래에 다음을 추가한다.
 
 ```javascript
 process.on('SIGINT', function () {
@@ -150,14 +120,13 @@ process.on('SIGINT', function () {
 });
 ```
 
-To get the ID of your container detected automatically for you, install the
-following additional dependency:
+컨테이너 ID를 자동으로 감지하려면 다음 의존성을 추가로 설치한다.
 
 ```sh
 npm install @opentelemetry/resource-detector-container
 ```
 
-Next, update your `instrumentation.mjs` like the following:
+다음으로 `instrumentation.mjs`를 다음과 같이 수정한다.
 
 ```javascript
 const opentelemetry = require('@opentelemetry/sdk-node');
@@ -169,7 +138,7 @@ const {
   containerDetector,
 } = require('@opentelemetry/resource-detector-container');
 
-// For troubleshooting, set the log level to DiagLogLevel.DEBUG
+// 문제를 해결하려면 로그 레벨을 DiagLogLevel.DEBUG로 설정한다
 diag.setLogger(new DiagConsoleLogger(), DiagLogLevel.DEBUG);
 
 const sdk = new opentelemetry.NodeSDK({
@@ -181,13 +150,13 @@ const sdk = new opentelemetry.NodeSDK({
 sdk.start();
 ```
 
-Build your docker image:
+도커 이미지를 빌드한다.
 
 ```sh
 docker build . -t nodejs-otel-getting-started
 ```
 
-Run your docker container:
+도커 컨테이너를 실행한다.
 
 ```sh
 $ docker run --rm -p 8080:8080 nodejs-otel-getting-started
@@ -201,11 +170,7 @@ DockerCGroupV1Detector found resource. Resource {
 }
 ```
 
-The detector has extracted the `container.id` for you. However you might
-recognize that in this example, the process attributes and the attributes set
-via an environment variable are missing! To resolve this, when you set the
-`resourceDetectors` list you also need to specify the `envDetector` and
-`processDetector` detectors:
+감지기가 `container.id`를 추출했다. 하지만 이 예시에서는 프로세스 속성과 환경 변수로 설정한 속성이 빠져 있는 것을 알 수 있다! 이를 해결하려면 `resourceDetectors` 목록을 설정할 때 `envDetector`와 `processDetector` 감지기도 지정해야 한다.
 
 ```javascript
 const opentelemetry = require('@opentelemetry/sdk-node');
@@ -218,20 +183,20 @@ const {
 } = require('@opentelemetry/resource-detector-container');
 const { envDetector, processDetector } = require('@opentelemetry/resources');
 
-// For troubleshooting, set the log level to DiagLogLevel.DEBUG
+// 문제를 해결하려면 로그 레벨을 DiagLogLevel.DEBUG로 설정한다
 diag.setLogger(new DiagConsoleLogger(), DiagLogLevel.DEBUG);
 
 const sdk = new opentelemetry.NodeSDK({
   traceExporter: new opentelemetry.tracing.ConsoleSpanExporter(),
   instrumentations: [getNodeAutoInstrumentations()],
-  // Make sure to add all detectors you need here!
+  // 필요한 감지기를 모두 여기에 추가해야 한다!
   resourceDetectors: [envDetector, processDetector, containerDetector],
 });
 
 sdk.start();
 ```
 
-Rebuild your image and run your container once again:
+이미지를 다시 빌드하고 컨테이너를 다시 실행한다.
 
 ```shell
 docker run --rm -p 8080:8080 nodejs-otel-getting-started
@@ -258,9 +223,6 @@ DockerCGroupV1Detector found resource. Resource {
 ...
 ```
 
-## Next steps
+## 다음 단계
 
-There are more resource detectors you can add to your configuration, for example
-to get details about your [Cloud](/docs/specs/semconv/resource/cloud/) environment or [Deployment](/docs/specs/semconv/resource/deployment-environment/). For more, see
-the
-[packages named `resource-detector-*` in the opentelemetry-js-contrib repository](https://github.com/open-telemetry/opentelemetry-js-contrib/tree/main/packages).
+구성에 추가할 수 있는 리소스 감지기가 더 있다. 예를 들어 [클라우드](/docs/specs/semconv/resource/cloud/) 환경이나 [배포](/docs/specs/semconv/resource/deployment-environment/)에 관한 정보를 얻을 수 있다. 자세한 내용은 [opentelemetry-js-contrib 리포지터리의 `resource-detector-*` 패키지](https://github.com/open-telemetry/opentelemetry-js-contrib/tree/main/packages)를 참고한다.

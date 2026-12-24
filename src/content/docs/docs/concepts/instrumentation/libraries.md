@@ -1,156 +1,100 @@
 ---
-title: Libraries
-description: Learn how to add native instrumentation to your library.
+title: 라이브러리
+description: 라이브러리에 네이티브 계측을 추가하는 방법을 알아본다.
 ---
 
-OpenTelemetry provides [instrumentation libraries](/docs/specs/otel/overview/#instrumentation-libraries) for many libraries, which
-is typically done through library hooks or monkey-patching library code.
+OpenTelemetry는 많은 라이브러리에 [계측 라이브러리](/docs/specs/otel/overview/#instrumentation-libraries)를 제공한다. 보통 라이브러리 훅이나 라이브러리 코드의 몽키 패칭으로 구현한다.
 
-Native library instrumentation with OpenTelemetry provides better observability
-and developer experience for users, removing the need for libraries to expose
-and document hooks. Other advantages provided by native instrumentation include:
+OpenTelemetry로 라이브러리를 네이티브 계측하면 사용자의 옵저버빌리티와 개발 경험이 좋아지고, 라이브러리가 훅을 노출하고 문서화할 필요가 없어진다. 네이티브 계측의 다른 장점은 다음과 같다.
 
-- Custom logging hooks can be replaced by common and easy to use OpenTelemetry
-  APIs, users will only interact with OpenTelemetry.
-- Traces, logs, metrics from library and application code are correlated and
-  coherent.
-- Common conventions allow users to get similar and consistent telemetry within
-  same technology and across libraries and languages.
-- Telemetry signals can be fine tuned (filtered, processed, aggregated) for
-  various consumption scenarios using a wide variety of well-documented
-  OpenTelemetry extensibility points.
+- 사용자 정의 로깅 훅을 공통이고 쓰기 쉬운 OpenTelemetry API로 대체할 수 있어,
+  사용자는 OpenTelemetry만 다루면 된다.
+- 라이브러리 코드와 애플리케이션 코드의 트레이스, 로그, 메트릭이 상관 지어지고
+  일관된다.
+- 공통 컨벤션 덕분에 사용자는 같은 기술 안에서, 그리고 라이브러리와 언어를 넘어
+  비슷하고 일관된 텔레메트리를 얻는다.
+- 잘 문서화된 다양한 OpenTelemetry 확장 지점을 사용해 여러 소비 시나리오에 맞게
+  텔레메트리 시그널을 세밀하게 조정(필터링, 처리, 집계)할 수 있다.
 
-![ Native Instrumentation vs instrumentation libraries](../../../../../assets/docs/concepts/instrumentation/native-vs-libraries.svg)
+![ 네이티브 계측과 계측 라이브러리 비교](../../../../../assets/docs/concepts/instrumentation/native-vs-libraries.svg)
 
-## Semantic conventions
+## 시맨틱 컨벤션
 
-[Semantic conventions](/docs/specs/semconv/general/trace/) are the main source
-of truth about what information is included on spans produced by web frameworks,
-RPC clients, databases, messaging clients, infrastructure, and more. Conventions
-make instrumentation consistent: users who work with telemetry don't have to
-learn library specifics and observability vendors can build experiences for a
-wide variety of technologies, for example databases or messaging systems. When
-libraries follow conventions, many scenarios can be enabled without the user's
-input or configuration.
+[시맨틱 컨벤션](/docs/specs/semconv/general/trace/)은 웹 프레임워크, RPC 클라이언트, 데이터베이스, 메시징 클라이언트, 인프라 등이 생성하는 스팬에 어떤 정보를 담는지에 관한 주된 기준이다. 컨벤션은 계측을 일관되게 만든다. 텔레메트리를 다루는 사용자는 라이브러리별 세부 사항을 배울 필요가 없고, 옵저버빌리티 벤더는 데이터베이스나 메시징 시스템처럼 다양한 기술에 맞는 경험을 만들 수 있다. 라이브러리가 컨벤션을 따르면 사용자의 입력이나 구성 없이 많은 시나리오를 지원할 수 있다.
 
-Semantic conventions are always evolving and new conventions are constantly
-added. If some don't exist for your library, consider
-[adding them](https://github.com/open-telemetry/semantic-conventions/issues).
-Pay special attention to span names: strive to use meaningful names and consider
-cardinality when defining them. Also set the
-[`schema_url`](/docs/specs/otel/schemas/#schema-url) attribute that you can use
-to record what version of the semantic conventions you're using.
+시맨틱 컨벤션은 계속 발전하며 새 컨벤션이 꾸준히 추가된다. 라이브러리에 맞는 컨벤션이 없다면 [추가하는 것](https://github.com/open-telemetry/semantic-conventions/issues)을 고려한다. 스팬 이름에 특히 주의한다. 의미 있는 이름을 사용하도록 노력하고, 이름을 정의할 때 카디널리티를 고려한다. 또한 사용 중인 시맨틱 컨벤션 버전을 기록하는 데 쓸 수 있는 [`schema_url`](/docs/specs/otel/schemas/#schema-url) 속성을 설정한다.
 
-If you have any feedback or want to add a new convention, contribute by joining
-the [Instrumentation Slack](https://cloud-native.slack.com/archives/C01QZFGMLQ7)
-or by opening an issue or pull request in the
-[Specification repository](https://github.com/open-telemetry/opentelemetry-specification).
+피드백이 있거나 새 컨벤션을 추가하려면 [Instrumentation Slack](https://cloud-native.slack.com/archives/C01QZFGMLQ7)에 참여하거나 [Specification 리포지터리](https://github.com/open-telemetry/opentelemetry-specification)에 이슈나 풀 리퀘스트를 열어 기여한다.
 
-### Defining spans
+### 스팬 정의
 
-Think of your library from the perspective of a library user and what the user
-might be interested in knowing about the behavior and activity of the library.
-As the library maintainer, you know the internals, but the user will most likely
-be less interested in the inner workings of the library and more interested in
-the functionality of their application. Think about what information can be
-helpful in analyzing the usage of your library, then think about an appropriate
-way to model that data. Some aspects to consider include:
+라이브러리 사용자의 관점에서 라이브러리를 보고, 사용자가 라이브러리의 동작과 활동에 관해 무엇을 알고 싶어 할지 생각한다. 라이브러리 메인테이너는 내부를 알지만, 사용자는 대개 라이브러리의 내부 동작보다 자기 애플리케이션의 기능에 더 관심이 있다. 라이브러리 사용 현황을 분석하는 데 어떤 정보가 도움이 될지 생각한 뒤, 그 데이터를 모델링할 적절한 방법을 생각한다. 고려할 측면은 다음과 같다.
 
-- Spans and span hierarchies
-- Numerical attributes on spans, as an alternative to aggregated metrics
-- Span events
-- Aggregated Metrics
+- 스팬과 스팬 계층
+- 집계 메트릭의 대안으로서 스팬의 수치 속성
+- 스팬 이벤트
+- 집계 메트릭
 
-For example, if your library is making requests to a database, create spans only
-for the logical request to the database. The physical requests over the network
-should be instrumented within the libraries implementing that functionality. You
-should also favor capturing other activities, like object/data serialization as
-span events, rather than as additional spans.
+예를 들어 라이브러리가 데이터베이스에 요청한다면, 데이터베이스에 대한 논리적 요청에만 스팬을 만든다. 네트워크를 통한 물리적 요청은 그 기능을 구현하는 라이브러리에서 계측해야 한다. 또한 객체/데이터 직렬화 같은 다른 활동은 별도 스팬보다 스팬 이벤트로 기록하는 것이 좋다.
 
-Follow the semantic conventions when setting span attributes.
+스팬 속성을 설정할 때는 시맨틱 컨벤션을 따른다.
 
-## When not to instrument
+## 계측하지 않아야 할 때
 
-Some libraries are thin clients wrapping network calls. Chances are that
-OpenTelemetry has an instrumentation library for the underlying RPC client.
-Check out the [registry](/ecosystem/registry/) to find existing libraries. If a
-library exists, instrumenting the wrapper library might not be necessary.
+일부 라이브러리는 네트워크 호출을 감싼 얇은 클라이언트다. 이 경우 OpenTelemetry에 그 기반 RPC 클라이언트의 계측 라이브러리가 있을 가능성이 높다. [레지스트리](/ecosystem/registry/)에서 기존 라이브러리를 찾아본다. 라이브러리가 있다면 래퍼 라이브러리를 계측할 필요가 없을 수 있다.
 
-As a general guideline, only instrument your library at its own level. Don't
-instrument if all the following cases apply:
+일반 지침으로, 라이브러리는 자기 수준에서만 계측한다. 다음 경우에 모두 해당하면 계측하지 않는다.
 
-- Your library is a thin proxy on top of documented or self-explanatory APIs.
-- OpenTelemetry has instrumentation for underlying network calls.
-- There are no conventions your library should follow to enrich telemetry.
+- 라이브러리가 문서화되어 있거나 자명한 API 위의 얇은 프록시다.
+- OpenTelemetry에 기반 네트워크 호출에 대한 계측이 있다.
+- 텔레메트리를 풍부하게 하려고 라이브러리가 따라야 할 컨벤션이 없다.
 
-When in doubt, don't instrument. If you choose not to instrument, it might still
-be useful to provide a way to configure OpenTelemetry handlers for your internal
-RPC client instance. It's essential in languages that don't support fully
-automatic instrumentation and still useful in others.
+확신이 없으면 계측하지 않는다. 계측하지 않기로 했더라도, 내부 RPC 클라이언트 인스턴스에 OpenTelemetry 핸들러를 구성할 방법을 제공하면 여전히 유용할 수 있다. 완전 자동 계측을 지원하지 않는 언어에서는 필수이고 다른 언어에서도 유용하다.
 
-The rest of this document provides guidance on what and how to instrument your
-application.
+이 문서의 나머지 부분은 애플리케이션에서 무엇을 어떻게 계측할지 안내한다.
 
 ## OpenTelemetry API
 
-The first step when instrumenting an application is to include the OpenTelemetry
-API package as a dependency.
+애플리케이션 계측의 첫 단계는 OpenTelemetry API 패키지를 의존성으로 포함하는 것이다.
 
-OpenTelemetry has [two main modules](/docs/specs/otel/overview/): API and SDK.
-OpenTelemetry API is a set of abstractions and non-operational implementations.
-Unless your application imports the OpenTelemetry SDK, your instrumentation does
-nothing and does not impact application performance.
+OpenTelemetry에는 API와 SDK라는 [두 가지 주요 모듈](/docs/specs/otel/overview/)이 있다. OpenTelemetry API는 추상화와 아무 동작도 하지 않는 구현의 모음이다. 애플리케이션이 OpenTelemetry SDK를 가져오지 않으면 계측은 아무것도 하지 않으며 애플리케이션 성능에 영향을 주지 않는다.
 
-### Libraries should only use the OpenTelemetry API
+### 라이브러리는 OpenTelemetry API만 사용해야 한다
 
-If you're concerned about adding new dependencies, here are some considerations
-to help you decide how to minimize dependency conflicts:
+새 의존성 추가가 걱정된다면, 의존성 충돌을 최소화하는 방법을 정하는 데 도움이 되는 고려 사항은 다음과 같다.
 
-- OpenTelemetry Trace API reached stability in early 2021. It follows
-  [Semantic Versioning 2.0](/docs/specs/otel/versioning-and-stability/).
-- Use the earliest stable OpenTelemetry API (1.0.\*) and avoid updating it
-  unless you have to use new features.
-- While your instrumentation stabilizes, consider shipping it as a separate
-  package, so that it never causes issues for users who don't use it. You can
-  keep it in your repository, or
-  [add it to OpenTelemetry](https://github.com/open-telemetry/opentelemetry-specification/blob/main/oteps/0155-external-modules.md#contrib-components),
-  so it ships with other instrumentation libraries.
-- Semantic conventions are [stable, but subject to evolution](/docs/specs/otel/versioning-and-stability/#semantic-conventions-stability): while this does
-  not cause any functional issues, you might need to update your instrumentation
-  every once in a while. Having it in a preview plugin or in OpenTelemetry
-  contrib repository may help keeping conventions up-to-date without breaking
-  changes for your users.
+- OpenTelemetry Trace API는 2021년 초에 안정 단계에 도달했다.
+  [Semantic Versioning 2.0](/docs/specs/otel/versioning-and-stability/)을 따른다.
+- 가장 이른 안정 OpenTelemetry API(1.0.\*)를 사용하고, 새 기능을 써야 하는
+  경우가 아니면 업데이트하지 않는다.
+- 계측이 안정화되는 동안에는 별도 패키지로 배포해, 사용하지 않는 사용자에게
+  문제를 일으키지 않게 하는 것을 고려한다. 자기 리포지터리에 두거나
+  [OpenTelemetry에 추가](https://github.com/open-telemetry/opentelemetry-specification/blob/main/oteps/0155-external-modules.md#contrib-components)해
+  다른 계측 라이브러리와 함께 배포할 수 있다.
+- 시맨틱 컨벤션은 [안정적이지만 발전할 수 있다](/docs/specs/otel/versioning-and-stability/#semantic-conventions-stability).
+  기능상의 문제를 일으키지는 않지만 가끔 계측을 업데이트해야 할 수 있다.
+  프리뷰 플러그인이나 OpenTelemetry contrib 리포지터리에 두면 사용자에게 호환성이
+  깨지는 변경 없이 컨벤션을 최신으로 유지하는 데 도움이 된다.
 
-### Getting a tracer
+### 트레이서 가져오기
 
-All application configuration is hidden from your library through the Tracer
-API. Libraries might allow applications to pass instances of `TracerProvider` to
-facilitate dependency injection and ease of testing, or obtain it from
-[global `TracerProvider`](/docs/specs/otel/trace/api/#get-a-tracer).
-OpenTelemetry language implementations might have different preferences for
-passing instances or accessing the global based on what's idiomatic in each
-programming language.
+모든 애플리케이션 구성은 Tracer API를 통해 라이브러리에서 숨겨진다. 라이브러리는 의존성 주입과 테스트 용이성을 위해 애플리케이션이 `TracerProvider` 인스턴스를 전달할 수 있게 하거나, [전역 `TracerProvider`](/docs/specs/otel/trace/api/#get-a-tracer)에서 얻을 수 있다. OpenTelemetry 언어 구현은 각 프로그래밍 언어의 관용에 따라 인스턴스 전달과 전역 접근 중 선호하는 방식이 다를 수 있다.
 
-When obtaining the tracer, provide your library (or tracing plugin) name and
-version: they show up on the telemetry and help users process and filter
-telemetry, understand where it came from, and debug or report instrumentation
-issues.
+트레이서를 얻을 때는 라이브러리(또는 트레이싱 플러그인) 이름과 버전을 제공한다. 이 정보는 텔레메트리에 표시되어, 사용자가 텔레메트리를 처리하고 필터링하고, 출처를 파악하고, 계측 문제를 디버깅하거나 보고하는 데 도움이 된다.
 
-## What to instrument
+## 계측 대상
 
-### Public APIs
+### 공개 API
 
-Public APIs are good candidates for tracing: spans created for public API calls
-allow users to map telemetry to application code, understand the duration and
-outcome of library calls. Which calls to trace include:
+공개 API는 트레이싱하기 좋은 대상이다. 공개 API 호출에 만든 스팬은 사용자가 텔레메트리를 애플리케이션 코드에 대응시키고, 라이브러리 호출의 지속 시간과 결과를 이해할 수 있게 한다. 트레이싱할 호출은 다음과 같다.
 
-- Public methods that make network calls internally or local operations that
-  take significant time and may fail, for example I/O.
-- Handlers that process requests or messages.
+- 내부에서 네트워크 호출을 하는 공개 메서드, 또는 상당한 시간이 걸리고 실패할 수
+  있는 로컬 작업(예: I/O).
+- 요청이나 메시지를 처리하는 핸들러.
 
-#### Instrumentation example
+#### 계측 예
 
-The following example shows how to instrument a Java application:
+다음 예는 Java 애플리케이션을 계측하는 방법을 보여 준다.
 
 ```java
 private static Tracer tracer =  getTracer(TracerProvider.noop());
@@ -164,14 +108,14 @@ private static Tracer getTracer(TracerProvider tracerProvider) {
 }
 
 private Response selectWithTracing(Query query) {
-    // check out conventions for guidance on span names and attributes
+    // 스팬 이름과 속성 지침은 컨벤션을 확인한다
     Span span = tracer.spanBuilder(String.format("SELECT %s.%s", dbName, collectionName))
             .setSpanKind(SpanKind.CLIENT)
             .setAttribute("db.name", dbName)
             ...
             .startSpan();
 
-    // makes span active and allows correlating logs and nest spans
+    // 스팬을 활성화해 로그를 상관 짓고 스팬을 중첩할 수 있게 한다
     try (Scope unused = span.makeCurrent()) {
         Response response = query.runWithRetries();
         if (response.isSuccessful()) {
@@ -179,7 +123,7 @@ private Response selectWithTracing(Query query) {
         }
 
         if (span.isRecording()) {
-           // populate response attributes for response codes and other information
+           // 응답 코드와 기타 정보를 위한 응답 속성을 채운다
         }
     } catch (Exception e) {
         span.recordException(e);
@@ -191,89 +135,66 @@ private Response selectWithTracing(Query query) {
 }
 ```
 
-Follow conventions to populate attributes. If there is no applicable one, see
-[general conventions](/docs/specs/semconv/general/attributes/).
+컨벤션을 따라 속성을 채운다. 적용할 수 있는 것이 없으면 [일반 컨벤션](/docs/specs/semconv/general/attributes/)을 참고한다.
 
-### Nested network and other spans
+### 중첩된 네트워크 및 기타 스팬
 
-Network calls are usually traced with OpenTelemetry auto-instrumentations
-through corresponding client implementation.
+네트워크 호출은 보통 해당 클라이언트 구현의 OpenTelemetry 자동 계측으로 트레이싱한다.
 
-![Nested database and HTTP spans in Jaeger UI](../../../../../assets/docs/concepts/instrumentation/nested-spans.svg)
+![Jaeger UI의 중첩된 데이터베이스 및 HTTP 스팬](../../../../../assets/docs/concepts/instrumentation/nested-spans.svg)
 
-If OpenTelemetry does not support tracing your network client, here are some
-considerations to help you decide the best course of action:
+OpenTelemetry가 네트워크 클라이언트의 트레이싱을 지원하지 않는 경우, 최선의 방법을 정하는 데 도움이 되는 고려 사항은 다음과 같다.
 
-- Would tracing network calls improve observability for users or your ability to
-  support them?
-- Is your library a wrapper on top of public, documented RPC API? Would users
-  need to get support from the underlying service in case of issues?
-  - Instrument the library and make sure to trace individual network tries.
-- Would tracing those calls with spans be very verbose? or would it noticeably
-  impact performance?
-  - Use logs with verbosity or span events: logs can be correlated to parent
-    (public API calls), while span events should be set on public API span.
-  - If they have to be spans (to carry and propagate unique trace context), put
-    them behind a configuration option and disable them by default.
+- 네트워크 호출을 트레이싱하면 사용자의 옵저버빌리티나 사용자를 지원하는 능력이
+  좋아지는가?
+- 라이브러리가 공개되고 문서화된 RPC API를 감싼 래퍼인가? 문제가 생기면 사용자가
+  기반 서비스의 지원을 받아야 하는가?
+  - 라이브러리를 계측하고 개별 네트워크 시도를 반드시 트레이싱한다.
+- 이 호출을 스팬으로 트레이싱하면 매우 장황해지는가? 또는 성능에 눈에 띄는 영향을
+  주는가?
+  - 상세 레벨(verbosity)이 있는 로그나 스팬 이벤트를 사용한다. 로그는 부모(공개
+    API 호출)와 상관 지을 수 있고, 스팬 이벤트는 공개 API 스팬에 설정해야 한다.
+  - 스팬이어야 한다면(고유한 트레이스 컨텍스트를 담아 전파해야 한다면) 구성 옵션
+    뒤에 두고 기본적으로 비활성화한다.
 
-If OpenTelemetry already supports tracing your network calls, you probably don't
-want to duplicate it. There might be some exceptions:
+OpenTelemetry가 이미 네트워크 호출 트레이싱을 지원한다면 대개 중복할 필요가 없다. 몇 가지 예외가 있을 수 있다.
 
-- To support users without auto-instrumentation, which might not work in certain
-  environments or when users have concerns with monkey-patching.
-- To enable custom or legacy correlation and context propagation protocols with
-  underlying service.
-- Enrich RPC spans with essential library or service-specific information not
-  covered by auto-instrumentation.
+- 자동 계측이 없는 사용자를 지원하기 위해. 자동 계측은 특정 환경에서 동작하지
+  않거나 사용자가 몽키 패칭을 우려할 수 있다.
+- 기반 서비스와의 사용자 정의 또는 레거시 상관 및 컨텍스트 전파 프로토콜을
+  지원하기 위해.
+- 자동 계측이 다루지 않는 라이브러리나 서비스 고유의 필수 정보로 RPC 스팬을
+  보강하기 위해.
 
-A generic solution to avoid duplication is under construction.
+중복을 피하는 일반적인 해결책은 개발 중이다.
 
-### Events
+### 이벤트
 
-Traces are a kind of signal that your apps can emit. Events (or logs) and traces
-complement, not duplicate, each other. Whenever you have something that should
-have a certain level of verbosity, logs are a better choice than traces.
+트레이스는 앱이 내보낼 수 있는 시그널의 한 종류다. 이벤트(또는 로그)와 트레이스는 서로 중복이 아니라 보완 관계다. 일정한 수준의 상세 정보가 필요한 것이 있다면 트레이스보다 로그가 더 나은 선택이다.
 
-If your app uses logging or some similar module, the logging module might
-already have OpenTelemetry integration. To find out, see the
-[registry](/ecosystem/registry/). Integrations usually stamp active trace
-context on all logs, so users can correlate them.
+앱이 로깅이나 비슷한 모듈을 사용한다면, 로깅 모듈에 이미 OpenTelemetry 통합이 있을 수 있다. [레지스트리](/ecosystem/registry/)에서 확인한다. 통합은 보통 모든 로그에 활성 트레이스 컨텍스트를 기록하므로 사용자가 로그를 상관 지을 수 있다.
 
-If your language and ecosystem don't have common logging support, use [span
-events](/docs/specs/otel/trace/api/#add-events) to share additional app details. Events maybe more convenient if you
-want to add attributes as well.
+언어와 생태계에 공통 로깅 지원이 없다면 [스팬 이벤트](/docs/specs/otel/trace/api/#add-events)로 추가 앱 정보를 공유한다. 속성도 함께 추가하려면 이벤트가 더 편리할 수 있다.
 
-As a rule of thumb, use events or logs for verbose data instead of spans. Always
-attach events to the span instance that your instrumentation created. Avoid
-using the active span if you can, since you don't control what it refers to.
+경험칙상 상세한 데이터에는 스팬 대신 이벤트나 로그를 사용한다. 이벤트는 항상 계측이 만든 스팬 인스턴스에 붙인다. 활성 스팬이 무엇을 가리키는지는 제어할 수 없으므로 가능하면 활성 스팬을 사용하지 않는다.
 
-## Context propagation
+## 컨텍스트 전파
 
-### Extracting context
+### 컨텍스트 추출
 
-If you work on a library or a service that receives upstream calls, such as a
-web framework or a messaging consumer,extract context from the incoming request
-or message. OpenTelemetry provides the `Propagator` API, which hides specific
-propagation standards and reads the trace `Context` from the wire. In case of a
-single response, there is just one context on the wire, which becomes the parent
-of the new span the library creates.
+웹 프레임워크나 메시지 컨슈머처럼 업스트림 호출을 받는 라이브러리나 서비스를 개발한다면, 들어오는 요청이나 메시지에서 컨텍스트를 추출한다. OpenTelemetry는 `Propagator` API를 제공한다. 이 API는 특정 전파 표준을 숨기고 와이어에서 트레이스 `Context`를 읽는다. 응답이 하나인 경우 와이어에는 컨텍스트가 하나만 있으며, 이것이 라이브러리가 만드는 새 스팬의 부모가 된다.
 
-After you create a span, pass new trace context to the application code
-(callback or handler), by making the span active; if possible, do this
-explicitly. The following Java example shows how to add trace context and
-activate a span. See the
-[Context extraction in Java](/docs/languages/java/api/#contextpropagators), for
-more examples.
+스팬을 만든 뒤에는 스팬을 활성화해 새 트레이스 컨텍스트를 애플리케이션 코드(콜백이나 핸들러)에 전달한다. 가능하면 이를 명시적으로 수행한다. 다음 Java 예는 트레이스 컨텍스트를 추가하고 스팬을 활성화하는 방법을 보여 준다. 더 많은 예는 [Java의 컨텍스트 추출](/docs/languages/java/api/#contextpropagators)을 참고한다.
 
 ```java
-// extract the context
+// 컨텍스트를 추출한다
 Context extractedContext = propagator.extract(Context.current(), httpExchange, getter);
 Span span = tracer.spanBuilder("receive")
             .setSpanKind(SpanKind.SERVER)
             .setParent(extractedContext)
             .startSpan();
 
-// make span active so any nested telemetry is correlated
+// 중첩된 텔레메트리가 상관 지어지도록 스팬을 활성화한다
 try (Scope unused = span.makeCurrent()) {
   userCode();
 } catch (Exception e) {
@@ -285,31 +206,21 @@ try (Scope unused = span.makeCurrent()) {
 }
 ```
 
-In the case of a messaging system, you might receive more than one message at
-once. Received messages become links on the span you create. Refer to
-[messaging conventions](/docs/specs/semconv/messaging/messaging-spans/) for
-details.
+메시징 시스템에서는 한 번에 여러 메시지를 받을 수 있다. 받은 메시지는 생성하는 스팬의 링크가 된다. 자세한 내용은 [메시징 컨벤션](/docs/specs/semconv/messaging/messaging-spans/)을 참고한다.
 
-### Injecting context
+### 컨텍스트 주입
 
-When you make an outbound call, you usually want to propagate context to the
-downstream service. In this case, create a new span to trace the outgoing call
-and use `Propagator` API to inject context into the message. There might be
-other cases where you might want to inject context, for example when creating
-messages for async processing. The following Java example shows how to propagate
-context. See
-[Context injection in Java](/docs/languages/java/instrumentation/#context-propagation)
-for more examples.
+외부로 호출할 때는 보통 다운스트림 서비스로 컨텍스트를 전파해야 한다. 이 경우 나가는 호출을 트레이싱하는 새 스팬을 만들고 `Propagator` API로 메시지에 컨텍스트를 주입한다. 비동기 처리를 위한 메시지를 만들 때처럼 컨텍스트를 주입해야 하는 다른 경우도 있을 수 있다. 다음 Java 예는 컨텍스트를 전파하는 방법을 보여 준다. 더 많은 예는 [Java의 컨텍스트 주입](/docs/languages/java/instrumentation/#context-propagation)을 참고한다.
 
 ```java
 Span span = tracer.spanBuilder("send")
             .setSpanKind(SpanKind.CLIENT)
             .startSpan();
 
-// make span active so any nested telemetry is correlated
-// even network calls might have nested layers of spans, logs or events
+// 중첩된 텔레메트리가 상관 지어지도록 스팬을 활성화한다
+// 네트워크 호출에도 스팬, 로그, 이벤트의 중첩 계층이 있을 수 있다
 try (Scope unused = span.makeCurrent()) {
-  // inject the context
+  // 컨텍스트를 주입한다
   propagator.inject(Context.current(), transportLayer, setter);
   send();
 } catch (Exception e) {
@@ -321,93 +232,72 @@ try (Scope unused = span.makeCurrent()) {
 }
 ```
 
-There might be some exceptions where you don't need to propagate context:
+컨텍스트를 전파할 필요가 없는 예외가 있을 수 있다.
 
-- Downstream service does not support metadata or prohibits unknown fields.
-- Downstream service does not define correlation protocols. Consider adding
-  support for context propagation in a future version.
-- Downstream service supports custom correlation protocol.
-  - Best effort with custom propagator: use OpenTelemetry trace context if
-    compatible or generate and stamp custom correlation IDs on the span.
+- 다운스트림 서비스가 메타데이터를 지원하지 않거나 알 수 없는 필드를 금지한다.
+- 다운스트림 서비스가 상관 프로토콜을 정의하지 않는다. 이후 버전에서 컨텍스트
+  전파 지원을 추가하는 것을 고려한다.
+- 다운스트림 서비스가 사용자 정의 상관 프로토콜을 지원한다.
+  - 사용자 정의 전파자로 최대한 지원한다. 호환되면 OpenTelemetry 트레이스
+    컨텍스트를 사용하고, 그렇지 않으면 사용자 정의 상관 ID를 생성해 스팬에
+    기록한다.
 
-### In-process
+### 프로세스 내부
 
-- Make your spans active or current, as this enables correlating spans with logs
-  and any nested auto-instrumentations.
-- If the library has a notion of context, support optional explicit trace
-  context propagation in addition to active spans.
-  - Put spans (trace context) created by library in the context explicitly,
-    document how to access it.
-  - Allow users to pass trace context in your context.
-- Within the library, propagate trace context explicitly. Active spans might
-  change during callbacks.
-  - Capture active context from users on the public API surface as soon as you
-    can, use it as a parent context for your spans.
-  - Pass context around and stamp attributes, exceptions, events on explicitly
-    propagated instances.
-  - This is essential if you start threads explicitly, do background processing
-    or other things that can break due to async context flow limitations in your
-    language.
+- 스팬을 활성 또는 현재 스팬으로 만든다. 그러면 스팬을 로그 및 중첩된 자동 계측과
+  상관 지을 수 있다.
+- 라이브러리에 컨텍스트 개념이 있다면 활성 스팬과 함께 선택적인 명시적 트레이스
+  컨텍스트 전파를 지원한다.
+  - 라이브러리가 만든 스팬(트레이스 컨텍스트)을 컨텍스트에 명시적으로 넣고, 접근
+    방법을 문서화한다.
+  - 사용자가 라이브러리의 컨텍스트에 트레이스 컨텍스트를 전달할 수 있게 한다.
+- 라이브러리 내부에서는 트레이스 컨텍스트를 명시적으로 전파한다. 콜백 중에 활성
+  스팬이 바뀔 수 있다.
+  - 공개 API 표면에서 가능한 한 일찍 사용자의 활성 컨텍스트를 캡처해 스팬의 부모
+    컨텍스트로 사용한다.
+  - 컨텍스트를 전달하고, 명시적으로 전파한 인스턴스에 속성, 예외, 이벤트를
+    기록한다.
+  - 스레드를 명시적으로 시작하거나, 백그라운드 처리를 하거나, 언어의 비동기
+    컨텍스트 흐름 제약 때문에 깨질 수 있는 다른 작업을 한다면 필수다.
 
-## Additional considerations
+## 추가 고려 사항
 
-### Instrumentation registry
+### 계측 레지스트리
 
-Add your instrumentation library to the
-[OpenTelemetry registry](/ecosystem/registry/) so users can find it.
+사용자가 찾을 수 있도록 계측 라이브러리를 [OpenTelemetry 레지스트리](/ecosystem/registry/)에 추가한다.
 
-### Performance
+### 성능
 
-OpenTelemetry API is no-op and very performant when there is no SDK in the
-application. When OpenTelemetry SDK is configured, it
-[consumes bound resources](/docs/specs/otel/performance/).
+애플리케이션에 SDK가 없으면 OpenTelemetry API는 no-op이며 성능이 매우 좋다. OpenTelemetry SDK를 구성하면 [제한된 리소스를 소비한다](/docs/specs/otel/performance/).
 
-Real-life applications, especially on the high scale, would frequently have
-head-based sampling configured. Sampled-out spans are affordable and you can
-check if the span is recording to avoid extra allocations and potentially
-expensive calculations while populating attributes. The following Java example
-shows to provide attributes for sampling and check span recording.
+실제 애플리케이션, 특히 대규모 애플리케이션에는 헤드 기반 샘플링이 구성되어 있는 경우가 많다. 샘플링에서 제외된 스팬은 비용이 낮으며, 속성을 채울 때 스팬이 기록 중인지 확인해 불필요한 할당과 비용이 클 수 있는 계산을 피할 수 있다. 다음 Java 예는 샘플링용 속성을 제공하고 스팬 기록 여부를 확인하는 방법을 보여 준다.
 
 ```java
-// some attributes are important for sampling, they should be provided at creation time
+// 일부 속성은 샘플링에 중요하므로 생성 시점에 제공해야 한다
 Span span = tracer.spanBuilder(String.format("SELECT %s.%s", dbName, collectionName))
         .setSpanKind(SpanKind.CLIENT)
         .setAttribute("db.name", dbName)
         ...
         .startSpan();
 
-// other attributes, especially those that are expensive to calculate
-// should be added if span is recording
+// 그 밖의 속성, 특히 계산 비용이 큰 속성은
+// 스팬이 기록 중일 때 추가해야 한다
 if (span.isRecording()) {
     span.setAttribute("db.statement", sanitize(query.statement()))
 }
 ```
 
-### Error handling
+### 오류 처리
 
-OpenTelemetry API does not fail on invalid arguments, never throws, and swallows
-exceptions, which means it's
-[forgiving at runtime](/docs/specs/otel/error-handling/#basic-error-handling-principles).
-This way instrumentation issues do not affect application logic. Test the
-instrumentation to notice issues OpenTelemetry hides at runtime.
+OpenTelemetry API는 잘못된 인자에 실패하지 않고, 예외를 던지지 않으며, 예외를 삼킨다. 즉, [런타임에 관대하다](/docs/specs/otel/error-handling/#basic-error-handling-principles). 그래서 계측 문제가 애플리케이션 로직에 영향을 주지 않는다. OpenTelemetry가 런타임에 숨기는 문제를 발견하려면 계측을 테스트한다.
 
-### Testing
+### 테스트
 
-Since OpenTelemetry has a variety of auto-instrumentations, try how your
-instrumentation interacts with other telemetry: incoming requests, outgoing
-requests, logs, and so on. Use a typical application, with popular frameworks
-and libraries and all tracing enabled when trying out your instrumentation.
-Check out how libraries similar to yours show up.
+OpenTelemetry에는 다양한 자동 계측이 있으므로, 계측이 들어오는 요청, 나가는 요청, 로그 등 다른 텔레메트리와 어떻게 상호 작용하는지 시험한다. 인기 있는 프레임워크와 라이브러리를 사용하고 모든 트레이싱을 활성화한 일반적인 애플리케이션으로 계측을 시험한다. 비슷한 라이브러리가 어떻게 표시되는지도 확인한다.
 
-For unit testing, prefer an in-memory exporter or equivalent testing utility
-provided by your language's OpenTelemetry SDK. In-memory exporters collect
-telemetry in-process, allowing tests to inspect emitted spans, metrics, or logs
-without running an external backend. If your SDK does not provide one, use a
-mock or fake exporter or processor.
+단위 테스트에는 인메모리 익스포터나 언어의 OpenTelemetry SDK가 제공하는 동등한 테스트 유틸리티를 우선 사용한다. 인메모리 익스포터는 프로세스 안에서 텔레메트리를 수집하므로, 외부 백엔드를 실행하지 않고도 테스트에서 내보낸 스팬, 메트릭, 로그를 검사할 수 있다. SDK에서 제공하지 않으면 목(mock)이나 가짜(fake) 익스포터 또는 프로세서를 사용한다.
 
-The following Java example uses
-[`InMemorySpanExporter`](https://www.javadoc.io/doc/io.opentelemetry/opentelemetry-sdk-testing/latest/io/opentelemetry/sdk/testing/exporter/InMemorySpanExporter.html) from the
-`opentelemetry-sdk-testing` artifact:
+다음 Java 예는 `opentelemetry-sdk-testing` 아티팩트의 [`InMemorySpanExporter`](https://www.javadoc.io/doc/io.opentelemetry/opentelemetry-sdk-testing/latest/io/opentelemetry/sdk/testing/exporter/InMemorySpanExporter.html)를 사용한다.
 
 ```java
 @Test

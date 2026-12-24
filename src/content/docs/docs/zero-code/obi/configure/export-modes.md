@@ -1,41 +1,29 @@
 ---
-title: Configure OBI export modes
-description: Configure OBI to export data directly to an OTLP endpoint
+title: OBI 내보내기 모드 구성
+description: OTLP 엔드포인트로 데이터를 직접 내보내도록 OBI를 구성한다
 sidebar:
-  label: Export modes
+  label: 내보내기 모드
 ---
 
 :::note
-This page uses Config v1 field names and examples. For Config v2, see the
-[Config v2 reference](/docs/zero-code/obi/configure/config-v2/). To convert an existing file, use the
-[migration guide](/docs/zero-code/obi/configure/migrate-to-config-v2/).
+이 페이지는 Config v1 필드 이름과 예시를 사용한다. Config v2는 [Config v2 레퍼런스](/docs/zero-code/obi/configure/config-v2/)를 참고한다. 기존 파일을 변환하려면 [마이그레이션 가이드](/docs/zero-code/obi/configure/migrate-to-config-v2/)를 사용한다.
 :::
 
-In Direct mode OBI pushes metrics and traces directly to a remote endpoint using
-the OpenTelemetry protocol (OTLP).
+Direct 모드에서 OBI는 OpenTelemetry 프로토콜(OTLP)을 사용해 메트릭과 트레이스를 원격 엔드포인트로 직접 푸시한다.
 
-OBI can also expose a Prometheus HTTP endpoint ready to scrape, for example in
-**pull** mode.
+OBI는 **pull** 모드처럼 스크레이프할 수 있는 프로메테우스 HTTP 엔드포인트를 노출할 수도 있다.
 
-For Direct mode, set the OTLP endpoint with `OTEL_EXPORTER_OTLP_ENDPOINT`. If
-the endpoint requires authentication, also set `OTEL_EXPORTER_OTLP_HEADERS` with
-the credentials.
+Direct 모드에서는 `OTEL_EXPORTER_OTLP_ENDPOINT`로 OTLP 엔드포인트를 설정한다. 엔드포인트에 인증이 필요하면 `OTEL_EXPORTER_OTLP_HEADERS`에 자격 증명도 설정한다.
 
-For the Prometheus scrape endpoint, see the
-[data export documentation](/docs/zero-code/obi/configure/export-data/).
+프로메테우스 스크레이프 엔드포인트는 [데이터 내보내기 문서](/docs/zero-code/obi/configure/export-data/)를 참고한다.
 
-## Configure and run OBI
+## OBI 구성 및 실행
 
-This tutorial assumes OBI and OTel Collector are running natively on the same
-host, so there is no need to secure the traffic nor provide authentication in
-the OTel Collector OTLP receiver.
+이 튜토리얼은 OBI와 OTel 컬렉터(Collector)가 같은 호스트에서 네이티브로 실행된다고 가정한다. 따라서 트래픽을 보호하거나 OTel 컬렉터 OTLP 리시버에 인증을 제공할 필요가 없다.
 
-Install [OpenTelemetry eBPF Instrumentation](/docs/zero-code/obi/setup/) and download the
-example
-[configuration file](/docs/zero-code/obi/configure/resources/instrumenter-config.yml).
+[OpenTelemetry eBPF Instrumentation](/docs/zero-code/obi/setup/)을 설치하고 예시 [구성 파일](/docs/zero-code/obi/configure/resources/instrumenter-config.yml)을 다운로드한다.
 
-First, specify the executable to instrument. For a service executable running on
-port `443`, add the `open_port` property to the YAML document:
+먼저 계측할 실행 파일을 지정한다. `443` 포트에서 실행되는 서비스 실행 파일이라면 YAML 문서에 `open_port` 속성을 추가한다.
 
 ```yaml
 discovery:
@@ -43,8 +31,7 @@ discovery:
     - open_ports: 443
 ```
 
-Next, specify where the traces and the metrics are sent. If the OTel collector
-is running on the local host, it uses port `4318`:
+다음으로 트레이스와 메트릭을 보낼 곳을 지정한다. OTel 컬렉터가 로컬 호스트에서 실행 중이면 `4318` 포트를 사용한다.
 
 ```yaml
 otel_metrics_export:
@@ -53,16 +40,15 @@ otel_traces_export:
   endpoint: http://localhost:4318
 ```
 
-You can specify a combination of `otel_metrics_export` and `otel_traces_export`
-properties to export metrics, traces, or both.
+`otel_metrics_export` 속성과 `otel_traces_export` 속성을 조합해 메트릭, 트레이스 또는 둘 다 내보낼 수 있다.
 
-Run OBI with a named configuration file:
+이름을 지정한 구성 파일로 OBI를 실행한다.
 
 ```shell
 obi -config instrument-config.yml
 ```
 
-or
+또는
 
 ```shell
 OTEL_EBPF_CONFIG_PATH=instrument-config.yml obi

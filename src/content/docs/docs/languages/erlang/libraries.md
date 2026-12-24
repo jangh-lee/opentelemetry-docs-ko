@@ -1,53 +1,46 @@
 ---
-title: Using instrumentation libraries
+title: 계측 라이브러리 사용하기
 sidebar:
-  label: Libraries
+  label: 라이브러리
 ---
 
-When you develop an app, you might use third-party libraries and frameworks to
-accelerate your work. If you then instrument your app using OpenTelemetry, you
-might want to avoid spending additional time to manually add traces, logs, and
-metrics to the third-party libraries and frameworks you use.
+앱을 개발할 때 작업 속도를 높이려고 서드파티 라이브러리와 프레임워크를 사용할 수
+있다. 이때 OpenTelemetry로 앱을 계측한다면, 사용하는 서드파티 라이브러리와
+프레임워크에 트레이스, 로그, 메트릭을 직접 추가하는 데 시간을 더 들이고 싶지 않을
+것이다.
 
-Many libraries and frameworks already support OpenTelemetry or are supported
-through OpenTelemetry
-[instrumentation](/docs/concepts/instrumentation/libraries/), so that they can
-generate telemetry you can export to an observability backend.
+많은 라이브러리와 프레임워크는 이미 OpenTelemetry를 지원하거나 OpenTelemetry
+[계측](/docs/concepts/instrumentation/libraries/)으로 지원되므로, 옵저버빌리티
+백엔드로 내보낼 수 있는 텔레메트리를 생성할 수 있다.
 
-If you are instrumenting an app or service that use third-party libraries or
-frameworks, follow these instructions to learn how to use natively instrumented
-libraries and instrumentation libraries for your dependencies.
+서드파티 라이브러리나 프레임워크를 사용하는 앱 또는 서비스를 계측한다면, 다음
+안내에 따라 의존성에 네이티브 계측 라이브러리와 계측 라이브러리를 사용하는 방법을
+알아본다.
 
-## Use natively instrumented libraries
+## 네이티브로 계측된 라이브러리 사용
 
-If a library comes with OpenTelemetry support by default, you can get traces,
-metrics, and logs emitted from that library by adding and setting up the
-OpenTelemetry SDK with your app.
+라이브러리가 OpenTelemetry 지원을 기본 제공한다면, 앱에 OpenTelemetry SDK를
+추가하고 설정하는 것만으로 그 라이브러리가 내보내는 트레이스, 메트릭, 로그를 얻을
+수 있다.
 
-The library might require some additional configuration for the instrumentation.
-Go to the documentation for that library to learn more.
+라이브러리에 따라 계측을 위한 추가 구성이 필요할 수 있다. 자세한 내용은 해당
+라이브러리의 문서를 참고한다.
 
-:::note[Help wanted]
-As of today, we don't know about any Erlang/Elixir library that has
-OpenTelemetry natively integrated. If you are aware of such a library, [let us
-know](https://github.com/open-telemetry/opentelemetry.io/issues/new/choose).
+:::note[도움을 기다립니다]
+현재까지 OpenTelemetry를 네이티브로 통합한 Erlang/Elixir 라이브러리는 알려진 것이 없다. 그런 라이브러리를 알고 있다면 [알려주기](https://github.com/open-telemetry/opentelemetry.io/issues/new/choose) 바란다.
 :::
 
-## Use instrumentation libraries
+## 계측 라이브러리 사용하기
 
-If a library doesn't include OpenTelemetry support, you can use
-[instrumentation libraries](/docs/specs/otel/glossary/#instrumentation-library)
-to generate telemetry data for a library or framework.
+라이브러리에 OpenTelemetry 지원이 없다면
+[계측 라이브러리](/docs/specs/otel/glossary/#instrumentation-library)를 사용해
+라이브러리나 프레임워크의 텔레메트리 데이터를 생성할 수 있다.
 
-For example,
-[the instrumentation library for Ecto](https://github.com/open-telemetry/opentelemetry-erlang-contrib/tree/main/instrumentation/opentelemetry_ecto)
-automatically creates [spans](/docs/concepts/signals/traces/#spans) based on
-queries.
+예를 들어 [Ecto용 계측 라이브러리](https://github.com/open-telemetry/opentelemetry-erlang-contrib/tree/main/instrumentation/opentelemetry_ecto)는 쿼리를 바탕으로 [스팬](/docs/concepts/signals/traces/#spans)을 자동으로 생성한다.
 
-## Setup
+## 준비
 
-Each instrumentation library is distributed as a Hex package. To install an
-instrumentation, add the dependency to your `mix.exs` file. For example:
+각 계측 라이브러리는 Hex 패키지로 배포된다. 계측을 설치하려면 `mix.exs` 파일에 의존성을 추가한다. 예를 들면 다음과 같다.
 
 ```elixir
 def deps do
@@ -57,25 +50,18 @@ def deps do
 end
 ```
 
-Where `{package}` is the name of the instrumentation.
+여기서 `{package}`는 계측의 이름이다.
 
-Note that some instrumentation libraries might have prerequisites. Check the
-documentation of each instrumentation library for further instructions.
+일부 계측 라이브러리에는 전제 조건이 있을 수 있다. 자세한 안내는 각 계측 라이브러리의 문서를 확인한다.
 
-## Available instrumentation libraries
+## 사용할 수 있는 계측 라이브러리
 
-For a full list of instrumentation libraries, see the
-[list of Hex packages](https://hex.pm/packages?search=opentelemetry&sort=recent_downloads).
+계측 라이브러리의 전체 목록은 [Hex 패키지 목록](https://hex.pm/packages?search=opentelemetry&sort=recent_downloads)을 참고한다.
 
-You can also find more instrumentations available in the
-[registry](/ecosystem/registry/?language=erlang&component=instrumentation).
+[레지스트리](/ecosystem/registry/?language=erlang&component=instrumentation)에서 더 많은 계측을 찾을 수 있다.
 
-## Next steps
+## 다음 단계
 
-After you have set up instrumentation libraries, you might want to add your own
-[instrumentation](/docs/languages/erlang/instrumentation/) to your code, to
-collect custom telemetry data.
+계측 라이브러리를 설정한 뒤에는 사용자 정의 텔레메트리 데이터를 수집하기 위해 코드에 자체 [계측](/docs/languages/erlang/instrumentation/)을 추가할 수 있다.
 
-You might also want to configure an appropriate exporter to
-[export your telemetry data](/docs/languages/erlang/exporters/) to one or more
-telemetry backends.
+하나 이상의 텔레메트리 백엔드로 [텔레메트리 데이터를 내보내기](/docs/languages/erlang/exporters/) 위해 알맞은 익스포터를 구성할 수도 있다.

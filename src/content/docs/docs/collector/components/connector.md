@@ -1,13 +1,11 @@
 ---
-title: Connectors
-description: List of available OpenTelemetry Collector connectors
+title: 커넥터
+description: 사용할 수 있는 OpenTelemetry 컬렉터 커넥터 목록
 ---
 
-Connectors connect two pipelines, acting as both exporter and receiver. For more
-information on how to configure connectors, see the
-[Collector configuration documentation](/docs/collector/configuration/#connectors).
+커넥터는 두 파이프라인을 연결하며 익스포터와 리시버 역할을 모두 한다. 커넥터를 구성하는 방법은 [컬렉터 구성 문서](/docs/collector/configuration/#connectors)를 참고한다.
 
-| Name | Distributions |
+| 이름 | 배포판 |
 | --- | --- |
 | [Count Connector](https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/v0.167.0/connector/countconnector) | contrib, K8s |
 | [Datadog Connector](https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/v0.167.0/connector/datadogconnector) | contrib |

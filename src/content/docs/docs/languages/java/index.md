@@ -1,22 +1,18 @@
 ---
 title: Java
-description: Language-specific implementation of OpenTelemetry in Java.
+description: Java로 구현한 OpenTelemetry이다.
 ---
 
-Welcome to the OpenTelemetry Java documentation. This section introduces
-how to use OpenTelemetry with Java to generate and collect telemetry data
-such as metrics, logs, and traces using the OpenTelemetry API and SDKs.
+OpenTelemetry Java 문서에 오신 것을 환영한다. 이 절에서는 Java에서 OpenTelemetry API와 SDK로 메트릭, 로그, 트레이스 같은 텔레메트리 데이터를 생성하고 수집하는 방법을 소개한다.
 
-These pages are intended to help you get started and understand the current
-capabilities and status of OpenTelemetry Java.
+이 문서들은 OpenTelemetry Java를 시작하고 현재 기능과 상태를 이해하는 데 도움을 주기 위한 것이다.
 
-## Status and Releases
+## 상태와 릴리스
 
-The current status of the major functional components for OpenTelemetry
-Java is as follows:
+OpenTelemetry Java의 주요 기능 컴포넌트별 현재 상태는 다음과 같다.
 
-| Traces              | Metrics              | Logs              |
+| Traces | Metrics | Logs |
 | ------------------- | -------------------- | ----------------- |
 | [Stable](/docs/specs/otel/versioning-and-stability/#stable) | [Stable](/docs/specs/otel/versioning-and-stability/#stable) | [Stable](/docs/specs/otel/versioning-and-stability/#stable) |
 
-For releases, including the [latest release](https://github.com/open-telemetry/opentelemetry-java/releases/latest), see [Releases](https://github.com/open-telemetry/opentelemetry-java/releases).
+[최신 릴리스](https://github.com/open-telemetry/opentelemetry-java/releases/latest)를 비롯한 릴리스는 [Releases](https://github.com/open-telemetry/opentelemetry-java/releases)를 참고한다.

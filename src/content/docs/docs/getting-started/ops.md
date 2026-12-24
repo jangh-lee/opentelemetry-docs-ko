@@ -1,24 +1,20 @@
 ---
-title: Getting started for Ops
+title: 운영자를 위한 시작하기
 sidebar:
-  label: Ops
+  label: 운영자
 ---
 
-This is the [getting-started](/docs/getting-started/) page for you if:
+다음에 해당한다면 이 [시작하기](/docs/getting-started/) 페이지가 적합하다.
 
-- You run a set of applications in production.
-- Your goal is to get telemetry out of them without touching their code.
-- You want to collect traces, metrics, and logs from several services and send
-  them off to your observability backend.
+- 프로덕션에서 여러 애플리케이션을 운영한다.
+- 애플리케이션 코드를 건드리지 않고 텔레메트리를 얻는 것이 목표다.
+- 여러 서비스에서 트레이스, 메트릭, 로그를 수집해 옵저버빌리티 백엔드로 보내려 한다.
 
-OpenTelemetry can help you! To accomplish your goal of getting telemetry out of
-applications without touching their code, we recommend that you learn the
-following:
+OpenTelemetry가 도움이 된다! 코드를 건드리지 않고 애플리케이션에서 텔레메트리를 얻으려면 다음 내용을 익히는 것을 권장한다.
 
-- [What is OpenTelemetry?](/docs/what-is-opentelemetry/)
-- [How can I instrument applications without touching their code?](/docs/concepts/instrumentation/zero-code/)
-- [How can I set up a collector?](/docs/collector/)
-- [How can I get automation for Kubernetes with the OpenTelemetry Operator?](/docs/platforms/kubernetes/operator/)
+- [OpenTelemetry란?](/docs/what-is-opentelemetry/)
+- [코드를 건드리지 않고 애플리케이션을 어떻게 계측하는가?](/docs/concepts/instrumentation/zero-code/)
+- [컬렉터(Collector)는 어떻게 설정하는가?](/docs/collector/)
+- [OpenTelemetry Operator로 Kubernetes 자동화를 어떻게 구성하는가?](/docs/platforms/kubernetes/operator/)
 
-If you are looking for a set of applications to try things out, you will find
-our official [OpenTelemetry demo](/ecosystem/demo/) useful.
+직접 시험해 볼 애플리케이션 모음을 찾는다면 공식 [OpenTelemetry 데모](/ecosystem/demo/)가 유용하다.

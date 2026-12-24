@@ -1,63 +1,46 @@
 ---
-title: Lambda Auto-Instrumentation
-description: Automatically instrument your Lambdas with OpenTelemetry
+title: Lambda 자동 계측
+description: OpenTelemetry로 Lambda를 자동 계측한다
 ---
 
-The OpenTelemetry community provides standalone instrumentation Lambda layers
-for the following languages:
+OpenTelemetry 커뮤니티는 다음 언어용 독립 실행형 계측 Lambda 레이어를 제공한다.
 
 - Java
 - JavaScript
 - Python
 - Ruby
 
-These can be added to your Lambda using the AWS portal to automatically
-instrument your application. These layers do not include the Collector which is
-a required addition unless you configure an external Collector instance to send
-your data.
+AWS 포털에서 이 레이어를 Lambda에 추가하면 애플리케이션을 자동으로 계측할 수 있다. 이 레이어에는 컬렉터가 포함되어 있지 않으므로, 데이터를 보낼 외부 컬렉터 인스턴스를 구성하지 않는다면 컬렉터를 반드시 추가해야 한다.
 
-## Add the ARN of the OTel Collector Lambda layer
+## OTel 컬렉터 Lambda 레이어의 ARN 추가
 
-See the [Collector Lambda layer guidance](/docs/platforms/faas/lambda-collector/) to add the layer
-to your application and configure the Collector. We recommend you add this
-first.
+[컬렉터 Lambda 레이어 안내](/docs/platforms/faas/lambda-collector/)를 참고해 애플리케이션에 레이어를 추가하고 컬렉터를 구성한다. 이 작업을 먼저 하는 것을 권장한다.
 
-## Language Requirements
+## 언어 요구 사항
 
 <div class="otel-tabs">
 <input type="radio" name="tabs-125" id="tab-125-1" checked /><label for="tab-125-1">Java</label>
 <section>
 
-The Lambda layer supports the Java 8, 11, and 17 (Corretto) Lambda runtimes. For
-more information about supported Java versions, see the
-[OpenTelemetry Java documentation](/docs/languages/java/).
+Lambda 레이어는 Java 8, 11, 17(Corretto) Lambda 런타임을 지원한다. 지원하는 Java 버전에 관한 자세한 내용은 [OpenTelemetry Java 문서](/docs/languages/java/)를 참고한다.
 
-**Note:** The Java Auto-instrumentation agent is in the Lambda layer - Automatic
-instrumentation has a notable impact on startup time on AWS Lambda and you will
-generally need to use this along with provisioned concurrency and warmup
-requests to serve production requests without causing timeouts on initial
-requests while it initializes.
+**참고:** Java 자동 계측 에이전트는 Lambda 레이어에 들어 있다. 자동 계측은 AWS Lambda의 시작 시간에 눈에 띄는 영향을 준다. 따라서 초기화하는 동안 최초 요청에서 타임아웃이 발생하지 않게 프로덕션 요청을 처리하려면 일반적으로 프로비저닝된 동시성(provisioned concurrency)과 워밍업 요청을 함께 사용해야 한다.
 
-By default, the OTel Java agent in the Layer will try to auto-instrument all the
-code in your application. This can have a negative impact on the Lambda cold
-startup time.
+기본적으로 레이어의 OTel Java 에이전트는 애플리케이션의 모든 코드를 자동 계측하려 한다. 이는 Lambda 콜드 스타트 시간에 부정적인 영향을 줄 수 있다.
 
-We recommend that you only enable auto-instrumentation for the
-libraries/frameworks that are used by your application.
+애플리케이션에서 사용하는 라이브러리/프레임워크의 자동 계측만 활성화하는 것을 권장한다.
 
-To enable only specific instrumentations, you can use the following environment
-variables:
+특정 계측만 활성화하려면 다음 환경 변수를 사용할 수 있다.
 
-- `OTEL_INSTRUMENTATION_COMMON_DEFAULT_ENABLED`: when set to false, disables
-  auto-instrumentation in the Layer, requiring each instrumentation to be
-  enabled individually.
-- `OTEL_INSTRUMENTATION_<NAME>_ENABLED`: set to true to enable
-  auto-instrumentation for a specific library or framework. Replace `<NAME>` by
-  the instrumentation that you want to enable. For the list of available
-  instrumentations, see [Suppressing specific agent instrumentation](/docs/zero-code/java/agent/disable/#suppressing-specific-agent-instrumentation).
+- `OTEL_INSTRUMENTATION_COMMON_DEFAULT_ENABLED`: false로 설정하면 레이어의
+  자동 계측이 비활성화되어, 각 계측을 개별로 활성화해야
+  한다.
+- `OTEL_INSTRUMENTATION_<NAME>_ENABLED`: 특정 라이브러리나 프레임워크의 자동
+  계측을 활성화하려면 true로 설정한다. `<NAME>`을 활성화하려는 계측으로
+  바꾼다. 사용할 수 있는 계측 목록은
+  [특정 에이전트 계측 억제](/docs/zero-code/java/agent/disable/#suppressing-specific-agent-instrumentation)를 참고한다.
 
-For example, to only enable auto-instrumentation for Lambda and the AWS SDK, you
-would set the following environment variables:
+예를 들어 Lambda와 AWS SDK의 자동 계측만 활성화하려면 다음 환경 변수를 설정한다.
 
 ```sh
 OTEL_INSTRUMENTATION_COMMON_DEFAULT_ENABLED=false
@@ -69,97 +52,71 @@ OTEL_INSTRUMENTATION_AWS_SDK_ENABLED=true
 <input type="radio" name="tabs-125" id="tab-125-2" /><label for="tab-125-2">JavaScript</label>
 <section>
 
-The Lambda layer supports Node.js v18+ Lambda runtimes. For more information
-about supported JavaScript and Node.js versions, see the
-[OpenTelemetry JavaScript documentation](https://github.com/open-telemetry/opentelemetry-js).
+Lambda 레이어는 Node.js v18 이상의 Lambda 런타임을 지원한다. 지원하는 JavaScript 및 Node.js 버전에 관한 자세한 내용은 [OpenTelemetry JavaScript 문서](https://github.com/open-telemetry/opentelemetry-js)를 참고한다.
 
 </section>
 <input type="radio" name="tabs-125" id="tab-125-3" /><label for="tab-125-3">Python</label>
 <section>
 
-The Lambda layer supports Python 3.9+ Lambda runtimes. For more information
-about supported Python versions, see the
-[OpenTelemetry Python documentation](https://github.com/open-telemetry/opentelemetry-python/blob/main/README.md#python-version-support)
-and the package on [PyPi](https://pypi.org/project/opentelemetry-api/).
+Lambda 레이어는 Python 3.9 이상의 Lambda 런타임을 지원한다. 지원하는 Python 버전에 관한 자세한 내용은 [OpenTelemetry Python 문서](https://github.com/open-telemetry/opentelemetry-python/blob/main/README.md#python-version-support)와 [PyPi](https://pypi.org/project/opentelemetry-api/)의 패키지를 참고한다.
 
 </section>
 <input type="radio" name="tabs-125" id="tab-125-4" /><label for="tab-125-4">Ruby</label>
 <section>
 
-The Lambda layer supports Ruby 3.2 and 3.3 Lambda runtimes. For more information
-about supported OpenTelemetry Ruby SDK and API versions, see the
-[OpenTelemetry Ruby documentation](https://github.com/open-telemetry/opentelemetry-ruby/blob/main/README.md#compatibility)
-and the package on [RubyGem](https://rubygems.org/search?query=opentelemetry).
+Lambda 레이어는 Ruby 3.2와 3.3 Lambda 런타임을 지원한다. 지원하는 OpenTelemetry Ruby SDK 및 API 버전에 관한 자세한 내용은 [OpenTelemetry Ruby 문서](https://github.com/open-telemetry/opentelemetry-ruby/blob/main/README.md#compatibility)와 [RubyGem](https://rubygems.org/search?query=opentelemetry)의 패키지를 참고한다.
 
 </section>
 </div>
 
-## Configure `AWS_LAMBDA_EXEC_WRAPPER`
+## `AWS_LAMBDA_EXEC_WRAPPER` 구성
 
-Change the entry point of your application by setting
-`AWS_LAMBDA_EXEC_WRAPPER=/opt/otel-handler` for Node.js, Java, Ruby, or Python.
-This wrapper script invokes your Lambda application with the automatic
-instrumentation applied.
+Node.js, Java, Ruby, Python에서는 `AWS_LAMBDA_EXEC_WRAPPER=/opt/otel-handler`를 설정해 애플리케이션의 진입점을 바꾼다. 이 래퍼 스크립트는 자동 계측을 적용한 상태로 Lambda 애플리케이션을 호출한다.
 
-## Add the ARN of Instrumentation Lambda Layer
+## 계측 Lambda 레이어의 ARN 추가
 
-To enable the OTel auto-instrumentation in your Lambda function, you need to add
-and configure the instrumentation and Collector layers, and then enable tracing.
+Lambda 함수에서 OTel 자동 계측을 활성화하려면 계측 레이어와 컬렉터 레이어를 추가해 구성한 다음 트레이싱을 활성화해야 한다.
 
-1. Open the Lambda function you intend to instrument in the AWS console.
-2. In the Layers in Designer section, choose Add a layer.
-3. Under specify an ARN, paste the layer ARN, and then choose Add.
+1. AWS 콘솔에서 계측하려는 Lambda 함수를 연다.
+2. Designer의 Layers 섹션에서 Add a layer를 선택한다.
+3. specify an ARN에 레이어 ARN을 붙여 넣은 다음 Add를 선택한다.
 
-Find the
-[most recent instrumentation layer release](https://github.com/open-telemetry/opentelemetry-lambda/releases)
-for your language and use its ARN after changing the `<region>` tag to the
-region your Lambda is in.
+사용하는 언어의 [최신 계측 레이어 릴리스](https://github.com/open-telemetry/opentelemetry-lambda/releases)를 찾아, `<region>` 태그를 Lambda가 있는 리전으로 바꾼 뒤 그 ARN을 사용한다.
 
-Note: Lambda layers are a regionalized resource, meaning that they can only be
-used in the Region in which they are published. Make sure to use the layer in
-the same region as your Lambda functions. The community publishes layers in all
-available regions.
+참고: Lambda 레이어는 리전 단위 리소스이므로 게시된 리전에서만 사용할 수 있다. Lambda 함수와 같은 리전의 레이어를 사용해야 한다. 커뮤니티는 사용할 수 있는 모든 리전에 레이어를 게시한다.
 
-## Configure your SDK exporters
+## SDK 익스포터 구성
 
-The default exporters used by the Lambda layers will work without any changes if
-there is an embedded Collector with gRPC / HTTP receivers. The environment
-variables do not need to be updated. However, there are varying levels of
-protocol support and default values by language which are documented below.
+gRPC / HTTP 리시버가 있는 내장 컬렉터가 있다면 Lambda 레이어가 사용하는 기본 익스포터는 아무것도 바꾸지 않아도 동작한다. 환경 변수를 수정할 필요가 없다. 다만 언어에 따라 프로토콜 지원 수준과 기본값이 다르며, 이는 아래에 정리되어 있다.
 
 <div class="otel-tabs">
 <input type="radio" name="tabs-126" id="tab-126-1" checked /><label for="tab-126-1">Java</label>
 <section>
 
-`OTEL_EXPORTER_OTLP_PROTOCOL=grpc` supports: `grpc`, `http/protobuf` and
-`http/json` `OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4317`
+`OTEL_EXPORTER_OTLP_PROTOCOL=grpc`, 지원: `grpc`, `http/protobuf`, `http/json` `OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4317`
 
 </section>
 <input type="radio" name="tabs-126" id="tab-126-2" /><label for="tab-126-2">JavaScript</label>
 <section>
 
-`OTEL_EXPORTER_OTLP_PROTOCOL` env var is not supported The hard coded exporter
-uses the protocol `http/protobuf`
-`OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4318`
+`OTEL_EXPORTER_OTLP_PROTOCOL` 환경 변수는 지원하지 않는다. 하드 코딩된 익스포터는 `http/protobuf` 프로토콜을 사용한다. `OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4318`
 
 </section>
 <input type="radio" name="tabs-126" id="tab-126-3" /><label for="tab-126-3">Python</label>
 <section>
 
-`OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf` supports: `http/protobuf` and
-`http/json` `OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4318`
+`OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf`, 지원: `http/protobuf`, `http/json` `OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4318`
 
 </section>
 <input type="radio" name="tabs-126" id="tab-126-4" /><label for="tab-126-4">Ruby</label>
 <section>
 
-`OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf` supports: `http/protobuf`
+`OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf`, 지원: `http/protobuf`
 `OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4318`
 
 </section>
 </div>
 
-## Publish your Lambda
+## Lambda 게시
 
-Publish a new version of your Lambda to deploy the new changes and
-instrumentation.
+Lambda의 새 버전을 게시해 새 변경 사항과 계측을 배포한다.

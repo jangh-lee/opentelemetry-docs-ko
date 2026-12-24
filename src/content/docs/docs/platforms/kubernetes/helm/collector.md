@@ -1,23 +1,16 @@
 ---
-title: OpenTelemetry Collector Chart
+title: OpenTelemetry Collector 차트
 sidebar:
-  label: Collector Chart
+  label: Collector 차트
 ---
 
-## Introduction
+## 소개
 
-The [OpenTelemetry Collector](/docs/collector/) is an important tool for
-monitoring a Kubernetes cluster and all the services that operate within. To
-facilitate installation and management of a collector deployment in a Kubernetes
-cluster the OpenTelemetry community created the
-[OpenTelemetry Collector Helm Chart](https://github.com/open-telemetry/opentelemetry-helm-charts/tree/main/charts/opentelemetry-collector).
-This helm chart can be used to install a collector as a Deployment, Daemonset,
-or Statefulset.
+[OpenTelemetry 컬렉터(Collector)](/docs/collector/)는 Kubernetes 클러스터와 그 안에서 동작하는 모든 서비스를 모니터링하는 중요한 도구다. OpenTelemetry 커뮤니티는 Kubernetes 클러스터에서 컬렉터 배포의 설치와 관리를 쉽게 하기 위해 [OpenTelemetry Collector Helm 차트](https://github.com/open-telemetry/opentelemetry-helm-charts/tree/main/charts/opentelemetry-collector)를 만들었다. 이 Helm 차트로 컬렉터를 디플로이먼트, 데몬셋, 스테이트풀셋으로 설치할 수 있다.
 
-### Installing the Chart
+### 차트 설치
 
-To install the chart with the release name `my-opentelemetry-collector`, run the
-following commands:
+릴리스 이름 `my-opentelemetry-collector`로 차트를 설치하려면 다음 명령을 실행한다.
 
 ```sh
 helm repo add open-telemetry https://open-telemetry.github.io/opentelemetry-helm-charts
@@ -26,18 +19,15 @@ helm install my-opentelemetry-collector open-telemetry/opentelemetry-collector \
    --set mode=<daemonset|deployment|statefulset>
 ```
 
-### Configuration
+### 구성
 
-The OpenTelemetry Collector Chart requires that `mode` is set. `mode` can be
-either `daemonset`, `deployment`, or `statefulset` depending on which kind of
-Kubernetes deployment your use case requires.
+OpenTelemetry Collector 차트는 `mode`를 반드시 설정해야 한다. `mode`는 유스케이스에 필요한 Kubernetes 배포 종류에 따라 `daemonset`, `deployment`, `statefulset` 중 하나를 사용한다.
 
-When installed, the chart provides a few default collector components to get you
-started. By default, the collector's config will look like:
+차트를 설치하면 바로 시작할 수 있도록 몇 가지 기본 컬렉터 컴포넌트를 제공한다. 기본적으로 컬렉터 구성은 다음과 같다.
 
 ```yaml
 exporters:
-  # NOTE: Prior to v0.86.0 use `logging` instead of `debug`.
+  # 참고: v0.86.0 이전에는 `debug` 대신 `logging`을 사용한다.
   debug: {}
 extensions:
   health_check: {}
@@ -108,15 +98,11 @@ service:
       address: ${env:MY_POD_IP}:8888
 ```
 
-The chart will also enable ports based on the default receivers. Default
-configuration can be removed by setting the value to `null` in your
-`values.yaml`. Ports can be disabled in the `values.yaml` as well.
+차트는 기본 리시버에 맞춰 포트도 활성화한다. `values.yaml`에서 값을 `null`로 설정하면 기본 구성을 제거할 수 있다. 포트도 `values.yaml`에서 비활성화할 수 있다.
 
-You can add/modify any part of the configuration using the `config` section in
-your `values.yaml`. When changing a pipeline, you must explicitly list all the
-components that are in the pipeline, including any default components.
+`values.yaml`의 `config` 섹션으로 구성의 어느 부분이든 추가하거나 수정할 수 있다. 파이프라인을 변경할 때는 기본 컴포넌트를 포함해 파이프라인에 있는 모든 컴포넌트를 명시적으로 나열해야 한다.
 
-For example, to disable metrics and logging pipelines and non-otlp receivers:
+예를 들어 메트릭과 로깅 파이프라인, 그리고 OTLP가 아닌 리시버를 비활성화하려면 다음과 같이 한다.
 
 ```yaml
 config:
@@ -142,50 +128,32 @@ ports:
     enabled: false
 ```
 
-All the configuration options (with comments) available in the chart can be
-viewed in its
-[values.yaml file](https://github.com/open-telemetry/opentelemetry-helm-charts/blob/main/charts/opentelemetry-collector/values.yaml).
+차트에서 사용할 수 있는 모든 구성 옵션(주석 포함)은 [values.yaml 파일](https://github.com/open-telemetry/opentelemetry-helm-charts/blob/main/charts/opentelemetry-collector/values.yaml)에서 볼 수 있다.
 
-### Presets
+### 프리셋
 
-Many of the important components the OpenTelemetry Collector uses to monitor
-Kubernetes require special setup in the Collector's own Kubernetes deployment.
-In order to make using these components easier, the OpenTelemetry Collector
-Chart comes with some presets that, when enabled, handle the complex setup for
-these important components.
+OpenTelemetry 컬렉터가 Kubernetes를 모니터링하는 데 사용하는 중요한 컴포넌트 중 상당수는 컬렉터 자체의 Kubernetes 배포에 특별한 설정이 필요하다. OpenTelemetry Collector 차트는 이런 컴포넌트를 쉽게 사용할 수 있도록, 활성화하면 복잡한 설정을 처리해 주는 프리셋을 제공한다.
 
-Presets should be used as a starting point. They configure basic, but rich,
-functionality for their related components. If your use case requires extra
-configuration of these components it is recommend to NOT use the preset and
-instead manually configure the component and anything it requires (volumes,
-RBAC, etc.).
+프리셋은 출발점으로 사용해야 한다. 프리셋은 관련 컴포넌트의 기본적이면서 풍부한 기능을 구성한다. 유스케이스에 이런 컴포넌트의 추가 구성이 필요하다면 프리셋을 사용하지 말고 컴포넌트와 그에 필요한 것(볼륨, RBAC 등)을 직접 구성하는 것을 권장한다.
 
 <a id="logs-collection-preset"></a>
 
-#### Logs Collection Preset
+#### Logs Collection 프리셋
 
-The OpenTelemetry Collector can be used to collect logs sent to standard output
-by Kubernetes containers.
+OpenTelemetry 컬렉터로 Kubernetes 컨테이너가 표준 출력으로 보낸 로그를 수집할 수 있다.
 
-This feature is disabled by default. It has the following requirements in order
-to be safely enabled:
+이 기능은 기본적으로 비활성화되어 있다. 안전하게 활성화하려면 다음 요구 사항이 있다.
 
-- It requires the
-  [Filelog receiver](/docs/platforms/kubernetes/collector/components/#filelog-receiver)
-  be included in the Collector image, such as the
-  [Contrib distribution of the Collector](https://github.com/open-telemetry/opentelemetry-collector-releases/pkgs/container/opentelemetry-collector-releases%2Fopentelemetry-collector-contrib).
-- Although not a strict requirement, it is recommended this preset be used with
-  `mode=daemonset`. The `filelogreceiver` will only be able to collect logs on
-  the node the Collector is running and multiple configured Collectors on the
-  same node will produce duplicate data.
+- [컬렉터의 Contrib 배포판](https://github.com/open-telemetry/opentelemetry-collector-releases/pkgs/container/opentelemetry-collector-releases%2Fopentelemetry-collector-contrib)처럼
+  [Filelog 리시버](/docs/platforms/kubernetes/collector/components/#filelog-receiver)가
+  컬렉터 이미지에 포함되어 있어야 한다.
+- 엄격한 요구 사항은 아니지만 이 프리셋은 `mode=daemonset`과 함께 사용하는
+  것을 권장한다. `filelogreceiver`는 컬렉터가 실행되는 노드의 로그만 수집할 수
+  있으며, 같은 노드에 컬렉터를 여러 개 구성하면 중복 데이터가 생긴다.
 
-To enable this feature, set the `presets.logsCollection.enabled` property to
-`true`. When enabled, the chart will add a `filelogreceiver` to the `logs`
-pipeline. This receiver is configured to read the files where Kubernetes
-container runtime writes all containers' console output
-(`/var/log/pods/*/*/*.log`).
+이 기능을 활성화하려면 `presets.logsCollection.enabled` 속성을 `true`로 설정한다. 활성화하면 차트는 `logs` 파이프라인에 `filelogreceiver`를 추가한다. 이 리시버는 Kubernetes 컨테이너 런타임이 모든 컨테이너의 콘솔 출력을 기록하는 파일(`/var/log/pods/*/*/*.log`)을 읽도록 구성된다.
 
-Here is an example `values.yaml`:
+다음은 `values.yaml` 예시다.
 
 ```yaml
 mode: daemonset
@@ -194,20 +162,11 @@ presets:
     enabled: true
 ```
 
-The chart's default logs pipeline uses the `debug` exporter. Paired with the
-`logsCollection` preset's `filelogreceiver` it is easy to accidentally feed the
-exported logs back into the collector, which can cause a "log explosion".
+차트의 기본 logs 파이프라인은 `debug` 익스포터를 사용한다. 이를 `logsCollection` 프리셋의 `filelogreceiver`와 함께 사용하면 내보낸 로그를 실수로 컬렉터에 다시 넣기 쉽고, 이는 "로그 폭증"을 일으킬 수 있다.
 
-To prevent the looping, the default configuration of the receiver excludes the
-collector's own logs. If you want to include the collector's logs, make sure to
-replace the `debug` exporter with an exporter that does not send logs to the
-collector's standard output.
+이런 순환을 막기 위해 리시버의 기본 구성은 컬렉터 자체의 로그를 제외한다. 컬렉터 로그를 포함하려면 `debug` 익스포터를 컬렉터의 표준 출력으로 로그를 보내지 않는 익스포터로 반드시 바꾼다.
 
-Here's an example `values.yaml` that replaces the default `debug` exporter on
-the `logs` pipeline with an `otlp_http` exporter that sends the container logs
-to `https://example.com:55681` endpoint. It also uses
-`presets.logsCollection.includeCollectorLogs` to tell the preset to enable
-collection of the collector's logs.
+다음 `values.yaml` 예시는 `logs` 파이프라인의 기본 `debug` 익스포터를, 컨테이너 로그를 `https://example.com:55681` 엔드포인트로 보내는 `otlp_http` 익스포터로 바꾼다. 또한 `presets.logsCollection.includeCollectorLogs`를 사용해 프리셋이 컬렉터 로그 수집을 활성화하도록 한다.
 
 ```yaml
 mode: daemonset
@@ -230,26 +189,19 @@ config:
 
 <a id="kubernetes-attributes-preset"></a>
 
-#### Kubernetes Attributes Preset
+#### Kubernetes Attributes 프리셋
 
-The OpenTelemetry Collector can be configured to add Kubernetes metadata, such
-as `k8s.pod.name`, `k8s.namespace.name`, and `k8s.node.name`, to logs, metrics
-and traces. It is highly recommended to use the preset, or enable the
-`k8sattributesprocessor` manually.
+OpenTelemetry 컬렉터는 `k8s.pod.name`, `k8s.namespace.name`, `k8s.node.name` 같은 Kubernetes 메타데이터를 로그, 메트릭, 트레이스에 추가하도록 구성할 수 있다. 프리셋을 사용하거나 `k8sattributesprocessor`를 직접 활성화하는 것을 강력히 권장한다.
 
-Due to RBAC considerations, this feature is disabled by default. It has the
-following requirements:
+RBAC를 고려해 이 기능은 기본적으로 비활성화되어 있다. 다음 요구 사항이 있다.
 
-- It requires the
-  [Kubernetes Attributes processor](/docs/platforms/kubernetes/collector/components/#kubernetes-attributes-processor)
-  be included in the Collector image, such as the
-  [Contrib distribution of the Collector](https://github.com/open-telemetry/opentelemetry-collector-releases/pkgs/container/opentelemetry-collector-releases%2Fopentelemetry-collector-contrib).
+- [컬렉터의 Contrib 배포판](https://github.com/open-telemetry/opentelemetry-collector-releases/pkgs/container/opentelemetry-collector-releases%2Fopentelemetry-collector-contrib)처럼
+  [Kubernetes Attributes 프로세서](/docs/platforms/kubernetes/collector/components/#kubernetes-attributes-processor)가
+  컬렉터 이미지에 포함되어 있어야 한다.
 
-To enable this feature, set the `presets.kubernetesAttributes.enabled` property
-to `true`. When enabled, the chart will add the necessary RBAC roles to the
-ClusterRole and will add a `k8sattributesprocessor` to each enabled pipeline.
+이 기능을 활성화하려면 `presets.kubernetesAttributes.enabled` 속성을 `true`로 설정한다. 활성화하면 차트는 ClusterRole에 필요한 RBAC 롤을 추가하고, 활성화된 각 파이프라인에 `k8sattributesprocessor`를 추가한다.
 
-Here is an example `values.yaml`:
+다음은 `values.yaml` 예시다.
 
 ```yaml
 mode: daemonset
@@ -260,27 +212,23 @@ presets:
 
 <a id="kubelet-metrics-preset"></a>
 
-#### Kubelet Metrics Preset
+#### Kubelet Metrics 프리셋
 
-The OpenTelemetry Collector can be configured to collect node, pod, and
-container metrics from the API server on a kubelet.
+OpenTelemetry 컬렉터는 kubelet의 API 서버에서 노드, 파드, 컨테이너 메트릭을 수집하도록 구성할 수 있다.
 
-This feature is disabled by default. It has the following requirements:
+이 기능은 기본적으로 비활성화되어 있다. 다음 요구 사항이 있다.
 
-- It requires the
-  [Kubeletstats receiver](/docs/platforms/kubernetes/collector/components/#kubeletstats-receiver)
-  be included in the Collector image, such as the
-  [Contrib distribution of the Collector](https://github.com/open-telemetry/opentelemetry-collector-releases/pkgs/container/opentelemetry-collector-releases%2Fopentelemetry-collector-contrib).
-- Although not a strict requirement, it is recommended this preset be used with
-  `mode=daemonset`. The `kubeletstatsreceiver` will only be able to collect
-  metrics on the node the Collector is running and multiple configured
-  Collectors on the same node will produce duplicate data.
+- [컬렉터의 Contrib 배포판](https://github.com/open-telemetry/opentelemetry-collector-releases/pkgs/container/opentelemetry-collector-releases%2Fopentelemetry-collector-contrib)처럼
+  [Kubeletstats 리시버](/docs/platforms/kubernetes/collector/components/#kubeletstats-receiver)가
+  컬렉터 이미지에 포함되어 있어야 한다.
+- 엄격한 요구 사항은 아니지만 이 프리셋은 `mode=daemonset`과 함께 사용하는
+  것을 권장한다. `kubeletstatsreceiver`는 컬렉터가 실행되는 노드의 메트릭만
+  수집할 수 있으며, 같은 노드에 컬렉터를 여러 개 구성하면 중복 데이터가
+  생긴다.
 
-To enable this feature, set the `presets.kubeletMetrics.enabled` property to
-`true`. When enabled, the chart will add the necessary RBAC roles to the
-ClusterRole and will add a `kubeletstatsreceiver` to the metrics pipeline.
+이 기능을 활성화하려면 `presets.kubeletMetrics.enabled` 속성을 `true`로 설정한다. 활성화하면 차트는 ClusterRole에 필요한 RBAC 롤을 추가하고, 메트릭 파이프라인에 `kubeletstatsreceiver`를 추가한다.
 
-Here is an example `values.yaml`:
+다음은 `values.yaml` 예시다.
 
 ```yaml
 mode: daemonset
@@ -291,27 +239,22 @@ presets:
 
 <a id="cluster-metrics-preset"></a>
 
-#### Cluster Metrics Preset
+#### Cluster Metrics 프리셋
 
-The OpenTelemetry Collector can be configured to collect cluster-level metrics
-from the Kubernetes API server. These metrics include many of the metrics
-collected by Kube State Metrics.
+OpenTelemetry 컬렉터는 Kubernetes API 서버에서 클러스터 수준 메트릭을 수집하도록 구성할 수 있다. 이 메트릭에는 Kube State Metrics가 수집하는 메트릭 상당수가 포함된다.
 
-This feature is disabled by default. It has the following requirements:
+이 기능은 기본적으로 비활성화되어 있다. 다음 요구 사항이 있다.
 
-- It requires the
-  [Kubernetes Cluster receiver](/docs/platforms/kubernetes/collector/components/#kubernetes-cluster-receiver)
-  be included in the Collector image, such as the
-  [Contrib distribution of the Collector](https://github.com/open-telemetry/opentelemetry-collector-releases/pkgs/container/opentelemetry-collector-releases%2Fopentelemetry-collector-contrib).
-- Although not a strict requirement, it is recommended this preset be used with
-  `mode=deployment` or `mode=statefulset` with a single replica. Running
-  `k8sclusterreceiver` on multiple Collectors will produce duplicate data.
+- [컬렉터의 Contrib 배포판](https://github.com/open-telemetry/opentelemetry-collector-releases/pkgs/container/opentelemetry-collector-releases%2Fopentelemetry-collector-contrib)처럼
+  [Kubernetes Cluster 리시버](/docs/platforms/kubernetes/collector/components/#kubernetes-cluster-receiver)가
+  컬렉터 이미지에 포함되어 있어야 한다.
+- 엄격한 요구 사항은 아니지만 이 프리셋은 레플리카가 하나인
+  `mode=deployment` 또는 `mode=statefulset`과 함께 사용하는 것을 권장한다.
+  `k8sclusterreceiver`를 여러 컬렉터에서 실행하면 중복 데이터가 생긴다.
 
-To enable this feature, set the `presets.clusterMetrics.enabled` property to
-`true`. When enabled, the chart will add the necessary RBAC roles to the
-ClusterRole and will add a `k8sclusterreceiver` to the metrics pipeline.
+이 기능을 활성화하려면 `presets.clusterMetrics.enabled` 속성을 `true`로 설정한다. 활성화하면 차트는 ClusterRole에 필요한 RBAC 롤을 추가하고, 메트릭 파이프라인에 `k8sclusterreceiver`를 추가한다.
 
-Here is an example `values.yaml`:
+다음은 `values.yaml` 예시다.
 
 ```yaml
 mode: deployment
@@ -323,26 +266,22 @@ presets:
 
 <a id="kubernetes-events-preset"></a>
 
-#### Kubernetes Events Preset
+#### Kubernetes Events 프리셋
 
-The OpenTelemetry Collector can be configured to collect Kubernetes events.
+OpenTelemetry 컬렉터는 Kubernetes 이벤트를 수집하도록 구성할 수 있다.
 
-This feature is disabled by default. It has the following requirements:
+이 기능은 기본적으로 비활성화되어 있다. 다음 요구 사항이 있다.
 
-- It requires the
-  [Kubernetes Objects receiver](/docs/platforms/kubernetes/collector/components/#kubernetes-objects-receiver)
-  be included in the Collector image, such as the
-  [Contrib distribution of the Collector](https://github.com/open-telemetry/opentelemetry-collector-releases/pkgs/container/opentelemetry-collector-releases%2Fopentelemetry-collector-contrib).
-- Although not a strict requirement, it is recommended this preset be used with
-  `mode=deployment` or `mode=statefulset` with a single replica. Running
-  `k8sclusterreceiver` on multiple Collectors will produce duplicate data.
+- [컬렉터의 Contrib 배포판](https://github.com/open-telemetry/opentelemetry-collector-releases/pkgs/container/opentelemetry-collector-releases%2Fopentelemetry-collector-contrib)처럼
+  [Kubernetes Objects 리시버](/docs/platforms/kubernetes/collector/components/#kubernetes-objects-receiver)가
+  컬렉터 이미지에 포함되어 있어야 한다.
+- 엄격한 요구 사항은 아니지만 이 프리셋은 레플리카가 하나인
+  `mode=deployment` 또는 `mode=statefulset`과 함께 사용하는 것을 권장한다.
+  `k8sclusterreceiver`를 여러 컬렉터에서 실행하면 중복 데이터가 생긴다.
 
-To enable this feature, set the `presets.kubernetesEvents.enabled` property to
-`true`. When enabled, the chart will add the necessary RBAC roles to the
-ClusterRole and will add a `k8sobjectsreceiver` to the logs pipeline configure
-to only collector events.
+이 기능을 활성화하려면 `presets.kubernetesEvents.enabled` 속성을 `true`로 설정한다. 활성화하면 차트는 ClusterRole에 필요한 RBAC 롤을 추가하고, 이벤트만 수집하도록 구성한 `k8sobjectsreceiver`를 logs 파이프라인에 추가한다.
 
-Here is an example `values.yaml`:
+다음은 `values.yaml` 예시다.
 
 ```yaml
 mode: deployment
@@ -354,26 +293,21 @@ presets:
 
 <a id="host-metrics-preset"></a>
 
-#### Host Metrics Preset
+#### Host Metrics 프리셋
 
-The OpenTelemetry Collector can be configured to collect host metrics from
-Kubernetes nodes.
+OpenTelemetry 컬렉터는 Kubernetes 노드에서 호스트 메트릭을 수집하도록 구성할 수 있다.
 
-This feature is disabled by default. It has the following requirements:
+이 기능은 기본적으로 비활성화되어 있다. 다음 요구 사항이 있다.
 
-- It requires the
-  [Host Metrics receiver](/docs/platforms/kubernetes/collector/components/#host-metrics-receiver)
-  be included in the Collector image, such as the
-  [Contrib distribution of the Collector](https://github.com/open-telemetry/opentelemetry-collector-releases/pkgs/container/opentelemetry-collector-releases%2Fopentelemetry-collector-contrib).
-- Although not a strict requirement, it is recommended this preset be used with
-  `mode=daemonset`. The `hostmetricsreceiver` will only be able to collect
-  metrics on the node the Collector is running and multiple configured
-  Collectors on the same node will produce duplicate data.
+- [컬렉터의 Contrib 배포판](https://github.com/open-telemetry/opentelemetry-collector-releases/pkgs/container/opentelemetry-collector-releases%2Fopentelemetry-collector-contrib)처럼
+  [Host Metrics 리시버](/docs/platforms/kubernetes/collector/components/#host-metrics-receiver)가
+  컬렉터 이미지에 포함되어 있어야 한다.
+- 엄격한 요구 사항은 아니지만 이 프리셋은 `mode=daemonset`과 함께 사용하는
+  것을 권장한다. `hostmetricsreceiver`는 컬렉터가 실행되는 노드의 메트릭만
+  수집할 수 있으며, 같은 노드에 컬렉터를 여러 개 구성하면 중복 데이터가
+  생긴다.
 
-To enable this feature, set the `presets.hostMetrics.enabled` property to
-`true`. When enabled, the chart will add the necessary volumes and volumeMounts
-and will add a `hostmetricsreceiver` to the metrics pipeline. By default metrics
-will be scraped every 10 seconds and the following scrapers are enabled:
+이 기능을 활성화하려면 `presets.hostMetrics.enabled` 속성을 `true`로 설정한다. 활성화하면 차트는 필요한 volumes와 volumeMounts를 추가하고, 메트릭 파이프라인에 `hostmetricsreceiver`를 추가한다. 기본적으로 메트릭은 10초마다 스크레이프하며 다음 스크레이퍼가 활성화된다.
 
 - cpu
 - load
@@ -382,7 +316,7 @@ will be scraped every 10 seconds and the following scrapers are enabled:
 - filesystem[^1]
 - network
 
-Here is an example `values.yaml`:
+다음은 `values.yaml` 예시다.
 
 ```yaml
 mode: daemonset
@@ -392,5 +326,5 @@ presets:
 ```
 
 [^1]:
-    Due to some overlap with the `kubeletMetrics` preset some filesystem types
-    and mount points are excluded by default.
+    `kubeletMetrics` 프리셋과 일부 겹치므로, 일부 파일 시스템 유형과 마운트
+    지점은 기본적으로 제외된다.

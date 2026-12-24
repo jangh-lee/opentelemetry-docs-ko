@@ -1,25 +1,18 @@
 ---
-title: Context
-description: OpenTelemetry JavaScript Context API Documentation
+title: 컨텍스트
+description: OpenTelemetry JavaScript Context API 문서
 ---
 
-In order for OpenTelemetry to work, it must store and propagate important
-telemetry data. For example, when a request is received and a span is started it
-must be available to a component which creates its child span. To solve this
-problem, OpenTelemetry stores the span in the Context. This document describes
-the OpenTelemetry context API for JavaScript and how it is used.
+OpenTelemetry가 동작하려면 중요한 텔레메트리 데이터를 저장하고 전파해야 한다. 예를 들어 요청을 받아 스팬을 시작하면, 자식 스팬을 생성하는 컴포넌트가 그 스팬을 사용할 수 있어야 한다. OpenTelemetry는 이 문제를 해결하려고 스팬을 Context에 저장한다. 이 문서에서는 JavaScript용 OpenTelemetry context API와 사용법을 설명한다.
 
-More information:
+추가 정보:
 
-- [Context specification](/docs/specs/otel/context/)
-- [Context API reference](https://open-telemetry.github.io/opentelemetry-js/interfaces/_opentelemetry_api._opentelemetry_api.ContextAPI.html)
+- [Context 명세](/docs/specs/otel/context/)
+- [Context API 레퍼런스](https://open-telemetry.github.io/opentelemetry-js/interfaces/_opentelemetry_api._opentelemetry_api.ContextAPI.html)
 
-## Context Manager
+## 컨텍스트 매니저
 
-The context API depends on a context manager to work. The examples in this
-document will assume you have already configured a context manager. Typically
-the context manager is provided by your SDK, however it is possible to register
-one directly like this:
+context API가 동작하려면 컨텍스트 매니저가 필요하다. 이 문서의 예제는 컨텍스트 매니저를 이미 구성했다고 가정한다. 보통 컨텍스트 매니저는 SDK가 제공하지만, 다음과 같이 직접 등록할 수도 있다.
 
 ```typescript
 import * as api from '@opentelemetry/api';
@@ -30,16 +23,13 @@ contextManager.enable();
 api.context.setGlobalContextManager(contextManager);
 ```
 
-## Root Context
+## 루트 컨텍스트
 
-The `ROOT_CONTEXT` is the empty context. If no context is active, the
-`ROOT_CONTEXT` is active. Active context is explained below
-[Active Context](#active-context).
+`ROOT_CONTEXT`는 빈 컨텍스트이다. 활성 컨텍스트가 없으면 `ROOT_CONTEXT`가 활성 상태이다. 활성 컨텍스트는 아래 [활성 컨텍스트](#active-context)에서 설명한다.
 
-## Context Keys
+## 컨텍스트 키
 
-Context entries are key-value pairs. Keys can be created by calling
-`api.createContextKey(description)`.
+컨텍스트 항목은 키-값 쌍이다. 키는 `api.createContextKey(description)`를 호출해 생성한다.
 
 ```typescript
 import * as api from '@opentelemetry/api';
@@ -48,28 +38,25 @@ const key1 = api.createContextKey('My first key');
 const key2 = api.createContextKey('My second key');
 ```
 
-## Basic Operations
+## 기본 작업
 
-### Get Entry
+### 항목 가져오기
 
-Entries are accessed using the `context.getValue(key)` method.
+항목은 `context.getValue(key)` 메서드로 접근한다.
 
 ```typescript
 import * as api from '@opentelemetry/api';
 
 const key = api.createContextKey('some key');
-// ROOT_CONTEXT is the empty context
+// ROOT_CONTEXT는 빈 컨텍스트이다
 const ctx = api.ROOT_CONTEXT;
 
 const value = ctx.getValue(key);
 ```
 
-### Set Entry
+### 항목 설정하기
 
-Entries are created by using the `context.setValue(key, value)` method. Setting
-a context entry creates a new context with all the entries of the previous
-context, but with the new entry. Setting a context entry does not modify the
-previous context.
+항목은 `context.setValue(key, value)` 메서드로 생성한다. 컨텍스트 항목을 설정하면 이전 컨텍스트의 모든 항목에 새 항목을 더한 새 컨텍스트가 생성된다. 컨텍스트 항목을 설정해도 이전 컨텍스트는 바뀌지 않는다.
 
 ```typescript
 import * as api from '@opentelemetry/api';
@@ -77,22 +64,19 @@ import * as api from '@opentelemetry/api';
 const key = api.createContextKey('some key');
 const ctx = api.ROOT_CONTEXT;
 
-// add a new entry
+// 새 항목을 추가한다
 const ctx2 = ctx.setValue(key, 'context 2');
 
-// ctx2 contains the new entry
+// ctx2에는 새 항목이 있다
 console.log(ctx2.getValue(key)); // "context 2"
 
-// ctx is unchanged
+// ctx는 바뀌지 않는다
 console.log(ctx.getValue(key)); // undefined
 ```
 
-### Delete Entry
+### 항목 삭제하기
 
-Entries are removed by calling `context.deleteValue(key)`. Deleting a context
-entry creates a new context with all the entries of the previous context, but
-without the entry identified by the key. Deleting a context entry does not
-modify the previous context.
+항목은 `context.deleteValue(key)`를 호출해 제거한다. 컨텍스트 항목을 삭제하면 이전 컨텍스트의 모든 항목에서 키가 가리키는 항목을 뺀 새 컨텍스트가 생성된다. 컨텍스트 항목을 삭제해도 이전 컨텍스트는 바뀌지 않는다.
 
 ```typescript
 import * as api from '@opentelemetry/api';
@@ -101,56 +85,41 @@ const key = api.createContextKey('some key');
 const ctx = api.ROOT_CONTEXT;
 const ctx2 = ctx.setValue(key, 'context 2');
 
-// remove the entry
+// 항목을 제거한다
 const ctx3 = ctx2.deleteValue(key);
 
-// ctx3 does not contain the entry
+// ctx3에는 그 항목이 없다
 console.log(ctx3.getValue(key)); // undefined
 
-// ctx2 is unchanged
+// ctx2는 바뀌지 않는다
 console.log(ctx2.getValue(key)); // "context 2"
-// ctx is unchanged
+// ctx는 바뀌지 않는다
 console.log(ctx.getValue(key)); // undefined
 ```
 
 <a id="active-context"></a>
 
-## Active Context
+## 활성 컨텍스트
 
-**IMPORTANT**: This assumes you have configured a Context Manager. Without one,
-`api.context.active()` will _ALWAYS_ return the `ROOT_CONTEXT`.
+**중요**: 컨텍스트 매니저를 구성했다고 가정한다. 컨텍스트 매니저가 없으면 `api.context.active()`는 _항상_ `ROOT_CONTEXT`를 반환한다.
 
-The active context is the context which is returned by `api.context.active()`.
-The context object contains entries which allow tracing components which are
-tracing a single thread of execution to communicate with each other and ensure
-the trace is successfully created. For example, when a span is created it may be
-added to the context. Later, when another span is created it may use the span
-from the context as its parent span. This is accomplished through the use of
-mechanisms like [async_hooks](https://nodejs.org/api/async_hooks.html) or
-[AsyncLocalStorage](https://nodejs.org/api/async_context.html#async_context_class_asynclocalstorage)
-in node, or
-[zone.js](https://github.com/angular/angular/tree/main/packages/zone.js) on the
-web in order to propagate the context through a single execution. If no context
-is active, the `ROOT_CONTEXT` is returned, which is just the empty context
-object.
+활성 컨텍스트는 `api.context.active()`가 반환하는 컨텍스트이다. 컨텍스트 객체에는 하나의 실행 흐름을 트레이싱하는 트레이싱 컴포넌트가 서로 통신하고 트레이스가 올바르게 생성되도록 하는 항목이 담긴다. 예를 들어 스팬이 생성되면 컨텍스트에 추가할 수 있다. 나중에 다른 스팬을 생성할 때는 컨텍스트의 스팬을 부모 스팬으로 사용할 수 있다. 하나의 실행 전체에 컨텍스트를 전파하기 위해 node에서는 [async_hooks](https://nodejs.org/api/async_hooks.html)나 [AsyncLocalStorage](https://nodejs.org/api/async_context.html#async_context_class_asynclocalstorage), 웹에서는 [zone.js](https://github.com/angular/angular/tree/main/packages/zone.js) 같은 메커니즘을 사용한다. 활성 컨텍스트가 없으면 빈 컨텍스트 객체인 `ROOT_CONTEXT`가 반환된다.
 
-### Get Active Context
+### 활성 컨텍스트 가져오기
 
-The active context is the context which is returned by `api.context.active()`.
+활성 컨텍스트는 `api.context.active()`가 반환하는 컨텍스트이다.
 
 ```typescript
 import * as api from '@opentelemetry/api';
 
-// Returns the active context
-// If no context is active, the ROOT_CONTEXT is returned
+// 활성 컨텍스트를 반환한다
+// 활성 컨텍스트가 없으면 ROOT_CONTEXT를 반환한다
 const ctx = api.context.active();
 ```
 
-### Set Active Context
+### 활성 컨텍스트 설정하기
 
-A context can be made active by use of `api.context.with(ctx, callback)`. During
-execution of the `callback`, the context passed to `with` will be returned by
-`context.active`.
+`api.context.with(ctx, callback)`를 사용하면 컨텍스트를 활성화할 수 있다. `callback`이 실행되는 동안 `context.active`는 `with`에 전달한 컨텍스트를 반환한다.
 
 ```typescript
 import * as api from '@opentelemetry/api';
@@ -159,13 +128,12 @@ const key = api.createContextKey('Key to store a value');
 const ctx = api.context.active();
 
 api.context.with(ctx.setValue(key, 'context 2'), async () => {
-  // "context 2" is active
+  // "context 2"가 활성 상태이다
   console.log(api.context.active().getValue(key)); // "context 2"
 });
 ```
 
-The return value of `api.context.with(context, callback)` is the return value of
-the callback. The callback is always called synchronously.
+`api.context.with(context, callback)`의 반환값은 콜백의 반환값이다. 콜백은 항상 동기로 호출된다.
 
 ```typescript
 import * as api from '@opentelemetry/api';
@@ -178,7 +146,7 @@ const name = await api.context.with(api.context.active(), async () => {
 console.log(name); // name returned by the db
 ```
 
-Active context executions may be nested.
+활성 컨텍스트 실행은 중첩할 수 있다.
 
 ```typescript
 import * as api from '@opentelemetry/api';
@@ -186,28 +154,27 @@ import * as api from '@opentelemetry/api';
 const key = api.createContextKey('Key to store a value');
 const ctx = api.context.active();
 
-// No context is active
+// 활성 컨텍스트가 없다
 console.log(api.context.active().getValue(key)); // undefined
 
 api.context.with(ctx.setValue(key, 'context 2'), () => {
-  // "context 2" is active
+  // "context 2"가 활성 상태이다
   console.log(api.context.active().getValue(key)); // "context 2"
   api.context.with(ctx.setValue(key, 'context 3'), () => {
-    // "context 3" is active
+    // "context 3"이 활성 상태이다
     console.log(api.context.active().getValue(key)); // "context 3"
   });
-  // "context 2" is active
+  // "context 2"가 활성 상태이다
   console.log(api.context.active().getValue(key)); // "context 2"
 });
 
-// No context is active
+// 활성 컨텍스트가 없다
 console.log(api.context.active().getValue(key)); // undefined
 ```
 
-### Example
+### 예시
 
-This more complex example illustrates how the context is not modified, but new
-context objects are created.
+더 복잡한 다음 예제는 컨텍스트가 수정되지 않고 새 컨텍스트 객체가 생성된다는 것을 보여준다.
 
 ```typescript
 import * as api from '@opentelemetry/api';
@@ -236,6 +203,6 @@ const ret = api.context.with(ctx2, () => {
   return 'return value';
 });
 
-// The value returned by the callback is returned to the caller
+// 콜백이 반환한 값은 호출자에게 반환된다
 console.log(ret); //? "return value"
 ```

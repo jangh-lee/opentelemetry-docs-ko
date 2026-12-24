@@ -1,73 +1,64 @@
 ---
-title: Quick start
-description: Set up and collect telemetry in minutes!
+title: 빠른 시작
+description: 몇 분 만에 설정하고 텔레메트리를 수집한다!
 ---
 
-The OpenTelemetry Collector receives telemetry such as
-[traces](/docs/concepts/signals/traces/),
-[metrics](/docs/concepts/signals/metrics/), and
-[logs](/docs/concepts/signals/logs/), processes it, and forwards it to one or
-more observability backends through its component pipeline.
+OpenTelemetry 컬렉터는 [트레이스](/docs/concepts/signals/traces/), [메트릭](/docs/concepts/signals/metrics/), [로그](/docs/concepts/signals/logs/) 같은 텔레메트리를 받아 처리한 뒤, 컴포넌트 파이프라인을 거쳐 하나 이상의 옵저버빌리티 백엔드로 전달한다.
 
 :::note
-This quick start demo creates a basic local setup. The goal is to show you how
-the Collector works, not to set up a production-ready environment.
+이 빠른 시작 데모는 기본적인 로컬 환경을 구성한다. 목표는 컬렉터의 동작 방식을 보여 주는 것이며, 프로덕션에 바로 쓸 수 있는 환경을 구성하는 것이 아니다.
 :::
 
-In this guide, you will:
+이 가이드에서는 다음을 수행한다.
 
-- Start a local instance of the OpenTelemetry Collector
-- Generate trace data and send it to the Collector
-- Check that the Collector receives and processes the data
+- OpenTelemetry 컬렉터의 로컬 인스턴스를 시작한다
+- 트레이스 데이터를 생성해 컬렉터로 보낸다
+- 컬렉터가 데이터를 받아 처리하는지 확인한다
 
-By the end, you will have a simple pipeline running on your machine and a
-clearer idea of how the Collector fits into an observability stack. If you want
-more context before getting started, see the [Collector](/docs/collector/)
-overview.
+이 과정을 마치면 로컬 머신에서 실행되는 간단한 파이프라인이 생기고, 컬렉터가 옵저버빌리티 스택에서 어떤 위치를 차지하는지 더 분명히 알게 된다. 시작하기 전에 배경을 더 알고 싶다면 [컬렉터](/docs/collector/) 개요를 참고한다.
 
-## Prerequisites
+## 사전 요구 사항
 
-Before you begin, make sure your environment has the following tools installed:
+시작하기 전에 다음 도구가 설치되어 있는지 확인한다.
 
-- [Docker](https://www.docker.com/) or any compatible container runtime — used
-  to run the Collector
-- [Go](https://go.dev/), one of the latest two minor versions — used to install
-  the telemetry generator
-- [`GOBIN` environment variable](https://pkg.go.dev/cmd/go#hdr-Environment_variables) set — ensures installed Go binaries are
-  available in your PATH[^1]
+- [Docker](https://www.docker.com/) 또는 호환되는 컨테이너 런타임: 컬렉터를
+  실행하는 데 사용한다
+- [Go](https://go.dev/) 최신 두 마이너 버전 중 하나: 텔레메트리 생성기를
+  설치하는 데 사용한다
+- [`GOBIN` 환경 변수](https://pkg.go.dev/cmd/go#hdr-Environment_variables) 설정: 설치한 Go 바이너리를 PATH에서 사용할 수
+  있게 한다[^1]
 
-If `GOBIN` isn't set, run:
+`GOBIN`이 설정되어 있지 않으면 다음을 실행한다.
 
 ```sh
 export GOBIN=${GOBIN:-$(go env GOPATH)/bin}
 ```
 
-This guide uses `bash` commands. If you're using a different shell, you might
-need to adjust the command syntax.
+이 가이드는 `bash` 명령을 사용한다. 다른 셸을 사용한다면 명령 문법을 조정해야 할 수 있다.
 
 [^1]:
-    For more information, see
-    [Your first program](https://go.dev/doc/code#Command).
+    자세한 내용은
+    [Your first program](https://go.dev/doc/code#Command)을 참고한다.
 
-## Set up the environment
+## 환경 설정
 
-1. Pull the Docker image of the OpenTelemetry Collector core
-   [distribution](/docs/collector/distributions/):
+1. OpenTelemetry 컬렉터 코어
+   [배포판](/docs/collector/distributions/)의 도커 이미지를 가져온다.
 
    ```sh
    docker pull otel/opentelemetry-collector:0.167.0
    ```
 
-2. Install [telemetrygen](https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/cmd/telemetrygen), which we'll use to simulate a client that generates
-   telemetry:
+2. 텔레메트리를 생성하는 클라이언트를 흉내 내는 데 사용할 [telemetrygen](https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/cmd/telemetrygen)을
+   설치한다.
 
    ```sh
    go install github.com/open-telemetry/opentelemetry-collector-contrib/cmd/telemetrygen@latest
    ```
 
-## Generate and collect telemetry
+## 텔레메트리 생성 및 수집
 
-3. Start the Collector:
+3. 컬렉터를 시작한다.
 
    ```sh
    docker run \
@@ -78,26 +69,26 @@ need to adjust the command syntax.
      2>&1 | tee collector-output.txt
    ```
 
-   The previous command runs the Collector locally and opens three ports:
-   - `4317` — OTLP over gRPC, the default for most SDKs
-   - `4318` — OTLP over HTTP, for clients that don't support gRPC
-   - `55679` — ZPages, a built-in debug UI you can open in the browser
+   위 명령은 컬렉터를 로컬에서 실행하고 다음 세 포트를 연다.
+   - `4317`: OTLP over gRPC. 대부분의 SDK가 기본으로 사용한다
+   - `4318`: OTLP over HTTP. gRPC를 지원하지 않는 클라이언트용
+   - `55679`: ZPages. 브라우저에서 열 수 있는 내장 디버그 UI
 
-4. In a separate terminal, generate some traces:
+4. 별도의 터미널에서 트레이스를 생성한다.
 
    ```sh
    $GOBIN/telemetrygen traces --otlp-insecure --traces 3
    ```
 
-   You see output confirming the traces were sent:
+   트레이스가 전송되었음을 확인하는 출력이 표시된다.
 
    ```text
    2024-01-16T14:33:15.692-0500  INFO  traces/worker.go:99  traces generated  {"worker": 0, "traces": 3}
    2024-01-16T14:33:15.692-0500  INFO  traces/traces.go:58  stop the batch span processor
    ```
 
-5. Back in the Collector terminal, you should see trace ingest activity similar
-   to the following:
+5. 컬렉터를 실행한 터미널로 돌아가면 다음과 비슷한 트레이스 수집 활동이
+   보인다.
 
    ```console
    $ grep -E '^Span|(ID|Name|Kind|time|Status \w+)\s+:' ./collector-output.txt
@@ -124,20 +115,17 @@ need to adjust the command syntax.
    ...
    ```
 
-6. Press <kbd>Control-C</kbd> to stop the Collector.
+6. <kbd>Control-C</kbd>를 눌러 컬렉터를 중지한다.
 
-## Next steps
+## 다음 단계
 
-At this point, you've run the Collector locally and seen how it handles
-telemetry end to end. From here, you can start learning how it's used in real
-setups:
+여기까지 컬렉터를 로컬에서 실행하고 텔레메트리를 처음부터 끝까지 처리하는 과정을 확인했다. 이제 실제 환경에서 어떻게 사용하는지 배울 수 있다.
 
-- [Configuration](/docs/collector/configuration/): Learn how the Collector's
-  config file works and how to connect it to a real backend like Jaeger or
-  Prometheus.
-- [Deployment patterns](/docs/collector/deploy/): Understand the difference
-  between running the Collector as an agent versus a gateway.
-- [Install the Collector](/docs/collector/install/): Explore installation
-  options beyond Docker, including binaries and Kubernetes.
-- [Component registry](/ecosystem/registry/?language=collector): Browse
-  available receivers, processors, and exporters to extend your pipeline.
+- [구성](/docs/collector/configuration/): 컬렉터의 구성 파일이 동작하는 방식과
+  Jaeger나 프로메테우스 같은 실제 백엔드에 연결하는 방법을 알아본다.
+- [배포 패턴](/docs/collector/deploy/): 컬렉터를 에이전트로 실행하는 것과
+  게이트웨이로 실행하는 것의 차이를 이해한다.
+- [컬렉터 설치](/docs/collector/install/): 바이너리와 쿠버네티스를 비롯해 도커
+  외의 설치 방법을 살펴본다.
+- [컴포넌트 레지스트리](/ecosystem/registry/?language=collector): 파이프라인
+  확장에 사용할 수 있는 리시버, 프로세서, 익스포터를 둘러본다.

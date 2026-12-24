@@ -1,17 +1,12 @@
 ---
-title: Annotations
+title: 어노테이션
 ---
 
 <?code-excerpt path-base="content-modules/opentelemetry-java-examples/doc-snippets/spring-starter"?>
 
-For most users, the out-of-the-box instrumentation is completely sufficient and
-nothing more has to be done. Sometimes, however, users wish to create
-[spans](/docs/concepts/signals/traces/#spans) for their own custom code without
-needing to make many code changes.
+대부분의 사용자에게는 기본 제공 계측으로 충분하며 추가 작업이 필요 없다. 그러나 코드를 많이 바꾸지 않고 자체 코드에 대한 [스팬](/docs/concepts/signals/traces/#spans)을 만들고 싶을 때가 있다.
 
-If you add the `WithSpan` annotation to a method, the method is wrapped in a
-span. The `SpanAttribute` annotation allows you to capture the method arguments
-as attributes.
+메서드에 `WithSpan` 어노테이션을 추가하면 해당 메서드가 스팬으로 감싸진다. `SpanAttribute` 어노테이션을 사용하면 메서드 인자를 속성으로 수집할 수 있다.
 
 <?code-excerpt "src/main/java/otel/TracedClass.java"?>
 ```java
@@ -46,14 +41,11 @@ public class TracedClass {
 ```
 
 :::note
-The OpenTelemetry annotations use Spring AOP based on proxies.
+OpenTelemetry 어노테이션은 프록시 기반의 Spring AOP를 사용한다.
 
-These annotations work only for the methods of the proxy. You can learn more
-in the
-[Spring documentation](https://docs.spring.io/spring-framework/reference/core/aop/proxying.html).
+이 어노테이션은 프록시의 메서드에서만 동작한다. 자세한 내용은 [Spring 문서](https://docs.spring.io/spring-framework/reference/core/aop/proxying.html)에서 확인할 수 있다.
 
-In the following example, the `WithSpan` annotation won't do anything when the
-GET endpoint is called:
+다음 예시에서는 GET 엔드포인트를 호출해도 `WithSpan` 어노테이션이 아무 일도 하지 않는다.
 
 ```java
 @RestController
@@ -72,8 +64,7 @@ public class MyControllerManagedBySpring {
 :::
 
 :::note
-To be able to use the OpenTelemetry annotations, you have to add the Spring Boot
-Starter AOP dependency to your project:
+OpenTelemetry 어노테이션을 사용하려면 프로젝트에 Spring Boot Starter AOP 의존성을 추가해야 한다.
 :::
 
 <div class="otel-tabs">
@@ -106,11 +97,9 @@ Starter AOP dependency to your project:
 </section>
 </div>
 
-You can disable the OpenTelemetry annotations by setting the
-`otel.instrumentation.annotations.enabled` property to `false`.
+`otel.instrumentation.annotations.enabled` 속성을 `false`로 설정하면 OpenTelemetry 어노테이션을 비활성화할 수 있다.
 
-In [declarative configuration](/docs/zero-code/java/spring-boot-starter/declarative-configuration/), use the
-centralized instrumentation lists instead:
+[선언적 구성](/docs/zero-code/java/spring-boot-starter/declarative-configuration/)에서는 대신 중앙 집중식 계측 목록을 사용한다.
 
 ```yaml
 otel:
@@ -121,21 +110,19 @@ otel:
           - annotations
 ```
 
-You can customize the span by using the elements of the `WithSpan` annotation:
+`WithSpan` 어노테이션의 요소를 사용해 스팬을 사용자 정의할 수 있다.
 
-| Name    | Type       | Description           | Default Value       |
+| 이름 | 타입 | 설명 | 기본값 |
 | ------- | ---------- | --------------------- | ------------------- |
 | `value` | `String`   | Span name             | ClassName.Method    |
-| `kind`  | `SpanKind` | Span kind of the span | `SpanKind.INTERNAL` |
+| `kind` | `SpanKind` | 스팬의 스팬 종류 | `SpanKind.INTERNAL` |
 
-You can set the attribute name from the `value` element of the `SpanAttribute`
-annotation:
+`SpanAttribute` 어노테이션의 `value` 요소로 속성 이름을 설정할 수 있다.
 
-| Name    | Type     | Description    | Default Value         |
+| 이름 | 타입 | 설명 | 기본값 |
 | ------- | -------- | -------------- | --------------------- |
-| `value` | `String` | Attribute name | Method parameter name |
+| `value` | `String` | 속성 이름 | 메서드 파라미터 이름 |
 
-## Next steps
+## 다음 단계
 
-Beyond the use of annotations, the OpenTelemetry API allows you to obtain a
-tracer that can be used [custom instrumentation](/docs/zero-code/java/spring-boot-starter/api/).
+어노테이션 외에도 OpenTelemetry API를 사용하면 [사용자 정의 계측](/docs/zero-code/java/spring-boot-starter/api/)에 쓸 수 있는 트레이서를 얻을 수 있다.

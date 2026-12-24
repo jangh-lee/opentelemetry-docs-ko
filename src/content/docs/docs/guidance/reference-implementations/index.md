@@ -1,18 +1,15 @@
 ---
-title: Reference implementations
-description: Examples of how different organizations with different environments have implemented OpenTelemetry
+title: 참조 구현
+description: 서로 다른 환경의 여러 조직이 OpenTelemetry를 구현한 사례
 ---
 
-Reference implementations show how real-world organizations use OpenTelemetry to
-build scalable, resilient pipelines that send application telemetry to
-observability backends. These examples span a range of organizational structures
-and technology stacks.
+참조 구현은 실제 조직이 OpenTelemetry로 애플리케이션 텔레메트리를 옵저버빌리티
+백엔드에 보내는 확장 가능하고 복원력 있는 파이프라인을 어떻게 구축하는지 보여준다.
+이 사례들은 다양한 조직 구조와 기술 스택을 아우른다.
 
-As point-in-time snapshots, reference implementations are not actively
-maintained and may not reflect current best practices as the OpenTelemetry
-project evolves.
+참조 구현은 특정 시점의 스냅숏이므로 적극적으로 유지보수되지 않으며, OpenTelemetry
+프로젝트가 발전함에 따라 현재의 모범 사례를 반영하지 않을 수 있다.
 
-If your organization has implemented OpenTelemetry and you think others could
-benefit from your experience, we would love to hear from you! Please see our
-guidance on [how to contribute](/docs/guidance/#how-to-contribute) to share your reference
-implementation.
+조직에서 OpenTelemetry를 구현했고 그 경험이 다른 사람에게 도움이 될 것 같다면 꼭
+알려 주기 바란다! 참조 구현을 공유하려면
+[기여 방법](/docs/guidance/#how-to-contribute) 안내를 참고한다.

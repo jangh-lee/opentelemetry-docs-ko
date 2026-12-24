@@ -1,33 +1,20 @@
 ---
-title: Exporters
-description: Process and export your telemetry data
+title: 익스포터
+description: 텔레메트리 데이터를 처리하고 내보낸다
 ---
 
-Send telemetry to the [OpenTelemetry Collector](/docs/collector/) to make sure
-it's exported correctly. Using the Collector in production environments is a
-best practice. To visualize your telemetry, export it to a backend such as
-[Jaeger](https://jaegertracing.io/), [Zipkin](https://zipkin.io/),
-[Prometheus](https://prometheus.io/), or a
-[vendor-specific](/ecosystem/vendors/) backend.
+텔레메트리를 [OpenTelemetry 컬렉터](/docs/collector/)로 보내 올바르게 내보내지는지 확인한다. 프로덕션 환경에서는 컬렉터를 사용하는 것이 모범 사례다. 텔레메트리를 시각화하려면 [Jaeger](https://jaegertracing.io/), [Zipkin](https://zipkin.io/), [Prometheus](https://prometheus.io/) 같은 백엔드나 [벤더 전용](/ecosystem/vendors/) 백엔드로 내보낸다.
 
-## Available exporters
+## 사용할 수 있는 익스포터
 
-The registry contains a [list of exporters for JavaScript](/ecosystem/registry/?component=exporter&language=js).
+레지스트리에는 [JavaScript 익스포터 목록](/ecosystem/registry/?component=exporter&language=js)이 있다.
 
-Among exporters, [OpenTelemetry Protocol (OTLP)](/docs/specs/otlp/) exporters are designed
-with the OpenTelemetry data model in mind, emitting OTel data without any loss
-of information. Furthermore, many tools that operate on telemetry data support
-OTLP (such as [Prometheus](https://prometheus.io/docs/prometheus/2.55/feature_flags/#otlp-receiver), [Jaeger](/blog/2022/jaeger-native-otlp/), and most [vendors](/ecosystem/vendors/)), providing you
-with a high degree of flexibility when you need it. To learn more about OTLP,
-see [OTLP Specification](/docs/specs/otlp/).
+익스포터 가운데 [OpenTelemetry Protocol(OTLP)](/docs/specs/otlp/) 익스포터는 OpenTelemetry 데이터 모델을 염두에 두고 설계되어 정보 손실 없이 OTel 데이터를 내보낸다. 또한 텔레메트리 데이터를 다루는 많은 도구가 OTLP를 지원하므로([Prometheus](https://prometheus.io/docs/prometheus/2.55/feature_flags/#otlp-receiver), [Jaeger](/blog/2022/jaeger-native-otlp/), 대부분의 [벤더](/ecosystem/vendors/) 등) 필요할 때 높은 유연성을 얻을 수 있다. OTLP에 대해 더 알아보려면 [OTLP 명세](/docs/specs/otlp/)를 참고한다.
 
-This page covers the main OpenTelemetry JavaScript exporters and how to set
-them up.
+이 페이지에서는 주요 OpenTelemetry JavaScript 익스포터와 설정 방법을 다룬다.
 
 :::note
-If you use [zero-code instrumentation](/docs/zero-code/js/),
-you can learn how to set up exporters by following the
-[Configuration Guide](/docs/zero-code/js/configuration/).
+[제로 코드 계측](/docs/zero-code/js/)을 사용한다면 [구성 가이드](/docs/zero-code/js/configuration/)를 따라 익스포터 설정 방법을 알 수 있다.
 :::
 
 <a id="otlp"></a>
@@ -36,19 +23,17 @@ you can learn how to set up exporters by following the
 
 <a id="collector-setup"></a>
 
-### Collector Setup
+### 컬렉터 설정
 
 :::note
-If you have a OTLP collector or backend already set up, you can skip this
-section and [setup the OTLP exporter dependencies](#otlp-dependencies) for
-your application.
+이미 OTLP 컬렉터나 백엔드를 설정했다면 이 절을 건너뛰고 애플리케이션의
+[OTLP 익스포터 의존성을 설정](#otlp-dependencies)해도 된다.
 :::
 
-To try out and verify your OTLP exporters, you can run the collector in a docker
-container that writes telemetry directly to the console.
+OTLP 익스포터를 시험하고 검증하려면, 텔레메트리를 콘솔에 바로 출력하는 컬렉터를
+도커 컨테이너로 실행할 수 있다.
 
-In an empty directory, create a file called `collector-config.yaml` with the
-following content:
+빈 디렉터리에 다음 내용으로 `collector-config.yaml` 파일을 만든다.
 
 ```yaml
 receivers:
@@ -74,31 +59,27 @@ service:
       exporters: [debug]
 ```
 
-Now run the collector in a docker container:
+이제 컬렉터를 도커 컨테이너로 실행한다.
 
 ```shell
 docker run -p 4317:4317 -p 4318:4318 --rm -v $(pwd)/collector-config.yaml:/etc/otelcol/config.yaml otel/opentelemetry-collector
 ```
 
-This collector is now able to accept telemetry via OTLP. Later you may want to
-[configure the collector](/docs/collector/configuration/) to send your telemetry
-to your observability backend.
+이제 이 컬렉터는 OTLP로 텔레메트리를 받을 수 있다. 나중에 텔레메트리를
+옵저버빌리티 백엔드로 보내도록
+[컬렉터를 구성](/docs/collector/configuration/)할 수도 있다.
 
 <a id="otlp-dependencies"></a>
 
-## Dependencies
+## 의존성
 
-If you want to send telemetry data to an OTLP endpoint (like the
-[OpenTelemetry Collector](#collector-setup), [Jaeger](#jaeger) or
-[Prometheus](#prometheus)), you can choose between three different protocols to
-transport your data:
+텔레메트리 데이터를 OTLP 엔드포인트([OpenTelemetry 컬렉터(Collector)](#collector-setup), [Jaeger](#jaeger), [Prometheus](#prometheus) 등)로 보내려면 데이터 전송에 사용할 세 가지 프로토콜 중에서 선택할 수 있다.
 
 - [HTTP/protobuf](https://www.npmjs.com/package/@opentelemetry/exporter-trace-otlp-proto)
 - [HTTP/JSON](https://www.npmjs.com/package/@opentelemetry/exporter-trace-otlp-http)
 - [gRPC](https://www.npmjs.com/package/@opentelemetry/exporter-trace-otlp-grpc)
 
-Start by installing the respective exporter packages as a dependency for your
-project:
+먼저 해당 익스포터 패키지를 프로젝트 의존성으로 설치한다.
 
 <div class="otel-tabs">
 <input type="radio" name="tabs-60" id="tab-60-1" checked /><label for="tab-60-1">HTTP/Proto</label>
@@ -130,13 +111,9 @@ npm install --save @opentelemetry/exporter-trace-otlp-grpc \
 </section>
 </div>
 
-## Usage with Node.js
+## Node.js에서 사용하기
 
-Next, configure the exporter to point at an OTLP endpoint. For example you can
-update the file `instrumentation.ts` (or `instrumentation.js` if you use
-JavaScript) from the
-[Getting Started](/docs/languages/js/getting-started/nodejs/) like the following
-to export traces and metrics via OTLP (`http/protobuf`) :
+다음으로 익스포터가 OTLP 엔드포인트를 가리키도록 구성한다. 예를 들어 [시작하기](/docs/languages/js/getting-started/nodejs/)의 `instrumentation.ts` 파일(JavaScript를 사용하면 `instrumentation.js`)을 다음과 같이 고치면 트레이스와 메트릭을 OTLP(`http/protobuf`)로 내보낼 수 있다.
 
 <div class="otel-tabs">
 <input type="radio" name="tabs-61" id="tab-61-1" checked /><label for="tab-61-1">TypeScript</label>
@@ -152,9 +129,9 @@ import { PeriodicExportingMetricReader } from '@opentelemetry/sdk-metrics';
 
 const sdk = new opentelemetry.NodeSDK({
   traceExporter: new OTLPTraceExporter({
-    // optional - default url is http://localhost:4318/v1/traces
+    // 선택 사항 - 기본 url은 http://localhost:4318/v1/traces이다
     url: '<your-otlp-endpoint>/v1/traces',
-    // optional - collection of custom headers to be sent with each request, empty by default
+    // 선택 사항 - 요청마다 함께 보낼 사용자 정의 헤더 모음이며 기본값은 비어 있다
     headers: {},
   }),
   metricReaders: [
@@ -190,9 +167,9 @@ const { PeriodicExportingMetricReader } = require('@opentelemetry/sdk-metrics');
 
 const sdk = new opentelemetry.NodeSDK({
   traceExporter: new OTLPTraceExporter({
-    // optional - default url is http://localhost:4318/v1/traces
+    // 선택 사항 - 기본 url은 http://localhost:4318/v1/traces이다
     url: '<your-otlp-endpoint>/v1/traces',
-    // optional - collection of custom headers to be sent with each request, empty by default
+    // 선택 사항 - 요청마다 함께 보낼 사용자 정의 헤더 모음이며 기본값은 비어 있다
     headers: {},
   }),
   metricReaders: [
@@ -212,56 +189,40 @@ sdk.start();
 </section>
 </div>
 
-## Usage in the Browser
+## 브라우저에서 사용하기
 
-When you use the OTLP exporter in a browser-based application, you need to note
-that:
+브라우저 기반 애플리케이션에서 OTLP 익스포터를 사용할 때는 다음에 유의해야 한다.
 
-1. Using gRPC for exporting is not supported
-2. [Content Security Policies](https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/) (CSPs) of your website might block your exports
-3. [Cross-Origin Resource Sharing](https://developer.mozilla.org/en-US/docs/Web/HTTP/CORS) (CORS) headers might not allow your exports
-   to be sent
-4. You might need to expose your collector to the public internet
+1. gRPC로 내보내기는 지원하지 않는다
+2. 웹사이트의 [Content Security Policy](https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/)(CSP)가 내보내기를 차단할 수 있다
+3. [Cross-Origin Resource Sharing](https://developer.mozilla.org/en-US/docs/Web/HTTP/CORS)(CORS) 헤더가 내보내기 전송을 허용하지 않을 수 있다
+4. 컬렉터를 공용 인터넷에 노출해야 할 수 있다
 
-Below you will find instructions to use the right exporter, to configure your
-CSPs and CORS headers and what precautions you have to take when exposing your
-collector.
+아래에서는 올바른 익스포터를 사용하는 방법, CSP와 CORS 헤더를 구성하는 방법, 컬렉터를 노출할 때 주의할 점을 설명한다.
 
-### Use OTLP exporter with HTTP/JSON or HTTP/protobuf
+### HTTP/JSON 또는 HTTP/protobuf로 OTLP 익스포터 사용하기
 
-[OpenTelemetry Collector Exporter with gRPC](https://www.npmjs.com/package/@opentelemetry/exporter-trace-otlp-grpc) works only with Node.js,
-therefore you are limited to use the [OpenTelemetry Collector Exporter with
-HTTP/JSON](https://www.npmjs.com/package/@opentelemetry/exporter-trace-otlp-http) or [OpenTelemetry Collector Exporter with HTTP/protobuf](https://www.npmjs.com/package/@opentelemetry/exporter-trace-otlp-proto).
+[gRPC를 사용하는 OpenTelemetry Collector Exporter](https://www.npmjs.com/package/@opentelemetry/exporter-trace-otlp-grpc)는 Node.js에서만 동작하므로, [HTTP/JSON을 사용하는 OpenTelemetry Collector Exporter](https://www.npmjs.com/package/@opentelemetry/exporter-trace-otlp-http) 또는 [HTTP/protobuf를 사용하는 OpenTelemetry Collector Exporter](https://www.npmjs.com/package/@opentelemetry/exporter-trace-otlp-proto)만 사용할 수 있다.
 
-Make sure that the receiving end of your exporter (collector or observability
-backend) accepts `http/json` if you are using [OpenTelemetry Collector Exporter
-with HTTP/JSON](https://www.npmjs.com/package/@opentelemetry/exporter-trace-otlp-http), and that you are exporting your data to the right endpoint
-with your port set to 4318.
+[HTTP/JSON을 사용하는 OpenTelemetry Collector Exporter](https://www.npmjs.com/package/@opentelemetry/exporter-trace-otlp-http)를 사용한다면 익스포터의 수신 측(컬렉터 또는 옵저버빌리티 백엔드)이 `http/json`을 받는지, 포트를 4318로 설정해 올바른 엔드포인트로 데이터를 내보내는지 확인한다.
 
-### Configure CSPs
+### CSP 구성
 
-If your website is making use of Content Security Policies (CSPs), make sure
-that the domain of your OTLP endpoint is included. If your collector endpoint is
-`https://collector.example.com:4318/v1/traces`, add the following directive:
+웹사이트가 Content Security Policy(CSP)를 사용한다면 OTLP 엔드포인트의 도메인이 포함되어 있는지 확인한다. 컬렉터 엔드포인트가 `https://collector.example.com:4318/v1/traces`이면 다음 지시문을 추가한다.
 
 ```text
 connect-src collector.example.com:4318/v1/traces
 ```
 
-If your CSP is not including the OTLP endpoint, you will see an error message,
-stating that the request to your endpoint is violating the CSP directive.
+CSP에 OTLP 엔드포인트가 포함되어 있지 않으면 엔드포인트 요청이 CSP 지시문을 위반한다는 오류 메시지가 표시된다.
 
 <a id="configure-cors-headers"></a>
 
-### Configure CORS headers
+### CORS 헤더 구성
 
-If your website and collector are hosted at a different origin, your browser
-might block the requests going out to your collector. You need to configure
-special headers for Cross-Origin Resource Sharing (CORS).
+웹사이트와 컬렉터가 서로 다른 출처에서 호스팅되면 브라우저가 컬렉터로 나가는 요청을 차단할 수 있다. Cross-Origin Resource Sharing(CORS)을 위한 특수 헤더를 구성해야 한다.
 
-The OpenTelemetry Collector provides [a feature](https://github.com/open-telemetry/opentelemetry-collector/blob/main/config/confighttp/README.md) for http-based receivers to
-add the required headers to allow the receiver to accept traces from a web
-browser:
+OpenTelemetry 컬렉터는 http 기반 리시버가 웹 브라우저의 트레이스를 받을 수 있도록 필요한 헤더를 추가하는 [기능](https://github.com/open-telemetry/opentelemetry-collector/blob/main/config/confighttp/README.md)을 제공한다.
 
 ```yaml
 receivers:
@@ -278,27 +239,20 @@ receivers:
           max_age: 7200
 ```
 
-### Securely expose your collector
+### 컬렉터를 안전하게 노출하기
 
-To receive telemetry from a web application you need to allow the browsers of
-your end-users to send data to your collector. If your web application is
-accessible from the public internet, you also have to make your collector
-accessible for everyone.
+웹 애플리케이션의 텔레메트리를 받으려면 최종 사용자의 브라우저가 컬렉터로 데이터를 보낼 수 있어야 한다. 웹 애플리케이션을 공용 인터넷에서 접근할 수 있다면 컬렉터도 누구나 접근할 수 있게 해야 한다.
 
-It is recommended that you do not expose your collector directly, but that you
-put a reverse proxy (NGINX, Apache HTTP Server, ...) in front of it. The reverse
-proxy can take care of SSL-offloading, setting the right CORS headers, and many
-other features specific to web applications.
+컬렉터를 직접 노출하지 말고 앞에 리버스 프록시(NGINX, Apache HTTP Server 등)를 두기를 권장한다. 리버스 프록시는 SSL 오프로딩, 올바른 CORS 헤더 설정, 그 밖의 웹 애플리케이션 전용 기능을 처리할 수 있다.
 
-Below you will find a configuration for the popular NGINX web server to get you
-started:
+아래는 널리 쓰는 NGINX 웹 서버를 시작하는 데 도움이 되는 구성이다.
 
 ```nginx
 server {
     listen 80 default_server;
     server_name _;
     location / {
-        # Take care of preflight requests
+        # preflight 요청을 처리한다
         if ($request_method = 'OPTIONS') {
              add_header 'Access-Control-Max-Age' 1728000;
              add_header 'Access-Control-Allow-Origin' 'name.of.your.website.example.com' always;
@@ -321,21 +275,14 @@ server {
 }
 ```
 
-## Console
+## 콘솔
 
-To debug your instrumentation or see the values locally in development, you can
-use exporters writing telemetry data to the console (stdout).
+개발 중에 계측을 디버깅하거나 값을 로컬에서 확인하려면 텔레메트리 데이터를
+콘솔(stdout)에 쓰는 익스포터를 사용할 수 있다.
 
-If you followed the
-[Getting Started](/docs/languages/js/getting-started/nodejs/) or
-[Manual Instrumentation](/docs/languages/js/instrumentation/) guides, you already
-have the console exporter installed.
+[시작하기](/docs/languages/js/getting-started/nodejs/)나 [수동 계측](/docs/languages/js/instrumentation/) 가이드를 따랐다면 콘솔 익스포터가 이미 설치되어 있다.
 
-The `ConsoleSpanExporter` is included in the
-[`@opentelemetry/sdk-trace`](https://www.npmjs.com/package/@opentelemetry/sdk-trace)
-package and the `ConsoleMetricExporter` is included in the
-[`@opentelemetry/sdk-metrics`](https://www.npmjs.com/package/@opentelemetry/sdk-metrics)
-package:
+`ConsoleSpanExporter`는 [`@opentelemetry/sdk-trace`](https://www.npmjs.com/package/@opentelemetry/sdk-trace) 패키지에, `ConsoleMetricExporter`는 [`@opentelemetry/sdk-metrics`](https://www.npmjs.com/package/@opentelemetry/sdk-metrics) 패키지에 포함되어 있다.
 
 <a id="jaeger"></a>
 
@@ -343,11 +290,11 @@ package:
 
 <a id="jaeger-backend-setup"></a>
 
-### Backend Setup
+### 백엔드 설정
 
-[Jaeger](https://www.jaegertracing.io/) natively supports OTLP to receive trace
-data. You can run Jaeger in a docker container with the UI accessible on port
-16686 and OTLP enabled on ports 4317 and 4318:
+[Jaeger](https://www.jaegertracing.io/)는 트레이스 데이터를 받는 OTLP를
+네이티브로 지원한다. 16686 포트에서 UI에 접속할 수 있고 4317, 4318 포트에서 OTLP가
+활성화된 Jaeger를 도커 컨테이너로 실행할 수 있다.
 
 ```shell
 docker run --rm \
@@ -360,46 +307,45 @@ docker run --rm \
 
 <a id="jaeger-usage"></a>
 
-### Usage
+### 사용법
 
-Now following the instruction to setup the [OTLP exporters](#otlp-dependencies).
+이제 안내에 따라 [OTLP 익스포터](#otlp-dependencies)를 설정한다.
 
 <a id="prometheus"></a>
 
-## Prometheus
+## 프로메테우스
 
-To send your metric data to [Prometheus](https://prometheus.io/), you can
-either:
+메트릭 데이터를 [Prometheus](https://prometheus.io/)로 보내려면 다음 중 하나를
+선택할 수 있다.
 
-- [Enable Prometheus' OTLP Receiver](https://prometheus.io/docs/guides/opentelemetry/#enable-the-otlp-receiver)
-  and use the [OTLP exporter](#otlp) (best practice), or
-- Use the Prometheus exporter, a `MetricReader` that starts an HTTP server that
-  collects metrics and serializes to Prometheus text format on request.
+- [Prometheus의 OTLP 리시버를 활성화](https://prometheus.io/docs/guides/opentelemetry/#enable-the-otlp-receiver)하고
+  [OTLP 익스포터](#otlp)를 사용한다(모범 사례). 또는
+- Prometheus 익스포터를 사용한다. 이는 HTTP 서버를 시작해 메트릭을 수집하고 요청
+  시 Prometheus 텍스트 형식으로 직렬화하는 `MetricReader`다.
 
 <a id="prometheus-setup"></a>
 
-### Backend setup
+### 백엔드 설정
 
-To run a Prometheus server backend and begin scraping metrics, see the
-[Prometheus getting started guide](https://prometheus.io/docs/prometheus/latest/getting_started/).
+Prometheus 서버 백엔드를 실행하고 메트릭 스크레이프를 시작하려면
+[Prometheus 시작하기 가이드](https://prometheus.io/docs/prometheus/latest/getting_started/)를
+참고한다.
 
-To enable the OTLP Receiver, see the
-[Prometheus guide for enabling the OTLP Receiver](https://prometheus.io/docs/guides/opentelemetry/#enable-the-otlp-receiver).
+OTLP 리시버를 활성화하려면
+[OTLP 리시버 활성화를 위한 Prometheus 가이드](https://prometheus.io/docs/guides/opentelemetry/#enable-the-otlp-receiver)를
+참고한다.
 
 <a id="prometheus-dependencies"></a>
 
-## Dependencies
+## 의존성
 
-Install the
-[exporter package](https://www.npmjs.com/package/@opentelemetry/exporter-prometheus)
-as a dependency for your application:
+[익스포터 패키지](https://www.npmjs.com/package/@opentelemetry/exporter-prometheus)를 애플리케이션 의존성으로 설치한다.
 
 ```shell
 npm install --save @opentelemetry/exporter-prometheus
 ```
 
-Update your OpenTelemetry configuration to use the exporter and to send data to
-your Prometheus backend:
+익스포터를 사용해 Prometheus 백엔드로 데이터를 보내도록 OpenTelemetry 구성을 수정한다.
 
 <div class="otel-tabs">
 <input type="radio" name="tabs-62" id="tab-62-1" checked /><label for="tab-62-1">TypeScript</label>
@@ -446,24 +392,23 @@ sdk.start();
 </section>
 </div>
 
-With the above you can access your metrics at <http://localhost:9464/metrics>.
-Prometheus or an OpenTelemetry Collector with the Prometheus receiver can scrape
-the metrics from this endpoint.
+위와 같이 하면 <http://localhost:9464/metrics>에서 메트릭에 접근할 수 있다.
+Prometheus나 Prometheus 리시버가 있는 OpenTelemetry 컬렉터가 이 엔드포인트에서
+메트릭을 스크레이프할 수 있다.
 
 ## Zipkin
 
 <a id="zipkin-setup"></a>
 
-### Backend Setup
+### 백엔드 설정
 
 :::note
-If you have Zipkin or a Zipkin-compatible backend already set up, you can skip
-this section and setup the
-[Zipkin exporter dependencies](#zipkin-dependencies) for your application.
+이미 Zipkin이나 Zipkin 호환 백엔드를 설정했다면 이 절을 건너뛰고 애플리케이션의
+[Zipkin 익스포터 의존성](#zipkin-dependencies)을 설정해도 된다.
 :::
 
-You can run [Zipkin](https://zipkin.io/) on in a Docker container by executing
-the following command:
+다음 명령을 실행해 도커 컨테이너에서 [Zipkin](https://zipkin.io/)을 실행할 수
+있다.
 
 ```shell
 docker run --rm -d -p 9411:9411 --name zipkin openzipkin/zipkin
@@ -471,21 +416,17 @@ docker run --rm -d -p 9411:9411 --name zipkin openzipkin/zipkin
 
 <a id="zipkin-dependencies"></a>
 
-## Dependencies
+## 의존성
 
-To send your trace data to [Zipkin](https://zipkin.io/), you can use the
-`ZipkinExporter`.
+트레이스 데이터를 [Zipkin](https://zipkin.io/)으로 보내려면 `ZipkinExporter`를 사용한다.
 
-Install the
-[exporter package](https://www.npmjs.com/package/@opentelemetry/exporter-zipkin)
-as a dependency for your application:
+[익스포터 패키지](https://www.npmjs.com/package/@opentelemetry/exporter-zipkin)를 애플리케이션 의존성으로 설치한다.
 
 ```shell
 npm install --save @opentelemetry/exporter-zipkin
 ```
 
-Update your OpenTelemetry configuration to use the exporter and to send data to
-your Zipkin backend:
+익스포터를 사용해 Zipkin 백엔드로 데이터를 보내도록 OpenTelemetry 구성을 수정한다.
 
 <div class="otel-tabs">
 <input type="radio" name="tabs-63" id="tab-63-1" checked /><label for="tab-63-1">TypeScript</label>
@@ -523,17 +464,16 @@ const sdk = new opentelemetry.NodeSDK({
 </section>
 </div>
 
-## Custom exporters
+## 사용자 정의 익스포터
 
-Finally, you can also write your own exporter. For more information, see the
-[SpanExporter Interface in the API documentation](https://open-telemetry.github.io/opentelemetry-js/interfaces/_opentelemetry_sdk-trace.SpanExporter.html).
+마지막으로 직접 익스포터를 작성할 수도 있다. 자세한 내용은 [API 문서의 SpanExporter 인터페이스](https://open-telemetry.github.io/opentelemetry-js/interfaces/_opentelemetry_sdk-trace.SpanExporter.html)를 참고한다.
 
-## Batching span and log records
+## 스팬과 로그 레코드의 배치 처리
 
-The OpenTelemetry SDK provides a set of default span and log record processors,
-that allow you to either emit spans one-by-on ("simple") or batched. Using
-batching is recommended, but if you do not want to batch your spans or log
-records, you can use a simple processor instead as follows:
+OpenTelemetry SDK는 스팬을 하나씩("simple") 또는 배치로 내보낼 수 있는 기본 스팬
+및 로그 레코드 프로세서 집합을 제공한다. 배치 처리를 권장하지만, 스팬이나 로그
+레코드를 배치로 처리하지 않으려면 다음과 같이 simple 프로세서를 대신 사용할 수
+있다.
 
 <div class="otel-tabs">
 <input type="radio" name="tabs-64" id="tab-64-1" checked /><label for="tab-64-1">TypeScript</label>

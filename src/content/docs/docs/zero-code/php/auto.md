@@ -1,45 +1,41 @@
 ---
-title: PHP zero-code instrumentation
+title: PHP 제로 코드 계측
 sidebar:
-  label: Auto-instrumentation
+  label: 자동 계측
 ---
 
-## Requirements
+## 요구 사항
 
-Automatic instrumentation with PHP requires:
+PHP 자동 계측에는 다음이 필요하다.
 
-- PHP 8.0 or higher
+- PHP 8.0 이상
 - [OpenTelemetry PHP extension](https://github.com/open-telemetry/opentelemetry-php-instrumentation)
-- [Composer autoloading](https://getcomposer.org/doc/01-basic-usage.md#autoloading)
+- [Composer 오토로딩](https://getcomposer.org/doc/01-basic-usage.md#autoloading)
 - [OpenTelemetry SDK](https://packagist.org/packages/open-telemetry/sdk)
-- One or more
-  [instrumentation libraries](/ecosystem/registry/?component=instrumentation&language=php)
-- [Configuration](#configuration)
+- 하나 이상의
+  [계측 라이브러리](/ecosystem/registry/?component=instrumentation&language=php)
+- [구성](#configuration)
 
 <a id="install-the-opentelemetry-extension"></a>
 
-## Install the OpenTelemetry extension
+## OpenTelemetry 익스텐션 설치
 
-:::note[Important]
-Installing the OpenTelemetry extension by itself does not generate traces.
+:::note[중요]
+OpenTelemetry 익스텐션만 설치해서는 트레이스가 생성되지 않는다.
 :::
 
-The extension can be installed via pecl,
-[pickle](https://github.com/FriendsOfPHP/pickle),
-[PIE](https://github.com/php/pie) or
-[php-extension-installer](https://github.com/mlocati/docker-php-extension-installer)
-(docker specific). There are also packaged versions of the extension available
-for some Linux package managers.
+익스텐션은 pecl, [pickle](https://github.com/FriendsOfPHP/pickle), [PIE](https://github.com/php/pie), [php-extension-installer](https://github.com/mlocati/docker-php-extension-installer)(도커 전용)로 설치할 수 있다. 일부 Linux 패키지 관리자에는 패키지로 만든 익스텐션도 있다.
 
-### Linux packages
+### Linux 패키지
 
-RPM and APK packages are provided by the following:
+RPM 및 APK 패키지는 다음에서 제공한다.
 
-- [Remi repository](https://blog.remirepo.net/pages/PECL-extensions-RPM-status) -
+- [Remi 리포지터리](https://blog.remirepo.net/pages/PECL-extensions-RPM-status) -
   RPM
 - [Alpine Linux](https://pkgs.alpinelinux.org/packages?name=*pecl-opentelemetry) -
-  APK (currently in the
-  [_testing_ branch](https://wiki.alpinelinux.org/wiki/Repositories#Testing))
+  APK(현재
+  [_testing_ 브랜치](https://wiki.alpinelinux.org/wiki/Repositories#Testing)에
+  있음)
 
 <div class="otel-tabs">
 <input type="radio" name="tabs-157" id="tab-157-1" checked /><label for="tab-157-1">RPM</label>
@@ -75,8 +71,8 @@ php --ri opentelemetry
 
 ### PECL
 
-1. Setup development environment. Installing from source requires proper
-   development environment and some dependencies:
+1. 개발 환경을 설정한다. 소스에서 설치하려면 적절한 개발 환경과 몇 가지 의존성이
+   필요하다.
 
    <div class="otel-tabs">
    <input type="radio" name="tabs-158" id="tab-158-1" checked /><label for="tab-158-1">Linux (apt)</label>
@@ -97,8 +93,7 @@ php --ri opentelemetry
    </section>
    </div>
 
-2. Build/install the extension. With your environment set up you can install the
-   extension:
+2. 익스텐션을 빌드하고 설치한다. 환경을 설정했으면 익스텐션을 설치할 수 있다.
 
    <div class="otel-tabs">
    <input type="radio" name="tabs-159" id="tab-159-1" checked /><label for="tab-159-1">pecl</label>
@@ -127,33 +122,28 @@ php --ri opentelemetry
    </section>
    </div>
 
-3. Add the extension to your `php.ini` file:
+3. 익스텐션을 `php.ini` 파일에 추가한다.
 
    ```ini
    [opentelemetry]
    extension=opentelemetry.so
    ```
 
-4. Verify that the extension is installed and enabled:
+4. 익스텐션이 설치되고 활성화되었는지 확인한다.
 
    ```sh
    php -m | grep opentelemetry
    ```
 
-## Install SDK and instrumentation libraries
+## SDK와 계측 라이브러리 설치
 
-Now that the extension is installed, install the OpenTelemetry SDK and one or
-more instrumentation libraries.
+익스텐션을 설치했으니 OpenTelemetry SDK와 하나 이상의 계측 라이브러리를 설치한다.
 
-Automatic instrumentation is available for a number of commonly used PHP
-libraries. For the full list, see
-[instrumentation libraries on packagist](https://packagist.org/search/?query=open-telemetry&tags=instrumentation).
+흔히 쓰는 여러 PHP 라이브러리에 자동 계측을 사용할 수 있다. 전체 목록은 [packagist의 계측 라이브러리](https://packagist.org/search/?query=open-telemetry&tags=instrumentation)를 참고한다.
 
-Let's assume that your application uses Slim Framework and a PSR-18 HTTP client,
-and that we will export the traces with the OTLP protocol.
+애플리케이션이 Slim Framework와 PSR-18 HTTP 클라이언트를 사용하고, OTLP 프로토콜로 트레이스를 내보낸다고 가정한다.
 
-You would then install the SDK, an exporter, and auto-instrumentation packages
-for Slim Framework and PSR-18:
+그러면 SDK, 익스포터, 그리고 Slim Framework와 PSR-18용 자동 계측 패키지를 설치한다.
 
 ```shell
 composer require \
@@ -165,12 +155,11 @@ composer require \
 
 <a id="configuration"></a>
 
-## Configuration
+## 구성
 
-When used in conjunction with the OpenTelemetry SDK, you can use environment
-variables or the `php.ini` file to configure auto-instrumentation.
+OpenTelemetry SDK와 함께 사용할 때는 환경 변수나 `php.ini` 파일로 자동 계측을 구성할 수 있다.
 
-### Environment configuration
+### 환경 구성
 
 ```sh
 OTEL_PHP_AUTOLOAD_ENABLED=true \
@@ -182,10 +171,9 @@ OTEL_PROPAGATORS=baggage,tracecontext \
 php myapp.php
 ```
 
-### php.ini configuration
+### php.ini 구성
 
-Append the following to `php.ini`, or another `ini` file that will be processed
-by PHP:
+`php.ini`나 PHP가 처리하는 다른 `ini` 파일에 다음을 추가한다.
 
 ```ini
 OTEL_PHP_AUTOLOAD_ENABLED="true"
@@ -196,39 +184,27 @@ OTEL_EXPORTER_OTLP_ENDPOINT=http://collector:4318
 OTEL_PROPAGATORS=baggage,tracecontext
 ```
 
-## Run your application
+## 애플리케이션 실행
 
-After all of the above is installed and configured, start your application as
-you normally would.
+위 항목을 모두 설치하고 구성했으면 평소처럼 애플리케이션을 시작한다.
 
-The traces you see exported to the OpenTelemetry Collector depend on the
-instrumentation libraries you have installed, and the code path that was taken
-inside the application. In the previous example, using Slim Framework and PSR-18
-instrumentation libraries, you should expect to see spans such as:
+OpenTelemetry 컬렉터(Collector)로 내보낸 트레이스는 설치한 계측 라이브러리와 애플리케이션 안에서 실행된 코드 경로에 따라 달라진다. 앞의 예시처럼 Slim Framework와 PSR-18 계측 라이브러리를 사용하면 다음과 같은 스팬이 보인다.
 
-- A root span representing the HTTP transaction
-- A span for the action that was executed
-- A span for each HTTP transaction that the PSR-18 client sent
+- HTTP 트랜잭션을 나타내는 루트 스팬
+- 실행된 액션의 스팬
+- PSR-18 클라이언트가 보낸 HTTP 트랜잭션마다 스팬 하나
 
-Note that the PSR-18 client instrumentation appends
-[distributed tracing](/docs/concepts/context-propagation/#propagation) headers
-to outgoing HTTP requests.
+PSR-18 클라이언트 계측은 송신 HTTP 요청에 [분산 트레이싱](/docs/concepts/context-propagation/#propagation) 헤더를 추가한다.
 
-## How it works
+## 동작 방식
 
-:::note[Optional]
-You can skip over this section if you just want to get up and running quickly,
-and there are suitable instrumentation libraries for your application.
+:::note[선택 사항]
+빠르게 시작하기만 하면 되고 애플리케이션에 적합한 계측 라이브러리가 있으면 이 섹션은 건너뛰어도 된다.
 :::
 
-The extension enables registering observer functions as PHP code against classes
-and methods, and executing those functions before and after the observed method
-runs.
+이 익스텐션을 사용하면 클래스와 메서드에 대해 PHP 코드로 observer 함수를 등록하고, 관찰 대상 메서드의 실행 전후에 그 함수를 실행할 수 있다.
 
-If there is not an instrumentation library for your framework or application,
-you can write your own. The following example provides some code to be
-instrumented, and then illustrates how to use the OpenTelemetry extension to
-trace the execution of that code.
+프레임워크나 애플리케이션에 맞는 계측 라이브러리가 없으면 직접 작성할 수 있다. 다음 예시는 계측할 코드를 보여 준 뒤, OpenTelemetry 익스텐션으로 그 코드의 실행을 트레이싱하는 방법을 설명한다.
 
 ```php
 <?php
@@ -276,19 +252,12 @@ $demo = new DemoClass();
 $demo->run();
 ```
 
-The previous example defines `DemoClass`, then registers `pre` and `post` hook
-functions on its `run` method. The hook functions run before and after each
-execution of the `DemoClass::run()` method. The `pre` function starts and
-activates a span, while the `post` function ends it.
+앞의 예시는 `DemoClass`를 정의한 다음 `run` 메서드에 `pre`와 `post` 훅(hook) 함수를 등록한다. 훅 함수는 `DemoClass::run()` 메서드가 실행될 때마다 전후에 실행된다. `pre` 함수는 스팬을 시작해 활성화하고, `post` 함수는 스팬을 종료한다.
 
-If `DemoClass::run()` throws an exception, the `post` function records it
-without affecting exception propagation.
+`DemoClass::run()`이 예외를 던지면 `post` 함수는 예외 전파에 영향을 주지 않고 예외를 기록한다.
 
-## Next steps
+## 다음 단계
 
-After you have automatic instrumentation configured for your app or service, you
-might want to add [manual instrumentation](/docs/languages/php/instrumentation/)
-to collect custom telemetry data.
+앱이나 서비스에 자동 계측을 구성한 뒤에는 사용자 정의 텔레메트리 데이터를 수집하려고 [수동 계측](/docs/languages/php/instrumentation/)을 추가할 수 있다.
 
-For more examples, see
-[opentelemetry-php-contrib/examples](https://github.com/open-telemetry/opentelemetry-php-contrib/tree/main/examples).
+더 많은 예시는 [opentelemetry-php-contrib/examples](https://github.com/open-telemetry/opentelemetry-php-contrib/tree/main/examples)를 참고한다.

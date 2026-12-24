@@ -1,20 +1,16 @@
 ---
-title: OpenTelemetry Helm Charts
+title: OpenTelemetry Helm 차트
 sidebar:
-  label: Helm Charts
+  label: Helm 차트
 ---
 
-## Introduction
+## 소개
 
-[Helm](https://helm.sh/) is a CLI solution for managing Kubernetes applications.
+[Helm](https://helm.sh/)은 Kubernetes 애플리케이션을 관리하는 CLI 솔루션이다.
 
-If you chose to use Helm, you can use
-[OpenTelemetry Helm Charts](https://github.com/open-telemetry/opentelemetry-helm-charts)
-to manage installs of the [OpenTelemetry Collector](/docs/collector/),
-[OpenTelemetry Operator](/docs/platforms/kubernetes/operator/), and
-[OpenTelemetry Demo](/docs/demo/).
+Helm을 사용하기로 했다면 [OpenTelemetry Helm 차트](https://github.com/open-telemetry/opentelemetry-helm-charts)로 [OpenTelemetry 컬렉터](/docs/collector/), [OpenTelemetry Operator](/docs/platforms/kubernetes/operator/), [OpenTelemetry Demo](/docs/demo/)의 설치를 관리할 수 있다.
 
-Add the OpenTelemetry Helm repository with:
+다음 명령으로 OpenTelemetry Helm 리포지터리를 추가한다.
 
 ```sh
 helm repo add open-telemetry https://open-telemetry.github.io/opentelemetry-helm-charts

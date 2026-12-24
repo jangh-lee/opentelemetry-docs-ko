@@ -1,47 +1,29 @@
 ---
-title: Propagation
-description: Context propagation for the JS SDK
+title: 전파
+description: JS SDK의 컨텍스트 전파
 ---
 
-With context propagation, [Signals](/docs/concepts/signals/) can be correlated
-with each other, regardless of where they are generated. Although not limited to
-tracing, context propagation allows [traces](/docs/concepts/signals/traces/) to
-build causal information about a system across services that are arbitrarily
-distributed across process and network boundaries.
+컨텍스트 전파를 사용하면 [시그널](/docs/concepts/signals/)이 어디에서 생성되었는지와 관계없이 서로 연관 지을 수 있다. 컨텍스트 전파는 트레이싱에만 국한되지 않지만, 이를 통해 [트레이스](/docs/concepts/signals/traces/)는 프로세스와 네트워크 경계를 넘어 임의로 분산된 서비스 전반에 걸쳐 시스템의 인과 정보를 구축할 수 있다.
 
-For the vast majority of use cases, libraries that natively support
-OpenTelemetry or [instrumentation libraries](/docs/languages/js/libraries/) will automatically
-propagate trace context across services for you. It is only in rare cases that
-you will need to propagate context manually.
+대부분의 유스케이스에서는 OpenTelemetry를 네이티브로 지원하는 라이브러리나 [계측 라이브러리](/docs/languages/js/libraries/)가 서비스 간 트레이스 컨텍스트를 자동으로 전파한다. 컨텍스트를 수동으로 전파해야 하는 경우는 드물다.
 
-To learn more, see [Context propagation](/docs/concepts/context-propagation/).
+자세한 내용은 [컨텍스트 전파](/docs/concepts/context-propagation/)를 참고한다.
 
 :::note
-The OpenTelemetry documentation assumes that the compiled application is run
-as [CommonJS](https://nodejs.org/api/modules.html#modules-commonjs-modules).
-If the application runs as ESM, add the loader hook as specified in the
-[ESM Support Doc](https://github.com/open-telemetry/opentelemetry-js/blob/main/doc/esm-support.md).
+OpenTelemetry 문서는 컴파일한 애플리케이션이 [CommonJS](https://nodejs.org/api/modules.html#modules-commonjs-modules)로 실행된다고 가정한다. 애플리케이션이 ESM으로 실행되면 [ESM 지원 문서](https://github.com/open-telemetry/opentelemetry-js/blob/main/doc/esm-support.md)에 명시된 대로 로더 훅(hook)을 추가한다.
 :::
 
-## Automatic context propagation
+## 자동 컨텍스트 전파
 
-[Instrumentation libraries](/docs/languages/js/libraries/) like
-[`@opentelemetry/instrumentation-http`](https://www.npmjs.com/package/@opentelemetry/instrumentation-http)
-or
-[`@opentelemetry/instrumentation-express`](https://www.npmjs.com/package/@opentelemetry/instrumentation-express)
-propagate context across services for you.
+[`@opentelemetry/instrumentation-http`](https://www.npmjs.com/package/@opentelemetry/instrumentation-http)나 [`@opentelemetry/instrumentation-express`](https://www.npmjs.com/package/@opentelemetry/instrumentation-express) 같은 [계측 라이브러리](/docs/languages/js/libraries/)가 서비스 간 컨텍스트를 전파한다.
 
-If you followed the [Getting Started Guide](/docs/languages/js/getting-started/nodejs/) you can
-create a client application that queries the `/rolldice` endpoint.
+[시작하기 가이드](/docs/languages/js/getting-started/nodejs/)를 따랐다면 `/rolldice` 엔드포인트를 조회하는 클라이언트 애플리케이션을 만들 수 있다.
 
 :::note
-You can combine this example with the sample application from the Getting
-Started guide of any other language as well. Correlation works across
-applications written in different languages without any differences.
+이 예제를 다른 언어의 시작하기 가이드 샘플 애플리케이션과 조합할 수도 있다. 서로 다른 언어로 작성한 애플리케이션 사이에서도 상관관계는 차이 없이 동작한다.
 :::
 
-Start by creating a new folder called `dice-client` and install the required
-dependencies:
+먼저 `dice-client`라는 새 폴더를 만들고 필요한 의존성을 설치한다.
 
 <div class="otel-tabs">
 <input type="radio" name="tabs-103" id="tab-103-1" checked /><label for="tab-103-1">TypeScript</label>
@@ -69,8 +51,7 @@ npm install undici \
 </section>
 </div>
 
-Next, create a new file called `client.ts` (or `client.js`) with the following
-content:
+다음으로 다음 내용의 `client.ts`(또는 `client.js`) 파일을 새로 생성한다.
 
 <div class="otel-tabs">
 <input type="radio" name="tabs-104" id="tab-104-1" checked /><label for="tab-104-1">TypeScript</label>
@@ -131,8 +112,7 @@ request('http://localhost:8080/rolldice').then((response) => {
 </section>
 </div>
 
-Make sure that you have the instrumented version of `app.ts` (or `app.js`) from
-the [Getting Started](/docs/languages/js/getting-started/nodejs/) running in one shell:
+[시작하기](/docs/languages/js/getting-started/nodejs/)의 계측한 `app.ts`(또는 `app.js`)가 셸 하나에서 실행 중인지 확인한다.
 
 <div class="otel-tabs">
 <input type="radio" name="tabs-105" id="tab-105-1" checked /><label for="tab-105-1">TypeScript</label>
@@ -155,7 +135,7 @@ Listening for requests on http://localhost:8080
 </section>
 </div>
 
-Start a second shell and run the `client.ts` (or `client.js`):
+두 번째 셸을 열고 `client.ts`(또는 `client.js`)를 실행한다.
 
 <div class="otel-tabs">
 <input type="radio" name="tabs-106" id="tab-106-1" checked /><label for="tab-106-1">TypeScript</label>
@@ -176,8 +156,7 @@ node client.js
 </section>
 </div>
 
-Both shells should emit span details to the console. The client output looks
-similar to the following:
+두 셸 모두 스팬 정보를 콘솔에 출력해야 한다. 클라이언트 출력은 다음과 비슷하다.
 
 ```javascript {7,11}
 {
@@ -204,8 +183,7 @@ similar to the following:
 }
 ```
 
-Take note of the traceId (`cccd19c3a2d10e589f01bfe2dc896dc2`) and ID
-(`6f64ce484217a7bf`). Both can be found in the output of client as well:
+traceId(`cccd19c3a2d10e589f01bfe2dc896dc2`)와 ID(`6f64ce484217a7bf`)를 눈여겨본다. 두 값 모두 클라이언트 출력에서도 볼 수 있다.
 
 ```javascript {6,9}
 {
@@ -237,28 +215,21 @@ Take note of the traceId (`cccd19c3a2d10e589f01bfe2dc896dc2`) and ID
 }
 ```
 
-Your client and server application successfully report connected spans. If you
-send both to a backend now the visualization will show this dependency for you.
+클라이언트와 서버 애플리케이션이 연결된 스팬을 정상적으로 보고한다. 이제 둘 다 백엔드로 보내면 시각화 화면에 이 의존 관계가 표시된다.
 
 <a id="manual-context-propagation"></a>
 
-## Manual context propagation
+## 수동 컨텍스트 전파
 
-In some cases, it is not possible to propagate context automatically as outlined
-in the previous section. There might not be an instrumentation library that
-matches a library you're using to have services communicate with one another. Or
-you might have requirements that these libraries can't fulfill even if they
-existed.
+앞 절에서 설명한 것처럼 컨텍스트를 자동으로 전파할 수 없는 경우도 있다. 서비스끼리 통신하는 데 사용하는 라이브러리에 맞는 계측 라이브러리가 없을 수 있다. 또는 그런 라이브러리가 있더라도 충족할 수 없는 요구 사항이 있을 수 있다.
 
-When you must propagate context manually, you can use the
-[context API](/docs/languages/js/context/).
+컨텍스트를 수동으로 전파해야 할 때는 [context API](/docs/languages/js/context/)를 사용한다.
 
-### Generic example
+### 일반 예제
 
-The following generic example demonstrates how you can propagate trace context
-manually.
+다음 일반 예제는 트레이스 컨텍스트를 수동으로 전파하는 방법을 보여준다.
 
-First, on the sending service, you'll need to inject the current `context`:
+먼저 보내는 서비스에서 현재 `context`를 주입해야 한다.
 
 <div class="otel-tabs">
 <input type="radio" name="tabs-107" id="tab-107-1" checked /><label for="tab-107-1">TypeScript</label>
@@ -268,28 +239,28 @@ First, on the sending service, you'll need to inject the current `context`:
 // Sending service
 import { context, propagation, trace } from '@opentelemetry/api';
 
-// Define an interface for the output object that will hold the trace information.
+// 트레이스 정보를 담을 출력 객체의 인터페이스를 정의한다.
 interface Carrier {
   traceparent?: string;
   tracestate?: string;
 }
 
-// Create an output object that conforms to that interface.
+// 그 인터페이스를 따르는 출력 객체를 생성한다.
 const output: Carrier = {};
 
-// Serialize the traceparent and tracestate from context into
-// an output object.
+// 컨텍스트의 traceparent와 tracestate를 직렬화해
+// 출력 객체에 담는다.
 //
-// This example uses the active trace context, but you can
-// use whatever context is appropriate to your scenario.
+// 이 예제는 활성 트레이스 컨텍스트를 사용하지만,
+// 시나리오에 알맞은 컨텍스트를 사용하면 된다.
 propagation.inject(context.active(), output);
 
-// Extract the traceparent and tracestate values from the output object.
+// 출력 객체에서 traceparent와 tracestate 값을 추출한다.
 const { traceparent, tracestate } = output;
 
-// You can then pass the traceparent and tracestate
-// data to whatever mechanism you use to propagate
-// across services.
+// 그런 다음 traceparent와 tracestate 데이터를
+// 서비스 간 전파에 사용하는 메커니즘에
+// 전달하면 된다.
 ```
 
 </section>
@@ -301,24 +272,23 @@ const { traceparent, tracestate } = output;
 const { context, propagation } = require('@opentelemetry/api');
 const output = {};
 
-// Serialize the traceparent and tracestate from context into
-// an output object.
+// 컨텍스트의 traceparent와 tracestate를 직렬화해
+// 출력 객체에 담는다.
 //
-// This example uses the active trace context, but you can
-// use whatever context is appropriate to your scenario.
+// 이 예제는 활성 트레이스 컨텍스트를 사용하지만,
+// 시나리오에 알맞은 컨텍스트를 사용하면 된다.
 propagation.inject(context.active(), output);
 
 const { traceparent, tracestate } = output;
-// You can then pass the traceparent and tracestate
-// data to whatever mechanism you use to propagate
-// across services.
+// 그런 다음 traceparent와 tracestate 데이터를
+// 서비스 간 전파에 사용하는 메커니즘에
+// 전달하면 된다.
 ```
 
 </section>
 </div>
 
-On the receiving service, you'll need to extract `context` (for example, from
-parsed HTTP headers) and then set them as the current trace context.
+받는 서비스에서는 (예를 들어 파싱한 HTTP 헤더에서) `context`를 추출한 뒤 현재 트레이스 컨텍스트로 설정해야 한다.
 
 <div class="otel-tabs">
 <input type="radio" name="tabs-108" id="tab-108-1" checked /><label for="tab-108-1">TypeScript</label>
@@ -334,19 +304,19 @@ import {
   context,
 } from '@opentelemetry/api';
 
-// Define an interface for the input object that includes 'traceparent' & 'tracestate'.
+// 'traceparent'와 'tracestate'를 포함하는 입력 객체의 인터페이스를 정의한다.
 interface Carrier {
   traceparent?: string;
   tracestate?: string;
 }
 
-// Assume "input" is an object with 'traceparent' & 'tracestate' keys.
+// "input"은 'traceparent'와 'tracestate' 키를 가진 객체라고 가정한다.
 const input: Carrier = {};
 
-// Extracts the 'traceparent' and 'tracestate' data into a context object.
+// 'traceparent'와 'tracestate' 데이터를 컨텍스트 객체로 추출한다.
 //
-// You can then treat this context as the active context for your
-// traces.
+// 그런 다음 이 컨텍스트를 트레이스의 활성 컨텍스트로
+// 취급할 수 있다.
 let activeContext: Context = propagation.extract(context.active(), input);
 
 let tracer = trace.getTracer('app-name');
@@ -359,7 +329,7 @@ let span: Span = tracer.startSpan(
   activeContext,
 );
 
-// Set the created span as active in the deserialized context.
+// 생성한 스팬을 역직렬화한 컨텍스트의 활성 스팬으로 설정한다.
 trace.setSpan(activeContext, span);
 ```
 
@@ -371,13 +341,13 @@ trace.setSpan(activeContext, span);
 // Receiving service
 import { context, propagation, trace } from '@opentelemetry/api';
 
-// Assume "input" is an object with 'traceparent' & 'tracestate' keys
+// "input"은 'traceparent'와 'tracestate' 키를 가진 객체라고 가정한다
 const input = {};
 
-// Extracts the 'traceparent' and 'tracestate' data into a context object.
+// 'traceparent'와 'tracestate' 데이터를 컨텍스트 객체로 추출한다.
 //
-// You can then treat this context as the active context for your
-// traces.
+// 그런 다음 이 컨텍스트를 트레이스의 활성 컨텍스트로
+// 취급할 수 있다.
 let activeContext = propagation.extract(context.active(), input);
 
 let tracer = trace.getTracer('app-name');
@@ -390,35 +360,29 @@ let span = tracer.startSpan(
   activeContext,
 );
 
-// Set the created span as active in the deserialized context.
+// 생성한 스팬을 역직렬화한 컨텍스트의 활성 스팬으로 설정한다.
 trace.setSpan(activeContext, span);
 ```
 
 </section>
 </div>
 
-From there, when you have a deserialized active context, you can create spans
-that will be a part of the same trace from the other service.
+이렇게 역직렬화한 활성 컨텍스트가 있으면, 다른 서비스의 트레이스에 속하는 스팬을 생성할 수 있다.
 
-You can also use the [Context](/docs/languages/js/context/) API to modify or set
-the deserialized context in other ways.
+[Context](/docs/languages/js/context/) API로 역직렬화한 컨텍스트를 다른 방식으로 수정하거나 설정할 수도 있다.
 
-### Custom protocol example
+### 사용자 정의 프로토콜 예제
 
-A common use case for when you need to propagate context manually is when you
-use a custom protocol between services for communication. The following example
-uses a basic text-based TCP protocol to send a serialized object from one
-service to another.
+컨텍스트를 수동으로 전파해야 하는 흔한 유스케이스는 서비스 간 통신에 사용자 정의 프로토콜을 쓰는 경우이다. 다음 예제는 기본적인 텍스트 기반 TCP 프로토콜로 직렬화한 객체를 한 서비스에서 다른 서비스로 보낸다.
 
-Start with creating a new folder called `propagation-example` and initialize it
-with dependencies as follows:
+먼저 `propagation-example`이라는 새 폴더를 만들고 다음과 같이 의존성을 넣어 초기화한다.
 
 ```shell
 npm init -y
 npm install @opentelemetry/api @opentelemetry/sdk-node
 ```
 
-Next create files `client.js` and `server.js` with the following content:
+다음으로 다음 내용의 `client.js`와 `server.js` 파일을 생성한다.
 
 ```javascript
 // client.js
@@ -427,9 +391,9 @@ const { context, propagation, trace } = require('@opentelemetry/api');
 
 let tracer = trace.getTracer('client');
 
-// Connect to the server
+// 서버에 접속한다
 const client = net.createConnection({ port: 8124 }, () => {
-  // Send the serialized object to the server
+  // 직렬화한 객체를 서버로 보낸다
   let span = tracer.startActiveSpan('send', { kind: 1 }, (span) => {
     const output = {};
     propagation.inject(context.active(), output);
@@ -459,7 +423,7 @@ let tracer = trace.getTracer('server');
 const server = net.createServer((socket) => {
   socket.on('data', (data) => {
     const message = data.toString();
-    // Parse the JSON object received from the client
+    // 클라이언트에서 받은 JSON 객체를 파싱한다
     try {
       const json = JSON.parse(message);
       let activeContext = context.active();
@@ -478,44 +442,38 @@ const server = net.createServer((socket) => {
   });
 });
 
-// Listen on port 8124
+// 8124 포트에서 수신 대기한다
 server.listen(8124, () => {
   console.log('Server listening on port 8124');
 });
 ```
 
-Start a first shell to run the server:
+첫 번째 셸을 열고 서버를 실행한다.
 
 ```console
 $ node server.js
 Server listening on port 8124
 ```
 
-Then in a second shell run the client:
+그런 다음 두 번째 셸에서 클라이언트를 실행한다.
 
 ```shell
 node client.js
 ```
 
-The client should terminate immediately and the server should output the
-following:
+클라이언트는 바로 종료되고 서버는 다음을 출력해야 한다.
 
 ```text
 Parsed JSON: { key: 'value' }
 ```
 
-Since the example so far only took dependency on the OpenTelemetry API all calls
-to it are [no-op instructions](https://en.wikipedia.org/wiki/NOP_(code)) and
-the client and server behave as if OpenTelemetry is not used.
+지금까지의 예제는 OpenTelemetry API에만 의존하므로 API 호출은 모두 [no-op 명령](https://en.wikipedia.org/wiki/NOP_(code))이며, 클라이언트와 서버는 OpenTelemetry를 사용하지 않는 것처럼 동작한다.
 
-:::note[Important]
-This is especially important if your server and client code are libraries,
-since they should only use the OpenTelemetry API. To understand why, read the
-[concept page on how to add instrumentation to your library](/docs/concepts/instrumentation/libraries/).
+:::note[중요]
+서버와 클라이언트 코드가 라이브러리라면 이 점이 특히 중요하다. 라이브러리는 OpenTelemetry API만 사용해야 하기 때문이다. 이유는 [라이브러리에 계측을 추가하는 방법에 관한 개념 페이지](/docs/concepts/instrumentation/libraries/)를 읽어 본다.
 :::
 
-To enable OpenTelemetry and see the context propagation in action, create an
-additional file called `instrumentation.js` with the following content:
+OpenTelemetry를 활성화해 컨텍스트 전파가 동작하는 것을 확인하려면, 다음 내용의 `instrumentation.js` 파일을 추가로 생성한다.
 
 ```javascript
 // instrumentation.mjs
@@ -534,24 +492,22 @@ const sdk = new NodeSDK({
 sdk.start();
 ```
 
-Use this file to run both, the server and the client, with instrumentation
-enabled:
+이 파일을 사용해 서버와 클라이언트를 모두 계측을 활성화한 상태로 실행한다.
 
 ```console
 $ node --import ./instrumentation.mjs server.js
 Server listening on port 8124
 ```
 
-and
+그리고
 
 ```shell
 node --import ./instrumentation.mjs client.js
 ```
 
-After the client has sent data to the server and terminated you should see spans
-in the console output of both shells.
+클라이언트가 서버에 데이터를 보내고 종료하면 두 셸의 콘솔 출력에서 스팬을 볼 수 있어야 한다.
 
-The output for the client looks like the following:
+클라이언트의 출력은 다음과 같다.
 
 ```javascript {7,11}
 {
@@ -572,7 +528,7 @@ The output for the client looks like the following:
 }
 ```
 
-The output for the server looks like the following:
+서버의 출력은 다음과 같다.
 
 ```javascript {7,8}
 {
@@ -593,10 +549,8 @@ The output for the server looks like the following:
 }
 ```
 
-Similar to the [manual example](#manual-context-propagation) the spans are
-connected using the `traceId` and the `id`/`parentId`.
+[수동 예제](#manual-context-propagation)와 마찬가지로 스팬은 `traceId`와 `id`/`parentId`로 연결된다.
 
-## Next steps
+## 다음 단계
 
-To learn more about propagation, read the
-[Propagators API specification](/docs/specs/otel/context/api-propagators/).
+전파에 관한 자세한 내용은 [Propagators API 명세](/docs/specs/otel/context/api-propagators/)를 참고한다.

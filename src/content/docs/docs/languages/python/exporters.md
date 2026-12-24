@@ -1,33 +1,20 @@
 ---
-title: Exporters
-description: Process and export your telemetry data
+title: 익스포터
+description: 텔레메트리 데이터를 처리하고 내보낸다
 ---
 
-Send telemetry to the [OpenTelemetry Collector](/docs/collector/) to make sure
-it's exported correctly. Using the Collector in production environments is a
-best practice. To visualize your telemetry, export it to a backend such as
-[Jaeger](https://jaegertracing.io/), [Zipkin](https://zipkin.io/),
-[Prometheus](https://prometheus.io/), or a
-[vendor-specific](/ecosystem/vendors/) backend.
+텔레메트리를 [OpenTelemetry 컬렉터](/docs/collector/)로 보내 올바르게 내보내지는지 확인한다. 프로덕션 환경에서는 컬렉터를 사용하는 것이 모범 사례다. 텔레메트리를 시각화하려면 [Jaeger](https://jaegertracing.io/), [Zipkin](https://zipkin.io/), [Prometheus](https://prometheus.io/) 같은 백엔드나 [벤더 전용](/ecosystem/vendors/) 백엔드로 내보낸다.
 
-## Available exporters
+## 사용할 수 있는 익스포터
 
-The registry contains a [list of exporters for Python](/ecosystem/registry/?component=exporter&language=python).
+레지스트리에는 [Python용 익스포터 목록](/ecosystem/registry/?component=exporter&language=python)이 있다.
 
-Among exporters, [OpenTelemetry Protocol (OTLP)](/docs/specs/otlp/) exporters are designed
-with the OpenTelemetry data model in mind, emitting OTel data without any loss
-of information. Furthermore, many tools that operate on telemetry data support
-OTLP (such as [Prometheus](https://prometheus.io/docs/prometheus/2.55/feature_flags/#otlp-receiver), [Jaeger](/blog/2022/jaeger-native-otlp/), and most [vendors](/ecosystem/vendors/)), providing you
-with a high degree of flexibility when you need it. To learn more about OTLP,
-see [OTLP Specification](/docs/specs/otlp/).
+익스포터 가운데 [OpenTelemetry Protocol(OTLP)](/docs/specs/otlp/) 익스포터는 OpenTelemetry 데이터 모델을 염두에 두고 설계되어 정보 손실 없이 OTel 데이터를 내보낸다. 또한 텔레메트리 데이터를 다루는 많은 도구가 OTLP를 지원하므로([Prometheus](https://prometheus.io/docs/prometheus/2.55/feature_flags/#otlp-receiver), [Jaeger](/blog/2022/jaeger-native-otlp/), 대부분의 [벤더](/ecosystem/vendors/) 등) 필요할 때 높은 유연성을 얻을 수 있다. OTLP에 대해 더 알아보려면 [OTLP 명세](/docs/specs/otlp/)를 참고한다.
 
-This page covers the main OpenTelemetry Python exporters and how to set
-them up.
+이 페이지에서는 주요 OpenTelemetry Python 익스포터와 설정 방법을 다룬다.
 
 :::note
-If you use [zero-code instrumentation](/docs/zero-code/python/),
-you can learn how to set up exporters by following the
-[Configuration Guide](/docs/zero-code/python/configuration/).
+[제로 코드 계측](/docs/zero-code/python/)을 사용한다면 [구성 가이드](/docs/zero-code/python/configuration/)를 따라 익스포터 설정 방법을 알아볼 수 있다.
 :::
 
 <a id="otlp"></a>
@@ -36,19 +23,17 @@ you can learn how to set up exporters by following the
 
 <a id="collector-setup"></a>
 
-### Collector Setup
+### 컬렉터 설정
 
 :::note
-If you have a OTLP collector or backend already set up, you can skip this
-section and [setup the OTLP exporter dependencies](#otlp-dependencies) for
-your application.
+이미 OTLP 컬렉터나 백엔드를 설정했다면 이 절을 건너뛰고 애플리케이션의
+[OTLP 익스포터 의존성을 설정](#otlp-dependencies)해도 된다.
 :::
 
-To try out and verify your OTLP exporters, you can run the collector in a docker
-container that writes telemetry directly to the console.
+OTLP 익스포터를 시험하고 검증하려면, 텔레메트리를 콘솔에 바로 출력하는 컬렉터를
+도커 컨테이너로 실행할 수 있다.
 
-In an empty directory, create a file called `collector-config.yaml` with the
-following content:
+빈 디렉터리에 다음 내용으로 `collector-config.yaml` 파일을 만든다.
 
 ```yaml
 receivers:
@@ -74,30 +59,28 @@ service:
       exporters: [debug]
 ```
 
-Now run the collector in a docker container:
+이제 컬렉터를 도커 컨테이너로 실행한다.
 
 ```shell
 docker run -p 4317:4317 -p 4318:4318 --rm -v $(pwd)/collector-config.yaml:/etc/otelcol/config.yaml otel/opentelemetry-collector
 ```
 
-This collector is now able to accept telemetry via OTLP. Later you may want to
-[configure the collector](/docs/collector/configuration/) to send your telemetry
-to your observability backend.
+이제 이 컬렉터는 OTLP로 텔레메트리를 받을 수 있다. 나중에 텔레메트리를
+옵저버빌리티 백엔드로 보내도록
+[컬렉터를 구성](/docs/collector/configuration/)할 수도 있다.
 
 <a id="otlp-dependencies"></a>
 
-## Dependencies
+## 의존성
 
-If you want to send telemetry data to an OTLP endpoint (like the
-[OpenTelemetry Collector](#collector-setup), [Jaeger](#jaeger) or
-[Prometheus](#prometheus)), you can choose between two different protocols to
-transport your data:
+텔레메트리 데이터를 OTLP 엔드포인트([OpenTelemetry 컬렉터](#collector-setup),
+[Jaeger](#jaeger), [Prometheus](#prometheus) 등)로 보내려면 데이터를 전송할
+프로토콜을 두 가지 중에서 선택할 수 있다.
 
 - [HTTP/protobuf](https://pypi.org/project/opentelemetry-exporter-otlp-proto-http/)
 - [gRPC](https://pypi.org/project/opentelemetry-exporter-otlp-proto-grpc/)
 
-Start by installing the respective exporter packages as a dependency for your
-project:
+먼저 해당 익스포터 패키지를 프로젝트 의존성으로 설치한다.
 
 <div class="otel-tabs">
 <input type="radio" name="tabs-113" id="tab-113-1" checked /><label for="tab-113-1">HTTP/Proto</label>
@@ -118,9 +101,9 @@ pip install opentelemetry-exporter-otlp-proto-grpc
 </section>
 </div>
 
-## Usage
+## 사용법
 
-Next, configure the exporter to point at an OTLP endpoint in your code.
+다음으로, 코드에서 익스포터가 OTLP 엔드포인트를 가리키도록 구성한다.
 
 <div class="otel-tabs">
 <input type="radio" name="tabs-114" id="tab-114-1" checked /><label for="tab-114-1">HTTP/Proto</label>
@@ -139,7 +122,7 @@ from opentelemetry.exporter.otlp.proto.http.metric_exporter import OTLPMetricExp
 from opentelemetry.sdk.metrics import MeterProvider
 from opentelemetry.sdk.metrics.export import PeriodicExportingMetricReader
 
-# Service name is required for most backends
+# 대부분의 백엔드에는 서비스 이름이 필요하다
 resource = Resource.create(attributes={
     SERVICE_NAME: "your-service-name"
 })
@@ -173,7 +156,7 @@ from opentelemetry.exporter.otlp.proto.grpc.metric_exporter import OTLPMetricExp
 from opentelemetry.sdk.metrics import MeterProvider
 from opentelemetry.sdk.metrics.export import PeriodicExportingMetricReader
 
-# Service name is required for most backends
+# 대부분의 백엔드에는 서비스 이름이 필요하다
 resource = Resource.create(attributes={
     SERVICE_NAME: "your-service-name"
 })
@@ -193,13 +176,12 @@ metrics.set_meter_provider(meterProvider)
 </section>
 </div>
 
-## Console
+## 콘솔
 
-To debug your instrumentation or see the values locally in development, you can
-use exporters writing telemetry data to the console (stdout).
+개발 중에 계측을 디버깅하거나 값을 로컬에서 확인하려면 텔레메트리 데이터를
+콘솔(stdout)에 쓰는 익스포터를 사용할 수 있다.
 
-The `ConsoleSpanExporter` and `ConsoleMetricExporter` are included in the
-`opentelemetry-sdk` package.
+`ConsoleSpanExporter`와 `ConsoleMetricExporter`는 `opentelemetry-sdk` 패키지에 포함되어 있다.
 
 ```python
 from opentelemetry.sdk.resources import SERVICE_NAME, Resource
@@ -212,9 +194,9 @@ from opentelemetry import metrics
 from opentelemetry.sdk.metrics import MeterProvider
 from opentelemetry.sdk.metrics.export import PeriodicExportingMetricReader, ConsoleMetricExporter
 
-# Service name is required for most backends,
-# and although it's not necessary for console export,
-# it's good to set service name anyways.
+# 대부분의 백엔드에는 서비스 이름이 필요하다.
+# 콘솔 내보내기에는 꼭 필요하지 않지만,
+# 그래도 서비스 이름을 설정해 두는 것이 좋다.
 resource = Resource.create(attributes={
     SERVICE_NAME: "your-service-name"
 })
@@ -230,19 +212,15 @@ metrics.set_meter_provider(meterProvider)
 ```
 
 :::note
-There are temporality presets for each instrumentation kind. These presets can
-be set with the environment variable
-`OTEL_EXPORTER_OTLP_METRICS_TEMPORALITY_PREFERENCE`, for example:
+계측 종류별로 집계 시간성(temporality) 프리셋이 있다. 이 프리셋은 다음처럼 `OTEL_EXPORTER_OTLP_METRICS_TEMPORALITY_PREFERENCE` 환경 변수로 설정할 수 있다.
 
 ```sh
 export OTEL_EXPORTER_OTLP_METRICS_TEMPORALITY_PREFERENCE="DELTA"
 ```
 
-The default value for `OTEL_EXPORTER_OTLP_METRICS_TEMPORALITY_PREFERENCE` is
-`"CUMULATIVE"`.
+`OTEL_EXPORTER_OTLP_METRICS_TEMPORALITY_PREFERENCE`의 기본값은 `"CUMULATIVE"`다.
 
-The available values and their corresponding settings for this environment
-variable are:
+이 환경 변수에 사용할 수 있는 값과 각 값에 해당하는 설정은 다음과 같다.
 
 - `CUMULATIVE`
   - `Counter`: `CUMULATIVE`
@@ -266,9 +244,7 @@ variable are:
   - `ObservableUpDownCounter`: `CUMULATIVE`
   - `ObservableGauge`: `CUMULATIVE`
 
-Setting `OTEL_EXPORTER_OTLP_METRICS_TEMPORALITY_PREFERENCE` to any other value
-than `CUMULATIVE`, `DELTA` or `LOWMEMORY` will log a warning and set this
-environment variable to `CUMULATIVE`.
+`OTEL_EXPORTER_OTLP_METRICS_TEMPORALITY_PREFERENCE`를 `CUMULATIVE`, `DELTA`, `LOWMEMORY` 이외의 값으로 설정하면 경고를 기록하고 이 환경 변수를 `CUMULATIVE`로 설정한다.
 :::
 
 <a id="jaeger"></a>
@@ -277,11 +253,11 @@ environment variable to `CUMULATIVE`.
 
 <a id="jaeger-backend-setup"></a>
 
-### Backend Setup
+### 백엔드 설정
 
-[Jaeger](https://www.jaegertracing.io/) natively supports OTLP to receive trace
-data. You can run Jaeger in a docker container with the UI accessible on port
-16686 and OTLP enabled on ports 4317 and 4318:
+[Jaeger](https://www.jaegertracing.io/)는 트레이스 데이터를 받는 OTLP를
+네이티브로 지원한다. 16686 포트에서 UI에 접속할 수 있고 4317, 4318 포트에서 OTLP가
+활성화된 Jaeger를 도커 컨테이너로 실행할 수 있다.
 
 ```shell
 docker run --rm \
@@ -294,46 +270,45 @@ docker run --rm \
 
 <a id="jaeger-usage"></a>
 
-### Usage
+### 사용법
 
-Now following the instruction to setup the [OTLP exporters](#otlp-dependencies).
+이제 안내에 따라 [OTLP 익스포터](#otlp-dependencies)를 설정한다.
 
 <a id="prometheus"></a>
 
-## Prometheus
+## 프로메테우스
 
-To send your metric data to [Prometheus](https://prometheus.io/), you can
-either:
+메트릭 데이터를 [Prometheus](https://prometheus.io/)로 보내려면 다음 중 하나를
+선택할 수 있다.
 
-- [Enable Prometheus' OTLP Receiver](https://prometheus.io/docs/guides/opentelemetry/#enable-the-otlp-receiver)
-  and use the [OTLP exporter](#otlp) (best practice), or
-- Use the Prometheus exporter, a `MetricReader` that starts an HTTP server that
-  collects metrics and serializes to Prometheus text format on request.
+- [Prometheus의 OTLP 리시버를 활성화](https://prometheus.io/docs/guides/opentelemetry/#enable-the-otlp-receiver)하고
+  [OTLP 익스포터](#otlp)를 사용한다(모범 사례). 또는
+- Prometheus 익스포터를 사용한다. 이는 HTTP 서버를 시작해 메트릭을 수집하고 요청
+  시 Prometheus 텍스트 형식으로 직렬화하는 `MetricReader`다.
 
 <a id="prometheus-setup"></a>
 
-### Backend setup
+### 백엔드 설정
 
-To run a Prometheus server backend and begin scraping metrics, see the
-[Prometheus getting started guide](https://prometheus.io/docs/prometheus/latest/getting_started/).
+Prometheus 서버 백엔드를 실행하고 메트릭 스크레이프를 시작하려면
+[Prometheus 시작하기 가이드](https://prometheus.io/docs/prometheus/latest/getting_started/)를
+참고한다.
 
-To enable the OTLP Receiver, see the
-[Prometheus guide for enabling the OTLP Receiver](https://prometheus.io/docs/guides/opentelemetry/#enable-the-otlp-receiver).
+OTLP 리시버를 활성화하려면
+[OTLP 리시버 활성화를 위한 Prometheus 가이드](https://prometheus.io/docs/guides/opentelemetry/#enable-the-otlp-receiver)를
+참고한다.
 
 <a id="prometheus-dependencies"></a>
 
-## Dependencies
+## 의존성
 
-Install the
-[exporter package](https://pypi.org/project/opentelemetry-exporter-prometheus/)
-as a dependency for your application:
+[익스포터 패키지](https://pypi.org/project/opentelemetry-exporter-prometheus/)를 애플리케이션의 의존성으로 설치한다.
 
 ```sh
 pip install opentelemetry-exporter-prometheus
 ```
 
-Update your OpenTelemetry configuration to use the exporter and to send data to
-your Prometheus backend:
+익스포터를 사용해 Prometheus 백엔드로 데이터를 보내도록 OpenTelemetry 구성을 수정한다.
 
 ```python
 from prometheus_client import start_http_server
@@ -343,38 +318,37 @@ from opentelemetry.exporter.prometheus import PrometheusMetricReader
 from opentelemetry.sdk.metrics import MeterProvider
 from opentelemetry.sdk.resources import SERVICE_NAME, Resource
 
-# Service name is required for most backends
+# 대부분의 백엔드에는 서비스 이름이 필요하다
 resource = Resource.create(attributes={
     SERVICE_NAME: "your-service-name"
 })
 
-# Start Prometheus client
+# Prometheus 클라이언트 시작
 start_http_server(port=9464, addr="localhost")
-# Initialize PrometheusMetricReader which pulls metrics from the SDK
-# on-demand to respond to scrape requests
+# 스크레이프 요청에 응답하기 위해 필요할 때 SDK에서 메트릭을
+# 가져오는 PrometheusMetricReader를 초기화한다
 reader = PrometheusMetricReader()
 provider = MeterProvider(resource=resource, metric_readers=[reader])
 metrics.set_meter_provider(provider)
 ```
 
-With the above you can access your metrics at <http://localhost:9464/metrics>.
-Prometheus or an OpenTelemetry Collector with the Prometheus receiver can scrape
-the metrics from this endpoint.
+위와 같이 하면 <http://localhost:9464/metrics>에서 메트릭에 접근할 수 있다.
+Prometheus나 Prometheus 리시버가 있는 OpenTelemetry 컬렉터가 이 엔드포인트에서
+메트릭을 스크레이프할 수 있다.
 
 ## Zipkin
 
 <a id="zipkin-setup"></a>
 
-### Backend Setup
+### 백엔드 설정
 
 :::note
-If you have Zipkin or a Zipkin-compatible backend already set up, you can skip
-this section and setup the
-[Zipkin exporter dependencies](#zipkin-dependencies) for your application.
+이미 Zipkin이나 Zipkin 호환 백엔드를 설정했다면 이 절을 건너뛰고 애플리케이션의
+[Zipkin 익스포터 의존성](#zipkin-dependencies)을 설정해도 된다.
 :::
 
-You can run [Zipkin](https://zipkin.io/) on in a Docker container by executing
-the following command:
+다음 명령을 실행해 도커 컨테이너에서 [Zipkin](https://zipkin.io/)을 실행할 수
+있다.
 
 ```shell
 docker run --rm -d -p 9411:9411 --name zipkin openzipkin/zipkin
@@ -382,15 +356,14 @@ docker run --rm -d -p 9411:9411 --name zipkin openzipkin/zipkin
 
 <a id="zipkin-dependencies"></a>
 
-## Dependencies
+## 의존성
 
-To send your trace data to [Zipkin](https://zipkin.io/), you can choose between
-two different protocols to transport your data:
+트레이스 데이터를 [Zipkin](https://zipkin.io/)으로 보낼 때는 데이터 전송에 사용할 프로토콜을 두 가지 중에서 선택할 수 있다.
 
 - [HTTP/protobuf](https://pypi.org/project/opentelemetry-exporter-zipkin-proto-http/)
 - [Thrift](https://pypi.org/project/opentelemetry-exporter-zipkin-json/)
 
-Install the exporter package as a dependency for your application:
+익스포터 패키지를 애플리케이션 의존성으로 설치한다.
 
 <div class="otel-tabs">
 <input type="radio" name="tabs-115" id="tab-115-1" checked /><label for="tab-115-1">HTTP/Proto</label>
@@ -411,8 +384,7 @@ pip install opentelemetry-exporter-zipkin-json
 </section>
 </div>
 
-Update your OpenTelemetry configuration to use the exporter and to send data to
-your Zipkin backend:
+익스포터를 사용해 Zipkin 백엔드로 데이터를 보내도록 OpenTelemetry 구성을 수정한다.
 
 <div class="otel-tabs">
 <input type="radio" name="tabs-116" id="tab-116-1" checked /><label for="tab-116-1">HTTP/Proto</label>
@@ -463,17 +435,16 @@ trace.set_tracer_provider(provider)
 </section>
 </div>
 
-## Custom exporters
+## 사용자 정의 익스포터
 
-Finally, you can also write your own exporter. For more information, see the
-[SpanExporter Interface in the API documentation](https://opentelemetry-python.readthedocs.io/en/latest/sdk/trace.export.html#opentelemetry.sdk.trace.export.SpanExporter).
+마지막으로 익스포터를 직접 작성할 수도 있다. 자세한 내용은 [API 문서의 SpanExporter 인터페이스](https://opentelemetry-python.readthedocs.io/en/latest/sdk/trace.export.html#opentelemetry.sdk.trace.export.SpanExporter)를 참고한다.
 
-## Batching span and log records
+## 스팬과 로그 레코드의 배치 처리
 
-The OpenTelemetry SDK provides a set of default span and log record processors,
-that allow you to either emit spans one-by-on ("simple") or batched. Using
-batching is recommended, but if you do not want to batch your spans or log
-records, you can use a simple processor instead as follows:
+OpenTelemetry SDK는 스팬을 하나씩("simple") 또는 배치로 내보낼 수 있는 기본 스팬
+및 로그 레코드 프로세서 집합을 제공한다. 배치 처리를 권장하지만, 스팬이나 로그
+레코드를 배치로 처리하지 않으려면 다음과 같이 simple 프로세서를 대신 사용할 수
+있다.
 
 ```python
 from opentelemetry.exporter.otlp.proto.grpc.trace_exporter import OTLPSpanExporter

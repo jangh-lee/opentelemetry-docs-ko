@@ -1,41 +1,35 @@
 ---
-title: Getting Started by Example
-description: Get telemetry for your app in less than 5 minutes!
+title: 예제로 시작하기
+description: 5분 안에 앱의 텔레메트리를 얻는다!
 ---
 
-This page will show you how to get started with OpenTelemetry in Go.
+이 페이지는 Go에서 OpenTelemetry를 시작하는 방법을 설명한다.
 
-You will learn how you can instrument a simple application manually, in such a
-way that [traces](/docs/concepts/signals/traces/), [metrics](/docs/concepts/signals/metrics/), and [logs](/docs/concepts/signals/logs/) are emitted to the console.
+간단한 애플리케이션을 수동으로 계측해 [트레이스](/docs/concepts/signals/traces/), [메트릭](/docs/concepts/signals/metrics/), [로그](/docs/concepts/signals/logs/)를 콘솔에 출력하는 방법을 알아본다.
 
-## Prerequisites
+## 사전 요구 사항
 
-Ensure that you have the following installed locally:
+다음이 로컬에 설치되어 있는지 확인한다.
 
-- [Go](https://go.dev/) 1.26 or greater
+- [Go](https://go.dev/) 1.26 이상
 
-## Example application
+## 예제 애플리케이션
 
-The following example uses a basic [`net/http`](https://pkg.go.dev/net/http)
-application. If you are not using `net/http`, that's OK — you can use
-OpenTelemetry Go with other web frameworks as well, such as Gin and Echo. For a
-complete list of libraries for supported frameworks, see the
-[registry](/ecosystem/registry/?component=instrumentation&language=go).
+다음 예시는 기본 [`net/http`](https://pkg.go.dev/net/http) 애플리케이션을 사용한다. `net/http`를 사용하지 않아도 괜찮다. Gin, Echo 같은 다른 웹 프레임워크에서도 OpenTelemetry Go를 사용할 수 있다. 지원 프레임워크용 라이브러리의 전체 목록은 [레지스트리](/ecosystem/registry/?component=instrumentation&language=go)를 참고한다.
 
-For more elaborate examples, see [examples](https://github.com/open-telemetry/opentelemetry-go-contrib/tree/main/examples).
+더 정교한 예시는 [examples](https://github.com/open-telemetry/opentelemetry-go-contrib/tree/main/examples)를 참고한다.
 
-### Setup
+### 설정
 
-To begin, set up a `go.mod` in a new directory:
+먼저 새 디렉터리에 `go.mod`를 설정한다.
 
 ```shell
 go mod init dice
 ```
 
-### Create and launch an HTTP server
+### HTTP 서버 만들고 실행하기
 
-In that same folder, create a file called `app.go` and add the following code to
-the file:
+같은 폴더에 `app.go` 파일을 만들고 다음 코드를 추가한다.
 
 <?code-excerpt "content-modules/opentelemetry-go-contrib/examples/dice/uninstrumented/app.go" from="package main"?>
 ```go
@@ -60,11 +54,11 @@ func main() {
 }
 
 func run() (err error) {
-	// Handle SIGINT (CTRL+C) gracefully.
+ // SIGINT(CTRL+C)를 정상적으로 처리한다.
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt)
 	defer stop()
 
-	// Start HTTP server.
+ // HTTP 서버를 시작한다.
 	port := os.Getenv("APPLICATION_PORT")
 	if port == "" {
 		port = "8080"
@@ -83,18 +77,18 @@ func run() (err error) {
 		srvErr <- srv.ListenAndServe()
 	}()
 
-	// Wait for interruption.
+ // 인터럽트를 기다린다.
 	select {
 	case err = <-srvErr:
-		// Error when starting HTTP server.
+  // HTTP 서버를 시작할 때 오류가 발생했다.
 		return err
 	case <-ctx.Done():
-		// Wait for first CTRL+C.
-		// Stop receiving signal notifications as soon as possible.
+  // 첫 번째 CTRL+C를 기다린다.
+  // 가능한 한 빨리 시그널 알림 수신을 중지한다.
 		stop()
 	}
 
-	// When Shutdown is called, ListenAndServe immediately returns ErrServerClosed.
+ // Shutdown이 호출되면 ListenAndServe는 즉시 ErrServerClosed를 반환한다.
 	err = srv.Shutdown(context.Background())
 	return err
 }
@@ -108,16 +102,16 @@ func newHTTPHandler() http.Handler {
 }
 
 func handleRolldice(w http.ResponseWriter, r *http.Request) {
-	// Parse query parameters.
+ // 쿼리 파라미터를 파싱한다.
 	rollsParam := r.URL.Query().Get("rolls")
 	player := r.URL.Query().Get("player")
 
-	// Default rolls = 1 if not defined.
+ // 정의되지 않으면 rolls 기본값은 1이다.
 	if rollsParam == "" {
 		rollsParam = "1"
 	}
 
-	// Check if rolls is a number.
+ // rolls가 숫자인지 확인한다.
 	rolls, err := strconv.Atoi(rollsParam)
 	if err != nil {
 		w.Header().Set("Content-Type", "application/json")
@@ -167,7 +161,7 @@ func writeJSON(w http.ResponseWriter, v any) {
 }
 ```
 
-Create another file called `library.go` and add the following code to the file:
+`library.go`라는 파일을 하나 더 만들고 다음 코드를 추가한다.
 
 <?code-excerpt "content-modules/opentelemetry-go-contrib/examples/dice/uninstrumented/library.go" from="package main"?>
 ```go
@@ -200,36 +194,30 @@ func rolldice(rolls int) ([]int, error) {
 	return results, nil
 }
 
-// rollOnce returns a random number between 1 and 6.
+// rollOnce는 1에서 6 사이의 난수를 반환한다.
 func rollOnce() int {
 	roll := 1 + rand.IntN(6) //nolint:gosec // G404: Use of weak random number generator (math/rand instead of crypto/rand) is ignored as this is not security-sensitive.
 	return roll
 }
 ```
 
-Build and run the application with the following command:
+다음 명령으로 애플리케이션을 빌드하고 실행한다.
 
 ```shell
 go run .
 ```
 
-Open <http://localhost:8080/rolldice> in your browser to roll one die. To roll
-three dice for a named player, open
-<http://localhost:8080/rolldice?player=Alice&rolls=3>. Stop the server with
-Ctrl+C before adding instrumentation.
+브라우저에서 <http://localhost:8080/rolldice>를 열어 주사위 하나를 굴린다. 이름을 지정한 플레이어로 주사위 세 개를 굴리려면 <http://localhost:8080/rolldice?player=Alice&rolls=3>을 연다. 계측을 추가하기 전에 Ctrl+C로 서버를 중지한다.
 
-## Add OpenTelemetry Instrumentation
+## OpenTelemetry 계측 추가하기
 
-Now we'll show how to add OpenTelemetry instrumentation to the sample app. If
-you are using your own application, you can follow along, just note that your
-code may be slightly different.
+이제 샘플 앱에 OpenTelemetry 계측을 추가하는 방법을 살펴본다. 자신의 애플리케이션을 사용해도 따라 할 수 있지만, 코드가 조금 다를 수 있다.
 
-### Initialize the OpenTelemetry SDK
+### OpenTelemetry SDK 초기화
 
-First, we'll initialize the OpenTelemetry SDK. This is _required_ for any
-application that exports telemetry.
+먼저 OpenTelemetry SDK를 초기화한다. 텔레메트리를 내보내는 모든 애플리케이션에 *필수*다.
 
-Create `otel.go` with OpenTelemetry SDK bootstrapping code:
+OpenTelemetry SDK 부트스트래핑 코드를 담은 `otel.go`를 만든다.
 
 <?code-excerpt path-base="content-modules/opentelemetry-go-contrib/examples/dice/instrumented"?>
 
@@ -257,15 +245,15 @@ import (
 
 var logger = otelslog.NewLogger(name)
 
-// setupOTelSDK bootstraps the OpenTelemetry pipeline.
-// If it does not return an error, make sure to call shutdown for proper cleanup.
+// setupOTelSDK는 OpenTelemetry 파이프라인을 부트스트랩한다.
+// 오류를 반환하지 않으면 올바른 정리를 위해 shutdown을 반드시 호출한다.
 func setupOTelSDK(ctx context.Context) (func(context.Context) error, error) {
 	var shutdownFuncs []func(context.Context) error
 	var err error
 
-	// shutdown calls cleanup functions registered via shutdownFuncs.
-	// The errors from the calls are joined.
-	// Each registered cleanup will be invoked once.
+ // shutdown은 shutdownFuncs로 등록한 정리 함수를 호출한다.
+ // 호출에서 발생한 오류는 하나로 합친다.
+ // 등록한 정리 함수는 각각 한 번만 호출된다.
 	shutdown := func(ctx context.Context) error {
 		var err error
 		for _, fn := range shutdownFuncs {
@@ -275,7 +263,7 @@ func setupOTelSDK(ctx context.Context) (func(context.Context) error, error) {
 		return err
 	}
 
-	// handleErr calls shutdown for cleanup and makes sure that all errors are returned.
+ // handleErr는 정리를 위해 shutdown을 호출하고 모든 오류가 반환되게 한다.
 	handleErr := func(inErr error) {
 		err = errors.Join(inErr, shutdown(ctx))
 	}
@@ -294,11 +282,11 @@ func setupOTelSDK(ctx context.Context) (func(context.Context) error, error) {
 		return shutdown, resErr
 	}
 
-	// Set up propagator.
+ // 전파자를 설정한다.
 	prop := newPropagator()
 	otel.SetTextMapPropagator(prop)
 
-	// Set up trace provider.
+ // 트레이스 프로바이더를 설정한다.
 	tracerProvider, err := newTracerProvider(res)
 	if err != nil {
 		handleErr(err)
@@ -307,7 +295,7 @@ func setupOTelSDK(ctx context.Context) (func(context.Context) error, error) {
 	shutdownFuncs = append(shutdownFuncs, tracerProvider.Shutdown)
 	otel.SetTracerProvider(tracerProvider)
 
-	// Set up meter provider.
+ // 미터 프로바이더를 설정한다.
 	meterProvider, err := newMeterProvider(res)
 	if err != nil {
 		handleErr(err)
@@ -316,7 +304,7 @@ func setupOTelSDK(ctx context.Context) (func(context.Context) error, error) {
 	shutdownFuncs = append(shutdownFuncs, meterProvider.Shutdown)
 	otel.SetMeterProvider(meterProvider)
 
-	// Set up logger provider.
+ // 로거 프로바이더를 설정한다.
 	loggerProvider, err := newLoggerProvider(res)
 	if err != nil {
 		handleErr(err)
@@ -345,7 +333,7 @@ func newTracerProvider(res *resource.Resource) (*trace.TracerProvider, error) {
 
 	tracerProvider := trace.NewTracerProvider(
 		trace.WithBatcher(traceExporter,
-			// Default is 5s. Set to 1s for demonstrative purposes.
+   // 기본값은 5s다. 시연을 위해 1s로 설정한다.
 			trace.WithBatchTimeout(time.Second)),
 		trace.WithResource(res),
 	)
@@ -360,7 +348,7 @@ func newMeterProvider(res *resource.Resource) (*metric.MeterProvider, error) {
 
 	meterProvider := metric.NewMeterProvider(
 		metric.WithReader(metric.NewPeriodicReader(metricExporter,
-			// Default is 1m. Set to 3s for demonstrative purposes.
+   // 기본값은 1m이다. 시연을 위해 3s로 설정한다.
 			metric.WithInterval(3*time.Second))),
 		metric.WithResource(res),
 	)
@@ -382,26 +370,16 @@ func newLoggerProvider(res *resource.Resource) (*log.LoggerProvider, error) {
 ```
 
 :::tip
-The previous example uses console (stdout) exporters for demonstration. You
-can use the
-[`autoexport`](https://pkg.go.dev/go.opentelemetry.io/contrib/exporters/autoexport)
-package to configure exporters via environment variables such as
-`OTEL_TRACES_EXPORTER`, `OTEL_METRICS_EXPORTER`, `OTEL_LOGS_EXPORTER`, and
-`OTEL_EXPORTER_OTLP_ENDPOINT`. See [Exporters](/docs/languages/go/exporters/)
-for details.
+앞의 예시는 시연을 위해 콘솔(stdout) 익스포터를 사용한다. [`autoexport`](https://pkg.go.dev/go.opentelemetry.io/contrib/exporters/autoexport) 패키지를 사용하면 `OTEL_TRACES_EXPORTER`, `OTEL_METRICS_EXPORTER`, `OTEL_LOGS_EXPORTER`, `OTEL_EXPORTER_OTLP_ENDPOINT` 같은 환경 변수로 익스포터를 구성할 수 있다. 자세한 내용은 [익스포터](/docs/languages/go/exporters/)를 참고한다.
 :::
 
-If you're only using tracing or metrics, you can omit the corresponding
-TracerProvider or MeterProvider initialization code.
+트레이싱이나 메트릭 중 하나만 사용한다면 해당하지 않는 TracerProvider 또는 MeterProvider 초기화 코드는 생략할 수 있다.
 
-### Instrument the HTTP server
+### HTTP 서버 계측하기
 
-Now that we have the OpenTelemetry SDK initialized, we can instrument the HTTP
-server.
+이제 OpenTelemetry SDK를 초기화했으므로 HTTP 서버를 계측할 수 있다.
 
-Replace `app.go` to initialize the OpenTelemetry SDK and instrument the HTTP
-server with the `otelhttp` instrumentation library. The handler also uses the
-OpenTelemetry log bridge to send application logs to the console:
+OpenTelemetry SDK를 초기화하고 `otelhttp` 계측 라이브러리로 HTTP 서버를 계측하도록 `app.go`를 교체한다. 핸들러는 OpenTelemetry 로그 브리지도 사용해 애플리케이션 로그를 콘솔에 보낸다.
 
 <?code-excerpt "app.go" from="package main"?>
 ```go
@@ -429,21 +407,21 @@ func main() {
 }
 
 func run() error {
-	// Handle SIGINT (CTRL+C) gracefully.
+ // SIGINT(CTRL+C)를 정상적으로 처리한다.
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt)
 	defer stop()
 
-	// Set up OpenTelemetry.
+ // OpenTelemetry를 설정한다.
 	otelShutdown, err := setupOTelSDK(ctx)
 	if err != nil {
 		return err
 	}
-	// Handle shutdown properly so nothing leaks.
+ // 누수가 없도록 종료를 올바르게 처리한다.
 	defer func() {
 		err = errors.Join(err, otelShutdown(context.Background()))
 	}()
 
-	// Start HTTP server.
+ // HTTP 서버를 시작한다.
 	port := os.Getenv("APPLICATION_PORT")
 	if port == "" {
 		port = "8080"
@@ -460,18 +438,18 @@ func run() error {
 		srvErr <- srv.ListenAndServe()
 	}()
 
-	// Wait for interruption.
+ // 인터럽트를 기다린다.
 	select {
 	case err = <-srvErr:
-		// Error when starting HTTP server.
+  // HTTP 서버를 시작할 때 오류가 발생했다.
 		return err
 	case <-ctx.Done():
-		// Wait for first CTRL+C.
-		// Stop receiving signal notifications as soon as possible.
+  // 첫 번째 CTRL+C를 기다린다.
+  // 가능한 한 빨리 시그널 알림 수신을 중지한다.
 		stop()
 	}
 
-	// When Shutdown is called, ListenAndServe immediately returns ErrServerClosed.
+ // Shutdown이 호출되면 ListenAndServe는 즉시 ErrServerClosed를 반환한다.
 	err = srv.Shutdown(context.Background())
 	return err
 }
@@ -482,22 +460,22 @@ func newHTTPHandler() http.Handler {
 	// Register handlers.
 	mux.Handle("/rolldice", http.HandlerFunc(handleRolldice))
 
-	// Add HTTP instrumentation for the whole server.
+ // 서버 전체에 HTTP 계측을 추가한다.
 	handler := otelhttp.NewHandler(mux, "/")
 	return handler
 }
 
 func handleRolldice(w http.ResponseWriter, r *http.Request) {
-	// Parse query parameters.
+ // 쿼리 파라미터를 파싱한다.
 	rollsParam := r.URL.Query().Get("rolls")
 	player := r.URL.Query().Get("player")
 
-	// Default rolls = 1 if not defined.
+ // 정의되지 않으면 rolls 기본값은 1이다.
 	if rollsParam == "" {
 		rollsParam = "1"
 	}
 
-	// Check if rolls is a number.
+ // rolls가 숫자인지 확인한다.
 	rolls, err := strconv.Atoi(rollsParam)
 	if err != nil {
 		w.Header().Set("Content-Type", "application/json")
@@ -548,16 +526,11 @@ func writeJSON(ctx context.Context, w http.ResponseWriter, v any) {
 }
 ```
 
-### Add Custom Instrumentation
+### 사용자 정의 계측 추가하기
 
-Instrumentation libraries capture telemetry at the edges of your systems, such
-as inbound and outbound HTTP requests, but they don't capture what's going on in
-your application. For that you'll need to write some custom
-[manual instrumentation](/docs/languages/go/instrumentation/).
+계측 라이브러리는 인바운드·아웃바운드 HTTP 요청처럼 시스템 경계의 텔레메트리를 수집하지만, 애플리케이션 내부에서 일어나는 일은 수집하지 않는다. 그러려면 사용자 정의 [수동 계측](/docs/languages/go/instrumentation/)을 작성해야 한다.
 
-Replace `library.go` with the dice logic instrumented using the OpenTelemetry
-API. The code adds spans for the roll operation and for each die, and records
-metrics for the number of dice rolled and their outcomes:
+`library.go`를 OpenTelemetry API로 계측한 주사위 로직으로 교체한다. 이 코드는 주사위 굴리기 작업과 주사위 하나하나에 대한 스팬을 추가하고, 굴린 주사위 수와 결과에 대한 메트릭을 기록한다.
 
 <?code-excerpt "library.go" from="package main"?>
 ```go
@@ -613,7 +586,7 @@ func init() {
 		panic(err)
 	}
 
-	// Register the gauge callback.
+ // 게이지 콜백을 등록한다.
 	_, err = meter.RegisterCallback(
 		func(_ context.Context, o metric.Observer) error {
 			o.ObserveInt64(lastRollsGauge, lastRolls.Load())
@@ -660,7 +633,7 @@ func rollDice(ctx context.Context, rolls int) ([]int, error) {
 	return results, nil
 }
 
-// rollOnce returns a random number between 1 and 6.
+// rollOnce는 1에서 6 사이의 난수를 반환한다.
 func rollOnce(ctx context.Context) int {
 	_, span := tracer.Start(ctx, "rollOnce")
 	defer span.End()
@@ -674,12 +647,11 @@ func rollOnce(ctx context.Context) int {
 }
 ```
 
-Note that if you're only using tracing or metrics, you can omit the
-corresponding code that instruments the other telemetry type.
+트레이싱이나 메트릭 중 하나만 사용한다면 다른 텔레메트리 유형을 계측하는 코드는 생략할 수 있다.
 
-### Run the Application
+### 애플리케이션 실행하기
 
-Build and run the application with the following command:
+다음 명령으로 애플리케이션을 빌드하고 실행한다.
 
 ```sh
 go mod tidy
@@ -687,21 +659,14 @@ export OTEL_RESOURCE_ATTRIBUTES="service.name=dice,service.version=0.1.0"
 go run .
 ```
 
-Open <http://localhost:8080/rolldice?player=Alice&rolls=3> in your browser. The
-console shows an HTTP server span, a child span named `rollDice`, and one
-`rollOnce` span per die. The application emits a `DEBUG` log record with the
-player name and roll results, and an `INFO` log record with the request method,
-path, and status code.
+브라우저에서 <http://localhost:8080/rolldice?player=Alice&rolls=3>을 연다. 콘솔에는 HTTP 서버 스팬, `rollDice`라는 자식 스팬, 주사위마다 하나씩인 `rollOnce` 스팬이 표시된다. 애플리케이션은 플레이어 이름과 주사위 결과를 담은 `DEBUG` 로그 레코드와, 요청 메서드, 경로, 상태 코드를 담은 `INFO` 로그 레코드를 내보낸다.
 
-After the next metrics export, you'll see the `dice.rolls` counter with the
-number of dice rolled, the `dice.outcome` histogram with the distribution of
-individual results, and the `dice.last.rolls` gauge with the number of dice in
-the most recent roll. The HTTP instrumentation also records request metrics.
+다음 메트릭 내보내기 이후에는 굴린 주사위 수를 담은 `dice.rolls` 카운터, 개별 결과의 분포를 담은 `dice.outcome` 히스토그램, 가장 최근에 굴린 주사위 수를 담은 `dice.last.rolls` 게이지가 표시된다. HTTP 계측은 요청 메트릭도 기록한다.
 
 <details>
-<summary>View selected fields from the console output</summary>
+<summary>콘솔 출력에서 선택한 필드 보기</summary>
 
-One `rollOnce` span with the value of the die:
+주사위 값을 담은 `rollOnce` 스팬 하나:
 
 ```json
 {
@@ -710,7 +675,7 @@ One `rollOnce` span with the value of the die:
 }
 ```
 
-The `DEBUG` log record with the player name and roll results:
+플레이어 이름과 주사위 결과를 담은 `DEBUG` 로그 레코드:
 
 ```json
 {
@@ -720,7 +685,7 @@ The `DEBUG` log record with the player name and roll results:
 }
 ```
 
-The `INFO` log record for the request:
+요청에 대한 `INFO` 로그 레코드:
 
 ```json
 {
@@ -734,7 +699,7 @@ The `INFO` log record for the request:
 }
 ```
 
-The `dice.rolls` counter after one request for three dice:
+주사위 세 개를 굴리는 요청 한 번 뒤의 `dice.rolls` 카운터:
 
 ```json
 {
@@ -750,16 +715,10 @@ The `dice.rolls` counter after one request for three dice:
 
 </details>
 
-## Next steps
+## 다음 단계
 
-For more information about instrumenting your code, refer the
-[manual instrumentation](/docs/languages/go/instrumentation/) documentation.
+코드 계측에 관한 자세한 내용은 [수동 계측](/docs/languages/go/instrumentation/) 문서를 참고한다.
 
-You'll also want to configure an appropriate exporter to
-[export your telemetry data](/docs/languages/go/exporters/) to one or more
-telemetry backends.
+하나 이상의 텔레메트리 백엔드로 [텔레메트리 데이터를 내보내기](/docs/languages/go/exporters/) 위해 알맞은 익스포터도 구성해야 한다.
 
-If you'd like to explore a more complex example, take a look at the
-[OpenTelemetry Demo](/docs/demo/), which includes the Go-based
-[Checkout Service](/docs/demo/services/checkout/) and
-[Product Catalog Service](/docs/demo/services/product-catalog/).
+더 복잡한 예시를 살펴보고 싶다면 [OpenTelemetry Demo](/docs/demo/)를 확인한다. 여기에는 Go 기반의 [Checkout Service](/docs/demo/services/checkout/)와 [Product Catalog Service](/docs/demo/services/product-catalog/)가 포함되어 있다.

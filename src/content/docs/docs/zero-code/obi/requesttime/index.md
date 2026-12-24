@@ -1,47 +1,35 @@
 ---
-title: Measuring total request times, instead of service times
-description: How to measure total request times from the point of view of the client
+title: 서비스 시간이 아닌 전체 요청 시간 측정
+description: 클라이언트 관점의 전체 요청 시간을 측정하는 방법
 sidebar:
-  label: Request times
+  label: 요청 시간
 ---
 
-OpenTelemetry eBPF Instrumentation is an eBPF based application
-auto-instrumentation tool that is able to track the total request time, for your
-server side application code.
+OpenTelemetry eBPF 계측은 eBPF 기반 애플리케이션 자동 계측 도구로, 서버 측 애플리케이션 코드의 전체 요청 시간을 추적할 수 있다.
 
-When performing a remote service request, the perceived client response time is
-different from the measured response time at the server.
+원격 서비스 요청을 수행할 때 클라이언트가 체감하는 응답 시간은 서버에서 측정한 응답 시간과 다르다.
 
-The following diagram illustrates the different delays that can occur from the
-client perspective:
+다음 다이어그램은 클라이언트 관점에서 발생할 수 있는 여러 지연을 보여 준다.
 
-![Life cycle of a web service request](../../../../../../assets/docs/zero-code/obi/requesttime/req-life-cycle-2.png)
+![웹 서비스 요청의 라이프사이클](../../../../../../assets/docs/zero-code/obi/requesttime/req-life-cycle-2.png)
 
-- **Total Request Time**: The time from the client's perspective, including
-  latency from the network, load balancer, and time spent in the service.
-- **Service Time**: The time from the service's perspective, which excludes
-  network latency and load balancer overhead.
+- **전체 요청 시간**: 클라이언트 관점의 시간으로, 네트워크와 로드 밸런서의 지연,
+  서비스에서 보낸 시간을 포함한다.
+- **서비스 시간**: 서비스 관점의 시간으로, 네트워크 지연과 로드 밸런서
+  오버헤드를 제외한다.
 
-If you're only monitoring the service time, you might miss important performance
-issues that affect the user experience. For example, a slow load balancer,
-network congestion, or DNS resolution issues.
+서비스 시간만 모니터링하면 사용자 경험에 영향을 주는 중요한 성능 문제를 놓칠 수 있다. 예를 들면 느린 로드 밸런서, 네트워크 혼잡, DNS 해석 문제이다.
 
-eBPF allows us to overcome the limitations of manual instrumentation tools. OBI
-inserts tracepoints at the kernel connect/receive/write/close functions (also at
-the Go runtime in the case of Go applications). This low level instrumentation
-provides more accurate metrics and allows the capture of request times from the
-perspective of the client.
+eBPF를 사용하면 수동 계측 도구의 한계를 극복할 수 있다. OBI는 커널의 connect/receive/write/close 함수에 트레이스포인트를 삽입한다(Go 애플리케이션은 Go 런타임에도 삽입한다). 이 저수준 계측은 더 정확한 메트릭을 제공하고 클라이언트 관점의 요청 시간을 캡처할 수 있게 한다.
 
-OBI reports traces that are divided in different spans:
+OBI는 여러 스팬으로 나뉜 트레이스를 보고한다.
 
-![OBI traces and spans](../../../../../../assets/docs/zero-code/obi/requesttime/server-side-trace.png)
+![OBI 트레이스와 스팬](../../../../../../assets/docs/zero-code/obi/requesttime/server-side-trace.png)
 
-The above image shows the typical structure of a trace as reported by OBI:
+위 이미지는 OBI가 보고하는 트레이스의 일반적인 구조를 보여 준다.
 
-- **Total Request Time**: The time from the client's perspective
-- **Service Time**: The time from the service's perspective
-- **SQL Time**: The time spent in SQL queries (if applicable)
+- **전체 요청 시간**: 클라이언트 관점의 시간
+- **서비스 시간**: 서비스 관점의 시간
+- **SQL 시간**: SQL 쿼리에 보낸 시간(해당하는 경우)
 
-The trace spans are generated at the kernel level and are able to capture the
-total request time from the perspective of the client. This allows you to
-identify issues that might not be visible from the service's perspective alone.
+트레이스 스팬은 커널 수준에서 생성되며 클라이언트 관점의 전체 요청 시간을 캡처할 수 있다. 이를 통해 서비스 관점만으로는 보이지 않을 수 있는 문제를 식별할 수 있다.

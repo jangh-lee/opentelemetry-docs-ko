@@ -1,39 +1,32 @@
 ---
-title: Getting Started by Example
-description: Get telemetry for your app in less than 5 minutes!
+title: 예제로 시작하기
+description: 5분 안에 앱의 텔레메트리를 얻는다!
 ---
 
 <?code-excerpt path-base="content-modules/opentelemetry-java-examples/doc-snippets/getting-started"?>
 
-This page will show you how to get started with OpenTelemetry in Java.
+이 페이지에서는 Java에서 OpenTelemetry를 시작하는 방법을 설명한다.
 
-You will learn how you can instrument a simple Java application automatically,
-in such a way that [traces](/docs/concepts/signals/traces/), [metrics](/docs/concepts/signals/metrics/), and [logs](/docs/concepts/signals/logs/) are emitted to the
-console.
+간단한 Java 애플리케이션을 자동으로 계측해 [트레이스](/docs/concepts/signals/traces/), [메트릭](/docs/concepts/signals/metrics/), [로그](/docs/concepts/signals/logs/)를 콘솔에 출력하는 방법을 배운다.
 
 <a id="prerequisites"></a>
 
-## Prerequisites
+## 사전 요구 사항
 
-Ensure that you have the following installed locally:
+다음이 로컬에 설치되어 있는지 확인한다.
 
-- Java JDK 17+, due to the use of Spring Boot 3; [Java 8+ otherwise](https://github.com/open-telemetry/opentelemetry-java/blob/main/VERSIONING.md#language-version-compatibility)
+- Java JDK 17+(Spring Boot 3을 사용하기 때문이다). [그 밖의 경우에는 Java 8+](https://github.com/open-telemetry/opentelemetry-java/blob/main/VERSIONING.md#language-version-compatibility)
 - [Gradle](https://gradle.org/)
 
-## Example Application
+## 예제 애플리케이션
 
-The following example uses a basic [Spring Boot](https://spring.io/guides/gs/spring-boot/) application. You can use
-another web framework, such as Apache Wicket or Play. For a complete list of
-libraries and supported frameworks, consult the
-[registry](/ecosystem/registry/?component=instrumentation&language=java).
+다음 예제는 기본 [Spring Boot](https://spring.io/guides/gs/spring-boot/) 애플리케이션을 사용한다. Apache Wicket이나 Play 같은 다른 웹 프레임워크를 사용해도 된다. 지원하는 라이브러리와 프레임워크의 전체 목록은 [레지스트리](/ecosystem/registry/?component=instrumentation&language=java)를 참고한다.
 
-For more elaborate examples, see [examples](https://github.com/open-telemetry/opentelemetry-java-docs#java-opentelemetry-examples).
+더 자세한 예제는 [examples](https://github.com/open-telemetry/opentelemetry-java-docs#java-opentelemetry-examples)를 참고한다.
 
-### Dependencies
+### 의존성
 
-To begin, set up an environment in a new directory called `java-simple`. Within
-that directory, create a file called `build.gradle.kts` with the following
-content:
+먼저 `java-simple`이라는 새 디렉터리에 환경을 구성한다. 이 디렉터리에 다음 내용으로 `build.gradle.kts` 파일을 생성한다.
 
 ```kotlin
 plugins {
@@ -57,10 +50,9 @@ dependencies {
 }
 ```
 
-### Create and launch an HTTP Server
+### HTTP 서버 만들고 실행하기
 
-In that same folder, create a file called `DiceApplication.java` and add the
-following code to the file:
+같은 폴더에 `DiceApplication.java` 파일을 생성하고 다음 코드를 추가한다.
 
 <?code-excerpt "src/main/java/otel/DiceApplication.java"?>
 
@@ -81,8 +73,7 @@ public class DiceApplication {
 }
 ```
 
-Create another file called `RollController.java` and add the following code to
-the file:
+`RollController.java` 파일을 하나 더 생성하고 다음 코드를 추가한다.
 
 <?code-excerpt "src/main/java/otel/RollController.java"?>
 
@@ -118,35 +109,29 @@ public class RollController {
 }
 ```
 
-Build and run the application with the following command, then open
-<http://localhost:8080/rolldice> in your web browser to ensure it is working.
+다음 명령으로 애플리케이션을 빌드하고 실행한 다음, 웹 브라우저에서
+<http://localhost:8080/rolldice>를 열어 동작하는지 확인한다.
 
 ```sh
 gradle assemble
 java -jar ./build/libs/java-simple.jar
 ```
 
-## Instrumentation
+## 계측
 
-Next, you'll use a [Java agent](/docs/zero-code/java/agent/) to automatically
-instrument the application at launch time. While you can [configure the Java
-agent](/docs/zero-code/java/agent/configuration/) in a number of ways, the steps below use environment variables.
+다음으로 [Java 에이전트](/docs/zero-code/java/agent/)를 사용해 애플리케이션이 시작될 때 자동으로 계측한다. [Java 에이전트를 구성](/docs/zero-code/java/agent/configuration/)하는 방법은 여러 가지가 있지만, 아래 단계에서는 환경 변수를 사용한다.
 
-1. Download [opentelemetry-javaagent.jar](https://github.com/open-telemetry/opentelemetry-java-instrumentation/releases/latest/download/opentelemetry-javaagent.jar) from [Releases](https://github.com/open-telemetry/opentelemetry-java-instrumentation/releases) of the
-   `opentelemetry-java-instrumentation` repository. The JAR file contains the
-   agent and all automatic instrumentation packages:
+1. `opentelemetry-java-instrumentation` 리포지터리의 [Releases](https://github.com/open-telemetry/opentelemetry-java-instrumentation/releases)에서 [opentelemetry-javaagent.jar](https://github.com/open-telemetry/opentelemetry-java-instrumentation/releases/latest/download/opentelemetry-javaagent.jar)를 내려받는다. JAR 파일에는 에이전트와 모든 자동 계측 패키지가 들어 있다.
 
    ```sh
    curl -L -O https://github.com/open-telemetry/opentelemetry-java-instrumentation/releases/latest/download/opentelemetry-javaagent.jar
    ```
 
-   :::note[<i class="fas fa-edit"></i> Take note of the path to the JAR]
-   file.
+   :::note[<i class="fas fa-edit"></i> JAR 파일 경로를 기록해 둔다]
+   파일.
    :::
 
-2. Set and export variables that specify the Java agent JAR and a [console
-   exporter](/docs/languages/java/configuration/#properties-exporters), using a notation suitable for your shell/terminal environment
-   &mdash; we illustrate a notation for bash-like shells:
+2. 셸/터미널 환경에 맞는 표기법으로 Java 에이전트 JAR과 [콘솔 익스포터](/docs/languages/java/configuration/#properties-exporters)를 지정하는 변수를 설정하고 export한다. 여기서는 bash 계열 셸의 표기법을 보여준다.
 
    ```sh
    export JAVA_TOOL_OPTIONS="-javaagent:PATH/TO/opentelemetry-javaagent.jar" \
@@ -157,34 +142,31 @@ agent](/docs/zero-code/java/agent/configuration/) in a number of ways, the steps
    ```
 
    :::note
-   Replace `PATH/TO` above, with your path to the JAR.
+   위의 `PATH/TO`는 JAR 파일 경로로 바꾼다.
    :::
 
    :::caution
-   Set `OTEL_METRIC_EXPORT_INTERVAL` to a value well below the default, as we
-   illustrate above, **only during testing** to help you more quickly ensure
-   that metrics are properly generated.
+   위 예시처럼 `OTEL_METRIC_EXPORT_INTERVAL`을 기본값보다 훨씬 작은 값으로 설정하면 메트릭이 제대로 생성되는지 더 빨리 확인할 수 있다. 이 설정은 **테스트할 때만** 사용한다.
    :::
 
-3. Run your **application** once again:
+3. **애플리케이션**을 다시 실행한다.
 
    ```console
    $ java -jar ./build/libs/java-simple.jar
    ...
    ```
 
-   Note the output from the `otel.javaagent`.
+   `otel.javaagent`의 출력을 확인한다.
 
-4. From _another_ terminal, send a request using `curl`:
+4. _다른_ 터미널에서 `curl`로 요청을 보낸다.
 
    ```sh
    curl localhost:8080/rolldice
    ```
 
-5. Stop the server process.
+5. 서버 프로세스를 중지한다.
 
-At step 4, you should have seen trace & log output from the server and client
-that looks something like this (trace output is line-wrapped for convenience):
+4단계에서는 서버와 클라이언트에서 다음과 비슷한 트레이스와 로그 출력을 확인했을 것이다(보기 편하도록 트레이스 출력은 줄을 바꿨다).
 
 ```sh
 [otel.javaagent 2023-04-24 17:33:54:567 +0200] [http-nio-8080-exec-1] INFO
@@ -206,8 +188,7 @@ io.opentelemetry.tomcat-10.0:1.25.0-alpha] AttributesMap{
   net.host.port=8080, http.method=GET}, capacity=128, totalAddedValues=17}
 ```
 
-At step 5, when stopping the server, you should see an output of all the metrics
-collected (metrics output is line-wrapped and shortened for convenience):
+5단계에서 서버를 중지하면 수집한 모든 메트릭이 출력되어야 한다(보기 편하도록 메트릭 출력은 줄을 바꾸고 줄였다).
 
 ```sh
 [otel.javaagent 2023-04-24 17:34:25:347 +0200] [PeriodicMetricReader-1] INFO
@@ -241,16 +222,12 @@ value=8192, exemplars=[]}], monotonic=false, aggregationTemporality=CUMULATIVE}}
 ...
 ```
 
-## What next?
+## 다음 단계
 
-For more:
+더 알아보려면 다음을 참고한다.
 
-- Run this example with another [exporter](/docs/languages/java/configuration/#properties-exporters) for telemetry data.
-- Try [zero-code instrumentation](/docs/zero-code/java/agent/) on one of your
-  own apps.
-- For light-weight customized telemetry, try [annotations](/docs/zero-code/java/agent/annotations/).
-- Learn about [manual instrumentation](/docs/languages/java/instrumentation/) and try out more
-  [examples](https://github.com/open-telemetry/opentelemetry-java-docs#java-opentelemetry-examples).
-- Take a look at the [OpenTelemetry Demo](/docs/demo/), which includes Java
-  based [Ad Service](/docs/demo/services/ad/) and Kotlin based
-  [Fraud Detection Service](/docs/demo/services/fraud-detection/)
+- 다른 텔레메트리 데이터 [익스포터](/docs/languages/java/configuration/#properties-exporters)로 이 예제를 실행해 본다.
+- 직접 만든 앱에 [제로 코드 계측](/docs/zero-code/java/agent/)을 적용해 본다.
+- 가벼운 사용자 정의 텔레메트리에는 [어노테이션](/docs/zero-code/java/agent/annotations/)을 사용해 본다.
+- [수동 계측](/docs/languages/java/instrumentation/)을 알아보고 더 많은 [예제](https://github.com/open-telemetry/opentelemetry-java-docs#java-opentelemetry-examples)를 실행해 본다.
+- Java 기반 [Ad Service](/docs/demo/services/ad/)와 Kotlin 기반 [Fraud Detection Service](/docs/demo/services/fraud-detection/)가 포함된 [OpenTelemetry Demo](/docs/demo/)를 살펴본다.

@@ -1,15 +1,13 @@
 ---
-title: Extensions
-description: List of available OpenTelemetry Collector extensions
+title: 익스텐션
+description: 사용할 수 있는 OpenTelemetry 컬렉터 익스텐션 목록
 ---
 
-Extensions provide additional capabilities like health checks and service
-discovery. For more information on how to configure extensions, see the
-[Collector configuration documentation](/docs/collector/configuration/#extensions).
+익스텐션은 헬스 체크와 서비스 디스커버리 같은 추가 기능을 제공한다. 익스텐션을 구성하는 방법은 [컬렉터 구성 문서](/docs/collector/configuration/#extensions)를 참고한다.
 
-## Extensions
+## 익스텐션
 
-| Name | Distributions | Stability |
+| 이름 | 배포판 | 안정성 |
 | --- | --- | --- |
 | [ACK Extension](https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/v0.167.0/extension/ackextension) | contrib, K8s | alpha |
 | [ASAP Client Authentication Extension](https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/v0.167.0/extension/asapauthextension) | contrib | deprecated |
@@ -40,9 +38,9 @@ discovery. For more information on how to configure extensions, see the
 | [Sumo Logic Extension](https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/v0.167.0/extension/sumologicextension) | contrib | alpha |
 | [zPages Extension](https://github.com/open-telemetry/opentelemetry-collector/tree/v0.167.0/extension/zpagesextension) | contrib, core, K8s | beta |
 
-## Encoding Extensions
+## 인코딩 익스텐션
 
-| Name | Distributions | Stability |
+| 이름 | 배포판 | 안정성 |
 | --- | --- | --- |
 | [AVRO Log Encoding Extension](https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/v0.167.0/extension/encoding/avrologencodingextension) ⚠️ | contrib | unmaintained |
 | [AWS CloudWatch Metric Streams Encoding Extension](https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/v0.167.0/extension/encoding/awscloudwatchmetricstreamsencodingextension) | contrib | alpha |
@@ -56,9 +54,9 @@ discovery. For more information on how to configure extensions, see the
 | [Text Encoding Extension](https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/v0.167.0/extension/encoding/textencodingextension) | contrib | beta |
 | [Zipkin Encoding Extension](https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/v0.167.0/extension/encoding/zipkinencodingextension) | contrib | alpha |
 
-## Observer Extensions
+## 옵저버 익스텐션
 
-| Name | Distributions | Stability |
+| 이름 | 배포판 | 안정성 |
 | --- | --- | --- |
 | [Cloud Foundry Garden Observer Extension](https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/v0.167.0/extension/observer/cfgardenobserver) | contrib | alpha |
 | [Docker Observer Extension](https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/v0.167.0/extension/observer/dockerobserver) | contrib | beta |
@@ -66,9 +64,9 @@ discovery. For more information on how to configure extensions, see the
 | [Host Observer Extension](https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/v0.167.0/extension/observer/hostobserver) | contrib, K8s | beta |
 | [Kubernetes Observer Extension](https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/v0.167.0/extension/observer/k8sobserver) | contrib, K8s | alpha |
 
-## Storage Extensions
+## 스토리지 익스텐션
 
-| Name | Distributions | Stability |
+| 이름 | 배포판 | 안정성 |
 | --- | --- | --- |
 | [Database Storage Extension](https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/v0.167.0/extension/storage/dbstorage) | contrib | alpha |
 | [File Storage Extension](https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/v0.167.0/extension/storage/filestorage) | contrib, K8s | beta |

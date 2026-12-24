@@ -1,39 +1,31 @@
 ---
 title: Erlang/Elixir
-description: A language-specific implementation of OpenTelemetry in Erlang/Elixir.
+description: Erlang/Elixir 언어별 OpenTelemetry 구현.
 ---
 
-Welcome to the OpenTelemetry Erlang/Elixir documentation. This section introduces
-how to use OpenTelemetry with Erlang/Elixir to generate and collect telemetry data
-such as metrics, logs, and traces using the OpenTelemetry API and SDKs.
+OpenTelemetry Erlang/Elixir 문서에 오신 것을 환영한다. 이 섹션은 Erlang/Elixir에서 OpenTelemetry API와 SDK를 사용해 메트릭, 로그, 트레이스 같은 텔레메트리 데이터를 생성하고 수집하는 방법을 소개한다.
 
-These pages are intended to help you get started and understand the current
-capabilities and status of OpenTelemetry Erlang/Elixir.
+이 페이지들은 OpenTelemetry Erlang/Elixir를 시작하고 현재 기능과 상태를 이해하는 데 도움을 주기 위한 것이다.
 
-## Status and Releases
+## 상태와 릴리스
 
-The current status of the major functional components for OpenTelemetry
-Erlang/Elixir is as follows:
+OpenTelemetry Erlang/Elixir의 주요 기능 컴포넌트의 현재 상태는 다음과 같다.
 
-| Traces              | Metrics              | Logs              |
+| Traces | Metrics | Logs |
 | ------------------- | -------------------- | ----------------- |
 | [Stable](/docs/specs/otel/versioning-and-stability/#stable) | [Development](/docs/specs/otel/versioning-and-stability/#development) | [Development](/docs/specs/otel/versioning-and-stability/#development) |
 
-For releases, including the [latest release](https://github.com/open-telemetry/opentelemetry-erlang/releases/latest), see [Releases](https://github.com/open-telemetry/opentelemetry-erlang/releases). Packages of the API, SDK and OTLP exporter are published to
-[`hex.pm`](https://hex.pm) as
-[`opentelemetry_api`](https://hex.pm/packages/opentelemetry_api),
-[`opentelemetry`](https://hex.pm/packages/opentelemetry) and
-[`opentelemetry_exporter`](https://hex.pm/packages/opentelemetry_exporter).
+[최신 릴리스](https://github.com/open-telemetry/opentelemetry-erlang/releases/latest)를 비롯한 릴리스는 [Releases](https://github.com/open-telemetry/opentelemetry-erlang/releases)를 참고한다. API, SDK, OTLP 익스포터 패키지는 [`hex.pm`](https://hex.pm)에 [`opentelemetry_api`](https://hex.pm/packages/opentelemetry_api), [`opentelemetry`](https://hex.pm/packages/opentelemetry), [`opentelemetry_exporter`](https://hex.pm/packages/opentelemetry_exporter)로 게시된다.
 
-## Version support
+## 버전 지원
 
-OpenTelemetry Erlang supports Erlang 23+ and Elixir 1.13+.
+OpenTelemetry Erlang은 Erlang 23 이상과 Elixir 1.13 이상을 지원한다.
 
-## Repositories
+## 리포지터리
 
 - [opentelemetry-erlang](https://github.com/open-telemetry/opentelemetry-erlang):
-  Main repository containing the API, SDK and OTLP Exporter.
+  API, SDK, OTLP Exporter를 담은 메인 리포지터리.
 - [opentelemetry-erlang-contrib](https://github.com/open-telemetry/opentelemetry-erlang-contrib):
-  Helpful libraries and instrumentation libraries for Erlang/Elixir projects
-  like [Phoenix](https://www.phoenixframework.org/) and
-  [Ecto](https://hexdocs.pm/ecto/Ecto.html)
+  [Phoenix](https://www.phoenixframework.org/),
+  [Ecto](https://hexdocs.pm/ecto/Ecto.html) 같은 Erlang/Elixir 프로젝트를 위한
+  유용한 라이브러리와 계측 라이브러리

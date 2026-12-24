@@ -1,7 +1,6 @@
 ---
-title: Getting Started by Example
-description: Get started with OpenTelemetry in Node.js and in the browser.
+title: 예제로 시작하기
+description: Node.js와 브라우저에서 OpenTelemetry를 시작한다.
 ---
 
-These two guides for Node.js and the browser use basic examples in JavaScript to
-get you started with OpenTelemetry.
+Node.js와 브라우저용 두 가이드는 JavaScript 기본 예제로 OpenTelemetry를 시작하는 방법을 안내한다.

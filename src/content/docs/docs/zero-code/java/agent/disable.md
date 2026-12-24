@@ -1,65 +1,53 @@
 ---
-title: Suppressing specific instrumentation
+title: 특정 계측 억제
 sidebar:
-  label: Suppressing instrumentation
+  label: 계측 억제
 ---
 
-## Disabling the agent entirely
+## 에이전트 전체 비활성화
 
-- System property: `otel.javaagent.enabled`
-- Environment variable: `OTEL_JAVAAGENT_ENABLED`
+- 시스템 속성: `otel.javaagent.enabled`
+- 환경 변수: `OTEL_JAVAAGENT_ENABLED`
 
-Set the value to `false` to disable the agent entirely.
+에이전트를 완전히 비활성화하려면 값을 `false`로 설정한다.
 
-## Enable only specific instrumentation
+## 특정 계측만 활성화
 
-You can disable all default auto instrumentation and selectively re-enable
-individual instrumentation. This may be desirable to reduce startup overhead or
-to have more control of which instrumentation is applied.
+기본 자동 계측을 모두 비활성화하고 개별 계측만 선택해 다시 활성화할 수 있다. 시작 오버헤드를 줄이거나 어떤 계측을 적용할지 더 세밀하게 제어하려는 경우에 유용하다.
 
-- System property: `otel.instrumentation.common.default-enabled`
-- Environment variable: `OTEL_INSTRUMENTATION_COMMON_DEFAULT_ENABLED`
+- 시스템 속성: `otel.instrumentation.common.default-enabled`
+- 환경 변수: `OTEL_INSTRUMENTATION_COMMON_DEFAULT_ENABLED`
 
-Set to
-`false` to disable all instrumentation in the agent.
+에이전트의 모든 계측을 비활성화하려면 `false`로 설정한다.
 
-- System property: `otel.instrumentation.[name].enabled`
-- Environment variable: `OTEL_INSTRUMENTATION_[NAME]_ENABLED`
+- 시스템 속성: `otel.instrumentation.[name].enabled`
+- 환경 변수: `OTEL_INSTRUMENTATION_[NAME]_ENABLED`
 
-Set to `true`
-to enable each desired instrumentation individually.
+원하는 계측을 개별로 활성화하려면 `true`로 설정한다.
 
 :::caution
-Some instrumentation relies on other instrumentation to function properly.
-When selectively enabling instrumentation, be sure to enable the transitive
-dependencies too. Determining this dependency relationship is left as an
-exercise to the user. This is considered advanced usage and is not recommended
-for most users.
+일부 계측은 다른 계측이 있어야 올바르게 동작한다. 계측을 선택적으로 활성화할 때는 전이 의존성도 활성화해야 한다. 이 의존 관계를 파악하는 일은 사용자의 몫이다. 이는 고급 사용법이며 대부분의 사용자에게는 권장하지 않는다.
 :::
 
-## Enable manual instrumentation only
+## 수동 계측만 활성화
 
-You can suppress all auto instrumentations but have support for manual
-instrumentation with `@WithSpan` and normal API interactions by using
-`-Dotel.instrumentation.common.default-enabled=false -Dotel.instrumentation.opentelemetry-api.enabled=true -Dotel.instrumentation.opentelemetry-instrumentation-annotations.enabled=true`
+`-Dotel.instrumentation.common.default-enabled=false -Dotel.instrumentation.opentelemetry-api.enabled=true -Dotel.instrumentation.opentelemetry-instrumentation-annotations.enabled=true`를 사용하면 모든 자동 계측을 억제하면서 `@WithSpan`과 일반 API 호출을 통한 수동 계측은 지원할 수 있다.
 
 <a id="suppressing-specific-agent-instrumentation"></a>
 
-## Suppressing specific agent instrumentation
+## 특정 에이전트 계측 억제
 
-You can suppress agent instrumentation of specific libraries.
+특정 라이브러리의 에이전트 계측을 억제할 수 있다.
 
-- System property: `otel.instrumentation.[name].enabled`
-- Environment variable: `OTEL_INSTRUMENTATION_[NAME]_ENABLED`
+- 시스템 속성: `otel.instrumentation.[name].enabled`
+- 환경 변수: `OTEL_INSTRUMENTATION_[NAME]_ENABLED`
 
-Set to `false`
-to suppress agent instrumentation of specific libraries, where `[name]` is the
-corresponding instrumentation name:
+특정 라이브러리의 에이전트 계측을 억제하려면 `false`로 설정한다. 여기서 `[name]`은 해당 계측 이름이다.
 
-| Library/Framework                                | Instrumentation name                        |
+| 라이브러리/프레임워크 | 계측 이름 |
 | ------------------------------------------------ | ------------------------------------------- |
-| Additional methods tracing                       | `methods`                                   |
-| Additional tracing annotations                   | `external-annotations`                      |
+| 추가 메서드 트레이싱 | `methods` |
+| 추가 트레이싱 어노테이션 | `external-annotations` |
 | Activej HTTP                                     | `activej-http`                              |
 | Avaje Jex                                        | `avaje-jex`                                 |
 | Akka Actor                                       | `akka-actor`                                |
@@ -133,8 +121,8 @@ corresponding instrumentation name:
 | Java RMI                                         | `rmi`                                       |
 | Java Runtime                                     | `runtime-telemetry`                         |
 | Java Servlet                                     | `servlet`                                   |
-| java.util.concurrent                             | `executors`                                 |
-| java.util.logging                                | `java-util-logging`                         |
+| java.util.concurrent | `executors` |
+| java.util.logging | `java-util-logging` |
 | Javalin                                          | `javalin`                                   |
 | JAX-RS (Client)                                  | `jaxrs-client`                              |
 | JAX-RS (Server)                                  | `jaxrs`                                     |
@@ -147,7 +135,7 @@ corresponding instrumentation name:
 | JSP                                              | `jsp`                                       |
 | K8s Client                                       | `kubernetes-client`                         |
 | Ktor                                             | `ktor`                                      |
-| kotlinx.coroutines                               | `kotlinx-coroutines`                        |
+| kotlinx.coroutines | `kotlinx-coroutines` |
 | Log4j Appender                                   | `log4j-appender`                            |
 | Log4j MDC (1.x)                                  | `log4j-mdc`                                 |
 | Log4j Context Data (2.x)                         | `log4j-context-data`                        |
@@ -217,93 +205,62 @@ corresponding instrumentation name:
 | XXL-JOB                                          | `xxl-job`                                   |
 | ZIO                                              | `zio`                                       |
 
-**Note:** When using environment variables, dashes (`-`) should be converted to
-underscores (`_`). For example, to suppress traces from `akka-actor` library,
-set `OTEL_INSTRUMENTATION_AKKA_ACTOR_ENABLED` to `false`.
+**참고:** 환경 변수를 사용할 때는 대시(`-`)를 밑줄(`_`)로 바꿔야 한다. 예를 들어 `akka-actor` 라이브러리의 트레이스를 억제하려면 `OTEL_INSTRUMENTATION_AKKA_ACTOR_ENABLED`를 `false`로 설정한다.
 
 <a id="suppressing-controller-andor-view-spans"></a>
 
-## Suppressing controller and/or view spans
+## 컨트롤러 및 뷰 스팬 억제
 
-Some instrumentations (e.g. Spring Web MVC instrumentation) produce
-[SpanKind.Internal](/docs/specs/otel/trace/api/#spankind) spans to capture the
-controller and/or view execution. These spans can be suppressed using the
-configuration settings below, without suppressing the entire instrumentation
-which would also disable the instrumentation's capturing of `http.route` and
-associated span name on the parent
-[SpanKind.Server](/docs/specs/otel/trace/api/#spankind) span.
+일부 계측(예: Spring Web MVC 계측)은 컨트롤러 및 뷰 실행을 수집하는 [SpanKind.Internal](/docs/specs/otel/trace/api/#spankind) 스팬을 만든다. 이 스팬은 아래 구성 설정으로 억제할 수 있다. 계측 전체를 억제하면 부모 [SpanKind.Server](/docs/specs/otel/trace/api/#spankind) 스팬에서 `http.route`와 관련 스팬 이름을 수집하는 기능까지 비활성화되지만, 이 설정은 그렇지 않다.
 
-- System property: `otel.instrumentation.common.experimental.controller-telemetry.enabled`
-- Environment variable: `OTEL_INSTRUMENTATION_COMMON_EXPERIMENTAL_CONTROLLER_TELEMETRY_ENABLED`
-- Default: `false`
+- 시스템 속성: `otel.instrumentation.common.experimental.controller-telemetry.enabled`
+- 환경 변수: `OTEL_INSTRUMENTATION_COMMON_EXPERIMENTAL_CONTROLLER_TELEMETRY_ENABLED`
+- 기본값: `false`
 
-Set to `true` to enable controller telemetry.
+컨트롤러 텔레메트리를 활성화하려면 `true`로 설정한다.
 
-- System property: `otel.instrumentation.common.experimental.view-telemetry.enabled`
-- Environment variable: `OTEL_INSTRUMENTATION_COMMON_EXPERIMENTAL_VIEW_TELEMETRY_ENABLED`
-- Default: `false`
+- 시스템 속성: `otel.instrumentation.common.experimental.view-telemetry.enabled`
+- 환경 변수: `OTEL_INSTRUMENTATION_COMMON_EXPERIMENTAL_VIEW_TELEMETRY_ENABLED`
+- 기본값: `false`
 
-Set to `true` to enable view telemetry.
+뷰 텔레메트리를 활성화하려면 `true`로 설정한다.
 
-## Instrumentation span suppression behavior
+## 계측 스팬 억제 동작
 
-Some libraries that this agent instruments in turn use lower-level libraries,
-that are also instrumented. This would normally result in nested spans
-containing duplicate telemetry data. For example:
+이 에이전트가 계측하는 일부 라이브러리는 내부에서 더 낮은 수준의 라이브러리를 사용하는데, 그 라이브러리도 계측 대상이다. 그러면 보통 중복된 텔레메트리 데이터를 담은 중첩 스팬이 생긴다. 예:
 
-- Spans produced by the Reactor Netty HTTP client instrumentation would have
-  duplicate HTTP client spans produced by the Netty instrumentation;
-- Dynamo DB spans produced by the AWS SDK instrumentation would have children
-  HTTP client spans produced by its internal HTTP client library (which is also
-  instrumented);
-- Spans produced by the Tomcat instrumentation would have duplicate HTTP server
-  spans produced by the generic Servlet API instrumentation.
+- Reactor Netty HTTP 클라이언트 계측이 만든 스팬에는 Netty 계측이 만든 중복 HTTP 클라이언트 스팬이 생긴다.
+- AWS SDK 계측이 만든 Dynamo DB 스팬에는 내부 HTTP 클라이언트 라이브러리(이것도 계측된다)가 만든 자식 HTTP 클라이언트 스팬이 생긴다.
+- Tomcat 계측이 만든 스팬에는 범용 Servlet API 계측이 만든 중복 HTTP 서버 스팬이 생긴다.
 
-The Java agent prevents these situations by detecting and suppressing nested
-spans that duplicate telemetry data. The suppression behavior can be configured
-using the following configuration option:
+Java 에이전트는 텔레메트리 데이터를 중복하는 중첩 스팬을 감지해 억제함으로써 이런 상황을 막는다. 억제 동작은 다음 구성 옵션으로 설정할 수 있다.
 
-- System property: `otel.instrumentation.experimental.span-suppression-strategy`
-- Environment variable: `OTEL_INSTRUMENTATION_EXPERIMENTAL_SPAN_SUPPRESSION_STRATEGY`
+- 시스템 속성: `otel.instrumentation.experimental.span-suppression-strategy`
+- 환경 변수: `OTEL_INSTRUMENTATION_EXPERIMENTAL_SPAN_SUPPRESSION_STRATEGY`
 
-The Java agent span suppression strategy. The following 3 strategies are
-supported:
+Java 에이전트의 스팬 억제 전략이다. 다음 세 가지 전략을 지원한다.
 
-- `semconv`: The agent will suppress duplicate semantic conventions. This is the
-  default behavior of the Java agent.
-- `span-kind`: The agent will suppress spans with the same kind (except
-  `INTERNAL`).
-- `none`: The agent will not suppress anything at all. **We do not recommend
-  using this option for anything other than debug purposes, as it generates lots
-  of duplicate telemetry data**.
+- `semconv`: 에이전트가 중복된 시맨틱 컨벤션을 억제한다. Java 에이전트의 기본 동작이다.
+- `span-kind`: 에이전트가 같은 종류의 스팬을 억제한다(`INTERNAL` 제외).
+- `none`: 에이전트가 아무것도 억제하지 않는다. **중복 텔레메트리 데이터가 많이 생기므로 디버깅 외의 목적으로는 이 옵션을 권장하지 않는다**.
 
-For example, suppose we instrument a database client which internally uses the
-Reactor Netty HTTP client; which in turn uses Netty.
+예를 들어 내부에서 Reactor Netty HTTP 클라이언트를 사용하는 데이터베이스 클라이언트를 계측한다고 하자. Reactor Netty는 다시 Netty를 사용한다.
 
-Using the default `semconv` suppression strategy would result in 2 nested
-`CLIENT` spans:
+기본 `semconv` 억제 전략을 사용하면 중첩된 `CLIENT` 스팬 2개가 생긴다.
 
-- `CLIENT` span with database client semantic attributes emitted by the database
-  client instrumentation;
-- `CLIENT` span with HTTP client semantic attributes emitted by the Reactor
-  Netty instrumentation.
+- 데이터베이스 클라이언트 계측이 내보낸, 데이터베이스 클라이언트 시맨틱 속성이 있는 `CLIENT` 스팬
+- Reactor Netty 계측이 내보낸, HTTP 클라이언트 시맨틱 속성이 있는 `CLIENT` 스팬
 
-The Netty instrumentation would be suppressed, as it duplicates the Reactor
-Netty HTTP client instrumentation.
+Netty 계측은 Reactor Netty HTTP 클라이언트 계측과 중복되므로 억제된다.
 
-Using the suppression strategy `span-kind` would result in just one span:
+`span-kind` 억제 전략을 사용하면 스팬 하나만 생긴다.
 
-- `CLIENT` span with database client semantic attributes emitted by the database
-  client instrumentation.
+- 데이터베이스 클라이언트 계측이 내보낸, 데이터베이스 클라이언트 시맨틱 속성이 있는 `CLIENT` 스팬
 
-Both Reactor Netty and Netty instrumentations would be suppressed, as they also
-emit `CLIENT` spans.
+Reactor Netty와 Netty 계측도 `CLIENT` 스팬을 내보내므로 둘 다 억제된다.
 
-Finally, using the suppression strategy `none` would result in 3 spans:
+마지막으로 `none` 억제 전략을 사용하면 스팬 3개가 생긴다.
 
-- `CLIENT` span with database client semantic attributes emitted by the database
-  client instrumentation;
-- `CLIENT` span with HTTP client semantic attributes emitted by the Reactor
-  Netty instrumentation;
-- `CLIENT` span with HTTP client semantic attributes emitted by the Netty
-  instrumentation.
+- 데이터베이스 클라이언트 계측이 내보낸, 데이터베이스 클라이언트 시맨틱 속성이 있는 `CLIENT` 스팬
+- Reactor Netty 계측이 내보낸, HTTP 클라이언트 시맨틱 속성이 있는 `CLIENT` 스팬
+- Netty 계측이 내보낸, HTTP 클라이언트 시맨틱 속성이 있는 `CLIENT` 스팬

@@ -1,97 +1,72 @@
 ---
-title: Distributions
-description: A distribution, not to be confused with a fork, is a customized version of an OpenTelemetry component.
+title: 배포판
+description: 배포판(distribution)은 포크와 혼동해서는 안 되며, OpenTelemetry 컴포넌트를 맞춤 구성한 버전이다.
 ---
 
-The OpenTelemetry projects consists of multiple [components](/docs/concepts/components/) that
-support multiple [signals](/docs/concepts/signals/). The reference implementation of
-OpenTelemetry is available as:
+OpenTelemetry 프로젝트는 여러 [시그널](/docs/concepts/signals/)을 지원하는 여러 [컴포넌트](/docs/concepts/components/)로 구성된다. OpenTelemetry의 참조 구현은 다음과 같이 제공된다.
 
-- [Language-specific instrumentation libraries](/docs/concepts/instrumentation/)
-- A [Collector binary](/docs/concepts/components/#collector)
+- [언어별 계측 라이브러리](/docs/concepts/instrumentation/)
+- [컬렉터 바이너리](/docs/concepts/components/#collector)
 
-Any reference implementation can be customized as a distribution.
+어떤 참조 구현이든 배포판으로 맞춤 구성할 수 있다.
 
-## What is a distribution?
+## 배포판이란?
 
-A distribution is a customized version of an OpenTelemetry component. A
-distribution is a wrapper around an upstream OpenTelemetry repository with some
-customizations. Distributions are not to be confused with forks.
+배포판은 OpenTelemetry 컴포넌트를 맞춤 구성한 버전이다. 배포판은 업스트림 OpenTelemetry 리포지터리를 일부 사용자 정의 사항과 함께 감싼 것이다. 배포판을 포크와 혼동해서는 안 된다.
 
-Customizations in a distribution may include:
+배포판의 사용자 정의 사항에는 다음이 포함될 수 있다.
 
-- Scripts to ease use or customize use for a specific backend or vendor
-- Changes to default settings required for a backend, vendor, or end-user
-- Additional packaging options that may be vendor or end-user specific
-- Test, performance, and security coverage beyond what OpenTelemetry provides
-- Additional capabilities beyond what OpenTelemetry provides
-- Less capabilities from what OpenTelemetry provides
+- 사용을 쉽게 하거나 특정 백엔드 또는 벤더용으로 맞추는 스크립트
+- 백엔드, 벤더, 최종 사용자에게 필요한 기본 설정 변경
+- 벤더나 최종 사용자에게 특화된 추가 패키징 옵션
+- OpenTelemetry가 제공하는 것 이상의 테스트, 성능, 보안 커버리지
+- OpenTelemetry가 제공하는 것 이상의 추가 기능
+- OpenTelemetry가 제공하는 것보다 적은 기능
 
-Distributions broadly fall into the following categories:
+배포판은 크게 다음 범주로 나뉜다.
 
-- **"Pure":** These distributions provide the same functionality as upstream and
-  are 100% compatible. Customizations typically enhance the ease of use or
-  packaging. These customizations may be backend, vendor, or end-user specific.
-- **"Plus":** These distributions provide added functionalities on top of
-  upstream through additional components. Examples include instrumentation
-  libraries or vendor exporters not upstreamed to the OpenTelemetry project.
-- **"Minus":** These distributions provide a subset of functionality from
-  upstream. Examples of this include the removal of instrumentation libraries or
-  receivers, processors, exporters, or extensions found in the OpenTelemetry
-  Collector project. These distributions may be provided to increase
-  supportability and security considerations.
+- **"Pure":** 업스트림과 같은 기능을 제공하며 100% 호환되는 배포판이다. 사용자
+  정의는 보통 사용 편의성이나 패키징을 개선한다. 이런 사용자 정의는 백엔드, 벤더,
+  최종 사용자에게 특화될 수 있다.
+- **"Plus":** 추가 컴포넌트로 업스트림에 기능을 더한 배포판이다. OpenTelemetry
+  프로젝트에 업스트림되지 않은 계측 라이브러리나 벤더 익스포터가 그 예다.
+- **"Minus":** 업스트림 기능의 일부만 제공하는 배포판이다. 계측 라이브러리나
+  OpenTelemetry 컬렉터 프로젝트에 있는 리시버, 프로세서, 익스포터, 익스텐션을
+  제거하는 것이 그 예다. 지원 용이성과 보안 고려 사항을 높이려고 제공할 수 있다.
 
-## Who can create a distribution?
+## 누가 배포판을 만들 수 있는가?
 
-Anyone can create a distribution. Today, several [vendors](/ecosystem/vendors/)
-offer [distributions](/ecosystem/distributions/). In addition, end-users can
-consider creating a distribution if they want to use components in the
-[Registry](/ecosystem/registry/) that are not upstreamed to the OpenTelemetry
-project.
+누구나 배포판을 만들 수 있다. 현재 여러 [벤더](/ecosystem/vendors/)가 [배포판](/ecosystem/distributions/)을 제공한다. 또한 최종 사용자는 OpenTelemetry 프로젝트에 업스트림되지 않은 [레지스트리](/ecosystem/registry/)의 컴포넌트를 사용하려면 배포판을 만드는 것을 고려할 수 있다.
 
-## Contribution or distribution?
+## 기여인가, 배포판인가?
 
-Before you read on and learn how you can create your own distribution, ask
-yourself if your additions on top of an OpenTelemetry component would be
-beneficial for everyone and therefore should be included in the reference
-implementations:
+자체 배포판을 만드는 방법을 읽기 전에, OpenTelemetry 컴포넌트 위에 추가하려는 내용이 모두에게 유용해서 참조 구현에 포함해야 하는 것은 아닌지 스스로 물어본다.
 
-- Can your scripts for "ease of use" be generalized?
-- Can your changes to default settings be the better option for everyone?
-- Are your additional packaging options really specific?
-- Might your test, performance and security coverage work with the reference
-  implementation as well?
-- Have you checked with the community if your additional capabilities could be
-  part of the standard?
+- "사용 편의성"을 위한 스크립트를 일반화할 수 있는가?
+- 기본 설정 변경이 모두에게 더 나은 선택이 될 수 있는가?
+- 추가 패키징 옵션이 정말 특수한가?
+- 테스트, 성능, 보안 커버리지가 참조 구현에도 적용될 수 있는가?
+- 추가 기능이 표준의 일부가 될 수 있는지 커뮤니티에 확인했는가?
 
-## Creating your own distribution
+## 자체 배포판 만들기
 
-### Collector
+### 컬렉터
 
-A guide on how to create your own distribution is available in this blog post:
-["Building your own OpenTelemetry Collector distribution"](https://medium.com/p/42337e994b63)
+자체 배포판을 만드는 방법은 다음 블로그 게시물에 안내되어 있다. ["Building your own OpenTelemetry Collector distribution"](https://medium.com/p/42337e994b63)
 
-If you are building your own distribution, the
-[OpenTelemetry Collector Builder](https://github.com/open-telemetry/opentelemetry-collector/tree/main/cmd/builder)
-might be a good starting point.
+자체 배포판을 만든다면 [OpenTelemetry Collector Builder](https://github.com/open-telemetry/opentelemetry-collector/tree/main/cmd/builder)가 좋은 출발점이 될 수 있다.
 
-### Language specific instrumentation libraries
+### 언어별 계측 라이브러리
 
-There are language specific extensibility mechanisms to customize the
-instrumentation libraries:
+계측 라이브러리를 맞춤 구성하는 언어별 확장 메커니즘이 있다.
 
-- [Java agent](/docs/zero-code/java/agent/extensions/)
+- [Java 에이전트](/docs/zero-code/java/agent/extensions/)
 
-## Follow the guidelines
+## 지침 준수
 
-When using OpenTelemetry project collateral such as logo and name for your
-distribution, make sure that you are in line with the [OpenTelemetry Marketing
-Guidelines for Contributing Organizations](https://github.com/open-telemetry/community/blob/main/marketing-guidelines.md).
+배포판에 로고와 이름 같은 OpenTelemetry 프로젝트 자산을 사용할 때는 [기여 조직을 위한 OpenTelemetry 마케팅
+지침](https://github.com/open-telemetry/community/blob/main/marketing-guidelines.md)을 따르는지 확인한다.
 
-The OpenTelemetry project does not certify distributions at this time. In the
-future, OpenTelemetry may certify distributions and partners similarly to the
-Kubernetes project. When evaluating a distribution, ensure using the
-distribution does not result in vendor lock-in.
+OpenTelemetry 프로젝트는 현재 배포판을 인증하지 않는다. 앞으로 쿠버네티스 프로젝트와 비슷하게 배포판과 파트너를 인증할 수도 있다. 배포판을 평가할 때는 그 배포판을 사용해도 벤더 종속이 생기지 않는지 확인한다.
 
-> Any support for a distribution comes from the distribution authors and not the
-> OpenTelemetry authors.
+> 배포판에 대한 지원은 OpenTelemetry 작성자가 아니라 배포판 작성자가 제공한다.

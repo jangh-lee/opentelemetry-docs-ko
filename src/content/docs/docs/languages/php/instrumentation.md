@@ -1,42 +1,36 @@
 ---
-title: Instrumentation
-description: Manual instrumentation for OpenTelemetry PHP
+title: 계측
+description: OpenTelemetry PHP의 수동 계측
 ---
 
-[Instrumentation](/docs/concepts/instrumentation/) is the act of adding
-observability code to an app yourself.
+[계측](/docs/concepts/instrumentation/)은 앱에 옵저버빌리티 코드를 직접 추가하는
+작업이다.
 
-If you're instrumenting an app, you need to use the OpenTelemetry SDK for your
-language. You'll then use the SDK to initialize OpenTelemetry and the API to
-instrument your code. This will emit telemetry from your app, and any library
-you installed that also comes with instrumentation.
+앱을 계측한다면 해당 언어의 OpenTelemetry SDK를 사용해야 한다. SDK로
+OpenTelemetry를 초기화하고 API로 코드를 계측한다. 그러면 앱과, 설치한 라이브러리 중
+계측이 함께 제공되는 것에서 텔레메트리가 내보내진다.
 
-If you're instrumenting a library, only install the OpenTelemetry API package
-for your language. Your library will not emit telemetry on its own. It will only
-emit telemetry when it is part of an app that uses the OpenTelemetry SDK. For
-more on instrumenting libraries, see
-[Libraries](/docs/concepts/instrumentation/libraries/).
+라이브러리를 계측한다면 해당 언어의 OpenTelemetry API 패키지만 설치한다.
+라이브러리는 스스로 텔레메트리를 내보내지 않으며, OpenTelemetry SDK를 사용하는
+앱의 일부일 때만 내보낸다. 라이브러리 계측에 대한 자세한 내용은
+[라이브러리](/docs/concepts/instrumentation/libraries/)를 참고한다.
 
-For more information about the OpenTelemetry API and SDK, see the
-[specification](/docs/specs/otel/).
+OpenTelemetry API와 SDK에 대한 자세한 내용은
+[명세](/docs/specs/otel/)를 참고한다.
 
 <a id="example-app"></a>
 
-## Example app preparation
+## 예제 앱 준비
 
-These instructions use a modified version of the example app from
-[Getting Started](/docs/languages/php/getting-started/) to help you learn how to
-instrument your PHP code.
+이 안내에서는 PHP 코드를 계측하는 방법을 익힐 수 있도록 [시작하기](/docs/languages/php/getting-started/)의 예시 앱을 수정한 버전을 사용한다.
 
-If you want to instrument your own app or library, follow the instructions to
-adapt the process to your own code.
+직접 만든 앱이나 라이브러리를 계측하려면 안내를 따르면서 과정을 자신의 코드에 맞게 조정한다.
 
 <a id="example-app-dependencies"></a>
 
-### Dependencies
+### 의존성
 
-In an empty directory, initialize a minimal `composer.json` file with the
-following content:
+빈 디렉터리에서 다음 내용으로 최소한의 `composer.json` 파일을 초기화한다.
 
 ```shell
 composer init \
@@ -47,13 +41,12 @@ composer init \
 composer update
 ```
 
-### Create and launch an HTTP Server
+### HTTP 서버 만들고 실행하기
 
-To highlight the difference between instrumenting a library and a standalone
-app, split out the dice rolling into a library file, which then will be imported
-as a dependency by the app file.
+라이브러리 계측과 독립 실행 앱 계측의 차이를 분명히 보이기 위해 주사위 굴리기를
+라이브러리 파일로 분리하고, 앱 파일에서 이를 의존성으로 가져온다.
 
-Create the library file named `dice.php` and add the following code to it:
+`dice.php`라는 라이브러리 파일을 만들고 다음 코드를 추가한다.
 
 ```php
 <?php
@@ -79,7 +72,7 @@ class Dice {
 }
 ```
 
-Create the app file named `index.php` and add the following code to it:
+`index.php`라는 앱 파일을 만들고 다음 코드를 추가한다.
 
 ```php
 <?php
@@ -121,18 +114,17 @@ $app->get('/rolldice', function (Request $request, Response $response) use ($log
 $app->run();
 ```
 
-To ensure that it is working, run the application with the following command and
-open <http://localhost:8080/rolldice?rolls=12> in your web browser.
+동작하는지 확인하려면 다음 명령으로 애플리케이션을 실행하고 웹 브라우저에서 <http://localhost:8080/rolldice?rolls=12>를 연다.
 
 ```shell
 php -S localhost:8080
 ```
 
-## Instrumentation setup
+## 계측 설정
 
-### Dependencies
+### 의존성
 
-Install OpenTelemetry API packages:
+OpenTelemetry API 패키지를 설치한다.
 
 ```shell
 composer require open-telemetry/api open-telemetry/sem-conv
@@ -140,21 +132,19 @@ composer require open-telemetry/api open-telemetry/sem-conv
 
 <a id="initialize-the-sdk"></a>
 
-### Initialize the SDK
+### SDK 초기화
 
-:::note[If you’re instrumenting a library, **skip this step**.]
+:::note[라이브러리를 계측하는 경우에는 **이 단계를 건너뛴다**.]
 
 :::
 
-To use the OpenTelemetry SDK for PHP you need packages that satisfy the
-dependencies for `psr/http-client-implementation` and
-`psr/http-factory-implementation`. Here we will use Guzzle, which provides both:
+PHP용 OpenTelemetry SDK를 사용하려면 `psr/http-client-implementation`과 `psr/http-factory-implementation` 의존성을 충족하는 패키지가 필요하다. 여기서는 둘 다 제공하는 Guzzle을 사용한다.
 
 ```sh
 composer require guzzlehttp/guzzle
 ```
 
-Now you can install the OpenTelemetry SDK, and OTLP exporter:
+이제 OpenTelemetry SDK와 OTLP 익스포터를 설치할 수 있다.
 
 ```sh
 composer require \
@@ -162,15 +152,11 @@ composer require \
   open-telemetry/exporter-otlp
 ```
 
-If you are an application developer, you need to configure an instance of the
-`OpenTelemetry SDK` as early as possible in your application. Here we will use
-the `Sdk::builder()` method, and we will globally register the providers.
+애플리케이션 개발자라면 애플리케이션에서 가능한 한 이른 시점에 `OpenTelemetry SDK` 인스턴스를 구성해야 한다. 여기서는 `Sdk::builder()` 메서드를 사용하고 프로바이더를 전역으로 등록한다.
 
-You can build the providers by using the `TracerProvider::builder()`,
-`LoggerProvider::builder()`, and `MeterProvider::builder()` methods.
+프로바이더는 `TracerProvider::builder()`, `LoggerProvider::builder()`, `MeterProvider::builder()` 메서드를 사용해 만들 수 있다.
 
-In the case of the [example app](#example-app), create a file named
-`instrumentation.php` with the following content:
+[예시 앱](#example-app)의 경우 다음 내용으로 `instrumentation.php`라는 파일을 만든다.
 
 ```php
 <?php
@@ -250,7 +236,7 @@ Sdk::builder()
     ->buildAndRegisterGlobal();
 ```
 
-Include this code at the top of your application file `index.php`:
+애플리케이션 파일 `index.php` 맨 위에 이 코드를 포함한다.
 
 ```php
 <?php
@@ -269,24 +255,15 @@ require('instrumentation.php');
 // ...
 ```
 
-For debugging and local development purposes, the example exports telemetry to
-the console. After you have finished setting up manual instrumentation, you need
-to configure an appropriate exporter to
-[export the app's telemetry data](/docs/languages/php/exporters/) to one or more
-telemetry backends.
+이 예시는 디버깅과 로컬 개발을 위해 텔레메트리를 콘솔로 내보낸다. 수동 계측 설정을 마친 뒤에는 [앱의 텔레메트리 데이터를 내보낼](/docs/languages/php/exporters/) 적절한 익스포터를 구성해 하나 이상의 텔레메트리 백엔드로 보내야 한다.
 
-The example also sets up the mandatory SDK default attribute `service.name`,
-which holds the logical name of the service, and the optional, but highly
-encouraged, attribute `service.version`, which holds the version of the service
-API or implementation.
+이 예시에서는 SDK의 필수 기본 속성인 `service.name`도 설정한다. 이 속성에는 서비스의 논리적 이름이 담긴다. 또한 선택 사항이지만 적극 권장되는 `service.version` 속성도 설정하며, 여기에는 서비스 API 또는 구현의 버전이 담긴다.
 
-Alternative methods exist for setting up resource attributes. For more
-information, see [Resources](/docs/languages/php/resources/).
+리소스 속성을 설정하는 다른 방법도 있다. 자세한 내용은 [리소스](/docs/languages/php/resources/)를 참고한다.
 
-#### Global Providers
+#### 전역 프로바이더
 
-Throughout the following examples we will usually obtain the globally registered
-providers via `OpenTelemetry\API\Globals`:
+이어지는 예시에서는 대부분 `OpenTelemetry\API\Globals`를 통해 전역으로 등록된 프로바이더를 가져온다.
 
 ```php
 $tracerProvider = \OpenTelemetry\API\Globals::tracerProvider();
@@ -294,14 +271,11 @@ $meterProvider = \OpenTelemetry\API\Globals::meterProvider();
 $loggerProvider = \OpenTelemetry\API\Globals::loggerProvider();
 ```
 
-#### Shutdown
+#### 종료
 
-It's important that each provider's `shutdown()` method is run when the PHP
-process ends, to enable flushing of any enqueued telemetry. In the above
-example, this has been taken care of with `setAutoShutdown(true)`.
+PHP 프로세스가 끝날 때 각 프로바이더의 `shutdown()` 메서드를 실행해 대기열에 쌓인 텔레메트리를 플러시하는 것이 중요하다. 위 예시에서는 `setAutoShutdown(true)`로 이를 처리했다.
 
-You can also use the `ShutdownHandler` to register each provider's shutdown
-function as part of PHP's shutdown process:
+`ShutdownHandler`를 사용해 각 프로바이더의 종료 함수를 PHP 종료 과정의 일부로 등록할 수도 있다.
 
 ```php
 \OpenTelemetry\SDK\Common\Util\ShutdownHandler::register([$tracerProvider, 'shutdown']);
@@ -309,32 +283,29 @@ function as part of PHP's shutdown process:
 \OpenTelemetry\SDK\Common\Util\ShutdownHandler::register([$loggerProvider, 'shutdown']);
 ```
 
-## Traces
+## 트레이스
 
-### Initialize Tracing
+### 트레이싱 초기화
 
-:::note[If you’re instrumenting a library, **skip this step**.]
+:::note[라이브러리를 계측하는 경우에는 **이 단계를 건너뛴다**.]
 
 :::
 
-To enable [tracing](/docs/concepts/signals/traces/) in your app, you'll need to
-have an initialized
-[`TracerProvider`](/docs/concepts/signals/traces/#tracer-provider) that will let
-you create a [`Tracer`](/docs/concepts/signals/traces/#tracer).
+앱에서 [트레이싱](/docs/concepts/signals/traces/)을 활성화하려면
+[`Tracer`](/docs/concepts/signals/traces/#tracer)를 만들 수 있게 해 주는
+[`TracerProvider`](/docs/concepts/signals/traces/#tracer-provider)가 초기화되어
+있어야 한다.
 
-If a `TracerProvider` is not created, the OpenTelemetry APIs for tracing will
-use a no-op implementation and fail to generate data.
+`TracerProvider`를 만들지 않으면 OpenTelemetry 트레이싱 API는 아무 작업도 하지
+않는(no-op) 구현을 사용하므로 데이터가 생성되지 않는다.
 
-If you followed the instructions to [initialize the SDK](#initialize-the-sdk)
-above, you have a `TracerProvider` setup for you already. You can continue with
-[acquiring a tracer](#acquiring-a-tracer).
+위의 [SDK 초기화](#initialize-the-sdk) 안내를 따랐다면 `TracerProvider`가 이미 설정되어 있다. [트레이서 가져오기](#acquiring-a-tracer)로 넘어가면 된다.
 
 <a id="acquiring-a-tracer"></a>
 
-### Acquiring a Tracer
+### 트레이서 얻기
 
-Anywhere in your application where you write manual tracing code should call
-`getTracer` to acquire a tracer. For example:
+애플리케이션에서 수동 트레이싱 코드를 작성하는 모든 곳에서 `getTracer`를 호출해 트레이서를 가져와야 한다. 예를 들면 다음과 같다.
 
 ```php
 $tracerProvider = Globals::tracerProvider();
@@ -346,21 +317,13 @@ $tracer = $tracerProvider->getTracer(
 );
 ```
 
-The values of `instrumentation-scope-name` and `instrumentation-scope-version`
-should uniquely identify the
-[Instrumentation Scope](/docs/concepts/instrumentation-scope/), such as the
-package, module or class name. While the name is required, the version is still
-recommended despite being optional.
+`instrumentation-scope-name`과 `instrumentation-scope-version` 값은 패키지, 모듈, 클래스 이름처럼 [계측 범위(instrumentation scope)](/docs/concepts/instrumentation-scope/)를 고유하게 식별해야 한다. 이름은 필수이며, 버전은 선택 사항이지만 지정하기를 권장한다.
 
-It's generally recommended to call `getTracer` in your app when you need it
-rather than exporting the `tracer` instance to the rest of your app. This helps
-avoid trickier application load issues when other required dependencies are
-involved.
+일반적으로 `tracer` 인스턴스를 앱의 다른 부분에 export하기보다 필요할 때 앱에서 `getTracer`를 호출하기를 권장한다. 이렇게 하면 다른 필수 의존성이 얽혔을 때 생기는 까다로운 애플리케이션 로드 문제를 피하는 데 도움이 된다.
 
-In the case of the [example app](#example-app), there are two places where a
-tracer may be acquired with an appropriate Instrumentation Scope:
+[예제 앱](#example-app)에서는 알맞은 계측 범위로 트레이서를 가져올 수 있는 곳이 두 군데이다.
 
-First, in the _application file_ `index.php`:
+첫째, _애플리케이션 파일_ `index.php`에서는 다음과 같이 한다.
 
 ```php
 <?php
@@ -396,7 +359,7 @@ $app->get('/rolldice', function (Request $request, Response $response) use ($log
 }
 ```
 
-And second, in the _library file_ `dice.php`:
+둘째, _라이브러리 파일_ `dice.php`에서는 다음과 같이 한다.
 
 ```php
 <?php
@@ -431,12 +394,11 @@ class Dice {
 }
 ```
 
-### Create Spans
+### 스팬 만들기
 
-Now that you have [tracers](/docs/concepts/signals/traces/#tracer) initialized,
-you can create [spans](/docs/concepts/signals/traces/#spans).
+[트레이서](/docs/concepts/signals/traces/#tracer)를 초기화했으니 이제 [스팬](/docs/concepts/signals/traces/#spans)을 생성할 수 있다.
 
-The code below illustrates how to create a span.
+아래 코드는 스팬을 만드는 방법을 보여준다.
 
 ```php
 <?php
@@ -451,21 +413,17 @@ public function roll($rolls) {
 }
 ```
 
-Note, that it's required to `end()` the span, otherwise it will not be exported.
+스팬은 반드시 `end()`해야 한다. 그러지 않으면 내보내지지 않는다.
 
-If you followed the instructions using the [example app](#example-app) up to
-this point, you can copy the code above in your library file `dice.php`. You
-should now be able to see spans emitted from your app.
+여기까지 [예시 앱](#example-app)으로 안내를 따라왔다면 위 코드를 라이브러리 파일 `dice.php`에 복사하면 된다. 이제 앱에서 내보낸 스팬을 볼 수 있다.
 
-Start your app as follows, and then send it requests by visiting
-<http://localhost:8080/rolldice?rolls=12> with your browser or `curl`.
+다음과 같이 앱을 시작한 뒤 브라우저나 `curl`로 <http://localhost:8080/rolldice?rolls=12>에 접속해 요청을 보낸다.
 
 ```sh
 php -S localhost:8080
 ```
 
-After a while, you should see the spans printed in the console by the
-`SpanExporter`, something like this:
+잠시 후 `SpanExporter`가 콘솔에 출력한 스팬이 다음과 비슷하게 보인다.
 
 ```json
 {
@@ -525,12 +483,11 @@ After a while, you should see the spans printed in the console by the
 }
 ```
 
-### Create nested Spans
+### 중첩 스팬 만들기
 
-Nested [spans](/docs/concepts/signals/traces/#spans) let you track work that's
-nested in nature. For example, the `rollOnce()` function below represents a
-nested operation. The following sample creates a nested span that tracks
-`rollOnce()`:
+중첩 [스팬](/docs/concepts/signals/traces/#spans)을 사용하면 본질적으로 중첩된
+작업을 추적할 수 있다. 예를 들어 아래의 `rollOnce()` 함수는 중첩된 작업을 나타낸다.
+다음 샘플은 `rollOnce()`를 추적하는 중첩 스팬을 만든다.
 
 ```php
 private function rollOnce() {
@@ -547,20 +504,19 @@ private function rollOnce() {
 }
 ```
 
-You _must_ `detach` the active scope if you have activated it.
+스코프를 활성화했다면 _반드시_ 활성 스코프를 `detach`해야 한다.
 
-### Get the current span
+### 현재 스팬 가져오기
 
-In the example above, we retrieved the current span, using the following method:
+위 예시에서는 다음 메서드로 현재 스팬을 가져왔다.
 
 ```php
 $span = OpenTelemetry\API\Trace\Span::getCurrent();
 ```
 
-### Get a span from context
+### 컨텍스트에서 스팬 가져오기
 
-It can also be helpful to get the [span](/docs/concepts/signals/traces/#spans)
-from a given context that isn't necessarily the active span.
+활성 스팬이 아닐 수도 있는 특정 컨텍스트에서 [스팬](/docs/concepts/signals/traces/#spans)을 가져오는 것도 유용할 수 있다.
 
 ```php
 $span = OpenTelemetry\API\Trace\Span::fromContext($context);
@@ -568,11 +524,9 @@ $span = OpenTelemetry\API\Trace\Span::fromContext($context);
 
 <a id="span-attributes"></a>
 
-### Span Attributes
+### 스팬 속성
 
-[Attributes](/docs/concepts/signals/traces/#attributes) let you attach key/value
-pairs to a [`Span`](/docs/concepts/signals/traces/#spans) so it carries more
-information about the current operation that it's tracking.
+[속성](/docs/concepts/signals/traces/#attributes)을 사용하면 [`Span`](/docs/concepts/signals/traces/#spans)에 키/값 쌍을 붙여, 추적 중인 현재 작업의 정보를 더 담을 수 있다.
 
 ```php
 private function rollOnce() {
@@ -590,39 +544,32 @@ private function rollOnce() {
 }
 ```
 
-#### Semantic Attributes
+#### 시맨틱 속성
 
-There are semantic conventions for spans representing operations in well-known
-protocols like HTTP or database calls. Semantic conventions for these spans are
-defined in the specification at
-[Trace Semantic Conventions](/docs/specs/semconv/general/trace/). In the simple
-example of this guide the source code attributes can be used.
+HTTP나 데이터베이스 호출처럼 잘 알려진 프로토콜의 작업을 나타내는 스팬에는 시맨틱 컨벤션이 있다. 이런 스팬의 시맨틱 컨벤션은 명세의 [트레이스 시맨틱 컨벤션](/docs/specs/semconv/general/trace/)에 정의되어 있다. 이 가이드의 간단한 예제에서는 소스 코드 속성을 사용할 수 있다.
 
-First add the semantic conventions as a dependency to your application:
+먼저 시맨틱 컨벤션을 애플리케이션 의존성으로 추가한다.
 
 ```shell
 composer require open-telemetry/sem-conv
 ```
 
-Add the following to the top of your file:
+파일 맨 위에 다음을 추가한다.
 
 ```php
 use OpenTelemetry\SemConv\Attributes\CodeAttributes;
 ```
 
-Finally, you can update your file to include semantic attributes:
+마지막으로 시맨틱 속성을 포함하도록 파일을 수정한다.
 
 ```php
 $span->setAttribute(CodeAttributes::CODE_FUNCTION_NAME, 'rollOnce');
 $span->setAttribute(CodeAttributes::CODE_FILE_PATH, __FILE__);
 ```
 
-### Create Spans with events
+### 이벤트가 있는 스팬 만들기
 
-[Spans](/docs/concepts/signals/traces/#spans) can be annotated with named events
-(called [Span Events](/docs/concepts/signals/traces/#span-events)) that can
-carry zero or more [Span Attributes](#span-attributes), each of which itself is
-a key:value map paired automatically with a timestamp.
+[스팬](/docs/concepts/signals/traces/#spans)에는 이름이 있는 이벤트([스팬 이벤트](/docs/concepts/signals/traces/#span-events))를 붙일 수 있다. 이벤트는 0개 이상의 [스팬 속성](#span-attributes)을 담을 수 있고, 각 속성은 타임스탬프와 자동으로 짝지어지는 key:value 맵이다.
 
 ```php
 $span->addEvent("Init");
@@ -638,13 +585,13 @@ $eventAttributes = Attributes::create([
 $span->addEvent("End Computation", $eventAttributes);
 ```
 
-### Create Spans with links
+### 링크가 있는 스팬 만들기
 
-A [Span](/docs/concepts/signals/traces/#spans) may be linked to zero or more
-other Spans that are causally related via a
-[Span Link](/docs/concepts/signals/traces/#span-links). Links can be used to
-represent batched operations where a Span was initiated by multiple initiating
-Spans, each representing a single incoming item being processed in the batch.
+[스팬](/docs/concepts/signals/traces/#spans)은
+[스팬 링크](/docs/concepts/signals/traces/#span-links)를 통해 인과 관계가 있는 다른
+스팬 0개 이상과 연결할 수 있다. 링크는 여러 시작 스팬이 하나의 스팬을 시작한 배치
+작업을 표현하는 데 사용할 수 있으며, 각 시작 스팬은 배치에서 처리되는 들어온 항목
+하나를 나타낸다.
 
 ```php
 $span = $tracer->spanBuilder("span-with-links")
@@ -655,30 +602,28 @@ $span = $tracer->spanBuilder("span-with-links")
     ->startSpan();
 ```
 
-For more details how to read context from remote processes, see
-[Context Propagation](/docs/languages/php/propagation/).
+원격 프로세스에서 컨텍스트를 읽는 방법은 [컨텍스트 전파](/docs/languages/php/propagation/)를 참고한다.
 
-### Set span status and record exceptions
+### 스팬 상태 설정과 예외 기록
 
-A [Status](/docs/concepts/signals/traces/#span-status) can be set on a
-[Span](/docs/concepts/signals/traces/#spans), typically used to specify that a
-Span has not completed successfully - `Error`. By default, all spans are
-`Unset`, which means a span completed without error. The `Ok` status is reserved
-for when you need to explicitly mark a span as successful rather than stick with
-the default of `Unset` (i.e., "without error").
+[스팬](/docs/concepts/signals/traces/#spans)에는
+[상태(Status)](/docs/concepts/signals/traces/#span-status)를 설정할 수 있으며, 보통
+스팬이 성공적으로 완료되지 않았음을 나타내는 `Error`를 지정하는 데 사용한다.
+기본적으로 모든 스팬은 `Unset`이며, 이는 스팬이 오류 없이 완료되었음을 뜻한다.
+`Ok` 상태는 기본값 `Unset`("오류 없음")에 맡기지 않고 스팬을 성공으로 명시해야 할
+때를 위한 것이다.
 
-The status can be set at any time before the span is finished.
+상태는 스팬이 끝나기 전 언제든지 설정할 수 있다.
 
-It can be a good idea to record exceptions when they happen. It's recommended to
-do this in conjunction with
-[setting span status](/docs/specs/otel/trace/api/#set-status).
+예외가 발생하면 기록해 두는 것이 좋다.
+[스팬 상태 설정](/docs/specs/otel/trace/api/#set-status)과 함께 하는 것을 권장한다.
 
-The status can be set at any time before the span is finished:
+상태는 스팬이 끝나기 전 언제든지 설정할 수 있다.
 
 ```php
 $span = $tracer->spanBuilder("my-span")->startSpan();
 try {
-  // do something that could fail
+  // 실패할 수 있는 작업 수행
   throw new \Exception('uh-oh');
 } catch (\Throwable $t) {
   $span->setStatus(\OpenTelemetry\API\Trace\StatusCode::STATUS_ERROR, "Something bad happened!");
@@ -690,11 +635,9 @@ try {
 }
 ```
 
-### Span Processor
+### 스팬 프로세서
 
-Different Span processors are offered by OpenTelemetry. The
-`SimpleSpanProcessor` immediately forwards ended spans to the exporter, while
-the `BatchSpanProcessor` batches them and sends them periodically.
+OpenTelemetry는 여러 가지 스팬 프로세서를 제공한다. `SimpleSpanProcessor`는 종료된 스팬을 즉시 익스포터로 전달하고, `BatchSpanProcessor`는 스팬을 배치로 묶어 주기적으로 보낸다.
 
 ```php
 $tracerProvider = TracerProvider::builder()
@@ -702,39 +645,34 @@ $tracerProvider = TracerProvider::builder()
   ->build();
 ```
 
-### Transports
+### 전송 방식
 
-All exporters require a `Transport`, which is responsible for the sending of
-telemetry data:
+모든 익스포터에는 텔레메트리 데이터 전송을 담당하는 `Transport`가 필요하다.
 
-- `PsrTransport` - uses a PSR-18 client to send data over HTTP
-- `StreamTransport` - uses a stream to send data (eg to file or `stdout`)
-- `GrpcTransport` - uses gRPC to send protobuf-encoded data
+- `PsrTransport` - PSR-18 클라이언트를 사용해 HTTP로 데이터를 보낸다
+- `StreamTransport` - 스트림을 사용해 데이터를 보낸다(예: 파일이나 `stdout`)
+- `GrpcTransport` - gRPC를 사용해 protobuf로 인코딩한 데이터를 보낸다
 
-### Exporter
+### 익스포터(Exporter)
 
-See [Exporters](/docs/languages/php/exporters/)
+[익스포터](/docs/languages/php/exporters/)를 참고한다.
 
-## Metrics
+## 메트릭
 
-OpenTelemetry can be used to measure and record different types of metrics from
-an application, which can then be
-[pushed](/docs/specs/otel/metrics/sdk/#push-metric-exporter) to a metrics
-service such as the OpenTelemetry Collector:
+OpenTelemetry로 애플리케이션에서 여러 종류의 메트릭을 측정하고 기록할 수 있으며, 이 메트릭은 OpenTelemetry 컬렉터(Collector) 같은 메트릭 서비스로 [푸시](/docs/specs/otel/metrics/sdk/#push-metric-exporter)할 수 있다.
 
-- counter
-- async counter
-- histogram
-- async gauge
-- up/down counter
-- async up/down counter
+- 카운터
+- 비동기 카운터
+- 히스토그램
+- 비동기 게이지
+- up/down 카운터
+- 비동기 up/down 카운터
 
-Meter types and usage are explained in the
-[metrics concepts](/docs/concepts/signals/metrics/) documentation.
+미터의 종류와 사용법은 [메트릭 개념](/docs/concepts/signals/metrics/) 문서에서 설명한다.
 
-### Setup
+### 설정
 
-First, create a `MeterProvider`:
+먼저 `MeterProvider`를 만든다.
 
 ```php
 <?php
@@ -752,9 +690,9 @@ $meterProvider = MeterProvider::builder()
     ->build();
 ```
 
-### Synchronous meters
+### 동기 미터
 
-A synchronous meter must be manually adjusted as data changes:
+동기 미터는 데이터가 바뀔 때 직접 값을 갱신해야 한다.
 
 ```php
 $up_down = $meterProvider
@@ -770,11 +708,10 @@ $up_down->add(2);
 $meterProvider->forceFlush();
 ```
 
-Synchronous metrics are exported when `forceFlush()` or `shutdown()` are called
-on the meter provider.
+동기 메트릭은 미터 프로바이더에서 `forceFlush()`나 `shutdown()`이 호출될 때 내보내진다.
 
 <details>
-<summary>View output</summary>
+<summary>출력 보기</summary>
 
 ```json
 {
@@ -810,18 +747,11 @@ on the meter provider.
 
 </details>
 
-### Asynchronous meters
+### 비동기 미터
 
-Async meters are `observable`, eg `ObservableGauge`. When registering an
-observable/async meter, you provide one or more callback functions. The callback
-functions will be called by a
-[periodic exporting metric reader](/docs/specs/otel/metrics/sdk/#periodic-exporting-metricreader)
-whenever its `collect()` method is called, for example based on an event-loop
-timer. The callback(s) are responsible for returning the current data for the
-meter.
+비동기 미터는 `ObservableGauge`처럼 `observable`하다. observable/비동기 미터를 등록할 때는 콜백 함수를 하나 이상 제공한다. 콜백 함수는 [주기적으로 내보내는 메트릭 리더](/docs/specs/otel/metrics/sdk/#periodic-exporting-metricreader)의 `collect()` 메서드가 호출될 때마다, 예를 들면 이벤트 루프 타이머에 따라 호출된다. 콜백은 미터의 현재 데이터를 반환하는 역할을 한다.
 
-In this example, the callbacks are executed every time that `$reader->collect()`
-is executed:
+이 예시에서는 `$reader->collect()`가 실행될 때마다 콜백이 실행된다.
 
 ```php
 $queue = [
@@ -841,7 +771,7 @@ $reader->collect();
 ```
 
 <details>
-<summary>View output</summary>
+<summary>출력 보기</summary>
 
 ```json
 {"resourceMetrics":[{"resource":{},"scopeMetrics":[{"scope":{"name":"demo_meter"},"metrics":[{"name":"queued","description":"The number of jobs enqueued","unit":"jobs","gauge":{"dataPoints":[{"startTimeUnixNano":"1687331630161510994","timeUnixNano":"1687331630162989144","asInt":"3"}]}}]}]}]}
@@ -850,20 +780,15 @@ $reader->collect();
 
 </details>
 
-## Logs
+## 로그
 
-As logging is a mature and well-established function, the
-[OpenTelemetry approach](/docs/concepts/signals/logs/) is a little different for
-this signal.
+로깅은 성숙하고 널리 자리 잡은 기능이므로 이 시그널에 대한 [OpenTelemetry의 접근 방식](/docs/concepts/signals/logs/)은 조금 다르다.
 
-The OpenTelemetry logger is not designed to be used directly, but rather to be
-integrated into existing logging libraries. In this way, you can choose to have
-some or all of your application logs sent to an OpenTelemetry-compatible service
-such as the [collector](/docs/collector/).
+OpenTelemetry 로거는 직접 사용하도록 설계된 것이 아니라 기존 로깅 라이브러리에 통합해 쓰도록 설계되었다. 이 방식으로 애플리케이션 로그의 일부 또는 전부를 [컬렉터](/docs/collector/) 같은 OpenTelemetry 호환 서비스로 보낼지 선택할 수 있다.
 
-### Setup
+### 설정
 
-First, we create a `LoggerProvider`:
+먼저 `LoggerProvider`를 만든다.
 
 ```php
 <?php
@@ -888,9 +813,9 @@ $loggerProvider = LoggerProvider::builder()
     ->build();
 ```
 
-### Logging events
+### 이벤트 로깅
 
-An `EventLogger` can use a `Logger` to emit log events:
+`EventLogger`는 `Logger`를 사용해 로그 이벤트를 내보낼 수 있다.
 
 ```php
 $logger = $loggerProvider->getLogger('demo', '1.0', 'http://schema.url', [/*attributes*/]);
@@ -903,7 +828,7 @@ $eventLogger->logEvent('foo', $record);
 ```
 
 <details>
-<summary>View sample output</summary>
+<summary>출력 예시 보기</summary>
 
 ```json
 {
@@ -948,14 +873,11 @@ $eventLogger->logEvent('foo', $record);
 
 </details>
 
-### Integrations for third-party logging libraries
+### 서드파티 로깅 라이브러리 통합
 
 #### Monolog
 
-You can use the
-[monolog handler](https://packagist.org/packages/open-telemetry/opentelemetry-logger-monolog)
-to send monolog logs to an OpenTelemetry-capable receiver. First, install the
-monolog library and a handler:
+[monolog 핸들러](https://packagist.org/packages/open-telemetry/opentelemetry-logger-monolog)를 사용하면 monolog 로그를 OpenTelemetry를 지원하는 리시버로 보낼 수 있다. 먼저 monolog 라이브러리와 핸들러를 설치한다.
 
 ```shell
 composer require \
@@ -963,7 +885,7 @@ composer require \
   open-telemetry/opentelemetry-logger-monolog
 ```
 
-Following on from the logging example above:
+위의 로깅 예시에 이어서 작성한다.
 
 ```php
 $handler = new \OpenTelemetry\Contrib\Logs\Monolog\Handler(
@@ -980,7 +902,7 @@ $monolog->error('oh no', [
 ```
 
 <details>
-<summary>View sample output</summary>
+<summary>출력 예시 보기</summary>
 
 ```json
 {
@@ -1050,27 +972,19 @@ $monolog->error('oh no', [
 
 </details>
 
-## Error Handling
+## 오류 처리
 
-By default, OpenTelemetry will log errors and warnings via PHP's
-[`error_log`](https://www.php.net/manual/en/function.error-log.php) function.
-The verbosity can be controlled or disabled via the `OTEL_LOG_LEVEL` setting.
+기본적으로 OpenTelemetry는 PHP의 [`error_log`](https://www.php.net/manual/en/function.error-log.php) 함수로 오류와 경고를 기록한다. 로그 상세 레벨은 `OTEL_LOG_LEVEL` 설정으로 조절하거나 끌 수 있다.
 
-The `OTEL_PHP_LOG_DESTINATION` variable can be used to control log destination
-or disable error logging completely. Valid values are `default`, `error_log`,
-`stderr`, `stdout`, `psr3`, or `none`. `default` (or if the variable is not
-set), will use `error_log` unless a PSR-3 logger is configured:
+`OTEL_PHP_LOG_DESTINATION` 변수로 로그가 기록될 대상을 제어하거나 오류 로깅을 완전히 끌 수 있다. 유효한 값은 `default`, `error_log`, `stderr`, `stdout`, `psr3`, `none`이다. `default`(또는 변수를 설정하지 않은 경우)는 PSR-3 로거가 구성되어 있지 않으면 `error_log`를 사용한다.
 
 ```php
 $logger = new \Example\Psr3Logger(LogLevel::INFO);
 \OpenTelemetry\API\LoggerHolder::set($logger);
 ```
 
-For more fine-grained control and special case handling, custom handlers and
-filters can be applied to the PSR-3 logger (if the logger offers this ability).
+더 세밀한 제어나 특수한 경우를 처리하려면 PSR-3 로거에 사용자 정의 핸들러와 필터를 적용할 수 있다(로거가 이 기능을 제공하는 경우).
 
-## Next steps
+## 다음 단계
 
-You'll also want to configure an appropriate exporter to
-[export your telemetry data](/docs/languages/php/exporters/) to one or more
-telemetry backends.
+[텔레메트리 데이터를 내보낼](/docs/languages/php/exporters/) 적절한 익스포터를 구성해 하나 이상의 텔레메트리 백엔드로 보내는 것도 좋다.

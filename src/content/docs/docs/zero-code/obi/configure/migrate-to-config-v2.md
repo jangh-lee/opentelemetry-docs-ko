@@ -1,42 +1,32 @@
 ---
-title: Migrate from OBI Config v1 to Config v2
-description: Learn how to safely migrate an OBI Config v1 file to Config v2.
+title: OBI Config v1에서 Config v2로 마이그레이션
+description: OBI Config v1 파일을 Config v2로 안전하게 마이그레이션하는 방법을 알아본다.
 sidebar:
-  label: Migrate to Config v2
+  label: Config v2로 마이그레이션
 ---
 
-OBI v0.11.0 and later include commands to migrate and validate configuration.
-Migrate one deployment at a time, validate the generated Config v2 file, and
-test it before continuing the rollout.
+OBI v0.11.0 이상에는 구성을 마이그레이션하고 검증하는 명령이 있다. 배포를 한 번에 하나씩 마이그레이션하고, 생성된 Config v2 파일을 검증하고, 테스트한 뒤에 롤아웃을 이어간다.
 
-Use Config v2 for new configurations. Config v1 remains supported, but receives
-no bug fixes or new features.
+새 구성에는 Config v2를 사용한다. Config v1은 계속 지원하지만 버그 수정이나 새 기능은 제공되지 않는다.
 
-This guide explains how to migrate standalone OBI and OBI Collector receiver
-configurations. For the Config v2 structure and supported fields, see the
-[Config v2 reference](/docs/zero-code/obi/configure/config-v2/).
+이 가이드는 독립 실행형 OBI 구성과 OBI 컬렉터(Collector) 리시버 구성을 마이그레이션하는 방법을 설명한다. Config v2 구조와 지원 필드는 [Config v2 레퍼런스](/docs/zero-code/obi/configure/config-v2/)를 참고한다.
 
-## Before you migrate
+## 마이그레이션 전 준비
 
-Prepare a rollback plan before you migrate:
+마이그레이션하기 전에 롤백 계획을 준비한다.
 
-1. Save the current Config v1 file. Record the exact OBI binary version, image
-   tag, or image digest used by the deployment.
-2. List any settings supplied through environment variables, command-line flags,
-   Helm values, Kubernetes manifests, or secret injection. The migration command
-   reads only the file you provide.
-3. Install the OBI version you plan to deploy.
-4. Select one representative instance or workload for a canary deployment.
+1. 현재 Config v1 파일을 저장한다. 배포에 사용하는 정확한 OBI 바이너리 버전, 이미지
+   태그 또는 이미지 다이제스트를 기록한다.
+2. 환경 변수, 커맨드라인 플래그, Helm 값, Kubernetes 매니페스트, 시크릿 주입으로
+   제공하는 설정을 모두 정리한다. 마이그레이션 명령은 지정한 파일만 읽는다.
+3. 배포하려는 OBI 버전을 설치한다.
+4. 카나리 배포에 사용할 대표 인스턴스나 워크로드를 하나 고른다.
 
-The migration command resolves substitution expressions in the source file.
-Therefore, the generated file can contain secret values. Write the output to a
-private temporary directory, review it carefully, and do not commit secrets.
+마이그레이션 명령은 원본 파일의 치환 표현식을 해석한다. 따라서 생성된 파일에 비밀 값이 들어갈 수 있다. 출력은 비공개 임시 디렉터리에 쓰고, 꼼꼼히 검토하며, 비밀 값은 커밋하지 않는다.
 
-## Migrate a standalone configuration
+## 독립 실행형 구성 마이그레이션
 
-The `obi config migrate` command accepts one Config v1 file. It writes the
-generated Config v2 YAML to standard output and the migration report to standard
-error.
+`obi config migrate` 명령은 Config v1 파일 하나를 받는다. 생성한 Config v2 YAML은 표준 출력에 쓰고 마이그레이션 보고서는 표준 오류에 쓴다.
 
 ```sh
 umask 077
@@ -47,126 +37,86 @@ obi config migrate ./obi-v1.yaml \
   2> "${migration_dir}/migration-report.txt"
 ```
 
-Check the exit status before you use the generated file. An exit status of 0
-indicates success. A successful report starts with
-`migrated v1 config to OBI config v2`. An error starts with `migration failed:`.
+생성된 파일을 사용하기 전에 종료 상태를 확인한다. 종료 상태 0은 성공을 뜻한다. 성공 보고서는 `migrated v1 config to OBI config v2`로 시작한다. 오류는 `migration failed:`로 시작한다.
 
-Then validate the generated file:
+그런 다음 생성된 파일을 검증한다.
 
 ```sh
 obi config validate "${migration_dir}/obi-v2.yaml"
 ```
 
-The migration and validation commands use the following exit statuses:
+마이그레이션 명령과 검증 명령은 다음 종료 상태를 사용한다.
 
-| Status | Meaning                                      |
+| 상태 | 의미 |
 | ------ | -------------------------------------------- |
-| `0`    | The command succeeded.                       |
-| `1`    | Parsing, validation, or migration failed.    |
-| `2`    | The command syntax or arguments are invalid. |
+| `0` | 명령이 성공했다. |
+| `1` | 파싱, 검증 또는 마이그레이션에 실패했다. |
+| `2` | 명령 구문이나 인자가 잘못됐다. |
 
-## Understand the generated structure
+## 생성된 구조 이해
 
-The migration command moves Config v1 settings to the following Config v2
-sections:
+마이그레이션 명령은 Config v1 설정을 다음 Config v2 섹션으로 옮긴다.
 
-| Config v1 settings                                         | Config v2 location                                                 |
+| Config v1 설정 | Config v2 위치 |
 | ---------------------------------------------------------- | ------------------------------------------------------------------ |
 | Discovery selectors                                        | `extensions.obi.capture.policy` and `extensions.obi.capture.rules` |
 | Application protocols                                      | `extensions.obi.capture.instrumentation`                           |
 | Runtime instrumentation                                    | `extensions.obi.capture.runtimes`                                  |
-| Network capture and statistics                             | `extensions.obi.capture.network`                                   |
-| eBPF and batching controls                                 | `extensions.obi.capture.engine`                                    |
-| Kubernetes and service-name enrichment                     | `extensions.obi.enrich`                                            |
-| Trace-log correlation                                      | `extensions.obi.correlation`                                       |
-| Process logging, profiling, shutdown, and internal metrics | `extensions.obi.daemon`                                            |
-| Trace sampling and export                                  | Top-level `tracer_provider`                                        |
+| 네트워크 캡처와 통계 | `extensions.obi.capture.network` |
+| eBPF와 배치 제어 | `extensions.obi.capture.engine` |
+| Kubernetes 및 서비스 이름 보강 | `extensions.obi.enrich` |
+| 트레이스-로그 상관관계 | `extensions.obi.correlation` |
+| 프로세스 로깅, 프로파일링, 종료, 내부 메트릭 | `extensions.obi.daemon` |
+| 트레이스 샘플링과 내보내기 | 최상위 `tracer_provider` |
 | Metric features                                            | `extensions.obi.capture.metrics.features`                          |
 | Metric export                                              | Top-level `meter_provider`                                         |
 | Resource attributes                                        | Top-level `resource`                                               |
 
-The generated file includes explicit defaults when they are necessary to
-preserve Config v1 behavior. Keep these values unchanged until you have tested
-the configuration in a canary deployment.
+Config v1 동작을 유지하는 데 필요하면 생성된 파일에 기본값이 명시적으로 들어간다. 카나리 배포에서 구성을 테스트하기 전까지 이 값들은 바꾸지 않는다.
 
-## Review behavior changes
+## 동작 변화 검토
 
-### Capture defaults and rule order
+### 캡처 기본값과 규칙 순서
 
-A Config v1 file without selection fields disables application capture. By
-contrast, a Config v2 file includes workloads by default. To preserve the Config
-v1 behavior, the migration command sets `default_action` to `exclude` when the
-source file does not select a workload.
+선택 필드가 없는 Config v1 파일은 애플리케이션 캡처를 비활성화한다. 반면 Config v2 파일은 기본적으로 워크로드를 포함한다. 원본 파일이 워크로드를 선택하지 않으면, 마이그레이션 명령은 Config v1 동작을 유지하려고 `default_action`을 `exclude`로 설정한다.
 
-The migration command also writes built-in exclusions and might reverse the
-order of Config v1 include selectors. The generated order preserves Config v1
-precedence in the Config v2 rule model. Do not reorder the rules until you have
-tested overlapping rules and workloads that match only one rule.
+마이그레이션 명령은 내장 제외 항목도 기록하며, Config v1 include 셀렉터의 순서를 뒤집을 수 있다. 생성된 순서는 Config v2 규칙 모델에서 Config v1의 우선순위를 유지한다. 겹치는 규칙과 한 규칙에만 일치하는 워크로드를 테스트하기 전에는 규칙 순서를 바꾸지 않는다.
 
-If you explicitly set `rules: []`, OBI removes the built-in exclusions.
+`rules: []`를 명시적으로 설정하면 OBI는 내장 제외 항목을 제거한다.
 
-### Filters
+### 필터
 
-Config v1 provides one filter each for application telemetry, network telemetry,
-and TCP statistics. The migration command copies each Config v1 filter to every
-corresponding Config v2 field so that the generated configuration preserves the
-original behavior.
+Config v1은 애플리케이션 텔레메트리, 네트워크 텔레메트리, TCP 통계에 필터를 각각 하나씩 제공한다. 마이그레이션 명령은 생성된 구성이 원래 동작을 유지하도록 각 Config v1 필터를 대응하는 모든 Config v2 필드에 복사한다.
 
-After you establish that baseline, Config v2 lets you adjust application filters
-independently for each protocol and signal. For example, an HTTP trace filter no
-longer needs to match the HTTP metric or SQL filters. Make these changes in a
-canary deployment and compare telemetry volume and cardinality before rolling
-them out.
+이 기준선을 확보한 뒤에는 Config v2에서 프로토콜과 시그널별로 애플리케이션 필터를 따로 조정할 수 있다. 예를 들어 HTTP 트레이스 필터가 HTTP 메트릭 필터나 SQL 필터와 더는 같을 필요가 없다. 이런 변경은 카나리 배포에 적용하고, 롤아웃하기 전에 텔레메트리 양과 카디널리티를 비교한다.
 
-Network flow and TCP statistics filters remain shared between traces and
-metrics. Keep the two maps identical within each group. Validation reports an
-error when they differ.
+네트워크 플로우 필터와 TCP 통계 필터는 여전히 트레이스와 메트릭이 공유한다. 각 그룹 안의 두 맵은 동일하게 유지한다. 서로 다르면 검증에서 오류를 보고한다.
 
-### Metric families and protocol coverage
+### 메트릭 패밀리와 프로토콜 지원 범위
 
-In v0.15.2, migration preserves global metric feature names in
-`capture.metrics.features`, including runtime metrics, span metrics, service
-graphs, and network variants. An explicit empty list stays empty. Protocol and
-network switches also preserve capture behavior.
+v0.15.2에서 마이그레이션은 런타임 메트릭, 스팬 메트릭, 서비스 그래프, 네트워크 변형을 포함한 전역 메트릭 기능 이름을 `capture.metrics.features`에 유지한다. 명시적으로 지정한 빈 목록은 빈 상태로 남는다. 프로토콜 스위치와 네트워크 스위치도 캡처 동작을 유지한다.
 
-Config v1 exporter `instrumentations` lists restrict application metrics but
-leave span metrics and service graphs unrestricted. Config v2 protocol
-`enabled.metrics` switches apply to all three families. If migration cannot
-preserve their separate coverage, it reports the exporter's `instrumentations`
-field. Use `--allow-partial` to inspect the generated configuration and choose
-the desired protocol coverage before deploying it.
+Config v1 익스포터의 `instrumentations` 목록은 애플리케이션 메트릭은 제한하지만 스팬 메트릭과 서비스 그래프는 제한하지 않는다. Config v2의 프로토콜 `enabled.metrics` 스위치는 세 패밀리 모두에 적용된다. 마이그레이션이 이들의 개별 지원 범위를 유지할 수 없으면 익스포터의 `instrumentations` 필드를 보고한다. `--allow-partial`을 사용해 생성된 구성을 살펴보고, 배포하기 전에 원하는 프로토콜 지원 범위를 선택한다.
 
-### HTTP routes
+### HTTP 라우트
 
-Global Config v1 route settings apply to incoming and outgoing traffic. The
-migration command copies them to both directions under
-`capture.instrumentation.http.routes`.
+Config v1의 전역 라우트 설정은 수신 트래픽과 송신 트래픽에 모두 적용된다. 마이그레이션 명령은 이를 `capture.instrumentation.http.routes` 아래의 두 방향에 복사한다.
 
-Per-service route patterns move to `rules[].refine.http.routes`. For a given
-direction, an explicit per-service list replaces the global list, and an empty
-list clears it. Migration fails when a combination of global and per-service
-patterns cannot preserve the Config v1 inheritance behavior.
+서비스별 라우트 패턴은 `rules[].refine.http.routes`로 옮겨진다. 각 방향에서 명시적인 서비스별 목록은 전역 목록을 대체하며, 빈 목록은 전역 목록을 비운다. 전역 패턴과 서비스별 패턴의 조합이 Config v1의 상속 동작을 유지할 수 없으면 마이그레이션에 실패한다.
 
-### Workload refinements
+### 워크로드 세부 설정
 
-Config v1 selectors can include export and route refinements. In Config v2, an
-include rule does not inherit an omitted refinement from an earlier matching
-rule. When this difference would change behavior, migration fails for selector
-lists that mix explicit and omitted `exports` or `routes` fields.
+Config v1 셀렉터에는 내보내기와 라우트 세부 설정을 넣을 수 있다. Config v2에서 include 규칙은 앞서 일치한 규칙에서 생략된 세부 설정을 상속하지 않는다. 이 차이가 동작을 바꾸는 경우, `exports`나 `routes` 필드를 명시한 셀렉터와 생략한 셀렉터가 섞인 목록은 마이그레이션에 실패한다.
 
-To migrate these selectors, make each refinement explicit on every applicable
-selector. Restructure selectors that depend on conditional inheritance so that
-each Config v2 rule is self-contained, then test any overlapping rules.
+이런 셀렉터를 마이그레이션하려면 해당하는 모든 셀렉터에 각 세부 설정을 명시한다. 조건부 상속에 의존하는 셀렉터는 각 Config v2 규칙이 자체적으로 완결되도록 재구성한 뒤, 겹치는 규칙을 테스트한다.
 
 <a id="configure-exporters"></a>
 
-## Configure exporters
+## 익스포터 구성
 
-Config v2 defines telemetry pipelines in the top-level OpenTelemetry sections.
-The migration command can generate OTLP/gRPC exporters. Migration fails if the
-command cannot determine an endpoint or protocol without changing its meaning.
+Config v2는 텔레메트리 파이프라인을 최상위 OpenTelemetry 섹션에 정의한다. 마이그레이션 명령은 OTLP/gRPC 익스포터를 생성할 수 있다. 의미를 바꾸지 않고는 엔드포인트나 프로토콜을 결정할 수 없으면 마이그레이션에 실패한다.
 
-Use the following configuration for an OTLP/gRPC trace exporter:
+OTLP/gRPC 트레이스 익스포터에는 다음 구성을 사용한다.
 
 ```yaml
 tracer_provider:
@@ -179,7 +129,7 @@ tracer_provider:
               insecure: true
 ```
 
-Use the following configuration for an OTLP/gRPC metric exporter:
+OTLP/gRPC 메트릭 익스포터에는 다음 구성을 사용한다.
 
 ```yaml
 meter_provider:
@@ -193,8 +143,7 @@ meter_provider:
         interval: 60000
 ```
 
-If the Config v1 file uses OTLP over HTTP, migrate the other settings first.
-Then add the HTTP exporters manually:
+Config v1 파일이 OTLP over HTTP를 사용하면 다른 설정부터 마이그레이션한다. 그런 다음 HTTP 익스포터를 수동으로 추가한다.
 
 ```yaml
 tracer_provider:
@@ -214,46 +163,33 @@ meter_provider:
             encoding: protobuf
 ```
 
-For OTLP/HTTP traces, you can also set `encoding` to `json`. Metrics support
-only protobuf: Config v2 rejects `encoding: json` on a metric exporter. Config
-v1 accepts `http/json` for metrics but sends protobuf and logs a warning. Config
-v2 also supports declarative exporter headers. Exporter authentication
-environment variables remain runtime inputs; the migration command does not copy
-their values into the generated file.
+OTLP/HTTP 트레이스에는 `encoding`을 `json`으로 설정할 수도 있다. 메트릭은 protobuf만 지원한다. Config v2는 메트릭 익스포터의 `encoding: json`을 거부한다. Config v1은 메트릭에 `http/json`을 받아들이지만 protobuf를 전송하고 경고를 기록한다. Config v2는 선언적 익스포터 헤더도 지원한다. 익스포터 인증 환경 변수는 계속 런타임 입력이다. 마이그레이션 명령은 그 값을 생성 파일에 복사하지 않는다.
 
-## Handle settings that need manual changes
+## 수동 변경이 필요한 설정 처리
 
-If the migration command cannot preserve a setting, it fails and identifies the
-Config v1 field in the error message. Replace or retire the unsupported behavior
-before you rerun the command. The following settings commonly require manual
-changes:
+마이그레이션 명령이 설정을 유지할 수 없으면 실패하며, 오류 메시지에 해당 Config v1 필드를 표시한다. 명령을 다시 실행하기 전에 지원하지 않는 동작을 대체하거나 폐기한다. 다음 설정은 흔히 수동 변경이 필요하다.
 
-| Config v1 setting                                                           | What to do                                                                                                                                                            |
+| Config v1 설정 | 조치 |
 | --------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `service_name`, `service_namespace`                                         | For standalone OBI, set `service.name` or `service.namespace` as top-level `resource` attributes. For the OBI Collector receiver, use a Collector resource processor. |
-| `prometheus_export.path`                                                    | Use the path supported by the selected Collector or Prometheus exporter. Config v2 has no portable field for it.                                                      |
-| Custom or empty `discovery.excluded_linux_system_paths`                     | Replace path-based exclusions with workload exclusions in `capture.rules`. Remove the setting if no corresponding workload exclusion is needed.                       |
-| `health_check.*`                                                            | Use deployment health checks or Collector health-check facilities.                                                                                                    |
-| `jvm_runtime_metrics.sampling_interval`                                     | Remove the custom interval and test the Config v2 JVM sampling behavior.                                                                                              |
-| `attributes.instance_id.dns`                                                | Set `service.instance.id` as a top-level resource attribute or move instance identity enrichment to a Collector processor.                                            |
-| `ebpf.stats_wakeup_data_bytes`                                              | Remove the custom wakeup threshold and test performance with the Config v2 defaults.                                                                                  |
-| Selector `name`, `namespace`, per-selector metrics, or per-selector sampler | Redesign the selector with supported match and `refine` fields. Split it into explicit rules when the refinements differ.                                             |
-| Selector `exports.logs`                                                     | Remove the per-selector log export refinement. Use capture rules to select the workloads eligible for log correlation.                                                |
-| `ebpf.log_enricher.services`                                                | Replace the separate log-annotation selector with capture rules that select the eligible workloads.                                                                   |
-| `sensitive_query_params`                                                    | Redesign the privacy policy before migration. Config v2 has no equivalent field.                                                                                      |
-| Debug exporter or unsupported sampler                                       | Configure a supported OTLP exporter or sampler.                                                                                                                       |
-| Differing active OTLP and Prometheus instrumentation lists                  | Make protocol metric enablement consistent before migrating.                                                                                                          |
+| `service_name`, `service_namespace` | 독립 실행형 OBI는 `service.name`이나 `service.namespace`를 최상위 `resource` 속성으로 설정한다. OBI 컬렉터 리시버는 컬렉터 리소스 프로세서를 사용한다. |
+| `prometheus_export.path` | 선택한 컬렉터 또는 Prometheus 익스포터가 지원하는 경로를 사용한다. Config v2에는 이에 해당하는 이식 가능한 필드가 없다. |
+| 사용자 정의 또는 빈 `discovery.excluded_linux_system_paths` | 경로 기반 제외를 `capture.rules`의 워크로드 제외로 바꾼다. 대응하는 워크로드 제외가 필요 없으면 설정을 제거한다. |
+| `health_check.*` | 배포 헬스 체크나 컬렉터 헬스 체크 기능을 사용한다. |
+| `jvm_runtime_metrics.sampling_interval` | 사용자 정의 간격을 제거하고 Config v2의 JVM 샘플링 동작을 테스트한다. |
+| `attributes.instance_id.dns` | `service.instance.id`를 최상위 리소스 속성으로 설정하거나 인스턴스 식별 정보 보강을 컬렉터 프로세서로 옮긴다. |
+| `ebpf.stats_wakeup_data_bytes` | 사용자 정의 웨이크업 임곗값을 제거하고 Config v2 기본값으로 성능을 테스트한다. |
+| 셀렉터의 `name`, `namespace`, 셀렉터별 메트릭, 셀렉터별 샘플러 | 지원하는 match 필드와 `refine` 필드로 셀렉터를 다시 설계한다. 세부 설정이 다르면 명시적인 규칙으로 분리한다. |
+| 셀렉터 `exports.logs` | 셀렉터별 로그 내보내기 세부 설정을 제거한다. 캡처 규칙으로 로그 상관관계 대상 워크로드를 선택한다. |
+| `ebpf.log_enricher.services` | 별도의 로그 어노테이션 셀렉터를 대상 워크로드를 선택하는 캡처 규칙으로 바꾼다. |
+| `sensitive_query_params` | 마이그레이션 전에 개인정보 보호 정책을 다시 설계한다. Config v2에는 대응하는 필드가 없다. |
+| Debug 익스포터 또는 지원하지 않는 샘플러 | 지원하는 OTLP 익스포터나 샘플러를 구성한다. |
+| 서로 다른 활성 OTLP 및 Prometheus 계측 목록 | 마이그레이션 전에 프로토콜 메트릭 활성화를 일치시킨다. |
 
-The command reports unsupported histogram, exporter, or Prometheus settings
-individually. Review and resolve every reported field before you rerun the
-migration. When a field has no direct equivalent, choose a supported Config v2
-or Collector behavior and verify the change in the canary deployment.
+명령은 지원하지 않는 히스토그램, 익스포터, Prometheus 설정을 하나씩 보고한다. 보고된 필드를 모두 검토하고 해결한 뒤 마이그레이션을 다시 실행한다. 직접 대응하는 필드가 없으면 지원하는 Config v2 또는 컬렉터 동작을 선택하고 카나리 배포에서 변경 사항을 확인한다.
 
-The command also rejects unknown Config v1 fields, files that already use Config
-v2, and files that contain multiple YAML documents.
+명령은 알 수 없는 Config v1 필드, 이미 Config v2를 사용하는 파일, YAML 문서가 여러 개인 파일도 거부한다.
 
-For example, map a deliberate standalone service identity to resource
-attributes:
+예를 들어 의도적으로 지정한 독립 실행형 서비스 식별 정보는 리소스 속성에 매핑한다.
 
 ```yaml
 resource:
@@ -264,19 +200,15 @@ resource:
       value: shop
 ```
 
-Add this fragment only at the root of a standalone configuration. For an OBI
-Collector receiver, use a Collector resource processor instead.
+이 조각은 독립 실행형 구성의 루트에만 추가한다. OBI 컬렉터 리시버에는 대신 컬렉터 리소스 프로세서를 사용한다.
 
 <a id="migrate-environment-overrides"></a>
 
-## Migrate environment overrides
+## 환경 변수 재정의 마이그레이션
 
-The migration command reads the source file but does not apply OBI runtime
-environment overrides. OBI also does not automatically map Config v1 environment
-variable names to Config v2 fields.
+마이그레이션 명령은 원본 파일을 읽지만 OBI 런타임 환경 변수 재정의는 적용하지 않는다. OBI는 Config v1 환경 변수 이름을 Config v2 필드에 자동으로 매핑하지도 않는다.
 
-For example, if your deployment sets `OTEL_EBPF_BPF_WAKEUP_LEN=999`, add an
-explicit substitution expression at the corresponding Config v2 field:
+예를 들어 배포에서 `OTEL_EBPF_BPF_WAKEUP_LEN=999`를 설정한다면, 대응하는 Config v2 필드에 명시적인 치환 표현식을 추가한다.
 
 ```yaml
 extensions:
@@ -288,19 +220,15 @@ extensions:
           wakeup_len: ${OTEL_EBPF_BPF_WAKEUP_LEN:-500}
 ```
 
-You can use `${VAR}`, `${env:VAR}`, or their `:-fallback` forms in a
-configuration file. You can also use the equivalent `$()` forms. To preserve an
-expression as literal text, prefix it with an extra `$`.
+구성 파일에서는 `${VAR}`, `${env:VAR}`와 각각의 `:-fallback` 형식을 사용할 수 있다. 대응하는 `$()` 형식도 사용할 수 있다. 표현식을 리터럴 텍스트로 남기려면 앞에 `$`를 하나 더 붙인다.
 
-Review command-line and deployment-level overrides in the same way. Move each
-value to the corresponding Config v2 field or Collector pipeline setting.
+커맨드라인 재정의와 배포 수준 재정의도 같은 방식으로 검토한다. 각 값을 대응하는 Config v2 필드나 컬렉터 파이프라인 설정으로 옮긴다.
 
 <a id="migrate-a-collector-receiver"></a>
 
-## Migrate a Collector receiver
+## 컬렉터 리시버 마이그레이션
 
-Pass the OBI receiver component body to the migration command, not the complete
-Collector configuration:
+마이그레이션 명령에는 전체 컬렉터 구성이 아니라 OBI 리시버 컴포넌트 본문을 전달한다.
 
 ```sh
 obi config migrate --mode=receiver ./obi-receiver-v1.yaml \
@@ -310,8 +238,7 @@ obi config migrate --mode=receiver ./obi-receiver-v1.yaml \
 obi config validate --mode=receiver ./obi-receiver-v2.yaml
 ```
 
-The command generates a Config v2 receiver component body. In this format,
-capture fields appear next to `version` without a `capture` level:
+명령은 Config v2 리시버 컴포넌트 본문을 생성한다. 이 형식에서는 캡처 필드가 `capture` 계층 없이 `version` 옆에 놓인다.
 
 ```yaml
 version: '2.0'
@@ -324,31 +251,21 @@ rules:
         open_ports: '8080'
 ```
 
-After validation succeeds, copy the component body under `receivers.obi` in the
-Collector configuration.
+검증에 성공하면 컴포넌트 본문을 컬렉터 구성의 `receivers.obi` 아래에 복사한다.
 
-Receiver migration does not accept standalone exporter, enrichment, correlation,
-daemon, or internal telemetry fields. Configure the equivalent behavior with
-Collector exporters, processors, extensions, and service telemetry. See
-[Run OBI as a Collector receiver](/docs/zero-code/obi/configure/collector-receiver/) for a complete
-pipeline example.
+리시버 마이그레이션은 독립 실행형 익스포터, 보강, 상관관계, 데몬, 내부 텔레메트리 필드를 받지 않는다. 같은 동작은 컬렉터 익스포터, 프로세서, 익스텐션, 서비스 텔레메트리로 구성한다. 전체 파이프라인 예시는 [OBI를 컬렉터 리시버로 실행하기](/docs/zero-code/obi/configure/collector-receiver/)를 참고한다.
 
-## Validate and test the migration
+## 마이그레이션 검증과 테스트
 
-`obi config validate` verifies the YAML structure and checks that OBI supports
-the specified Config v2 fields. The command does not start OBI, contact
-exporters, attach eBPF programs, or check kernel capabilities.
+`obi config validate`는 YAML 구조를 확인하고, 지정한 Config v2 필드를 OBI가 지원하는지 검사한다. 이 명령은 OBI를 시작하거나, 익스포터에 접속하거나, eBPF 프로그램을 연결하거나, 커널 기능을 확인하지 않는다.
 
-After validation succeeds, deploy Config v2 to one instance and compare it with
-the Config v1 deployment:
+검증에 성공하면 Config v2를 인스턴스 하나에 배포하고 Config v1 배포와 비교한다.
 
-- Confirm the same workloads are included and excluded.
-- Confirm traces, metrics, routes, attributes, and sampling behavior.
-- Confirm exporter connectivity and authentication.
-- Compare telemetry volume and cardinality.
-- Check OBI logs and internal metrics for errors or backpressure.
-- Exercise workloads that match overlapping selection rules.
+- 같은 워크로드가 포함되고 제외되는지 확인한다.
+- 트레이스, 메트릭, 라우트, 속성, 샘플링 동작을 확인한다.
+- 익스포터 연결과 인증을 확인한다.
+- 텔레메트리 양과 카디널리티를 비교한다.
+- OBI 로그와 내부 메트릭에서 오류나 백프레셔를 확인한다.
+- 겹치는 선택 규칙에 일치하는 워크로드를 실행해 본다.
 
-Keep the Config v1 file and previous OBI binary or image available during the
-canary test. If behavior differs, roll back the configuration and OBI version.
-Resolve the mismatch before you continue the rollout.
+카나리 테스트 동안에는 Config v1 파일과 이전 OBI 바이너리 또는 이미지를 계속 사용할 수 있게 둔다. 동작이 다르면 구성과 OBI 버전을 롤백한다. 불일치를 해결한 뒤에 롤아웃을 이어간다.

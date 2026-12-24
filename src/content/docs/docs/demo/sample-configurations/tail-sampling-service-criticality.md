@@ -1,28 +1,23 @@
 ---
-title: Tail-Based Sampling with service.criticality
+title: service.criticality를 사용한 테일 샘플링
 sidebar:
-  label: Tail Sampling
+  label: 테일 샘플링
 ---
 
-This example demonstrates how to use the
-[`service.criticality`](/docs/specs/semconv/resource/service/#service) resource
-attribute for intelligent tail-based sampling decisions in the OpenTelemetry
-Collector.
+이 예시는 [`service.criticality`](/docs/specs/semconv/resource/service/#service) 리소스 속성을 사용해 OpenTelemetry 컬렉터에서 지능적인 테일 샘플링 결정을 내리는 방법을 보여준다.
 
-The demo application assigns a `service.criticality` value to each service,
-classifying them by operational importance:
+데모 애플리케이션은 각 서비스에 `service.criticality` 값을 할당해 운영 중요도별로 분류한다.
 
-| Criticality | Sampling Rate | Services                                                                                   |
+| 중요도 | 샘플링 비율 | 서비스 |
 | ----------- | ------------- | ------------------------------------------------------------------------------------------ |
-| `critical`  | 100%          | payment, checkout, frontend, frontend-proxy                                                |
-| `high`      | 50%           | cart, product-catalog, currency, shipping                                                  |
-| `medium`    | 10%           | recommendation, ad, email                                                                  |
-| `low`       | 1%            | accounting, fraud-detection, image-provider, load-generator, quote, flagd, flagd-ui, Kafka |
+| `critical` | 100% | payment, checkout, frontend, frontend-proxy |
+| `high` | 50% | cart, product-catalog, currency, shipping |
+| `medium` | 10% | recommendation, ad, email |
+| `low` | 1% | accounting, fraud-detection, image-provider, load-generator, quote, flagd, flagd-ui, Kafka |
 
-## Collector Configuration
+## 컬렉터 구성
 
-To enable tail-based sampling, add the following to your
-`otelcol-config-extras.yml`:
+테일 샘플링을 활성화하려면 `otelcol-config-extras.yml`에 다음을 추가한다.
 
 ```yaml
 processors:
@@ -31,7 +26,7 @@ processors:
     num_traces: 100000
     expected_new_traces_per_sec: 1000
     policies:
-      # Policy 1: Always sample critical services (100%)
+      # 정책 1: critical 서비스는 항상 샘플링(100%)
       - name: critical-services-always-sample
         type: string_attribute
         string_attribute:
@@ -41,7 +36,7 @@ processors:
           enabled_regex_matching: false
           invert_match: false
 
-      # Policy 2: Sample 50% of high-criticality services
+      # 정책 2: high 중요도 서비스의 50% 샘플링
       - name: high-criticality-probabilistic
         type: and
         and:
@@ -57,7 +52,7 @@ processors:
               probabilistic:
                 sampling_percentage: 50
 
-      # Policy 3: Sample 10% of medium-criticality services
+      # 정책 3: medium 중요도 서비스의 10% 샘플링
       - name: medium-criticality-probabilistic
         type: and
         and:
@@ -73,7 +68,7 @@ processors:
               probabilistic:
                 sampling_percentage: 10
 
-      # Policy 4: Sample 1% of low-criticality services
+      # 정책 4: low 중요도 서비스의 1% 샘플링
       - name: low-criticality-probabilistic
         type: and
         and:
@@ -89,14 +84,14 @@ processors:
               probabilistic:
                 sampling_percentage: 1
 
-      # Policy 5: Always sample error traces regardless of criticality
+      # 정책 5: 중요도와 관계없이 오류 트레이스는 항상 샘플링
       - name: errors-always-sample
         type: status_code
         status_code:
           status_codes:
             - ERROR
 
-      # Policy 6: Always sample slow traces from critical/high services
+      # 정책 6: critical/high 서비스의 느린 트레이스는 항상 샘플링
       - name: slow-critical-traces
         type: and
         and:
@@ -130,18 +125,17 @@ service:
       exporters: [otlp_grpc/jaeger, debug, span_metrics]
 ```
 
-## How It Works
+## 동작 방식
 
-The tail-sampling processor evaluates completed traces against the configured
-policies. A trace is sampled if **any** policy matches:
+tail-sampling 프로세서는 완료된 트레이스를 구성한 정책에 따라 평가한다. 정책 중 **하나라도** 일치하면 트레이스를 샘플링한다.
 
-- **Critical services** are always sampled to ensure full visibility into
-  payment flows, checkout, and user-facing services.
-- **High-criticality services** are sampled at 50%, balancing observability with
-  data volume.
-- **Medium and low-criticality services** are progressively sampled at lower
-  rates to reduce noise from less critical paths.
-- **Errors are always captured** regardless of service criticality, ensuring no
-  issues go unnoticed.
-- **Slow traces** (>5s) from critical and high-criticality services are always
-  sampled to help identify performance bottlenecks.
+- **critical 서비스**는 항상 샘플링해 결제 흐름, checkout, 사용자 대면
+  서비스를 빠짐없이 볼 수 있게 한다.
+- **high 중요도 서비스**는 50%를 샘플링해 옵저버빌리티와 데이터 양의 균형을
+  맞춘다.
+- **medium 및 low 중요도 서비스**는 점점 낮은 비율로 샘플링해 덜 중요한
+  경로의 노이즈를 줄인다.
+- **오류는 서비스 중요도와 관계없이 항상 수집**해 어떤 문제도 놓치지
+  않게 한다.
+- critical 및 high 중요도 서비스의 **느린 트레이스**(5초 초과)는 성능 병목을
+  파악할 수 있도록 항상 샘플링한다.

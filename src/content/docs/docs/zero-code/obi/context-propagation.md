@@ -1,110 +1,80 @@
 ---
-title: Trace context association in OBI
-description: Learn how OBI associates outgoing requests with incoming parent requests for distributed traces.
+title: OBI의 트레이스 컨텍스트 연결
+description: OBI가 분산 트레이스를 위해 송신 요청을 수신 부모 요청에 연결하는 방식을 알아본다.
 sidebar:
-  label: Trace context association
+  label: 트레이스 컨텍스트 연결
 ---
 
-## Introduction
+## 소개
 
-Distributed tracing in OBI has two parts:
+OBI의 분산 트레이싱은 두 부분으로 이루어진다.
 
-1. Find the active parent request for outgoing work.
-2. Propagate the selected W3C `traceparent` value on the outgoing request.
+1. 송신 작업의 활성 부모 요청을 찾는다.
+2. 선택한 W3C `traceparent` 값을 송신 요청에 전파한다.
 
-The [distributed traces](/docs/zero-code/obi/distributed-traces/) guide describes how OBI writes
-trace context to outgoing HTTP/gRPC traffic. This page describes the first part:
-how OBI associates an outgoing request with the incoming request that caused it,
-and where that association can fail.
+[분산 트레이스](/docs/zero-code/obi/distributed-traces/) 가이드는 OBI가 송신 HTTP/gRPC 트래픽에 트레이스 컨텍스트를 쓰는 방식을 설명한다. 이 페이지는 첫 번째 부분, 즉 OBI가 송신 요청을 그 원인이 된 수신 요청에 연결하는 방식과 연결이 실패할 수 있는 지점을 설명한다.
 
-OBI performs this association from eBPF and runtime observations. It does not
-read arbitrary application variables or framework context objects. Instead, it
-uses the supported runtime hand-off mechanisms, socket activity, and OS thread
-relationships described below.
+OBI는 eBPF와 런타임에서 관찰한 정보로 이 연결을 수행한다. 임의의 애플리케이션 변수나 프레임워크 컨텍스트 객체는 읽지 않는다. 대신 아래에서 설명하는 지원 런타임 전달 메커니즘, 소켓 활동, OS 스레드 관계를 사용한다.
 
-## How OBI finds the parent request
+## OBI가 부모 요청을 찾는 방법
 
-When OBI observes an outgoing request, it looks for the parent trace context
-that belongs to the incoming request currently being handled. OBI prefers
-runtime-specific association data when it is available. If there is no
-runtime-specific match, OBI falls back to language-agnostic OS thread and socket
-signals.
+OBI는 송신 요청을 관찰하면 현재 처리 중인 수신 요청에 속한 부모 트레이스 컨텍스트를 찾는다. 런타임별 연결 데이터가 있으면 이를 우선한다. 런타임별 일치 항목이 없으면 언어에 구애받지 않는 OS 스레드 및 소켓 신호로 대체한다.
 
-The association step is separate from the step that writes the outgoing
-`traceparent` value. For example, language-agnostic network-level context
-propagation supports HTTP/1.x and plaintext HTTP/2, including gRPC. Generic
-encrypted HTTP/2 cannot inject context at the network layer; Go library-level
-instrumentation can inject before encryption. Other limitations are documented
-in
-[distributed traces](/docs/zero-code/obi/distributed-traces/#go-context-propagation-by-instrumenting-at-library-level).
+연결 단계는 송신 `traceparent` 값을 쓰는 단계와 별개이다. 예를 들어 언어에 구애받지 않는 네트워크 수준 컨텍스트 전파는 HTTP/1.x와, gRPC를 포함한 평문 HTTP/2를 지원한다. 일반적인 암호화 HTTP/2에는 네트워크 계층에서 컨텍스트를 주입할 수 없다. Go 라이브러리 수준 계측은 암호화 전에 주입할 수 있다. 그 밖의 제한 사항은 [분산 트레이스](/docs/zero-code/obi/distributed-traces/#go-context-propagation-by-instrumenting-at-library-level)에 정리되어 있다.
 
-## Runtime-specific association
+## 런타임별 연결
 
-OBI has runtime-specific support for common asynchronous and threaded execution
-models:
+OBI는 흔한 비동기 실행 모델과 스레드 실행 모델에 런타임별 지원을 제공한다.
 
-| Runtime or component | Association mechanism                                                                                                                          | Supported scope and limitations                                                                                                                                                            |
+| 런타임 또는 컴포넌트 | 연결 메커니즘 | 지원 범위와 제한 사항 |
 | :------------------- | :--------------------------------------------------------------------------------------------------------------------------------------------- | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Go                   | Tracks trace context across goroutines.                                                                                                        | Go `1.18+`. Supports up to 6 nested goroutine levels.                                                                                                                                      |
-| Node.js              | Uses Node.js async hooks to refresh the active request context before async callbacks and to associate outgoing sockets with incoming sockets. | Node.js `12.17+`, excluding `13.0`–`13.9`. Custom handling of `SIGUSR1` can interfere with OBI's Node.js support.                                                                          |
-| Java                 | Tracks hand-offs through common JDK task APIs, including `Executor`, `Runnable`, `Callable`, and `ForkJoinTask`.                               | JDK `8+`. Supports task parent lookup up to 3 hand-off levels. Custom queues or scheduler implementations that do not use these task APIs can fall back to the language-agnostic behavior. |
-| Java virtual threads | Tracks virtual-thread mount and unmount operations so request context is keyed to the virtual thread rather than only the carrier OS thread.   | JDK `21+`. Log enrichment is skipped for requests handled on virtual threads.                                                                                                              |
-| Python asyncio       | Tracks the current `asyncio` task, child task creation, inherited context, and `asyncio.to_thread()` work.                                     | GIL-enabled, 64-bit CPython `3.9`–`3.14`, with the standard event loop or `uvloop`.                                                                                                        |
-| Ruby Puma            | Associates requests when Puma's reactor thread hands accepted work to a worker thread.                                                         | Requires Puma `5.0+`. Ruby services not served by Puma use the language-agnostic behavior.                                                                                                 |
-| NGINX                | Associates an incoming request with the upstream connection selected by NGINX.                                                                 | Applies to NGINX upstream proxying observed by OBI.                                                                                                                                        |
+| Go | 고루틴을 넘나드는 트레이스 컨텍스트를 추적한다. | Go `1.18+`. 중첩 고루틴은 최대 6단계까지 지원한다. |
+| Node.js | Node.js async hooks를 사용해 비동기 콜백 전에 활성 요청 컨텍스트를 갱신하고, 송신 소켓을 수신 소켓과 연결한다. | Node.js `12.17+`, `13.0`–`13.9` 제외. `SIGUSR1`을 사용자 정의로 처리하면 OBI의 Node.js 지원에 방해가 될 수 있다. |
+| Java | `Executor`, `Runnable`, `Callable`, `ForkJoinTask` 등 일반적인 JDK 태스크 API를 통한 전달을 추적한다. | JDK `8+`. 태스크 부모 조회는 최대 3단계 전달까지 지원한다. 이런 태스크 API를 사용하지 않는 사용자 정의 큐나 스케줄러 구현은 언어에 구애받지 않는 동작으로 대체될 수 있다. |
+| Java 가상 스레드 | 가상 스레드의 마운트와 언마운트 작업을 추적해, 요청 컨텍스트가 캐리어 OS 스레드만이 아니라 가상 스레드를 키로 삼게 한다. | JDK `21+`. 가상 스레드에서 처리하는 요청은 로그 보강을 건너뛴다. |
+| Python asyncio | 현재 `asyncio` 태스크, 자식 태스크 생성, 상속된 컨텍스트, `asyncio.to_thread()` 작업을 추적한다. | GIL이 활성화된 64비트 CPython `3.9`–`3.14`, 표준 이벤트 루프 또는 `uvloop`. |
+| Ruby Puma | Puma의 리액터 스레드가 수락한 작업을 워커 스레드에 넘길 때 요청을 연결한다. | Puma `5.0+` 필요. Puma로 서빙하지 않는 Ruby 서비스는 언어에 구애받지 않는 동작을 사용한다. |
+| NGINX | 수신 요청을 NGINX가 선택한 업스트림 연결에 연결한다. | OBI가 관찰하는 NGINX 업스트림 프록시에 적용된다. |
 
-These mechanisms are designed for common framework behavior. For example, OBI
-can usually associate parent and child spans for:
+이 메커니즘은 흔한 프레임워크 동작에 맞춰 설계되었다. 예를 들어 OBI는 대개 다음 경우에 부모 스팬과 자식 스팬을 연결할 수 있다.
 
-- Go handlers that create short goroutine trees while processing a request.
-- Node.js HTTP frameworks that use the standard Node.js async runtime.
-- Java servlet-style applications, such as many Spring MVC services, when
-  outgoing work stays on the request thread or is dispatched through the common
-  JDK task APIs listed above.
-- Python `asyncio` services using the standard event loop or `uvloop`, including
-  work created with `asyncio.create_task()`, `asyncio.gather()`, and
-  `asyncio.to_thread()`.
-- Ruby applications served by Puma.
-- NGINX reverse proxy requests to upstream services.
+- 요청을 처리하면서 짧은 고루틴 트리를 만드는 Go 핸들러.
+- 표준 Node.js 비동기 런타임을 사용하는 Node.js HTTP 프레임워크.
+- 송신 작업이 요청 스레드에 남아 있거나 위에 나열한 일반적인 JDK 태스크 API로
+  디스패치되는 Java 서블릿 방식 애플리케이션(많은 Spring MVC 서비스 등).
+- 표준 이벤트 루프나 `uvloop`를 사용하는 Python `asyncio` 서비스.
+  `asyncio.create_task()`, `asyncio.gather()`, `asyncio.to_thread()`로 만든 작업
+  포함.
+- Puma로 서빙하는 Ruby 애플리케이션.
+- 업스트림 서비스로 보내는 NGINX 리버스 프록시 요청.
 
-## Language-agnostic association
+## 언어에 구애받지 않는 연결
 
-When runtime-specific association is not available, OBI uses language-agnostic
-signals that are visible from eBPF:
+런타임별 연결을 사용할 수 없으면 OBI는 eBPF에서 볼 수 있는, 언어에 구애받지 않는 신호를 사용한다.
 
-- The same OS thread is handling the incoming request and the outgoing request.
-- The outgoing request is made from a child thread or process that OBI can
-  relate back to the original request thread.
-- The request thread performs socket setup or connection live checks before the
-  outgoing request is completed by another worker thread.
+- 같은 OS 스레드가 수신 요청과 송신 요청을 처리한다.
+- 송신 요청이 OBI가 원래 요청 스레드와 관련지을 수 있는 자식 스레드나
+  프로세스에서 만들어진다.
+- 다른 워커 스레드가 송신 요청을 완료하기 전에 요청 스레드가 소켓 설정이나
+  연결 활성 확인을 수행한다.
 
-This fallback allows OBI to handle many synchronous frameworks and some thread
-pool patterns without language-specific code. It is intentionally bounded. OBI
-does not try to reconstruct arbitrary application queues, user-space schedulers,
-or framework-specific context objects that are not visible from the supported
-observations.
+이 대체 방식 덕분에 OBI는 언어별 코드 없이도 많은 동기식 프레임워크와 일부 스레드 풀 패턴을 처리할 수 있다. 이 방식은 의도적으로 범위를 제한한다. OBI는 지원하는 관찰 정보로 보이지 않는 임의의 애플리케이션 큐, 사용자 공간 스케줄러, 프레임워크별 컨텍스트 객체를 재구성하려고 하지 않는다.
 
-## Limitations
+## 제한 사항
 
-OBI can miss the parent-child association when the application moves work in a
-way OBI cannot observe. Common cases include:
+애플리케이션이 OBI가 관찰할 수 없는 방식으로 작업을 옮기면 OBI는 부모-자식 연결을 놓칠 수 있다. 흔한 경우는 다음과 같다.
 
-- Work is placed on a framework queue and all outgoing socket activity happens
-  later on a worker thread that OBI cannot relate to the original request.
-- A reactive or event-loop framework transfers work through scheduling
-  structures that are not covered by the runtime-specific mechanisms above.
-  Spring WebFlux, Netty/Reactor, and custom Java schedulers can still miss
-  association unless the hand-off also passes through an observed JDK task API
-  or a language-agnostic socket signal.
-- A background job, retry, or delayed task continues after the original request
-  context is no longer active.
-- Multiple logical requests are multiplexed on the same OS thread and there is
-  no supported runtime-specific mechanism to identify the active logical task.
-- The active context propagation method cannot write trace context for the
-  outgoing protocol. In particular, generic encrypted HTTP/2 cannot inject
-  context at the network layer.
+- 작업이 프레임워크 큐에 들어가고, 모든 송신 소켓 활동이 나중에 OBI가 원래
+  요청과 관련지을 수 없는 워커 스레드에서 일어난다.
+- 리액티브 또는 이벤트 루프 프레임워크가 위의 런타임별 메커니즘이 다루지 않는
+  스케줄링 구조로 작업을 넘긴다. Spring WebFlux, Netty/Reactor, 사용자 정의 Java
+  스케줄러는 전달이 관찰되는 JDK 태스크 API나 언어에 구애받지 않는 소켓 신호도
+  함께 거치지 않으면 여전히 연결을 놓칠 수 있다.
+- 백그라운드 작업, 재시도, 지연 태스크가 원래 요청 컨텍스트가 더는 활성 상태가
+  아닌 뒤에 계속된다.
+- 여러 논리 요청이 같은 OS 스레드에서 다중화되고, 활성 논리 태스크를 식별하는
+  지원 런타임별 메커니즘이 없다.
+- 활성 컨텍스트 전파 방식이 송신 프로토콜에 트레이스 컨텍스트를 쓸 수 없다.
+  특히 일반적인 암호화 HTTP/2에는 네트워크 계층에서 컨텍스트를 주입할 수 없다.
 
-When parent association fails, OBI can still report spans for the observed
-incoming and outgoing requests, but the outgoing request might start a new trace
-or attach to a different parent than the application-level framework would have
-chosen.
+부모 연결에 실패해도 OBI는 관찰한 수신 요청과 송신 요청의 스팬을 보고할 수 있다. 다만 송신 요청이 새 트레이스를 시작하거나, 애플리케이션 수준 프레임워크가 선택했을 부모와 다른 부모에 붙을 수 있다.

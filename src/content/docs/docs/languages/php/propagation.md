@@ -1,72 +1,50 @@
 ---
-title: Propagation
-description: Context propagation for the PHP API
+title: 전파
+description: PHP API의 컨텍스트 전파
 ---
 
-With context propagation, [Signals](/docs/concepts/signals/) can be correlated
-with each other, regardless of where they are generated. Although not limited to
-tracing, context propagation allows [traces](/docs/concepts/signals/traces/) to
-build causal information about a system across services that are arbitrarily
-distributed across process and network boundaries.
+컨텍스트 전파를 사용하면 [시그널](/docs/concepts/signals/)이 어디에서 생성되었는지와 관계없이 서로 연관 지을 수 있다. 컨텍스트 전파는 트레이싱에만 국한되지 않지만, 이를 통해 [트레이스](/docs/concepts/signals/traces/)는 프로세스와 네트워크 경계를 넘어 임의로 분산된 서비스 전반에 걸쳐 시스템의 인과 정보를 구축할 수 있다.
 
-For the vast majority of use cases, libraries that natively support
-OpenTelemetry or [instrumentation libraries](/docs/languages/php/libraries/) will automatically
-propagate trace context across services for you. It is only in rare cases that
-you will need to propagate context manually.
+대부분의 유스케이스에서는 OpenTelemetry를 네이티브로 지원하는 라이브러리나 [계측 라이브러리](/docs/languages/php/libraries/)가 서비스 간 트레이스 컨텍스트를 자동으로 전파한다. 컨텍스트를 직접 전파해야 하는 경우는 드물다.
 
-To learn more, see [Context propagation](/docs/concepts/context-propagation/).
+자세한 내용은 [컨텍스트 전파](/docs/concepts/context-propagation/)를 참고한다.
 
-Propagation is the mechanism that moves data between services and processes.
-Although not limited to tracing, propagation allows traces to build causal
-information about a system across services that are arbitrarily distributed
-across process and network boundaries.
+전파(propagation)는 서비스와 프로세스 사이에서 데이터를 옮기는 메커니즘이다. 트레이싱에만 국한되지 않지만, 전파를 통해 트레이스는 프로세스와 네트워크 경계를 넘어 임의로 분산된 서비스 전반의 시스템 인과 정보를 만들 수 있다.
 
-OpenTelemetry provides a text-based approach to propagate context to remote
-services using the [W3C Trace Context](https://www.w3.org/TR/trace-context/)
-HTTP headers.
+OpenTelemetry는 [W3C Trace Context](https://www.w3.org/TR/trace-context/) HTTP 헤더를 사용해 원격 서비스로 컨텍스트를 전파하는 텍스트 기반 방식을 제공한다.
 
-## Automatic context propagation
+## 자동 컨텍스트 전파
 
-Auto-instrumentation exists for some of the most popular frameworks, libraries,
-and PHP extensions. Many of them perform incoming and/or outgoing context
-propagation, and can be discovered through the
-[Registry](/ecosystem/registry/?language=php&component=instrumentation) or
-[Packagist](https://packagist.org/packages/open-telemetry/).
+가장 널리 쓰이는 일부 프레임워크, 라이브러리, PHP 익스텐션에는 자동 계측이 있다. 그중 상당수는 들어오는 요청이나 나가는 요청(또는 둘 다)의 컨텍스트 전파를 수행하며, [레지스트리](/ecosystem/registry/?language=php&component=instrumentation)나 [Packagist](https://packagist.org/packages/open-telemetry/)에서 찾을 수 있다.
 
 :::note
-Use auto-instrumentation or instrumentation libraries to propagate context.
-Although you can propagate context manually, the PHP auto-instrumentation and
-instrumentation libraries are well-tested and easier to use.
+컨텍스트는 자동 계측이나 계측 라이브러리를 사용해 전파한다. 직접 전파할 수도 있지만 PHP 자동 계측과 계측 라이브러리는 충분히 검증되었고 사용하기도 더 쉽다.
 :::
 
-### Incoming requests
+### 들어오는 요청
 
-Context propagation can be automatically handled in a number of ways:
+컨텍스트 전파는 여러 방법으로 자동 처리할 수 있다.
 
-- by using a supported PHP Framework (for example: Laravel, Symfony, Slim) along
-  with its corresponding auto-instrumentation package
-- by implementing the [PSR-15](https://www.php-fig.org/psr/psr-15/)
-  `RequestHandlerInterface` in your code, along with its corresponding
-  auto-instrumentation package
-- by using the experimental [auto root span](/docs/languages/php/sdk/#configuration) feature
+- 지원되는 PHP 프레임워크(예: Laravel, Symfony, Slim)를 해당 자동 계측
+  패키지와 함께 사용한다
+- 코드에서 [PSR-15](https://www.php-fig.org/psr/psr-15/)
+  `RequestHandlerInterface`를 구현하고 해당 자동 계측 패키지를 함께
+  사용한다
+- 실험적 기능인 [auto root span](/docs/languages/php/sdk/#configuration)을 사용한다
 
-### Outgoing requests
+### 나가는 요청
 
-Auto-instrumentation packages for HTTP clients and interfaces automatically
-inject W3C tracecontext headers to outgoing HTTP requests include.
+HTTP 클라이언트와 인터페이스용 자동 계측 패키지는 나가는 HTTP 요청에 W3C tracecontext 헤더를 자동으로 주입한다.
 
 <a id="manual-context-propagation"></a>
 
-## Manual context propagation
+## 수동 컨텍스트 전파
 
-In some cases, it is not possible to propagate context using an instrumentation
-library. There might not be an instrumentation library that matches a library
-you're using to have services communicate with each other. Or you might have
-requirements that instrumentation libraries cannot fulfill, even if they exist.
+경우에 따라서는 계측 라이브러리로 컨텍스트를 전파할 수 없다. 서비스 간 통신에 사용하는 라이브러리에 맞는 계측 라이브러리가 없을 수 있다. 또는 계측 라이브러리가 있더라도 충족할 수 없는 요구 사항이 있을 수 있다.
 
-When you must propagate context manually, use the context API.
+컨텍스트를 직접 전파해야 할 때는 컨텍스트 API를 사용한다.
 
-The following snippet shows an example of an outgoing HTTP request:
+다음 코드 조각은 나가는 HTTP 요청의 예시다.
 
 ```php
 $request = new Request('GET', 'http://localhost:8080/resource');
@@ -86,9 +64,7 @@ try {
 }
 ```
 
-Similarly, use the text-based approach to read the W3C Trace Context from
-incoming requests. The following presents an example of processing an incoming
-HTTP request:
+마찬가지로 텍스트 기반 방식을 사용해 들어오는 요청에서 W3C Trace Context를 읽는다. 다음은 들어오는 HTTP 요청을 처리하는 예시다.
 
 ```php
 $request = ServerRequestCreator::createFromGlobals();
@@ -107,7 +83,6 @@ try {
 }
 ```
 
-## Next steps
+## 다음 단계
 
-To learn more about propagation, read the
-[Propagators API specification](/docs/specs/otel/context/api-propagators/).
+전파에 관한 자세한 내용은 [Propagators API 명세](/docs/specs/otel/context/api-propagators/)를 참고한다.

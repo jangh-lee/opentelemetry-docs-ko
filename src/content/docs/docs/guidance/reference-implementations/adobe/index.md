@@ -1,218 +1,203 @@
 ---
-title: "Adobe: An OpenTelemetry pipeline designed for simplicity at scale"
+title: "Adobe: 대규모에서도 단순하게 설계한 OpenTelemetry 파이프라인"
 sidebar:
   label: Adobe
 ---
 
-By [Johanna Öjeling](https://github.com/johannaojeling) (Grafana Labs),
-[Juliano Costa](https://github.com/julianocosta89) (Datadog),
-[Tristan Sloughter](https://github.com/tsloughter) (community),
-[Damien Mathieu](https://github.com/dmathieu) (Elastic),
-[Bogdan Stancu](https://github.com/bogdan-st) (Adobe) | April 8, 2026
+작성: [Johanna Öjeling](https://github.com/johannaojeling)(Grafana Labs),
+[Juliano Costa](https://github.com/julianocosta89)(Datadog),
+[Tristan Sloughter](https://github.com/tsloughter)(커뮤니티),
+[Damien Mathieu](https://github.com/dmathieu)(Elastic),
+[Bogdan Stancu](https://github.com/bogdan-st)(Adobe) | 2026년 4월 8일
 
-This reference implementation features
-[Adobe](https://www.adobe.com/?link-check=no), a global software company.
-Adobe's observability team has built an OpenTelemetry-based telemetry pipeline
-designed for simplicity at massive scale, with thousands of Collectors running
-per signal type across the company's infrastructure.
+이 참조 구현은 글로벌 소프트웨어 기업
+[Adobe](https://www.adobe.com/?link-check=no)를 다룬다.
+Adobe의 옵저버빌리티 팀은 대규모에서도 단순하게 쓸 수 있도록 설계한
+OpenTelemetry 기반 텔레메트리 파이프라인을 구축했으며, 회사 인프라 전반에서
+시그널 유형별로 수천 개의 컬렉터가 실행된다.
 
-## Organizational structure
+## 조직 구조
 
-Adobe's central observability team is responsible for providing observability
-infrastructure across the company. However, as
-[Bogdan Stancu](https://github.com/bogdan-st), Senior Software Engineer,
-explained, Adobe's history of acquisitions means the landscape is not fully
-consolidated. Some large product groups have their own dedicated observability
-teams, while the central team serves as the primary provider.
+Adobe의 중앙 옵저버빌리티 팀은 전사에 옵저버빌리티 인프라를 제공하는 책임을
+맡는다. 다만 시니어 소프트웨어 엔지니어
+[Bogdan Stancu](https://github.com/bogdan-st)의 설명에 따르면, Adobe는 인수
+합병 이력이 있어 환경이 완전히 통합되어 있지는 않다. 일부 대형 제품 그룹은 자체
+옵저버빌리티 전담 팀을 두고 있으며, 중앙 팀이 주 제공자 역할을 한다.
 
-The OpenTelemetry-based pipeline was introduced as a new option alongside
-existing monitoring solutions, designed primarily for new applications and
-deployments. Adoption is voluntary, not mandated. Existing applications with
-established monitoring have not been migrated.
+OpenTelemetry 기반 파이프라인은 기존 모니터링 솔루션과 함께 쓸 수 있는 새
+선택지로 도입되었고, 주로 신규 애플리케이션과 배포를 위해 설계되었다. 도입은
+의무가 아니라 자율이다. 모니터링 체계가 자리 잡은 기존 애플리케이션은
+마이그레이션하지 않았다.
 
-## OpenTelemetry adoption
+## OpenTelemetry 도입
 
-The decision to adopt OpenTelemetry was driven by alignment between the
-project's capabilities and the team's goals. The observability team needed a
-solution that could serve Adobe's diverse technology landscape, support multiple
-backends, and remain simple for service teams to adopt.
+OpenTelemetry 도입 결정은 프로젝트의 역량과 팀의 목표가 맞아떨어진 데서
+나왔다. 옵저버빌리티 팀에는 Adobe의 다양한 기술 환경을 지원하고, 여러 백엔드를
+지원하며, 서비스 팀이 쉽게 도입할 수 있는 솔루션이 필요했다.
 
-> "It matched everything that we wanted," Bogdan said.
+> Bogdan은 "우리가 원하던 모든 것에 맞았다"고 말했다.
 
-The [OpenTelemetry Operator](/docs/platforms/kubernetes/operator/), the
-Collector's component model, and community Helm charts provided the building
-blocks for a platform-level observability offering that could scale without
-requiring deep OpenTelemetry expertise from individual service teams.
+[OpenTelemetry Operator](/docs/platforms/kubernetes/operator/), 컬렉터의
+컴포넌트 모델, 커뮤니티 Helm 차트는 개별 서비스 팀에 깊은 OpenTelemetry 전문
+지식을 요구하지 않고도 확장할 수 있는 플랫폼 수준 옵저버빌리티 서비스의 구성
+요소가 되었다.
 
-## Architecture: A three-tier collector pipeline
+## 아키텍처: 3계층 컬렉터 파이프라인
 
-Adobe's collector architecture follows a three-tier design: a user-facing Helm
-chart containing two collectors, a centralized managed namespace with per-signal
-collector deployments, and the observability backends.
+Adobe의 컬렉터 아키텍처는 3계층 설계를 따른다. 컬렉터 두 개를 담은 사용자용
+Helm 차트, 시그널별 컬렉터 디플로이먼트가 있는 중앙 관리 네임스페이스, 그리고
+옵저버빌리티 백엔드로 이루어진다.
 
-![Adobe architecture diagram](../../../../../../assets/docs/guidance/reference-implementations/adobe/adobe-architecture.png)
+![Adobe 아키텍처 다이어그램](../../../../../../assets/docs/guidance/reference-implementations/adobe/adobe-architecture.png)
 
-### Tier 1: The user Helm chart
+### 계층 1: 사용자 Helm 차트
 
-The observability team provides a Helm chart that service teams deploy into
-their own namespaces. This chart creates two collectors:
+옵저버빌리티 팀은 서비스 팀이 자기 네임스페이스에 배포하는 Helm 차트를
+제공한다. 이 차트는 컬렉터 두 개를 생성한다.
 
-**Sidecar Collector (in the application pod)**: Runs alongside the application
-container and is intentionally locked down. Service teams cannot modify its
-configuration. It collects all telemetry: metrics, logs, traces, regardless of
-what the team has chosen to export downstream. The configuration is immutable to
-prevent application restarts caused by configuration changes.
+**사이드카 컬렉터(애플리케이션 파드 안)**: 애플리케이션 컨테이너와 함께
+실행되며 의도적으로 잠겨 있다. 서비스 팀은 구성을 수정할 수 없다. 팀이
+다운스트림으로 무엇을 내보내기로 했는지와 관계없이 메트릭, 로그, 트레이스 등
+모든 텔레메트리를 수집한다. 구성 변경 때문에 애플리케이션이 재시작되지 않도록
+구성은 변경할 수 없게 되어 있다.
 
-**Deployment Collector (standalone)**: Receives telemetry from the sidecar over
-OTLP and handles routing and export. Unlike the sidecar, this collector _is_
-configurable through Helm values. The observability team provides sensible
-defaults, but service teams can customize exporters and add new destinations.
-When configuration changes, only the deployment collector restarts. The
-application pod and its sidecar remain untouched.
+**디플로이먼트 컬렉터(독립 실행)**: 사이드카에서 OTLP로 텔레메트리를 받아
+라우팅과 내보내기를 처리한다. 사이드카와 달리 이 컬렉터는 Helm 값으로 _구성할
+수 있다_. 옵저버빌리티 팀이 적절한 기본값을 제공하지만, 서비스 팀은 익스포터를
+사용자 정의하고 새 대상을 추가할 수 있다. 구성이 바뀌면 디플로이먼트 컬렉터만
+재시작된다. 애플리케이션 파드와 사이드카는 영향을 받지 않는다.
 
-### Tier 2: The managed namespace
+### 계층 2: 관리 네임스페이스
 
-The deployment collectors forward telemetry to a centralized namespace managed
-entirely by the observability team. A key architectural decision here is
-signal-level isolation: the managed namespace runs a separate collector
-deployment for each telemetry type: one for metrics, one for logs, and one for
-traces.
+디플로이먼트 컬렉터는 옵저버빌리티 팀이 전적으로 관리하는 중앙 네임스페이스로
+텔레메트리를 전달한다. 여기서 핵심 아키텍처 결정은 시그널 수준의 격리다. 관리
+네임스페이스는 텔레메트리 유형마다 별도의 컬렉터 디플로이먼트를 실행한다.
+메트릭용, 로그용, 트레이스용이 각각 하나씩이다.
 
-If a backend becomes rate-limited or starts rejecting data for one signal type,
-the others continue flowing uninterrupted. Despite handling thousands of
-collectors' worth of upstream traffic, these managed deployments have generally
-operated at default replica counts without requiring aggressive auto-scaling.
+어떤 백엔드가 한 시그널 유형에 속도 제한을 걸거나 데이터를 거부하기 시작해도
+나머지는 중단 없이 계속 흐른다. 컬렉터 수천 개 분량의 업스트림 트래픽을
+처리하는데도, 이 관리 디플로이먼트들은 대체로 공격적인 오토스케일링 없이 기본
+레플리카 수로 운영되었다.
 
-Service teams configure their desired backend through Helm values, which sets an
-HTTP header on OTLP exports. The managed namespace collectors use this header
-with the
-[routing connector](https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/6aff35ab5351482a4664f29a7d5428cedcf61a92/connector/routingconnector?from_branch=main)
-to direct telemetry to the correct exporter.
+서비스 팀은 Helm 값으로 원하는 백엔드를 설정하며, 이 값은 OTLP 내보내기에
+HTTP 헤더를 설정한다. 관리 네임스페이스의 컬렉터는 이 헤더를
+[라우팅 커넥터](https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/6aff35ab5351482a4664f29a7d5428cedcf61a92/connector/routingconnector?from_branch=main)와
+함께 사용해 텔레메트리를 올바른 익스포터로 보낸다.
 
-### Tier 3: The observability backends
+### 계층 3: 옵저버빌리티 백엔드
 
-The managed namespace collectors export telemetry to backend destinations
-managed by the observability team. Multiple backends are supported, and teams
-select their destination through the Helm chart's values file.
+관리 네임스페이스의 컬렉터는 옵저버빌리티 팀이 관리하는 백엔드 대상으로
+텔레메트리를 내보낸다. 여러 백엔드를 지원하며, 팀은 Helm 차트의 values 파일로
+대상을 선택한다.
 
-## Auto-instrumentation: Two lines and it works
+## 자동 계측: 두 줄이면 동작한다
 
-Adobe leverages the OpenTelemetry Operator for auto-instrumentation across the
-languages supported by OpenTelemetry. The Operator is deployed to every cluster,
-and service teams enable instrumentation by adding two annotations to their
-Kubernetes deployment manifests:
+Adobe는 OpenTelemetry가 지원하는 언어 전반의 자동 계측에 OpenTelemetry
+Operator를 활용한다. Operator는 모든 클러스터에 배포되어 있고, 서비스 팀은
+쿠버네티스 디플로이먼트 매니페스트에 어노테이션 두 개를 추가해 계측을
+활성화한다.
 
 ```yaml
 instrumentation.opentelemetry.io/inject-java: 'true'
 sidecar.opentelemetry.io/inject: 'true'
 ```
 
-> "People add two lines in their deployment. And it just works," Bogdan said.
+> Bogdan은 "디플로이먼트에 두 줄을 추가하면 그냥 동작한다"고 말했다.
 
-Teams select their language in the Helm values, and the Operator handles the
-rest. While teams are free to add manual SDK instrumentation—the sidecar accepts
-all OTLP data—the observability team's supported path focuses on the
-auto-instrumentation experience. The Operator has handled the scale of managing
-sidecars and auto-instrumentation across the deployment fleet without issues.
+팀이 Helm 값에서 언어를 선택하면 나머지는 Operator가 처리한다. 팀은 자유롭게
+수동 SDK 계측을 추가할 수 있고 사이드카는 모든 OTLP 데이터를 받지만,
+옵저버빌리티 팀이 지원하는 경로는 자동 계측 경험에 집중한다. Operator는 배포
+전체에 걸친 사이드카와 자동 계측 관리를 규모에 맞춰 문제없이 처리해 왔다.
 
-This design philosophy runs through the entire platform: make the default path
-require as little effort as possible, while leaving the door open for advanced
-use cases.
+이 설계 철학은 플랫폼 전체에 배어 있다. 기본 경로는 최대한 손이 덜 가게
+만들되, 고급 유스케이스를 위한 문은 열어 둔다.
 
-## Custom distribution and components
+## 사용자 정의 배포판과 컴포넌트
 
-Adobe builds its own OpenTelemetry Collector distribution to include only the
-components they use, avoiding unnecessary dependencies from Contrib. This custom
-distribution is the default in the Helm chart provided to service teams.
-However, teams can manually switch to the Contrib distribution if they need
-components not included in the custom build.
+Adobe는 Contrib의 불필요한 의존성을 피하고 실제 사용하는 컴포넌트만 담도록
+자체 OpenTelemetry 컬렉터 배포판을 빌드한다. 이 사용자 정의 배포판이 서비스
+팀에 제공하는 Helm 차트의 기본값이다. 다만 사용자 정의 빌드에 없는 컴포넌트가
+필요하면 팀이 직접 Contrib 배포판으로 전환할 수 있다.
 
-Adobe also maintains custom components, most notably an extension addressing a
-fundamental challenge in their chained collector architecture.
+Adobe는 사용자 정의 컴포넌트도 유지보수한다. 대표적인 것이 체인으로 연결한
+컬렉터 아키텍처의 근본적인 문제를 해결하는 익스텐션이다.
 
-### The chain collector problem
+### 체인 컬렉터 문제
 
-When collectors are chained, error visibility becomes a problem. The OTLP
-transaction between the user's deployment collector and the managed namespace
-collector completes with a 200 response _before_ the managed namespace collector
-attempts to export to the backend. If the backend rejects the data, the error is
-only visible in the managed namespace collector's logs.
+컬렉터를 체인으로 연결하면 오류 가시성이 문제가 된다. 사용자의 디플로이먼트
+컬렉터와 관리 네임스페이스 컬렉터 사이의 OTLP 트랜잭션은 관리 네임스페이스
+컬렉터가 백엔드로 내보내기를 시도하기 _전에_ 200 응답으로 완료된다. 백엔드가
+데이터를 거부하면 오류는 관리 네임스페이스 컬렉터의 로그에서만 보인다.
 
-> "The user would just see 200s. Metrics exported, all good," Bogdan explained.
-> "Which we didn't want."
+> Bogdan은 "사용자에게는 200만 보인다. 메트릭을 내보냈고 다 괜찮아 보인다"고
+> 설명하며 "우리는 그걸 원하지 않았다"고 말했다.
 
-To address this, Bogdan built a custom extension that acts as a circuit breaker
-for backend authentication. The extension runs in the managed namespace
-collector's receiver, proactively sending mock authentication requests to the
-backend and caching results. If authentication fails, it returns a 401 to the
-upstream collector before the OTLP transaction completes, propagating the error
-back to where users can see it.
+이를 해결하기 위해 Bogdan은 백엔드 인증의 서킷 브레이커 역할을 하는 사용자 정의
+익스텐션을 만들었다. 이 익스텐션은 관리 네임스페이스 컬렉터의 리시버에서
+실행되며, 백엔드에 모의 인증 요청을 선제적으로 보내고 결과를 캐시한다. 인증에
+실패하면 OTLP 트랜잭션이 완료되기 전에 업스트림 컬렉터에 401을 반환해, 사용자가
+볼 수 있는 곳까지 오류를 되돌려 전파한다.
 
-Building this extension was one of Bogdan's first Go projects. The experience of
-trying to contribute upstream sparked deeper involvement with the OpenTelemetry
-community. Looking ahead, Bogdan would welcome a more general back-pressure
-mechanism in the Collector, where exporter failures propagate upstream through
-chained collectors.
+이 익스텐션은 Bogdan의 초기 Go 프로젝트 중 하나였다. 업스트림에 기여하려던
+경험은 OpenTelemetry 커뮤니티에 더 깊이 참여하는 계기가 되었다. 앞으로 Bogdan은
+익스포터 실패가 체인으로 연결된 컬렉터를 거쳐 업스트림으로 전파되는, 더 범용적인
+백프레셔 메커니즘이 컬렉터에 생기기를 바란다.
 
-## Deployment and lifecycle management
+## 배포와 라이프사이클 관리
 
-The observability team upgrades their collector distribution and the
-OpenTelemetry Operator on a quarterly cadence. Upgrade issues have been rare.
+옵저버빌리티 팀은 분기마다 컬렉터 배포판과 OpenTelemetry Operator를
+업그레이드한다. 업그레이드 문제는 드물었다.
 
-When the Helm chart is updated, service teams pick up the new collector version
-on their next deployment. However, the observability team has encountered a
-compatibility challenge between the Operator and older collector versions: when
-the Operator is upgraded, it can modify the `OpenTelemetryCollector` custom
-resource to align with new configuration expectations. If a service team is
-running a significantly older collector version, these changes can be
-incompatible, preventing collectors from starting.
+Helm 차트가 업데이트되면 서비스 팀은 다음 배포 때 새 컬렉터 버전을 받는다.
+그러나 옵저버빌리티 팀은 Operator와 구버전 컬렉터 사이의 호환성 문제를 겪었다.
+Operator를 업그레이드하면 새 구성 요구사항에 맞추기 위해
+`OpenTelemetryCollector` 사용자 정의 리소스를 수정할 수 있다. 서비스 팀이 상당히
+오래된 컬렉터 버전을 실행 중이면 이 변경이 호환되지 않아 컬렉터가 시작되지 않을
+수 있다.
 
-The resolution is straightforward—upgrading the collector fixes the issue—but it
-has caused confusion for teams whose collectors suddenly break without any
-changes on their end.
+해결 방법은 간단하다. 컬렉터를 업그레이드하면 문제가 해결된다. 하지만 자기 쪽은
+아무것도 바꾸지 않았는데 컬렉터가 갑자기 망가지는 팀에는 혼란을 주었다.
 
-### Navigating component deprecations
+### 컴포넌트 사용 중단 대응
 
-Adobe's deployment has also navigated component deprecations as OpenTelemetry
-evolves. The team originally used the routing processor to direct telemetry to
-different backends based on HTTP headers, but migrated to the routing connector
-when the processor was deprecated.
+Adobe의 배포는 OpenTelemetry가 발전하면서 생긴 컴포넌트 사용 중단에도
+대응해 왔다. 팀은 원래 라우팅 프로세서를 사용해 HTTP 헤더에 따라 텔레메트리를
+서로 다른 백엔드로 보냈지만, 이 프로세서가 사용 중단되자 라우팅 커넥터로
+마이그레이션했다.
 
-While the migration required work, the team views this as an expected part of
-working with a rapidly evolving project.
+마이그레이션에는 작업이 필요했지만, 팀은 이를 빠르게 발전하는 프로젝트와 함께
+일할 때 예상해야 하는 부분으로 본다.
 
-> "This is a risk we knew about, the whole OpenTelemetry landscape is changing
-> constantly and the benefits outweigh the 'issues' if you can call fast
-> development an issue," Bogdan explained.
+> Bogdan은 "알고 있던 위험이다. OpenTelemetry 생태계 전체가 끊임없이 변하고
+> 있고, 빠른 개발을 문제라고 부를 수 있다면 그 '문제'보다 이점이 더 크다"고
+> 설명했다.
 
-## What works well
+## 잘 동작하는 점
 
-The overall experience has been positive. The Collector's component model, the
-auto-instrumentation experience via the Operator, and the Helm chart-based
-deployment model have all worked reliably. The plug-and-play nature of the
-platform, where teams go from zero to full observability with minimal
-configuration, has been positively received by adopting teams.
+전반적인 경험은 긍정적이었다. 컬렉터의 컴포넌트 모델, Operator를 통한 자동 계측
+경험, Helm 차트 기반 배포 모델은 모두 안정적으로 동작했다. 팀이 최소한의
+구성만으로 아무것도 없는 상태에서 완전한 옵저버빌리티를 갖추는 플랫폼의
+플러그 앤 플레이 특성은 도입 팀에게 좋은 평가를 받았다.
 
-## Advice for others
+## 다른 조직을 위한 조언
 
-Based on Adobe's experience building a platform-level observability pipeline:
+플랫폼 수준의 옵저버빌리티 파이프라인을 구축한 Adobe의 경험에서 얻은 조언은
+다음과 같다.
 
-- **Treat OpenTelemetry as a platform to build on**: Don't expect it to solve
-  all your problems out of the box. It's designed to be extended and customized
-  for your specific needs.
-- **Don't be afraid to build custom components**: The Collector's architecture
-  makes it straightforward to build extensions tailored to your needs.
-- **Design for user simplicity**: Make the default path require minimal effort.
-  The teams consuming your platform are not observability experts.
-- **Plan for error visibility in chained collectors**: OTLP transaction success
-  does not guarantee end-to-end delivery. Consider how errors will surface to
-  users.
+- **OpenTelemetry를 그 위에 구축하는 플랫폼으로 다룬다**: 설치만으로 모든
+  문제가 해결되리라 기대하지 않는다. 각자의 필요에 맞게 확장하고 사용자
+  정의하도록 설계되어 있다.
+- **사용자 정의 컴포넌트 만들기를 두려워하지 않는다**: 컬렉터 아키텍처에서는
+  필요에 맞는 익스텐션을 쉽게 만들 수 있다.
+- **사용자가 단순하게 쓰도록 설계한다**: 기본 경로는 최소한의 노력만 들게
+  만든다. 플랫폼을 쓰는 팀은 옵저버빌리티 전문가가 아니다.
+- **체인 컬렉터의 오류 가시성을 계획한다**: OTLP 트랜잭션이 성공해도 종단 간
+  전달이 보장되지는 않는다. 오류가 사용자에게 어떻게 드러날지 고려한다.
 
-## Takeaways
+## 요약
 
-Adobe's story illustrates how a central observability team can offer a scalable,
-self-service OpenTelemetry pipeline across a large and diverse organization. By
-combining the Operator, Helm charts, sidecars, and per-signal collector
-deployments, they've created a platform where service teams get observability
-with minimal effort, while the observability team retains control over
-centralized infrastructure.
+Adobe의 사례는 중앙 옵저버빌리티 팀이 크고 다양한 조직 전체에 확장 가능한
+셀프서비스 OpenTelemetry 파이프라인을 제공하는 방법을 보여준다. Operator, Helm
+차트, 사이드카, 시그널별 컬렉터 디플로이먼트를 결합해, 서비스 팀은 최소한의
+노력으로 옵저버빌리티를 얻고 옵저버빌리티 팀은 중앙 인프라의 통제권을 유지하는
+플랫폼을 만들었다.

@@ -1,31 +1,28 @@
 ---
-title: Extensions
-description: Extensions add capabilities to the agent without having to create a separate distribution.
+title: 익스텐션
+description: 익스텐션은 별도 배포판을 만들지 않고도 에이전트에 기능을 추가한다.
 ---
 
 <?code-excerpt path-base="content-modules/opentelemetry-java-examples/doc-snippets/extensions-minimal"?>
 
-## Introduction
+## 소개
 
-Extensions add new features and capabilities to the OpenTelemetry Java agent
-without requiring you to create a separate distribution (a custom version of the
-entire agent). Think of extensions as plugins that customize how the agent
-behaves.
+익스텐션을 사용하면 별도 배포판(에이전트 전체의 맞춤 버전)을 만들지 않고도 OpenTelemetry Java 에이전트에 새 기능을 추가할 수 있다. 익스텐션은 에이전트의 동작 방식을 바꾸는 플러그인이라고 보면 된다.
 
-Extensions allow you to:
+익스텐션으로 할 수 있는 일은 다음과 같다.
 
-- Add new instrumentations for libraries not currently supported
-- Customize existing instrumentation behavior
-- Implement custom SDK components (samplers, exporters, propagators)
-- Customize configuration programmatically, for cases that aren't covered by
-  environment variables or declarative configuration
-- Modify telemetry data collection and processing
+- 아직 지원하지 않는 라이브러리용 계측 추가
+- 기존 계측 동작의 사용자 정의
+- 사용자 정의 SDK 컴포넌트(샘플러, 익스포터, 전파자(propagator)) 구현
+- 환경 변수나 선언적 구성으로 처리할 수 없는 경우를 위한 프로그래밍 방식의
+  구성 사용자 정의
+- 텔레메트리 데이터 수집 및 처리 방식 수정
 
-## Quick start
+## 빠른 시작
 
-Here's a minimal extension that adds a custom span processor to get you started:
+다음은 시작하는 데 도움이 되도록 사용자 정의 스팬 프로세서를 추가하는 최소한의 익스텐션이다.
 
-Create a Gradle project (build.gradle.kts):
+Gradle 프로젝트를 생성한다(build.gradle.kts).
 
 <?code-excerpt "build.gradle.kts"?>
 ```kotlin
@@ -41,20 +38,20 @@ java {
 }
 
 dependencies {
-    // Use BOM to manage OpenTelemetry dependency versions
+    // BOM으로 OpenTelemetry 의존성 버전을 관리한다
     compileOnly(platform("io.opentelemetry:opentelemetry-bom:1.64.0"))
 
-    // OpenTelemetry SDK autoconfiguration SPI (provided by agent)
+    // OpenTelemetry SDK 자동 구성 SPI(에이전트가 제공)
     compileOnly("io.opentelemetry:opentelemetry-sdk-extension-autoconfigure-spi")
 
-    // OpenTelemetry SDK (needed for SpanProcessor and trace classes)
+    // OpenTelemetry SDK(SpanProcessor와 트레이스 클래스에 필요)
     compileOnly("io.opentelemetry:opentelemetry-sdk")
 
-    // Annotation processor for automatic SPI registration
+    // SPI 자동 등록을 위한 어노테이션 프로세서
     compileOnly("com.google.auto.service:auto-service:1.1.1")
     annotationProcessor("com.google.auto.service:auto-service:1.1.1")
 
-    // Add any external dependencies with 'implementation' scope
+    // 외부 의존성은 'implementation' 스코프로 추가한다
     // implementation("org.apache.commons:commons-lang3:3.19.0")
 }
 
@@ -63,7 +60,7 @@ tasks.assemble {
 }
 ```
 
-Create a `SpanProcessor` implementation:
+`SpanProcessor` 구현을 생성한다.
 
 <?code-excerpt "src/main/java/otel/MySpanProcessor.java" from="public"?>
 ```java
@@ -71,7 +68,7 @@ public class MySpanProcessor implements SpanProcessor {
 
   @Override
   public void onStart(Context parentContext, ReadWriteSpan span) {
-    // Add custom attributes when span starts
+    // 스팬이 시작될 때 사용자 정의 속성을 추가한다
     span.setAttribute("custom.processor", "active");
   }
 
@@ -82,7 +79,7 @@ public class MySpanProcessor implements SpanProcessor {
 
   @Override
   public void onEnd(ReadableSpan span) {
-    // Process span when it ends (optional)
+    // 스팬이 끝날 때 처리한다(선택 사항)
   }
 
   @Override
@@ -97,8 +94,7 @@ public class MySpanProcessor implements SpanProcessor {
 }
 ```
 
-Create an extension class that uses the `AutoConfigurationCustomizerProvider`
-SPI:
+`AutoConfigurationCustomizerProvider` SPI를 사용하는 익스텐션 클래스를 생성한다.
 
 <?code-excerpt "src/main/java/otel/MyExtensionProvider.java" from="@AutoService"?>
 ```java
@@ -119,13 +115,13 @@ public class MyExtensionProvider implements AutoConfigurationCustomizerProvider 
 }
 ```
 
-Build the extension:
+익스텐션을 빌드한다.
 
 ```bash
 ./gradlew shadowJar
 ```
 
-Use the extension:
+익스텐션을 사용한다.
 
 ```bash
 java -javaagent:opentelemetry-javaagent.jar \
@@ -135,26 +131,23 @@ java -javaagent:opentelemetry-javaagent.jar \
 
 <a id="using-extensions"></a>
 
-## Using extensions
+## 익스텐션 사용
 
-There are two ways to use extensions with the Java agent:
+Java 에이전트에서 익스텐션을 사용하는 방법은 두 가지다.
 
-- **Load as a separate JAR file** - Flexible for development and testing
-- **Embed in the agent** - Single JAR deployment for production
+- **별도 JAR 파일로 로드** - 개발과 테스트에 유연하다
+- **에이전트에 내장** - 프로덕션용 단일 JAR 배포
 
-| Approach            | Pros                                                 | Cons                                  | Best for                 |
+| 방식 | 장점 | 단점 | 적합한 용도 |
 | ------------------- | ---------------------------------------------------- | ------------------------------------- | ------------------------ |
-| **Runtime loading** | Easy to swap extensions, no rebuild needed           | Extra command-line flag required      | Development, testing     |
-| **Embedding**       | Single JAR, simpler deployment, can't forget to load | Requires rebuild to change extensions | Production, distribution |
+| **런타임 로드** | 익스텐션 교체가 쉽고 다시 빌드할 필요가 없음 | 추가 커맨드라인 플래그 필요 | 개발, 테스트 |
+| **내장** | 단일 JAR, 더 간단한 배포, 로드를 빠뜨릴 수 없음 | 익스텐션을 바꾸려면 다시 빌드해야 함 | 프로덕션, 배포 |
 
-### Loading extensions at runtime
+### 런타임에 익스텐션 로드
 
-Extensions can be loaded at runtime using the `otel.javaagent.extensions` system
-property or `OTEL_JAVAAGENT_EXTENSIONS` environment variable. This configuration
-option accepts comma-separated paths to extension JAR files or directories
-containing extension JARs.
+익스텐션은 `otel.javaagent.extensions` 시스템 속성이나 `OTEL_JAVAAGENT_EXTENSIONS` 환경 변수를 사용해 런타임에 로드할 수 있다. 이 구성 옵션은 익스텐션 JAR 파일이나 익스텐션 JAR이 들어 있는 디렉터리의 경로를 쉼표로 구분해 받는다.
 
-#### Single extension
+#### 단일 익스텐션
 
 ```bash
 java -javaagent:path/to/opentelemetry-javaagent.jar \
@@ -162,7 +155,7 @@ java -javaagent:path/to/opentelemetry-javaagent.jar \
      -jar myapp.jar
 ```
 
-#### Multiple extensions
+#### 여러 익스텐션
 
 ```bash
 java -javaagent:path/to/opentelemetry-javaagent.jar \
@@ -170,10 +163,9 @@ java -javaagent:path/to/opentelemetry-javaagent.jar \
      -jar myapp.jar
 ```
 
-#### Extension directory
+#### 익스텐션 디렉터리
 
-You can specify a directory containing multiple extension JARs, and all JARs in
-that directory will be loaded:
+여러 익스텐션 JAR이 들어 있는 디렉터리를 지정할 수 있으며, 그 디렉터리의 모든 JAR이 로드된다.
 
 ```bash
 java -javaagent:path/to/opentelemetry-javaagent.jar \
@@ -181,9 +173,9 @@ java -javaagent:path/to/opentelemetry-javaagent.jar \
      -jar myapp.jar
 ```
 
-#### Mixed paths
+#### 경로 혼합
 
-You can combine individual JAR files and directories:
+개별 JAR 파일과 디렉터리를 함께 지정할 수 있다.
 
 ```bash
 java -javaagent:path/to/opentelemetry-javaagent.jar \
@@ -191,44 +183,39 @@ java -javaagent:path/to/opentelemetry-javaagent.jar \
      -jar myapp.jar
 ```
 
-#### How extension loading works
+#### 익스텐션 로드 방식
 
-When you load extensions at runtime, the agent:
+런타임에 익스텐션을 로드하면 에이전트는 다음을 수행한다.
 
-1. Makes OpenTelemetry APIs available to your extension without needing to
-   package them in your extension JAR
-2. Discovers your extension's components using Java's
+1. 익스텐션 JAR에 OpenTelemetry API를 패키징하지 않아도 익스텐션에서 사용할 수
+   있게 한다
+2. Java의
    [ServiceLoader](https://docs.oracle.com/en/java/javase/11/docs/api/java.base/java/util/ServiceLoader.html)
-   mechanism (via `@AutoService` annotations in your code, for example)
+   메커니즘(예: 코드의 `@AutoService` 어노테이션)으로 익스텐션의 컴포넌트를 탐색한다
 
-### Embedding extensions in the agent
+### 에이전트에 익스텐션 내장
 
-Another deployment option is to create a single JAR file that contains both the
-OpenTelemetry Java agent and your extension(s). This approach simplifies
-deployment (just one JAR file to manage) and eliminates the need for the
-`-Dotel.javaagent.extensions` command line option, which makes it harder to
-accidentally forget to load your extension.
+또 다른 배포 방법은 OpenTelemetry Java 에이전트와 익스텐션을 모두 담은 단일 JAR 파일을 만드는 것이다. 이 방식은 배포를 단순하게 하고(관리할 JAR 파일이 하나뿐이다) `-Dotel.javaagent.extensions` 커맨드라인 옵션이 필요 없어지므로, 실수로 익스텐션 로드를 빠뜨리기 어려워진다.
 
-#### How it works
+#### 동작 원리
 
-The agent automatically looks for extensions in a special `extensions/`
-directory inside the agent JAR file, so we can use a Gradle build task to:
+에이전트는 에이전트 JAR 파일 내부의 특수한 `extensions/` 디렉터리에서 익스텐션을 자동으로 찾는다. 따라서 Gradle 빌드 태스크로 다음을 수행할 수 있다.
 
-1. Download the OpenTelemetry Java agent JAR
-2. Extract its contents
-3. Add your extension JAR(s) into the `extensions/` directory
-4. Repackage everything into a single JAR
+1. OpenTelemetry Java 에이전트 JAR 다운로드
+2. 내용물 압축 해제
+3. `extensions/` 디렉터리에 익스텐션 JAR 추가
+4. 전체를 단일 JAR로 다시 패키징
 
-#### The `extendedAgent` Gradle task
+#### `extendedAgent` Gradle 태스크
 
-Add the following to your extension project's `build.gradle.kts` file:
+익스텐션 프로젝트의 `build.gradle.kts` 파일에 다음을 추가한다.
 
 ```kotlin
 plugins {
     id("java")
 
-    // Shadow plugin: Combines all your extension's code and dependencies into one JAR
-    // This is required because extensions must be packaged as a single JAR file
+    // Shadow 플러그인: 익스텐션의 모든 코드와 의존성을 하나의 JAR로 합친다
+    // 익스텐션은 단일 JAR 파일로 패키징해야 하므로 필요하다
     id("com.gradleup.shadow") version "9.2.2"
 }
 
@@ -236,13 +223,13 @@ group = "com.example"
 version = "1.0"
 
 configurations {
-    // Create a temporary configuration to download the agent JAR
-    // Think of this as a "download slot" that's separate from your extension's dependencies
+    // 에이전트 JAR을 다운로드할 임시 configuration을 만든다
+    // 익스텐션 의존성과 분리된 "다운로드 슬롯"이라고 보면 된다
     create("otel")
 }
 
 dependencies {
-    // Download the official OpenTelemetry Java agent into the 'otel' configuration
+    // 공식 OpenTelemetry Java 에이전트를 'otel' configuration에 다운로드한다
     "otel"("io.opentelemetry.javaagent:opentelemetry-javaagent:2.34.0")
 
     /*
@@ -253,30 +240,30 @@ dependencies {
     compileOnly("io.opentelemetry:opentelemetry-sdk:1.69.1")
     compileOnly("io.opentelemetry:opentelemetry-api:1.69.1")
 
-    // Required for custom instrumentation
+    // 사용자 정의 계측에 필요
     compileOnly("io.opentelemetry.javaagent:opentelemetry-javaagent-extension-api:2.34.0-alpha")
     compileOnly("io.opentelemetry.instrumentation:opentelemetry-instrumentation-api-incubator:2.34.0-alpha")
     compileOnly("net.bytebuddy:byte-buddy:1.15.10")
 
-    // Provides @AutoService annotation that makes registration of our SPI implementations much easier
+    // SPI 구현 등록을 훨씬 쉽게 해 주는 @AutoService 어노테이션을 제공한다
     compileOnly("com.google.auto.service:auto-service:1.1.1")
     annotationProcessor("com.google.auto.service:auto-service:1.1.1")
 }
 
-// Task: Create an extended agent JAR (agent + your extension)
+// 태스크: 확장 에이전트 JAR 생성(에이전트 + 익스텐션)
 val extendedAgent by tasks.registering(Jar::class) {
     dependsOn(configurations["otel"])
     archiveFileName.set("opentelemetry-javaagent.jar")
 
-    // Step 1: Unpack the official agent JAR
+    // 1단계: 공식 에이전트 JAR의 압축을 푼다
     from(zipTree(configurations["otel"].singleFile))
 
-    // Step 2: Add your extension JAR to the "extensions/" directory
+    // 2단계: "extensions/" 디렉터리에 익스텐션 JAR을 추가한다
     from(tasks.shadowJar.get().archiveFile) {
         into("extensions")
     }
 
-    // Step 3: Preserve the agent's startup configuration (MANIFEST.MF)
+    // 3단계: 에이전트의 시작 구성(MANIFEST.MF)을 유지한다
     doFirst {
         manifest.from(
             zipTree(configurations["otel"].singleFile).matching {
@@ -287,35 +274,33 @@ val extendedAgent by tasks.registering(Jar::class) {
 }
 
 tasks {
-    // Make sure the shadow JAR is built during the normal build process
+    // 일반 빌드 과정에서 shadow JAR이 빌드되도록 한다
     assemble {
         dependsOn(shadowJar)
     }
 }
 ```
 
-For a complete example, reference the gradle file from the
-[extension example](https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/main/examples/extension/build.gradle.kts).
+전체 예제는 [익스텐션 예제](https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/main/examples/extension/build.gradle.kts)의 gradle 파일을 참고한다.
 
-#### Building and using the extended agent
+#### 확장 에이전트 빌드 및 사용
 
-Once you've added the `extendedAgent` task to your `build.gradle.kts`:
+`build.gradle.kts`에 `extendedAgent` 태스크를 추가한 뒤에는 다음과 같이 한다.
 
 ```bash
-# 1. Build your extension and create the extended agent
+# 1. 익스텐션을 빌드하고 확장 에이전트를 생성한다
 ./gradlew extendedAgent
 
-# 2. Find the output in build/libs/
+# 2. build/libs/에서 결과물을 확인한다
 ls build/libs/opentelemetry-javaagent.jar
 
-# 3. Use it with your application (no -Dotel.javaagent.extensions needed)
+# 3. 애플리케이션에 사용한다(-Dotel.javaagent.extensions 불필요)
 java -javaagent:build/libs/opentelemetry-javaagent.jar -jar myapp.jar
 ```
 
-#### Embedding multiple extensions
+#### 여러 익스텐션 내장
 
-To embed multiple extensions, modify the `extendedAgent` task to include
-multiple extension JARs:
+여러 익스텐션을 내장하려면 `extendedAgent` 태스크가 여러 익스텐션 JAR을 포함하도록 수정한다.
 
 ```kotlin
 val extendedAgent by tasks.registering(Jar::class) {
@@ -324,7 +309,7 @@ val extendedAgent by tasks.registering(Jar::class) {
 
   from(zipTree(configurations["otel"].singleFile))
 
-  // Add multiple extensions
+  // 여러 익스텐션을 추가한다
   from(tasks.shadowJar.get().archiveFile) {
     into("extensions")
   }
@@ -342,32 +327,23 @@ val extendedAgent by tasks.registering(Jar::class) {
 }
 ```
 
-## Writing extensions
+## 익스텐션 작성
 
-Creating an extension involves implementing one or more Service Provider
-Interface (SPI) classes, packaging them as a JAR file, and pointing the agent at
-that JAR when you run your application (see
-[Using extensions](#using-extensions)).
+익스텐션을 만들려면 하나 이상의 서비스 프로바이더 인터페이스(SPI) 클래스를 구현하고, JAR 파일로 패키징한 뒤, 애플리케이션을 실행할 때 에이전트가 그 JAR을 가리키게 한다([익스텐션 사용](#using-extensions) 참고).
 
 :::tip
-For a complete, runnable reference covering each of the SPIs described below,
-see the
-[extension example project](https://github.com/open-telemetry/opentelemetry-java-instrumentation/tree/main/examples/extension)
-in the Java instrumentation repository.
+아래에서 설명하는 각 SPI를 다루는 실행 가능한 전체 예제는 Java 계측 리포지터리의 [익스텐션 예제 프로젝트](https://github.com/open-telemetry/opentelemetry-java-instrumentation/tree/main/examples/extension)를 참고한다.
 :::
 
 <a id="project-setup-and-dependencies"></a>
 
-### Project setup and dependencies
+### 프로젝트 설정과 의존성
 
-Extensions must carefully manage their dependencies to avoid conflicts with the
-agent and application. For background on how the agent isolates extensions
-across class loaders, see
-[Java agent structure](https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/main/docs/contributing/javaagent-structure.md).
+익스텐션은 에이전트 및 애플리케이션과의 충돌을 피하도록 의존성을 신중하게 관리해야 한다. 에이전트가 클래스 로더 사이에서 익스텐션을 격리하는 방법은 [Java 에이전트 구조](https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/main/docs/contributing/javaagent-structure.md)를 참고한다.
 
-#### Dependencies provided by agent (use `compileOnly`)
+#### 에이전트가 제공하는 의존성(`compileOnly` 사용)
 
-These APIs are available at runtime from the agent:
+다음 API는 런타임에 에이전트에서 제공한다.
 
 ```kotlin
 compileOnly("io.opentelemetry:opentelemetry-sdk-extension-autoconfigure-spi")
@@ -376,70 +352,59 @@ compileOnly("io.opentelemetry.instrumentation:opentelemetry-instrumentation-api-
 compileOnly("io.opentelemetry.javaagent:opentelemetry-javaagent-extension-api")
 ```
 
-#### Dependencies from application classpath (use `compileOnly`)
+#### 애플리케이션 클래스패스의 의존성(`compileOnly` 사용)
 
-When creating instrumentation, you need to reference classes from the target
-application. These should also be `compileOnly`:
+계측을 만들 때는 대상 애플리케이션의 클래스를 참조해야 한다. 이것도 `compileOnly`여야 한다.
 
 ```kotlin
-// Only accessible in Advice classes during instrumentation
+// 계측 중 Advice 클래스에서만 접근할 수 있다
 compileOnly("javax.servlet:javax.servlet-api:3.0.1")
 ```
 
-#### External runtime dependencies (use `implementation`)
+#### 외부 런타임 의존성(`implementation` 사용)
 
-Any external libraries your extension needs at runtime must use `implementation`
-scope and will be packaged into the shadow JAR:
+익스텐션이 런타임에 필요로 하는 외부 라이브러리는 반드시 `implementation` 스코프를 사용해야 하며, shadow JAR에 패키징된다.
 
 ```kotlin
 implementation("org.apache.commons:commons-lang3:3.19.0")
 implementation("com.google.guava:guava:33.0.0-jre")
 ```
 
-:::note[Important]
-Extensions cannot load dependencies from separate JAR files. All dependencies
-must be merged into a single shadow JAR.
+:::note[중요]
+익스텐션은 별도의 JAR 파일에서 의존성을 로드할 수 없다. 모든 의존성을 하나의 shadow JAR로 병합해야 한다.
 :::
 
-### Extension points overview
+### 확장 지점 개요
 
-OpenTelemetry Java agent provides multiple extension points through SPI
-interfaces. Here are the most commonly used ones:
+OpenTelemetry Java 에이전트는 SPI 인터페이스로 여러 확장 지점을 제공한다. 가장 흔히 쓰는 것은 다음과 같다.
 
 :::note
-The configuration-related SPIs below (such as
-`AutoConfigurationCustomizerProvider`) apply when the SDK is configured with
-environment variables or system properties. They behave differently, or don't
-apply, when [declarative configuration](/docs/zero-code/java/agent/declarative-configuration/) is in
-use. See each extension point's reference below for details.
+아래의 구성 관련 SPI(`AutoConfigurationCustomizerProvider` 등)는 환경 변수나 시스템 속성으로 SDK를 구성할 때 적용된다. [선언적 구성](/docs/zero-code/java/agent/declarative-configuration/)을 사용할 때는 다르게 동작하거나 적용되지 않는다. 자세한 내용은 아래의 각 확장 지점 레퍼런스를 참고한다.
 :::
 
-| Extension point                       | Package                                                       | Purpose                                |
+| 확장 지점 | 패키지 | 용도 |
 | ------------------------------------- | ------------------------------------------------------------- | -------------------------------------- |
-| `AutoConfigurationCustomizerProvider` | `io.opentelemetry.sdk.autoconfigure.spi`                      | Main entry point for SDK customization |
-| `ConfigurablePropagatorProvider`      | `io.opentelemetry.sdk.autoconfigure.spi`                      | Register custom propagators            |
-| `ConfigurableSamplerProvider`         | `io.opentelemetry.sdk.autoconfigure.spi.traces`               | Register custom samplers               |
-| `ResourceProvider`                    | `io.opentelemetry.sdk.autoconfigure.spi`                      | Add custom resource attributes         |
-| `InstrumenterCustomizerProvider`      | `io.opentelemetry.instrumentation.api.incubator.instrumenter` | Customize existing instrumentations    |
-| `InstrumentationModule`               | `io.opentelemetry.javaagent.extension.instrumentation`        | Create new instrumentations            |
+| `AutoConfigurationCustomizerProvider` | `io.opentelemetry.sdk.autoconfigure.spi` | SDK 사용자 정의의 주 진입점 |
+| `ConfigurablePropagatorProvider` | `io.opentelemetry.sdk.autoconfigure.spi` | 사용자 정의 전파자 등록 |
+| `ConfigurableSamplerProvider` | `io.opentelemetry.sdk.autoconfigure.spi.traces` | 사용자 정의 샘플러 등록 |
+| `ResourceProvider` | `io.opentelemetry.sdk.autoconfigure.spi` | 사용자 정의 리소스 속성 추가 |
+| `InstrumenterCustomizerProvider` | `io.opentelemetry.instrumentation.api.incubator.instrumenter` | 기존 계측 사용자 정의 |
+| `InstrumentationModule` | `io.opentelemetry.javaagent.extension.instrumentation` | 새 계측 생성 |
 
-For a full reference of the autoconfiguration SPIs, including built-in and
-community implementations, see
-[SPI (Service provider interface)](/docs/languages/java/configuration/#spi-service-provider-interface).
+내장 구현과 커뮤니티 구현을 포함한 자동 구성 SPI의 전체 레퍼런스는 [SPI(서비스 프로바이더 인터페이스)](/docs/languages/java/configuration/#spi-service-provider-interface)를 참고한다.
 
-### Configuration in extensions
+### 익스텐션의 구성
 
-Extensions can read and provide configuration to customize their behavior.
+익스텐션은 동작을 사용자 정의하기 위해 구성을 읽고 제공할 수 있다.
 
-#### Accessing configuration in extensions
+#### 익스텐션에서 구성 접근
 
-Many SPI methods receive a `ConfigProperties` parameter that allows you to read
-configuration:
+많은 SPI 메서드는 구성을 읽을 수 있는 `ConfigProperties` 파라미터를 받는다.
 
 ```java
 @Override
 public Sampler createSampler(ConfigProperties config) {
-  // Read configuration with defaults
+  // 기본값과 함께 구성을 읽는다
   String endpoint = config.getString("otel.exporter.otlp.endpoint", "http://localhost:4317");
   int threshold = config.getInt("otel.instrumentation.myext.threshold", 100);
   boolean enabled = config.getBoolean("otel.instrumentation.myext.enabled", true);
@@ -447,10 +412,9 @@ public Sampler createSampler(ConfigProperties config) {
 }
 ```
 
-#### Providing default configuration
+#### 기본 구성 제공
 
-Extensions can provide default configuration values that will be used if not
-overridden:
+익스텐션은 재정의하지 않으면 사용되는 기본 구성 값을 제공할 수 있다.
 
 ```java
 @Override
@@ -465,40 +429,39 @@ public void customize(AutoConfigurationCustomizer config) {
 }
 ```
 
-#### Configuration naming conventions
+#### 구성 명명 규칙
 
-Follow these conventions for configuration parameter names:
+구성 파라미터 이름은 다음 규칙을 따른다.
 
-Standard OpenTelemetry properties use an `otel.*` prefix.
+표준 OpenTelemetry 속성은 `otel.*` 접두사를 사용한다.
 
 - `otel.service.name`
 - `otel.traces.sampler`
 - `otel.exporter.otlp.endpoint`
 
-Instrumentation-specific properties use `otel.instrumentation.<name>.*`.
+계측별 속성은 `otel.instrumentation.<name>.*`을 사용한다.
 
 - `otel.instrumentation.cassandra.enabled`
 - `otel.instrumentation.jdbc.statement-sanitizer.enabled`
 
-Extension-specific properties follow the same pattern.
+익스텐션별 속성도 같은 패턴을 따른다.
 
 - `otel.instrumentation.myextension.enabled`
 - `otel.instrumentation.myextension.threshold`
 - `otel.instrumentation.myextension.custom-value`
 
-### Using @AutoService
+### @AutoService 사용
 
-The `@AutoService` annotation automatically generates the required
-`META-INF/services/` files for SPI registration. To use it:
+`@AutoService` 어노테이션은 SPI 등록에 필요한 `META-INF/services/` 파일을 자동으로 생성한다. 사용 방법은 다음과 같다.
 
-Add the dependency:
+의존성을 추가한다.
 
 ```kotlin
 compileOnly("com.google.auto.service:auto-service:1.1.1")
 annotationProcessor("com.google.auto.service:auto-service:1.1.1")
 ```
 
-And then annotate your SPI implementations like this:
+그런 다음 SPI 구현에 다음과 같이 어노테이션을 붙인다.
 
 ```java
 import com.google.auto.service.AutoService;
@@ -509,28 +472,24 @@ public class MyExtension implements AutoConfigurationCustomizerProvider {
 }
 ```
 
-This is equivalent to manually creating
-`META-INF/services/io.opentelemetry.sdk.autoconfigure.spi.AutoConfigurationCustomizerProvider`
-with your class name.
+이는 클래스 이름을 적은 `META-INF/services/io.opentelemetry.sdk.autoconfigure.spi.AutoConfigurationCustomizerProvider` 파일을 직접 만드는 것과 같다.
 
-## Extension point reference
+## 확장 지점 레퍼런스
 
 ### AutoConfigurationCustomizerProvider
 
 :::note
-This will not work for situations where
-[declarative configuration](/docs/zero-code/java/agent/declarative-configuration/) is in use.
+[선언적 구성](/docs/zero-code/java/agent/declarative-configuration/)을 사용하는 상황에서는 동작하지 않는다.
 :::
 
-This is the main entry point for customizing SDK configuration. It allows you
-to:
+SDK 구성을 사용자 정의하는 주 진입점이다. 다음 작업을 할 수 있다.
 
-- Customize the tracer provider
-- Add span processors and exporters
-- Provide default configuration properties
-- Customize other SDK components
+- 트레이서 프로바이더 사용자 정의
+- 스팬 프로세서와 익스포터 추가
+- 기본 구성 속성 제공
+- 그 밖의 SDK 컴포넌트 사용자 정의
 
-**Example:**
+**예시:**
 
 <?code-excerpt path-base="content-modules/opentelemetry-java-instrumentation/examples/extension"?>
 <?code-excerpt "src/main/java/com/example/javaagent/DemoAutoConfigurationCustomizerProvider.java" from="@AutoService"?>
@@ -569,11 +528,9 @@ public class DemoAutoConfigurationCustomizerProvider
 
 ### InstrumenterCustomizerProvider
 
-Customize existing instrumentations without modifying their code. This is the
-recommended way to add attributes, metrics, or modify behavior of built-in
-instrumentations.
+코드를 수정하지 않고 기존 계측을 사용자 정의한다. 내장 계측에 속성이나 메트릭을 추가하거나 동작을 수정할 때 권장하는 방법이다.
 
-**Example:**
+**예시:**
 
 <?code-excerpt path-base="content-modules/opentelemetry-java-instrumentation/examples/extension"?>
 <?code-excerpt "src/main/java/com/example/javaagent/DemoInstrumenterCustomizerProvider.java" from="/**"?>
@@ -630,7 +587,7 @@ public class DemoInstrumenterCustomizerProvider implements InstrumenterCustomize
   }
 
   private void customizeHttpClient(InstrumenterCustomizer customizer) {
-    // Simple customization for HTTP client instrumentations
+    // HTTP 클라이언트 계측에 대한 간단한 사용자 정의
     customizer.addAttributesExtractor(new DemoHttpClientAttributesExtractor());
   }
 
@@ -697,7 +654,7 @@ public class DemoInstrumenterCustomizerProvider implements InstrumenterCustomize
 
         @Override
         public void onEnd(Context context, Attributes attributes, long endNanos) {
-          // Could add duration metrics here if needed
+          // 필요하면 여기에 지속 시간 메트릭을 추가할 수 있다
         }
       };
     }
@@ -710,10 +667,10 @@ public class DemoInstrumenterCustomizerProvider implements InstrumenterCustomize
 
     @Override
     public Context onStart(Context context, Object request, Attributes startAttributes) {
-      // Generate a unique request ID for correlation
+      // 상관관계 분석용 고유 요청 ID를 생성한다
       String requestId = "req-" + requestIdCounter.getAndIncrement();
 
-      // Add custom context data that can be accessed throughout the request lifecycle
+      // 요청 라이프사이클 전체에서 접근할 수 있는 사용자 정의 컨텍스트 데이터를 추가한다
       context = context.with(REQUEST_ID_KEY, requestId);
       return context;
     }
@@ -723,10 +680,9 @@ public class DemoInstrumenterCustomizerProvider implements InstrumenterCustomize
 
 ### ConfigurablePropagatorProvider
 
-Register custom propagators that can be referenced by name in the
-`otel.propagators` configuration.
+`otel.propagators` 구성에서 이름으로 참조할 수 있는 사용자 정의 전파자를 등록한다.
 
-**Example:**
+**예시:**
 
 <?code-excerpt path-base="content-modules/opentelemetry-java-instrumentation/examples/extension"?>
 <?code-excerpt "src/main/java/com/example/javaagent/DemoPropagatorProvider.java" from="@AutoService"?>
@@ -747,10 +703,9 @@ public class DemoPropagatorProvider implements ConfigurablePropagatorProvider {
 
 ### ConfigurableSamplerProvider
 
-Register custom samplers that can be referenced in the `otel.traces.sampler`
-configuration.
+`otel.traces.sampler` 구성에서 참조할 수 있는 사용자 정의 샘플러를 등록한다.
 
-**Example (`otel.traces.sampler=demo`):**
+**예시(`otel.traces.sampler=demo`):**
 
 <?code-excerpt path-base="content-modules/opentelemetry-java-instrumentation/examples/extension"?>
 <?code-excerpt "src/main/java/com/example/javaagent/DemoConfigurableSamplerProvider.java" from="@AutoService"?>
@@ -772,10 +727,9 @@ public class DemoConfigurableSamplerProvider implements ConfigurableSamplerProvi
 
 ### ResourceProvider
 
-Add custom resource attributes that will be automatically merged with other
-resource providers.
+다른 리소스 프로바이더와 자동으로 병합되는 사용자 정의 리소스 속성을 추가한다.
 
-**Example:**
+**예시:**
 
 <?code-excerpt path-base="content-modules/opentelemetry-java-instrumentation/examples/extension"?>
 <?code-excerpt "src/main/java/com/example/javaagent/DemoResourceProvider.java" from="@AutoService"?>
@@ -790,88 +744,81 @@ public class DemoResourceProvider implements ResourceProvider {
 }
 ```
 
-## Writing custom instrumentation
+## 사용자 정의 계측 작성
 
-Custom instrumentation allows you to inject bytecode into specific methods to
-add observability to libraries not currently supported by the agent, or to
-augment existing instrumentation.
+사용자 정의 계측을 사용하면 특정 메서드에 바이트코드를 주입해, 에이전트가 아직 지원하지 않는 라이브러리에 옵저버빌리티를 추가하거나 기존 계측을 보강할 수 있다.
 
-### When to use custom instrumentation
+### 사용자 정의 계측을 사용해야 하는 경우
 
-Use custom instrumentation when you need to:
+다음이 필요할 때 사용자 정의 계측을 사용한다.
 
-- Add tracing, metrics, logs, or events to a library or framework not supported
-  by the agent
-- Run your code before or after specific methods execute
-- Modify the behavior of existing instrumentation using the `order()` method
+- 에이전트가 지원하지 않는 라이브러리나 프레임워크에 트레이싱, 메트릭, 로그,
+  이벤트 추가
+- 특정 메서드 실행 전후에 코드 실행
+- `order()` 메서드로 기존 계측의 동작 수정
 
-For simpler use cases (modifying span attributes, custom samplers, etc.), use
-SDK customizations (`SpanProcessor`, `Sampler`) as shown earlier in this guide.
+더 단순한 유스케이스(스팬 속성 수정, 사용자 정의 샘플러 등)에는 이 가이드 앞부분에서 설명한 SDK 사용자 정의(`SpanProcessor`, `Sampler`)를 사용한다.
 
-### Components of custom instrumentation
+### 사용자 정의 계측의 구성 요소
 
-Custom instrumentation is usually comprised of the following components:
+사용자 정의 계측은 보통 다음 컴포넌트로 이루어진다.
 
-1. **InstrumentationModule** - Defines what to instrument and when
-2. **TypeInstrumentation** - Specifies which classes and methods to target
-3. **Advice** - Contains the code to inject (runs before/after target methods)
-4. **Instrumenter** - Manages span creation, context propagation, and attributes
+1. **InstrumentationModule** - 무엇을 언제 계측할지 정의한다
+2. **TypeInstrumentation** - 대상 클래스와 메서드를 지정한다
+3. **Advice** - 주입할 코드를 담는다(대상 메서드 전후에 실행)
+4. **Instrumenter** - 스팬 생성, 컨텍스트 전파, 속성을 관리한다
 
-### Required dependencies
+### 필수 의존성
 
-Custom instrumentation requires **all** the dependencies for writing extensions,
-plus additional dependencies for bytecode manipulation.
+사용자 정의 계측에는 익스텐션 작성에 필요한 **모든** 의존성과 함께 바이트코드 조작용 추가 의존성이 필요하다.
 
-If you haven't already reviewed the
-[Project setup and dependencies](#project-setup-and-dependencies) section, start
-there to understand dependency scopes (`compileOnly` vs `implementation`).
+[프로젝트 설정과 의존성](#project-setup-and-dependencies) 절을 아직 읽지 않았다면 먼저 읽고 의존성 스코프(`compileOnly`와 `implementation`)를 이해한다.
 
-For custom instrumentation specifically, ensure your `build.gradle.kts`
-includes:
+특히 사용자 정의 계측에서는 `build.gradle.kts`에 다음 내용이 있어야 한다.
 
 ```kotlin
 plugins {
   id("java")
   id("com.gradleup.shadow") version "9.2.2"
 
-  // Muzzle plugins - required for all custom instrumentation
+  // Muzzle 플러그인 - 모든 사용자 정의 계측에 필요
   id("io.opentelemetry.instrumentation.muzzle-generation") version "2.34.0-alpha"
   id("io.opentelemetry.instrumentation.muzzle-check") version "2.34.0-alpha"
 }
 
 dependencies {
-  // The alpha instrumentation BOM manages the javaagent and instrumentation
-  // artifacts as well as everything in opentelemetry-bom, so no OpenTelemetry
-  // compileOnly dependency below needs a version
+  // 알파 계측 BOM은 javaagent와 계측 아티팩트는 물론
+  // opentelemetry-bom의 모든 항목을 관리하므로, 아래의 OpenTelemetry
+  // compileOnly 의존성에는 버전이 필요 없다
   compileOnly(platform("io.opentelemetry.instrumentation:opentelemetry-instrumentation-bom-alpha:2.34.0-alpha"))
 
-  // Core extension dependencies (provided by agent at runtime)
+  // 핵심 익스텐션 의존성(런타임에 에이전트가 제공)
   compileOnly("io.opentelemetry:opentelemetry-sdk-extension-autoconfigure-spi")
   compileOnly("io.opentelemetry:opentelemetry-sdk")
   compileOnly("io.opentelemetry:opentelemetry-api")
 
-  // Additional dependencies for custom instrumentation
+  // 사용자 정의 계측용 추가 의존성
   compileOnly("io.opentelemetry.javaagent:opentelemetry-javaagent-extension-api")
   compileOnly("io.opentelemetry.instrumentation:opentelemetry-instrumentation-api-incubator")
   compileOnly("net.bytebuddy:byte-buddy:1.15.10")
 
-  // Auto-service for @AutoService annotation
+  // @AutoService 어노테이션용 Auto-service
   compileOnly("com.google.auto.service:auto-service:1.1.1")
   annotationProcessor("com.google.auto.service:auto-service:1.1.1")
 
-  // Target library you're instrumenting (example)
+  // 계측 대상 라이브러리(예시)
   compileOnly("javax.servlet:javax.servlet-api:3.0.1")
 
-  // Muzzle code generation and tooling (the BOM above doesn't apply to these
-  // configurations, so they need explicit versions)
+  // Muzzle 코드 생성과 도구(위의 BOM은 이 configuration에는
+  // 적용되지 않으므로 버전을 명시해야 한다)
   add("codegen", "io.opentelemetry.javaagent:opentelemetry-javaagent-tooling:2.34.0-alpha")
   add("muzzleBootstrap", "io.opentelemetry.instrumentation:opentelemetry-instrumentation-annotations-support:2.34.0-alpha")
   add("muzzleTooling", "io.opentelemetry.javaagent:opentelemetry-javaagent-extension-api:2.34.0-alpha")
   add("muzzleTooling", "io.opentelemetry.javaagent:opentelemetry-javaagent-tooling:2.34.0-alpha")
 }
 
-// Muzzle configuration - specify the library versions your instrumentation
-// is compatible with
+// Muzzle 구성 - 계측이 호환되는 라이브러리 버전을
+// 지정한다
 muzzle {
   pass {
     group.set("javax.servlet")
@@ -882,40 +829,34 @@ muzzle {
 }
 ```
 
-### The Instrumenter API
+### Instrumenter API
 
-The OpenTelemetry Java Instrumentation project provides an `Instrumenter` API
-that simplifies creating custom instrumentation. The `Instrumenter` encapsulates
-the logic for:
+OpenTelemetry Java Instrumentation 프로젝트는 사용자 정의 계측 작성을 단순하게 해 주는 `Instrumenter` API를 제공한다. `Instrumenter`는 다음 로직을 캡슐화한다.
 
-- Creating and managing spans
-- Extracting and applying span attributes
-- Propagating context (for distributed tracing)
-- Recording operation metrics
-- Handling span status and error conditions
+- 스팬 생성 및 관리
+- 스팬 속성 추출 및 적용
+- 컨텍스트 전파(분산 트레이싱용)
+- 작업 메트릭 기록
+- 스팬 상태와 오류 조건 처리
 
-#### Creating multiple instrumenters
+#### 여러 instrumenter 생성
 
-A single instrumentation module may create multiple `Instrumenter` instances
-when different operations require different telemetry handling. Common patterns
-include:
+작업마다 텔레메트리 처리 방식이 달라야 하면 하나의 계측 모듈이 `Instrumenter` 인스턴스를 여러 개 만들 수 있다. 흔한 패턴은 다음과 같다.
 
-- **Different operations**: For example, JDBC creates separate instrumenters for
-  statement execution and transaction management
-- **Different messaging patterns**: For example, many messaging instrumentations
-  use separate instrumenters for producing messages, receiving messages, and
-  processing messages
-- **Different span kinds**: Use `buildClientInstrumenter()`,
-  `buildServerInstrumenter()`, `buildProducerInstrumenter()`, or
-  `buildConsumerInstrumenter()` to create instrumenters that generate CLIENT,
-  SERVER, PRODUCER, or CONSUMER spans respectively
+- **서로 다른 작업**: 예를 들어 JDBC는 문장 실행과 트랜잭션 관리에 별도의
+  instrumenter를 만든다
+- **서로 다른 메시징 패턴**: 예를 들어 많은 메시징 계측은 메시지 생산, 수신,
+  처리에 별도의 instrumenter를 사용한다
+- **서로 다른 스팬 종류**: `buildClientInstrumenter()`,
+  `buildServerInstrumenter()`, `buildProducerInstrumenter()`,
+  `buildConsumerInstrumenter()`를 사용해 각각 CLIENT, SERVER, PRODUCER,
+  CONSUMER 스팬을 생성하는 instrumenter를 만든다
 
-### Custom instrumentation basic structure
+### 사용자 정의 계측의 기본 구조
 
-#### Create an InstrumentationModule
+#### InstrumentationModule 생성
 
-An `InstrumentationModule` groups related `TypeInstrumentation` implementations
-together. It must be registered using `@AutoService`:
+`InstrumentationModule`은 관련된 `TypeInstrumentation` 구현을 하나로 묶는다. 반드시 `@AutoService`로 등록해야 한다.
 
 ```java
 @AutoService(InstrumentationModule.class)
@@ -932,10 +873,9 @@ public class MyCustomInstrumentationModule extends InstrumentationModule {
 }
 ```
 
-#### Create a TypeInstrumentation
+#### TypeInstrumentation 생성
 
-A `TypeInstrumentation` defines which classes to instrument and what
-transformations to apply:
+`TypeInstrumentation`은 어떤 클래스를 계측하고 어떤 변환을 적용할지 정의한다.
 
 ```java
 public class MyTypeInstrumentation implements TypeInstrumentation {
@@ -957,19 +897,16 @@ public class MyTypeInstrumentation implements TypeInstrumentation {
 }
 ```
 
-The second argument to `applyAdviceToMethod()` is the fully qualified name of
-the Advice class. The `$MyMethodAdvice` suffix refers to a nested class, which
-you define in [Create an Advice class](#create-an-advice-class).
+`applyAdviceToMethod()`의 두 번째 인자는 Advice 클래스의 정규화된 이름이다. `$MyMethodAdvice` 접미사는 중첩 클래스를 가리키며, 이 클래스는 [Advice 클래스 생성](#create-an-advice-class)에서 정의한다.
 
-#### Create an Instrumenter
+#### Instrumenter 생성
 
-Create a singleton `Instrumenter` instance. The `Instrumenter` is parameterized
-with `REQUEST` and `RESPONSE` types.
+싱글턴 `Instrumenter` 인스턴스를 생성한다. `Instrumenter`는 `REQUEST`와 `RESPONSE` 타입으로 파라미터화된다.
 
-- `REQUEST` - Represents the operation input (e.g., HTTP request, database
-  query)
-- `RESPONSE` - Represents the operation output (e.g., HTTP response, query
-  result). Use `Void` when there is no meaningful response object to capture
+- `REQUEST` - 작업의 입력을 나타낸다(예: HTTP 요청, 데이터베이스
+  쿼리)
+- `RESPONSE` - 작업의 출력을 나타낸다(예: HTTP 응답, 쿼리 결과). 수집할 의미
+  있는 응답 객체가 없으면 `Void`를 사용한다
 
 ```java
 public final class MySingletons {
@@ -995,22 +932,16 @@ public final class MySingletons {
 
 <a id="create-an-advice-class"></a>
 
-#### Create an Advice class
+#### Advice 클래스 생성
 
-The Advice class contains the code that is inlined into the target method. It is
-where you actually invoke the `Instrumenter`: start a span (and make its context
-current) when the method is entered, and end the span when the method exits. Add
-it as a nested class of the `TypeInstrumentation` so that the `$MyMethodAdvice`
-reference from `applyAdviceToMethod()` resolves.
+Advice 클래스는 대상 메서드에 인라인되는 코드를 담는다. 실제로 `Instrumenter`를 호출하는 곳이 여기다. 메서드에 진입할 때 스팬을 시작하고(그 컨텍스트를 현재 컨텍스트로 만들고), 메서드가 종료될 때 스팬을 끝낸다. `applyAdviceToMethod()`의 `$MyMethodAdvice` 참조가 해석되도록 `TypeInstrumentation`의 중첩 클래스로 추가한다.
 
-Advice methods are annotated with Byte Buddy's `@Advice.OnMethodEnter` and
-`@Advice.OnMethodExit`. Values are passed between the enter and exit methods
-using `@Advice.Local` fields:
+Advice 메서드에는 Byte Buddy의 `@Advice.OnMethodEnter`와 `@Advice.OnMethodExit` 어노테이션을 붙인다. 진입 메서드와 종료 메서드 사이의 값 전달에는 `@Advice.Local` 필드를 사용한다.
 
 ```java
 public class MyTypeInstrumentation implements TypeInstrumentation {
 
-  // typeMatcher() and transform() as shown above
+  // typeMatcher()와 transform()은 위에 나온 것과 같다
 
   @SuppressWarnings("unused")
   public static class MyMethodAdvice {
@@ -1022,8 +953,8 @@ public class MyTypeInstrumentation implements TypeInstrumentation {
         @Advice.Local("otelContext") Context context,
         @Advice.Local("otelScope") Scope scope) {
 
-      // Use Java8BytecodeBridge instead of Context.current() so the advice
-      // works on applications running Java 8.
+      // Java 8에서 실행되는 애플리케이션에서도 advice가 동작하도록
+      // Context.current() 대신 Java8BytecodeBridge를 사용한다.
       Context parentContext = Java8BytecodeBridge.currentContext();
       request = new MyRequest(argument);
 
@@ -1044,7 +975,7 @@ public class MyTypeInstrumentation implements TypeInstrumentation {
         @Advice.Local("otelScope") Scope scope) {
 
       if (scope == null) {
-        // shouldStart() returned false, so nothing was started.
+        // shouldStart()가 false를 반환했으므로 아무것도 시작하지 않았다.
         return;
       }
       scope.close();
@@ -1056,23 +987,12 @@ public class MyTypeInstrumentation implements TypeInstrumentation {
 }
 ```
 
-Because `instrumenter()` is a static import of `MySingletons.instrumenter()`,
-the same singleton `Instrumenter` created above is reused for every invocation
-of the instrumented method.
+`instrumenter()`는 `MySingletons.instrumenter()`를 static import한 것이므로, 위에서 만든 동일한 싱글턴 `Instrumenter`가 계측 대상 메서드를 호출할 때마다 재사용된다.
 
 :::note
-Advice code is copied (inlined) into the target class rather than called as a
-normal method, so it has several restrictions: use `Java8BytecodeBridge`
-instead of `Context.current()`/`Span.current()`, keep the logic minimal, and
-delegate any non-trivial work to helper classes such as your `Instrumenter`.
-For a complete, runnable instrumentation, see the
-[`InstrumentationModule` example](https://github.com/open-telemetry/opentelemetry-java-instrumentation/tree/main/examples/extension)
-and the many instrumentations in the
-[instrumentation library](https://github.com/open-telemetry/opentelemetry-java-instrumentation/tree/main/instrumentation).
+Advice 코드는 일반 메서드처럼 호출되지 않고 대상 클래스에 복사(인라인)되므로 몇 가지 제약이 있다. `Context.current()`/`Span.current()` 대신 `Java8BytecodeBridge`를 사용하고, 로직을 최소한으로 유지하며, 단순하지 않은 작업은 `Instrumenter` 같은 헬퍼 클래스에 위임한다. 실행 가능한 전체 계측 예제는 [`InstrumentationModule` 예제](https://github.com/open-telemetry/opentelemetry-java-instrumentation/tree/main/examples/extension)와 [계측 라이브러리](https://github.com/open-telemetry/opentelemetry-java-instrumentation/tree/main/instrumentation)의 여러 계측을 참고한다.
 :::
 
-## Extension examples
+## 익스텐션 예제
 
-For more extension examples, see the
-[extension project](https://github.com/open-telemetry/opentelemetry-java-instrumentation/tree/main/examples/extension)
-within the Java instrumentation repository.
+더 많은 익스텐션 예제는 Java 계측 리포지터리의 [익스텐션 프로젝트](https://github.com/open-telemetry/opentelemetry-java-instrumentation/tree/main/examples/extension)를 참고한다.

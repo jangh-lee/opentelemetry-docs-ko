@@ -1,32 +1,29 @@
 ---
-title: Log correlation
-description: Learn how to correlate logs with traces in OpenTelemetry .NET
+title: 로그 상관관계
+description: OpenTelemetry .NET에서 로그와 트레이스의 상관관계를 연결하는 방법을 알아본다
 sidebar:
-  label: Correlation
+  label: 상관관계
 ---
 
-This guide explains how logs can be correlated with traces in OpenTelemetry
-.NET.
+이 가이드에서는 OpenTelemetry .NET에서 로그와 트레이스의 상관관계를 연결하는 방법을
+설명한다.
 
-## Logging data model support for correlation
+## 상관관계를 위한 로깅 데이터 모델 지원
 
-The
-[OpenTelemetry Logging Data Model](/docs/specs/otel/logs/data-model/#trace-context-fields)
-defines fields which allow a log to be correlated with a span (`Activity` in
-.NET). The fields `TraceId` and `SpanId` allow a log to be correlated to the
-corresponding `Activity`.
+[OpenTelemetry 로깅 데이터 모델](/docs/specs/otel/logs/data-model/#trace-context-fields)은
+로그를 스팬(.NET의 `Activity`)과 연결할 수 있는 필드를 정의한다. `TraceId`와
+`SpanId` 필드로 로그를 해당 `Activity`와 연결할 수 있다.
 
-## Automatic correlation in OpenTelemetry .NET
+## OpenTelemetry .NET의 자동 상관관계
 
-In OpenTelemetry .NET SDK, there is no user action required to enable
-correlation. The SDK automatically enables logs to `Activity` correlation by
-populating the fields `TraceId`, `SpanId`, and `TraceFlags` from the active
-activity (that is, `Activity.Current`), if one exists.
+OpenTelemetry .NET SDK에서는 상관관계를 활성화하기 위해 사용자가 할 일이 없다.
+SDK는 활성 activity(즉, `Activity.Current`)가 있으면 거기에서 `TraceId`, `SpanId`,
+`TraceFlags` 필드를 채워 로그와 `Activity`의 상관관계를 자동으로 연결한다.
 
-## Example
+## 예시
 
-Here's a simple example showing how to emit logs within the context of an active
-`Activity`:
+다음은 활성 `Activity` 컨텍스트 안에서 로그를 내보내는 방법을 보여주는 간단한
+예제다.
 
 ```csharp
 using System;
@@ -37,7 +34,7 @@ using OpenTelemetry.Logs;
 using OpenTelemetry.Resources;
 using OpenTelemetry.Trace;
 
-// Create a logger factory with OpenTelemetry
+// OpenTelemetry를 사용하는 로거 팩토리 생성
 using var loggerFactory = LoggerFactory.Create(builder =>
 {
     builder.AddOpenTelemetry(options =>
@@ -46,26 +43,26 @@ using var loggerFactory = LoggerFactory.Create(builder =>
     });
 });
 
-// Create a tracer provider
+// tracer provider 생성
 using var tracerProvider = Sdk.CreateTracerProviderBuilder()
     .AddSource("MyCompany.MyProduct.MyLibrary")
     .AddConsoleExporter()
     .Build();
 
-// Get a logger instance
+// 로거 인스턴스 가져오기
 var logger = loggerFactory.CreateLogger<Program>();
 
-// Create an activity source
+// activity source 생성
 var activitySource = new ActivitySource("MyCompany.MyProduct.MyLibrary");
 
-// Start an activity
+// activity 시작
 using (var activity = activitySource.StartActivity("SayHello"))
 {
-    // Log within the activity context
+    // activity 컨텍스트 안에서 로깅
     logger.FoodPriceChanged("artichoke", 9.99);
 }
 
-// Define extension methods for structured logging
+// 구조화 로깅용 확장 메서드 정의
 internal static partial class LoggerExtensions
 {
     [LoggerMessage(LogLevel.Information, "Food `{name}` price changed to `{price}`.")]
@@ -73,7 +70,7 @@ internal static partial class LoggerExtensions
 }
 ```
 
-Running the application will show the following output on the console:
+애플리케이션을 실행하면 콘솔에 다음 출력이 표시된다.
 
 ```text
 LogRecord.Timestamp:               2024-01-26T17:55:39.2273475Z
@@ -104,35 +101,30 @@ Activity.Duration:           00:00:00.0361682
 ...
 ```
 
-As you can see, the `LogRecord` automatically has the `TraceId` and `SpanId`
-fields matching those from the `Activity`. This happens because the log was
-created within the context of an active `Activity`.
+보다시피 `LogRecord`에는 `Activity`의 값과 일치하는 `TraceId`와 `SpanId` 필드가
+자동으로 들어 있다. 로그가 활성 `Activity` 컨텍스트 안에서 생성되었기 때문이다.
 
-In the
-[Getting Started with Console](/docs/languages/dotnet/logs/getting-started-console/)
-guide, the logging was done outside of an `Activity` context, so these
-correlation fields in the `LogRecord` were not populated.
+[콘솔로 시작하기](/docs/languages/dotnet/logs/getting-started-console/) 가이드에서는
+`Activity` 컨텍스트 밖에서 로깅했으므로 `LogRecord`의 이 상관관계 필드가 채워지지
+않았다.
 
-## Web applications
+## 웹 애플리케이션
 
-In web applications like ASP.NET Core, all the logs done within the context of a
-request are automatically correlated to the `Activity` representing the incoming
-request, making it easy to find all logs related to a specific request.
+ASP.NET Core 같은 웹 애플리케이션에서는 요청 컨텍스트 안에서 남긴 모든 로그가
+들어오는 요청을 나타내는 `Activity`와 자동으로 연결되므로, 특정 요청과 관련된 모든
+로그를 쉽게 찾을 수 있다.
 
-## Benefits of log correlation
+## 로그 상관관계의 이점
 
-Log correlation provides several benefits:
+로그 상관관계는 여러 이점을 제공한다.
 
-1. **Unified view**: You can see logs and traces together in a unified view in
-   your observability tool.
-2. **Context enrichment**: Logs are enriched with trace context, making them
-   more informative.
-3. **Troubleshooting**: Quickly find all logs related to a specific trace when
-   debugging issues.
-4. **Performance analysis**: Understand what affects the performance of your
-   application.
+1. **통합 뷰**: 옵저버빌리티 도구의 통합 뷰에서 로그와 트레이스를 함께 볼 수 있다.
+2. **컨텍스트 보강**: 로그가 트레이스 컨텍스트로 보강되어 더 많은 정보를 담는다.
+3. **문제 해결**: 문제를 디버깅할 때 특정 트레이스와 관련된 모든 로그를 빠르게
+   찾는다.
+4. **성능 분석**: 무엇이 애플리케이션 성능에 영향을 주는지 파악한다.
 
-## Learn more
+## 더 알아보기
 
-- [OpenTelemetry .NET Tracing API](https://learn.microsoft.com/dotnet/api/system.diagnostics)
-- [OpenTelemetry Specification - Logs Data Model](/docs/specs/otel/logs/data-model/)
+- [OpenTelemetry .NET 트레이싱 API](https://learn.microsoft.com/dotnet/api/system.diagnostics)
+- [OpenTelemetry 명세 - 로그 데이터 모델](/docs/specs/otel/logs/data-model/)

@@ -1,25 +1,18 @@
 ---
-title: Signals
-description: Learn about the categories of telemetry supported by OpenTelemetry
+title: 시그널
+description: OpenTelemetry가 지원하는 텔레메트리 범주를 알아본다
 ---
 
-The purpose of OpenTelemetry is to collect, process, and export [signals](/docs/specs/otel/glossary/#signals).
-Signals are system outputs that describe the underlying activity of the
-operating system and applications running on a platform. A signal can be
-something you want to measure at a specific point in time, like temperature or
-memory usage, or an event that goes through the components of your distributed
-system that you'd like to trace. You can group different signals together to
-observe the inner workings of the same piece of technology under different
-angles.
+OpenTelemetry의 목적은 [시그널](/docs/specs/otel/glossary/#signals)을 수집, 처리, 내보내는 것이다. 시그널은 플랫폼에서 실행되는 운영 체제와 애플리케이션의 기저 활동을 설명하는 시스템 출력이다. 시그널은 온도나 메모리 사용량처럼 특정 시점에 측정하려는 것일 수도 있고, 트레이싱하려는 분산 시스템의 컴포넌트를 거치는 이벤트일 수도 있다. 여러 시그널을 묶어 같은 기술의 내부 동작을 여러 각도에서 관찰할 수 있다.
 
-OpenTelemetry currently supports:
+OpenTelemetry는 현재 다음을 지원한다.
 
-- [Traces](/docs/concepts/signals/traces/)
-- [Metrics](/docs/concepts/signals/metrics/)
-- [Logs](/docs/concepts/signals/logs/)
-- [Baggage](/docs/concepts/signals/baggage/)
+- [트레이스](/docs/concepts/signals/traces/)
+- [메트릭](/docs/concepts/signals/metrics/)
+- [로그](/docs/concepts/signals/logs/)
+- [배기지](/docs/concepts/signals/baggage/)
 
-Also under development or at the [proposal](https://github.com/open-telemetry/opentelemetry-specification/tree/main/oteps/#readme) stage:
+다음은 개발 중이거나 [제안](https://github.com/open-telemetry/opentelemetry-specification/tree/main/oteps/#readme) 단계다.
 
-- [Events](/docs/specs/otel/logs/data-model/#events), a specific type of [log](/docs/concepts/signals/logs/)
-- [Profiles](/docs/concepts/signals/profiles/)
+- [이벤트](/docs/specs/otel/logs/data-model/#events): [로그](/docs/concepts/signals/logs/)의 특수한 유형
+- [프로파일](/docs/concepts/signals/profiles/)

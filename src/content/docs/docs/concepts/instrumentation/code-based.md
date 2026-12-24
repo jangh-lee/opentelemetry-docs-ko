@@ -1,63 +1,28 @@
 ---
-title: Code-based
-description: Learn the essential steps in setting up code-based instrumentation
+title: 코드 기반
+description: 코드 기반 계측을 설정하는 필수 단계를 알아본다
 ---
 
-## Import the OpenTelemetry API and SDK
+## OpenTelemetry API와 SDK 가져오기
 
-You'll first need to import OpenTelemetry to your service code. If you're
-developing a library or some other component that is intended to be consumed by
-a runnable binary, then you would only take a dependency on the API. If your
-artifact is a standalone process or service, then you would take a dependency on
-the API and the SDK. For more information about the OpenTelemetry API and SDK,
-see the [specification](/docs/specs/otel/).
+먼저 서비스 코드에 OpenTelemetry를 가져와야 한다. 실행 가능한 바이너리가 사용할 라이브러리나 다른 컴포넌트를 개발한다면 API에만 의존성을 둔다. 결과물이 독립 실행형 프로세스나 서비스라면 API와 SDK에 의존성을 둔다. OpenTelemetry API와 SDK에 대한 자세한 내용은 [명세](/docs/specs/otel/)를 참고한다.
 
-## Configure the OpenTelemetry API
+## OpenTelemetry API 구성
 
-In order to create traces or metrics, you'll need to first create a tracer
-and/or meter provider. In general, we recommend that the SDK should provide a
-single default provider for these objects. You'll then get a tracer or meter
-instance from that provider, and give it a name and version. The name you choose
-here should identify what exactly is being instrumented -- if you're writing a
-library, for example, then you should name it after your library (for example
-`com.example.myLibrary`) as this name will namespace all spans or metric events
-produced. It is also recommended that you supply a version string (i.e.,
-`semver:1.0.0`) that corresponds to the current version of your library or
-service.
+트레이스나 메트릭을 만들려면 먼저 트레이서 프로바이더나 미터 프로바이더를 만들어야 한다. 일반적으로 SDK가 이 객체의 기본 프로바이더를 하나 제공하는 것이 좋다. 그런 다음 그 프로바이더에서 트레이서나 미터 인스턴스를 얻고 이름과 버전을 지정한다. 여기서 고른 이름은 무엇을 계측하는지 정확히 식별해야 한다. 예를 들어 라이브러리를 작성한다면 라이브러리 이름을 따라 짓는다(예: `com.example.myLibrary`). 이 이름은 생성되는 모든 스팬이나 메트릭 이벤트의 네임스페이스가 된다. 라이브러리나 서비스의 현재 버전에 해당하는 버전 문자열(예: `semver:1.0.0`)도 제공하는 것이 좋다.
 
-## Configure the OpenTelemetry SDK
+## OpenTelemetry SDK 구성
 
-If you're building a service process, you'll also need to configure the SDK with
-appropriate options for exporting your telemetry data to some analysis backend.
-We recommend that this configuration be handled programmatically through a
-configuration file or some other mechanism. There are also per-language tuning
-options you may wish to take advantage of.
+서비스 프로세스를 만든다면 텔레메트리 데이터를 분석 백엔드로 내보내기 위한 적절한 옵션으로 SDK도 구성해야 한다. 이 구성은 구성 파일이나 다른 메커니즘을 통해 프로그래밍 방식으로 처리하는 것이 좋다. 활용할 수 있는 언어별 튜닝 옵션도 있다.
 
-## Create Telemetry Data
+## 텔레메트리 데이터 생성
 
-Once you've configured the API and SDK, you'll then be free to create traces and
-metric events through the tracer and meter objects you obtained from the
-provider. Make use of Instrumentation Libraries for your dependencies -- check
-out the [registry](/ecosystem/registry/) or your language's repository for more
-information on these.
+API와 SDK를 구성하면 프로바이더에서 얻은 트레이서와 미터 객체로 트레이스와 메트릭 이벤트를 자유롭게 만들 수 있다. 의존성에는 계측 라이브러리를 활용한다. 자세한 내용은 [레지스트리](/ecosystem/registry/)나 언어별 리포지터리를 확인한다.
 
-## Export Data
+## 데이터 내보내기
 
-Once you've created telemetry data, you'll want to send it somewhere.
-OpenTelemetry supports two primary methods of exporting data from your process
-to an analysis backend, either directly from a process or by proxying it through
-the [OpenTelemetry Collector](/docs/collector/).
+텔레메트리 데이터를 만들었으면 어딘가로 보내야 한다. OpenTelemetry는 프로세스의 데이터를 분석 백엔드로 내보내는 두 가지 주요 방법을 지원한다. 프로세스에서 직접 내보내거나 [OpenTelemetry 컬렉터](/docs/collector/)를 거쳐 중계한다.
 
-In-process export requires you to import and take a dependency on one or more
-_exporters_, libraries that translate OpenTelemetry's in-memory span and metric
-objects into the appropriate format for telemetry analysis tools like Jaeger or
-Prometheus. In addition, OpenTelemetry supports a wire protocol known as `OTLP`,
-which is supported by all OpenTelemetry SDKs. This protocol can be used to send
-data to the OpenTelemetry Collector, a standalone binary process that can be run
-as a proxy or sidecar to your service instances or run on a separate host. The
-Collector can then be configured to forward and export this data to your choice
-of analysis tools.
+프로세스 내부 내보내기를 하려면 하나 이상의 *익스포터*를 가져와 의존성을 두어야 한다. 익스포터는 OpenTelemetry의 인메모리 스팬 및 메트릭 객체를 Jaeger나 Prometheus 같은 텔레메트리 분석 도구에 맞는 형식으로 변환하는 라이브러리다. 또한 OpenTelemetry는 `OTLP`라는 와이어 프로토콜을 지원하며, 모든 OpenTelemetry SDK가 이를 지원한다. 이 프로토콜로 데이터를 OpenTelemetry 컬렉터에 보낼 수 있다. 컬렉터는 서비스 인스턴스의 프록시나 사이드카로 실행하거나 별도 호스트에서 실행할 수 있는 독립 실행형 바이너리 프로세스다. 그런 다음 컬렉터가 원하는 분석 도구로 데이터를 전달하고 내보내도록 구성할 수 있다.
 
-In addition to open source tools such as Jaeger or Prometheus, a growing list of
-companies support ingesting telemetry data from OpenTelemetry. For details, see
-[Vendors](/ecosystem/vendors/).
+Jaeger나 Prometheus 같은 오픈 소스 도구 외에도 OpenTelemetry의 텔레메트리 데이터 수집을 지원하는 기업이 늘고 있다. 자세한 내용은 [벤더](/ecosystem/vendors/)를 참고한다.
