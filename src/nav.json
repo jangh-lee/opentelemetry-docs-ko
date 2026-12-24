@@ -1,0 +1,1480 @@
+[
+ {
+  "file": "what-is-opentelemetry.md"
+ },
+ {
+  "file": "getting-started/index.md",
+  "items": [
+   {
+    "file": "getting-started/dev.md"
+   },
+   {
+    "file": "getting-started/ops.md"
+   },
+   {
+    "file": "getting-started/reference-application-specification.md"
+   }
+  ]
+ },
+ {
+  "file": "concepts/index.md",
+  "items": [
+   {
+    "file": "concepts/observability-primer.md"
+   },
+   {
+    "file": "concepts/context-propagation/index.md"
+   },
+   {
+    "file": "concepts/signals/index.md",
+    "items": [
+     {
+      "file": "concepts/signals/traces.md"
+     },
+     {
+      "file": "concepts/signals/metrics.md"
+     },
+     {
+      "file": "concepts/signals/logs.md"
+     },
+     {
+      "file": "concepts/signals/baggage.md"
+     },
+     {
+      "file": "concepts/signals/profiles.md"
+     }
+    ]
+   },
+   {
+    "file": "concepts/instrumentation/index.md",
+    "items": [
+     {
+      "file": "concepts/instrumentation/zero-code/index.md"
+     },
+     {
+      "file": "concepts/instrumentation/code-based.md"
+     },
+     {
+      "file": "concepts/instrumentation/telemetry-completeness.md"
+     },
+     {
+      "file": "concepts/instrumentation/libraries.md"
+     }
+    ]
+   },
+   {
+    "file": "concepts/components.md"
+   },
+   {
+    "file": "concepts/semantic-conventions.md"
+   },
+   {
+    "file": "concepts/resources/index.md"
+   },
+   {
+    "file": "concepts/instrumentation-scope/index.md"
+   },
+   {
+    "file": "concepts/sampling/index.md"
+   },
+   {
+    "file": "concepts/distributions.md"
+   },
+   {
+    "file": "concepts/glossary.md"
+   }
+  ]
+ },
+ {
+  "file": "demo/index.md",
+  "items": [
+   {
+    "file": "demo/architecture.md"
+   },
+   {
+    "file": "demo/collector-data-flow-dashboard/index.md"
+   },
+   {
+    "file": "demo/development.md"
+   },
+   {
+    "file": "demo/docker-deployment.md"
+   },
+   {
+    "file": "demo/feature-flags/index.md",
+    "items": [
+     {
+      "file": "demo/feature-flags/recommendation-cache/index.md"
+     }
+    ]
+   },
+   {
+    "file": "demo/forking.md"
+   },
+   {
+    "file": "demo/kubernetes-deployment.md"
+   },
+   {
+    "file": "demo/requirements/index.md",
+    "items": [
+     {
+      "file": "demo/requirements/application.md"
+     },
+     {
+      "file": "demo/requirements/architecture.md"
+     },
+     {
+      "file": "demo/requirements/opentelemetry.md"
+     },
+     {
+      "file": "demo/requirements/system.md"
+     }
+    ]
+   },
+   {
+    "file": "demo/sample-configurations/index.md",
+    "items": [
+     {
+      "file": "demo/sample-configurations/tail-sampling-service-criticality.md"
+     }
+    ]
+   },
+   {
+    "file": "demo/screenshots/index.md"
+   },
+   {
+    "file": "demo/self-observability-dashboard/index.md"
+   },
+   {
+    "file": "demo/services/index.md",
+    "items": [
+     {
+      "file": "demo/services/accounting.md"
+     },
+     {
+      "file": "demo/services/ad.md"
+     },
+     {
+      "file": "demo/services/agent.md"
+     },
+     {
+      "file": "demo/services/cart/index.md"
+     },
+     {
+      "file": "demo/services/chatbot.md"
+     },
+     {
+      "file": "demo/services/checkout.md"
+     },
+     {
+      "file": "demo/services/currency.md"
+     },
+     {
+      "file": "demo/services/email.md"
+     },
+     {
+      "file": "demo/services/flagd-ui.md"
+     },
+     {
+      "file": "demo/services/fraud-detection.md"
+     },
+     {
+      "file": "demo/services/frontend.md"
+     },
+     {
+      "file": "demo/services/frontend-proxy.md"
+     },
+     {
+      "file": "demo/services/image-provider.md"
+     },
+     {
+      "file": "demo/services/kafka.md"
+     },
+     {
+      "file": "demo/services/load-generator.md"
+     },
+     {
+      "file": "demo/services/mcp.md"
+     },
+     {
+      "file": "demo/services/payment.md"
+     },
+     {
+      "file": "demo/services/product-catalog.md"
+     },
+     {
+      "file": "demo/services/quote.md"
+     },
+     {
+      "file": "demo/services/react-native-app.md"
+     },
+     {
+      "file": "demo/services/recommendation.md"
+     },
+     {
+      "file": "demo/services/shipping.md"
+     }
+    ]
+   },
+   {
+    "file": "demo/telemetry-features/index.md",
+    "items": [
+     {
+      "file": "demo/telemetry-features/log-coverage.md"
+     },
+     {
+      "file": "demo/telemetry-features/manual-span-attributes.md"
+     },
+     {
+      "file": "demo/telemetry-features/metric-coverage.md"
+     },
+     {
+      "file": "demo/telemetry-features/trace-coverage.md"
+     }
+    ]
+   },
+   {
+    "file": "demo/tests.md"
+   }
+  ]
+ },
+ {
+  "file": "languages/index.md",
+  "items": [
+   {
+    "file": "languages/sdk-configuration/index.md",
+    "items": [
+     {
+      "file": "languages/sdk-configuration/general.md"
+     },
+     {
+      "file": "languages/sdk-configuration/otlp-exporter.md"
+     },
+     {
+      "file": "languages/sdk-configuration/declarative-configuration.md"
+     }
+    ]
+   },
+   {
+    "file": "languages/cpp/index.md",
+    "items": [
+     {
+      "file": "languages/cpp/getting-started.md"
+     },
+     {
+      "file": "languages/cpp/instrumentation.md"
+     },
+     {
+      "file": "languages/cpp/library.md"
+     },
+     {
+      "file": "languages/cpp/exporters.md"
+     },
+     {
+      "label": "API",
+      "link": "https://opentelemetry-cpp.readthedocs.io/en/latest/"
+     },
+     {
+      "label": "Examples",
+      "link": "https://github.com/open-telemetry/opentelemetry-cpp/tree/main/examples"
+     },
+     {
+      "label": "Registry",
+      "link": "https://opentelemetry.io/ecosystem/registry/?language=cpp"
+     }
+    ]
+   },
+   {
+    "file": "languages/dotnet/index.md",
+    "items": [
+     {
+      "file": "languages/dotnet/getting-started.md"
+     },
+     {
+      "file": "languages/dotnet/traces/index.md",
+      "items": [
+       {
+        "file": "languages/dotnet/traces/getting-started-console.md"
+       },
+       {
+        "file": "languages/dotnet/traces/getting-started-aspnetcore.md"
+       },
+       {
+        "file": "languages/dotnet/traces/stratified-sampling.md"
+       },
+       {
+        "file": "languages/dotnet/traces/tail-based-sampling.md"
+       },
+       {
+        "file": "languages/dotnet/traces/jaeger.md"
+       },
+       {
+        "file": "languages/dotnet/traces/reporting-exceptions.md"
+       },
+       {
+        "file": "languages/dotnet/traces/links-creation.md"
+       },
+       {
+        "file": "languages/dotnet/traces/links-based-sampler.md"
+       },
+       {
+        "file": "languages/dotnet/traces/best-practices.md"
+       }
+      ]
+     },
+     {
+      "file": "languages/dotnet/metrics/index.md",
+      "items": [
+       {
+        "file": "languages/dotnet/metrics/getting-started-console.md"
+       },
+       {
+        "file": "languages/dotnet/metrics/getting-started-aspnetcore.md"
+       },
+       {
+        "file": "languages/dotnet/metrics/getting-started-prometheus-grafana.md"
+       },
+       {
+        "file": "languages/dotnet/metrics/exemplars.md"
+       },
+       {
+        "file": "languages/dotnet/metrics/instruments.md"
+       },
+       {
+        "file": "languages/dotnet/metrics/best-practices.md"
+       }
+      ]
+     },
+     {
+      "file": "languages/dotnet/logs/index.md",
+      "items": [
+       {
+        "file": "languages/dotnet/logs/getting-started-console.md"
+       },
+       {
+        "file": "languages/dotnet/logs/getting-started-aspnetcore.md"
+       },
+       {
+        "file": "languages/dotnet/logs/complex-objects.md"
+       },
+       {
+        "file": "languages/dotnet/logs/correlation.md"
+       },
+       {
+        "file": "languages/dotnet/logs/dedicated-pipeline.md"
+       },
+       {
+        "file": "languages/dotnet/logs/routing.md"
+       },
+       {
+        "file": "languages/dotnet/logs/redaction.md"
+       },
+       {
+        "file": "languages/dotnet/logs/best-practices.md"
+       }
+      ]
+     },
+     {
+      "file": "languages/dotnet/instrumentation.md"
+     },
+     {
+      "file": "languages/dotnet/libraries.md"
+     },
+     {
+      "file": "languages/dotnet/resources.md"
+     },
+     {
+      "file": "languages/dotnet/exporters.md"
+     },
+     {
+      "file": "languages/dotnet/sampling.md"
+     },
+     {
+      "file": "languages/dotnet/netframework.md"
+     },
+     {
+      "file": "languages/dotnet/troubleshooting.md"
+     },
+     {
+      "file": "languages/dotnet/shim.md"
+     },
+     {
+      "label": "API - tracing",
+      "link": "https://learn.microsoft.com/dotnet/api/system.diagnostics"
+     },
+     {
+      "label": "API - metrics",
+      "link": "https://learn.microsoft.com/dotnet/api/system.diagnostics.metrics"
+     },
+     {
+      "label": "Examples",
+      "link": "https://github.com/open-telemetry/opentelemetry-dotnet/tree/main/examples"
+     },
+     {
+      "label": "Registry",
+      "link": "https://opentelemetry.io/ecosystem/registry/?language=dotnet"
+     }
+    ]
+   },
+   {
+    "file": "languages/erlang/index.md",
+    "items": [
+     {
+      "file": "languages/erlang/getting-started.md"
+     },
+     {
+      "file": "languages/erlang/instrumentation.md"
+     },
+     {
+      "file": "languages/erlang/libraries.md"
+     },
+     {
+      "file": "languages/erlang/exporters.md"
+     },
+     {
+      "file": "languages/erlang/propagation.md"
+     },
+     {
+      "file": "languages/erlang/resources.md"
+     },
+     {
+      "file": "languages/erlang/sampling.md"
+     },
+     {
+      "file": "languages/erlang/testing.md"
+     },
+     {
+      "label": "API",
+      "link": "https://hexdocs.pm/opentelemetry_api/OpenTelemetry.html"
+     },
+     {
+      "label": "Examples",
+      "link": "https://github.com/open-telemetry/opentelemetry-erlang-contrib/tree/main/examples"
+     },
+     {
+      "label": "Registry",
+      "link": "https://opentelemetry.io/ecosystem/registry/?language=erlang"
+     }
+    ]
+   },
+   {
+    "file": "languages/go/index.md",
+    "items": [
+     {
+      "file": "languages/go/getting-started.md"
+     },
+     {
+      "file": "languages/go/instrumentation.md"
+     },
+     {
+      "file": "languages/go/libraries.md"
+     },
+     {
+      "file": "languages/go/exporters.md"
+     },
+     {
+      "file": "languages/go/resources.md"
+     },
+     {
+      "file": "languages/go/sampling.md"
+     },
+     {
+      "label": "API",
+      "link": "https://pkg.go.dev/go.opentelemetry.io/otel"
+     },
+     {
+      "label": "Examples",
+      "link": "https://github.com/open-telemetry/opentelemetry-go-contrib/tree/main/examples"
+     },
+     {
+      "label": "Registry",
+      "link": "https://opentelemetry.io/ecosystem/registry/?language=go"
+     }
+    ]
+   },
+   {
+    "file": "languages/java/index.md",
+    "items": [
+     {
+      "file": "languages/java/intro.md"
+     },
+     {
+      "file": "languages/java/getting-started.md"
+     },
+     {
+      "file": "languages/java/instrumentation.md"
+     },
+     {
+      "file": "languages/java/api.md"
+     },
+     {
+      "file": "languages/java/sdk.md"
+     },
+     {
+      "file": "languages/java/configuration.md"
+     },
+     {
+      "file": "languages/java/jmx.md"
+     },
+     {
+      "label": "Examples",
+      "link": "https://github.com/open-telemetry/opentelemetry-java-docs#java-opentelemetry-examples"
+     },
+     {
+      "label": "Registry",
+      "link": "https://opentelemetry.io/ecosystem/registry/?language=java"
+     }
+    ]
+   },
+   {
+    "file": "languages/js/index.md",
+    "items": [
+     {
+      "file": "languages/js/getting-started/index.md",
+      "items": [
+       {
+        "file": "languages/js/getting-started/nodejs.md"
+       },
+       {
+        "file": "languages/js/getting-started/browser.md"
+       }
+      ]
+     },
+     {
+      "file": "languages/js/instrumentation.md"
+     },
+     {
+      "file": "languages/js/libraries.md"
+     },
+     {
+      "file": "languages/js/exporters.md"
+     },
+     {
+      "file": "languages/js/context.md"
+     },
+     {
+      "file": "languages/js/propagation.md"
+     },
+     {
+      "file": "languages/js/resources.md"
+     },
+     {
+      "file": "languages/js/sampling.md"
+     },
+     {
+      "file": "languages/js/serverless.md"
+     },
+     {
+      "file": "languages/js/benchmarks.md"
+     },
+     {
+      "label": "API",
+      "link": "https://open-telemetry.github.io/opentelemetry-js/"
+     },
+     {
+      "label": "Examples",
+      "link": "https://github.com/open-telemetry/opentelemetry-js/tree/main/examples"
+     },
+     {
+      "label": "Registry",
+      "link": "https://opentelemetry.io/ecosystem/registry/?language=js"
+     }
+    ]
+   },
+   {
+    "file": "languages/kotlin/index.md",
+    "items": [
+     {
+      "file": "languages/kotlin/getting-started.md"
+     },
+     {
+      "file": "languages/kotlin/instrumentation.md"
+     },
+     {
+      "file": "languages/kotlin/configuration.md"
+     },
+     {
+      "label": "Examples",
+      "link": "https://github.com/open-telemetry/opentelemetry-kotlin/tree/main/examples"
+     },
+     {
+      "label": "Registry",
+      "link": "https://opentelemetry.io/ecosystem/registry/?language=kotlin"
+     }
+    ]
+   },
+   {
+    "file": "languages/php/index.md",
+    "items": [
+     {
+      "file": "languages/php/getting-started.md"
+     },
+     {
+      "file": "languages/php/instrumentation.md"
+     },
+     {
+      "file": "languages/php/libraries.md"
+     },
+     {
+      "file": "languages/php/exporters.md"
+     },
+     {
+      "file": "languages/php/context.md"
+     },
+     {
+      "file": "languages/php/propagation.md"
+     },
+     {
+      "file": "languages/php/resources.md"
+     },
+     {
+      "file": "languages/php/sdk.md"
+     },
+     {
+      "label": "API",
+      "link": "https://open-telemetry.github.io/opentelemetry-php/"
+     },
+     {
+      "label": "Examples",
+      "link": "https://github.com/open-telemetry/opentelemetry-php/tree/main/examples"
+     },
+     {
+      "label": "Registry",
+      "link": "https://opentelemetry.io/ecosystem/registry/?language=php"
+     }
+    ]
+   },
+   {
+    "file": "languages/python/index.md",
+    "items": [
+     {
+      "file": "languages/python/getting-started.md"
+     },
+     {
+      "file": "languages/python/instrumentation.md"
+     },
+     {
+      "file": "languages/python/libraries.md"
+     },
+     {
+      "file": "languages/python/exporters.md"
+     },
+     {
+      "file": "languages/python/propagation.md"
+     },
+     {
+      "file": "languages/python/cookbook.md"
+     },
+     {
+      "file": "languages/python/distro.md"
+     },
+     {
+      "file": "languages/python/mypy.md"
+     },
+     {
+      "file": "languages/python/benchmarks.md"
+     },
+     {
+      "label": "API",
+      "link": "https://opentelemetry-python.readthedocs.io/en/latest/#"
+     },
+     {
+      "label": "Examples",
+      "link": "https://opentelemetry-python.readthedocs.io/en/stable/examples/"
+     },
+     {
+      "label": "Registry",
+      "link": "https://opentelemetry.io/ecosystem/registry/?language=python"
+     }
+    ]
+   },
+   {
+    "file": "languages/ruby/index.md",
+    "items": [
+     {
+      "file": "languages/ruby/getting-started.md"
+     },
+     {
+      "file": "languages/ruby/instrumentation.md"
+     },
+     {
+      "file": "languages/ruby/libraries.md"
+     },
+     {
+      "file": "languages/ruby/exporters.md"
+     },
+     {
+      "file": "languages/ruby/sampling.md"
+     },
+     {
+      "label": "API",
+      "link": "https://www.rubydoc.info/gems/opentelemetry-api"
+     },
+     {
+      "label": "Examples",
+      "link": "https://github.com/open-telemetry/opentelemetry-ruby/tree/main/examples"
+     },
+     {
+      "label": "Registry",
+      "link": "https://opentelemetry.io/ecosystem/registry/?language=ruby"
+     }
+    ]
+   },
+   {
+    "file": "languages/rust/index.md",
+    "items": [
+     {
+      "file": "languages/rust/getting-started.md"
+     },
+     {
+      "file": "languages/rust/libraries.md"
+     },
+     {
+      "file": "languages/rust/exporters.md"
+     },
+     {
+      "label": "API",
+      "link": "https://docs.rs/opentelemetry"
+     },
+     {
+      "label": "Examples",
+      "link": "https://github.com/open-telemetry/opentelemetry-rust/tree/main/examples"
+     },
+     {
+      "label": "Registry",
+      "link": "https://opentelemetry.io/ecosystem/registry/?language=rust"
+     }
+    ]
+   },
+   {
+    "file": "languages/swift/index.md",
+    "items": [
+     {
+      "file": "languages/swift/getting-started.md"
+     },
+     {
+      "file": "languages/swift/instrumentation.md"
+     },
+     {
+      "file": "languages/swift/libraries.md"
+     },
+     {
+      "label": "Examples",
+      "link": "https://github.com/open-telemetry/opentelemetry-swift/tree/main/Examples"
+     },
+     {
+      "label": "Registry",
+      "link": "https://opentelemetry.io/ecosystem/registry/?language=swift"
+     }
+    ]
+   },
+   {
+    "file": "languages/other/index.md"
+   }
+  ]
+ },
+ {
+  "file": "platforms/index.md",
+  "items": [
+   {
+    "file": "platforms/linux/index.md",
+    "items": [
+     {
+      "file": "platforms/linux/installation.md"
+     },
+     {
+      "file": "platforms/linux/configuration.md"
+     }
+    ]
+   },
+   {
+    "file": "platforms/client-apps/index.md",
+    "items": [
+     {
+      "file": "platforms/client-apps/android.md"
+     },
+     {
+      "file": "platforms/client-apps/ios/index.md"
+     },
+     {
+      "file": "platforms/client-apps/web/index.md"
+     }
+    ]
+   },
+   {
+    "file": "platforms/faas/index.md",
+    "items": [
+     {
+      "file": "platforms/faas/lambda-auto-instrument.md"
+     },
+     {
+      "file": "platforms/faas/lambda-collector.md"
+     },
+     {
+      "file": "platforms/faas/lambda-manual-instrument.md"
+     }
+    ]
+   },
+   {
+    "file": "platforms/kubernetes/index.md",
+    "items": [
+     {
+      "file": "platforms/kubernetes/getting-started.md"
+     },
+     {
+      "file": "platforms/kubernetes/collector/index.md",
+      "items": [
+       {
+        "file": "platforms/kubernetes/collector/components.md"
+       }
+      ]
+     },
+     {
+      "file": "platforms/kubernetes/helm/index.md",
+      "items": [
+       {
+        "file": "platforms/kubernetes/helm/collector.md"
+       },
+       {
+        "file": "platforms/kubernetes/helm/demo.md"
+       },
+       {
+        "file": "platforms/kubernetes/helm/operator.md"
+       }
+      ]
+     },
+     {
+      "file": "platforms/kubernetes/operator/index.md",
+      "items": [
+       {
+        "file": "platforms/kubernetes/operator/automatic.md"
+       },
+       {
+        "file": "platforms/kubernetes/operator/horizontal-pod-autoscaling.md"
+       },
+       {
+        "file": "platforms/kubernetes/operator/target-allocator.md"
+       },
+       {
+        "file": "platforms/kubernetes/operator/troubleshooting/index.md",
+        "items": [
+         {
+          "file": "platforms/kubernetes/operator/troubleshooting/automatic.md"
+         },
+         {
+          "file": "platforms/kubernetes/operator/troubleshooting/prometheus-alerts-runbooks.md"
+         },
+         {
+          "file": "platforms/kubernetes/operator/troubleshooting/target-allocator.md"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "file": "platforms/mainframe.md"
+   }
+  ]
+ },
+ {
+  "file": "zero-code/index.md",
+  "items": [
+   {
+    "file": "zero-code/obi/index.md",
+    "items": [
+     {
+      "file": "zero-code/obi/configure/index.md",
+      "items": [
+       {
+        "file": "zero-code/obi/configure/export-modes.md"
+       },
+       {
+        "file": "zero-code/obi/configure/options.md"
+       },
+       {
+        "file": "zero-code/obi/configure/config-v2.md"
+       },
+       {
+        "file": "zero-code/obi/configure/migrate-to-config-v2.md"
+       },
+       {
+        "file": "zero-code/obi/configure/export-data.md"
+       },
+       {
+        "file": "zero-code/obi/configure/service-discovery.md"
+       },
+       {
+        "file": "zero-code/obi/configure/metrics-traces-attributes.md"
+       },
+       {
+        "file": "zero-code/obi/configure/filter-metrics-traces.md"
+       },
+       {
+        "file": "zero-code/obi/configure/routes-decorator.md"
+       },
+       {
+        "file": "zero-code/obi/configure/metrics-histograms.md"
+       },
+       {
+        "file": "zero-code/obi/configure/sample-traces.md"
+       },
+       {
+        "file": "zero-code/obi/configure/collector-receiver.md"
+       },
+       {
+        "file": "zero-code/obi/configure/internal-metrics-reporter.md"
+       },
+       {
+        "file": "zero-code/obi/configure/tune-performance.md"
+       },
+       {
+        "file": "zero-code/obi/configure/example.md"
+       }
+      ]
+     },
+     {
+      "file": "zero-code/obi/network/index.md",
+      "items": [
+       {
+        "file": "zero-code/obi/network/inter-az.md"
+       },
+       {
+        "file": "zero-code/obi/network/quickstart.md"
+       },
+       {
+        "file": "zero-code/obi/network/config.md"
+       }
+      ]
+     },
+     {
+      "file": "zero-code/obi/setup/index.md",
+      "items": [
+       {
+        "file": "zero-code/obi/setup/kubernetes-helm.md"
+       },
+       {
+        "file": "zero-code/obi/setup/docker.md"
+       },
+       {
+        "file": "zero-code/obi/setup/kubernetes.md"
+       },
+       {
+        "file": "zero-code/obi/setup/standalone.md"
+       }
+      ]
+     },
+     {
+      "file": "zero-code/obi/metrics.md"
+     },
+     {
+      "file": "zero-code/obi/distributed-traces.md"
+     },
+     {
+      "file": "zero-code/obi/requesttime/index.md"
+     },
+     {
+      "file": "zero-code/obi/security.md"
+     },
+     {
+      "file": "zero-code/obi/troubleshooting.md"
+     },
+     {
+      "file": "zero-code/obi/cilium-compatibility.md"
+     },
+     {
+      "file": "zero-code/obi/context-propagation.md"
+     },
+     {
+      "file": "zero-code/obi/cardinality/index.md"
+     },
+     {
+      "file": "zero-code/obi/trace-log-correlation.md"
+     }
+    ]
+   },
+   {
+    "file": "zero-code/go/index.md",
+    "items": [
+     {
+      "file": "zero-code/go/choosing-auto-instrumentation.md"
+     },
+     {
+      "file": "zero-code/go/autosdk.md"
+     },
+     {
+      "file": "zero-code/go/compile-time/index.md",
+      "items": [
+       {
+        "file": "zero-code/go/compile-time/getting-started.md"
+       },
+       {
+        "file": "zero-code/go/compile-time/supported-libraries.md"
+       },
+       {
+        "file": "zero-code/go/compile-time/configuration.md"
+       },
+       {
+        "file": "zero-code/go/compile-time/troubleshooting.md"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "file": "zero-code/dotnet/index.md",
+    "items": [
+     {
+      "file": "zero-code/dotnet/getting-started.md"
+     },
+     {
+      "file": "zero-code/dotnet/instrumentations.md"
+     },
+     {
+      "file": "zero-code/dotnet/configuration.md"
+     },
+     {
+      "file": "zero-code/dotnet/custom.md"
+     },
+     {
+      "file": "zero-code/dotnet/nuget-packages.md"
+     },
+     {
+      "file": "zero-code/dotnet/troubleshooting.md"
+     }
+    ]
+   },
+   {
+    "file": "zero-code/php/index.md",
+    "items": [
+     {
+      "file": "zero-code/php/auto.md"
+     },
+     {
+      "file": "zero-code/php/distro/index.md",
+      "items": [
+       {
+        "file": "zero-code/php/distro/getting-started/index.md",
+        "items": [
+         {
+          "file": "zero-code/php/distro/getting-started/setup.md"
+         },
+         {
+          "file": "zero-code/php/distro/getting-started/limitations.md"
+         }
+        ]
+       },
+       {
+        "file": "zero-code/php/distro/reference/index.md",
+        "items": [
+         {
+          "file": "zero-code/php/distro/reference/configuration.md"
+         },
+         {
+          "file": "zero-code/php/distro/reference/supported-technologies.md"
+         },
+         {
+          "file": "zero-code/php/distro/reference/performance-overhead.md"
+         },
+         {
+          "file": "zero-code/php/distro/reference/attribute-instrumentation.md"
+         },
+         {
+          "file": "zero-code/php/distro/reference/long-running-server.md"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "file": "zero-code/python/index.md",
+    "items": [
+     {
+      "file": "zero-code/python/configuration.md"
+     },
+     {
+      "file": "zero-code/python/example.md"
+     },
+     {
+      "file": "zero-code/python/logs-example.md"
+     },
+     {
+      "file": "zero-code/python/operator.md"
+     },
+     {
+      "file": "zero-code/python/troubleshooting.md"
+     }
+    ]
+   },
+   {
+    "file": "zero-code/java/index.md",
+    "items": [
+     {
+      "file": "zero-code/java/agent/index.md",
+      "items": [
+       {
+        "file": "zero-code/java/agent/getting-started.md"
+       },
+       {
+        "file": "zero-code/java/agent/configuration.md"
+       },
+       {
+        "file": "zero-code/java/agent/declarative-configuration.md"
+       },
+       {
+        "file": "zero-code/java/agent/supported-libraries.md"
+       },
+       {
+        "file": "zero-code/java/agent/disable.md"
+       },
+       {
+        "file": "zero-code/java/agent/annotations.md"
+       },
+       {
+        "file": "zero-code/java/agent/api.md"
+       },
+       {
+        "file": "zero-code/java/agent/instrumentation/index.md",
+        "items": [
+         {
+          "file": "zero-code/java/agent/instrumentation/http.md"
+         }
+        ]
+       },
+       {
+        "file": "zero-code/java/agent/server-config.md"
+       },
+       {
+        "file": "zero-code/java/agent/extensions.md"
+       },
+       {
+        "file": "zero-code/java/agent/performance.md"
+       }
+      ]
+     },
+     {
+      "file": "zero-code/java/quarkus.md"
+     },
+     {
+      "file": "zero-code/java/spring-boot-starter/index.md",
+      "items": [
+       {
+        "file": "zero-code/java/spring-boot-starter/getting-started.md"
+       },
+       {
+        "file": "zero-code/java/spring-boot-starter/api.md"
+       },
+       {
+        "file": "zero-code/java/spring-boot-starter/declarative-configuration.md"
+       },
+       {
+        "file": "zero-code/java/spring-boot-starter/sdk-configuration.md"
+       },
+       {
+        "file": "zero-code/java/spring-boot-starter/programmatic-configuration.md"
+       },
+       {
+        "file": "zero-code/java/spring-boot-starter/out-of-the-box-instrumentation.md"
+       },
+       {
+        "file": "zero-code/java/spring-boot-starter/annotations.md"
+       },
+       {
+        "file": "zero-code/java/spring-boot-starter/additional-instrumentations.md"
+       },
+       {
+        "file": "zero-code/java/spring-boot-starter/other-spring-autoconfig.md"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "file": "zero-code/js/index.md",
+    "items": [
+     {
+      "file": "zero-code/js/configuration.md"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "file": "collector/index.md",
+  "items": [
+   {
+    "file": "collector/quick-start.md"
+   },
+   {
+    "file": "collector/install/index.md",
+    "items": [
+     {
+      "file": "collector/install/docker.md"
+     },
+     {
+      "file": "collector/install/kubernetes.md"
+     },
+     {
+      "file": "collector/install/binary/index.md",
+      "items": [
+       {
+        "file": "collector/install/binary/linux.md"
+       },
+       {
+        "file": "collector/install/binary/macos.md"
+       },
+       {
+        "file": "collector/install/binary/windows.md"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "file": "collector/deploy/index.md",
+    "items": [
+     {
+      "file": "collector/deploy/agent.md"
+     },
+     {
+      "file": "collector/deploy/gateway.md"
+     },
+     {
+      "file": "collector/deploy/other/index.md",
+      "items": [
+       {
+        "file": "collector/deploy/other/agent-to-gateway/index.md"
+       },
+       {
+        "file": "collector/deploy/other/no-collector.md"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "file": "collector/configuration.md"
+   },
+   {
+    "file": "collector/components/index.md",
+    "items": [
+     {
+      "file": "collector/components/receiver.md"
+     },
+     {
+      "file": "collector/components/processor.md"
+     },
+     {
+      "file": "collector/components/exporter.md"
+     },
+     {
+      "file": "collector/components/connector.md"
+     },
+     {
+      "file": "collector/components/extension.md"
+     }
+    ]
+   },
+   {
+    "file": "collector/management.md"
+   },
+   {
+    "file": "collector/distributions.md"
+   },
+   {
+    "file": "collector/internal-telemetry.md"
+   },
+   {
+    "file": "collector/troubleshooting.md"
+   },
+   {
+    "file": "collector/scaling.md"
+   },
+   {
+    "file": "collector/transforming-telemetry.md"
+   },
+   {
+    "file": "collector/architecture.md"
+   },
+   {
+    "file": "collector/extend/index.md",
+    "items": [
+     {
+      "file": "collector/extend/build-from-source.md"
+     },
+     {
+      "file": "collector/extend/ocb.md"
+     },
+     {
+      "file": "collector/extend/custom-component/index.md",
+      "items": [
+       {
+        "file": "collector/extend/custom-component/receiver.md"
+       },
+       {
+        "file": "collector/extend/custom-component/connector/index.md"
+       },
+       {
+        "file": "collector/extend/custom-component/extension/index.md",
+        "items": [
+         {
+          "file": "collector/extend/custom-component/extension/authenticator.md"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "file": "collector/performance.md"
+   },
+   {
+    "file": "collector/benchmarks.md"
+   },
+   {
+    "label": "Registry",
+    "link": "https://opentelemetry.io/ecosystem/registry/?language=collector"
+   },
+   {
+    "file": "collector/resiliency.md"
+   }
+  ]
+ },
+ {
+  "file": "guidance/index.md",
+  "items": [
+   {
+    "file": "guidance/blueprints/index.md",
+    "items": [
+     {
+      "file": "guidance/blueprints/instrumenting-applications-and-processes-on-nonk8s-environments.md"
+     },
+     {
+      "file": "guidance/blueprints/k8s-observability-blueprint/index.md"
+     },
+     {
+      "file": "guidance/blueprints/managed-telemetry-platforms-for-k8s-workloads.md"
+     }
+    ]
+   },
+   {
+    "file": "guidance/reference-implementations/index.md",
+    "items": [
+     {
+      "file": "guidance/reference-implementations/adobe/index.md"
+     },
+     {
+      "file": "guidance/reference-implementations/akbank/index.md"
+     },
+     {
+      "file": "guidance/reference-implementations/keycloak/index.md"
+     },
+     {
+      "file": "guidance/reference-implementations/mastodon/index.md"
+     },
+     {
+      "file": "guidance/reference-implementations/skyscanner/index.md"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "file": "compatibility/index.md",
+  "items": [
+   {
+    "file": "compatibility/prometheus/index.md",
+    "items": [
+     {
+      "file": "compatibility/prometheus/client-libraries.md"
+     },
+     {
+      "file": "compatibility/prometheus/otlp-metrics-export.md"
+     }
+    ]
+   },
+   {
+    "file": "compatibility/migration/index.md",
+    "items": [
+     {
+      "label": "OpenCensus",
+      "link": "https://opentelemetry.io/blog/2023/sunsetting-opencensus/#how-to-migrate-to-opentelemetry"
+     },
+     {
+      "file": "compatibility/migration/opentracing.md"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "file": "specs/index.md",
+  "items": [
+   {
+    "file": "specs/status.md"
+   }
+  ]
+ },
+ {
+  "file": "security/index.md",
+  "items": [
+   {
+    "file": "security/cve.md"
+   },
+   {
+    "file": "security/handling-sensitive-data.md"
+   },
+   {
+    "file": "security/security-response.md"
+   },
+   {
+    "file": "security/config-best-practices.md"
+   },
+   {
+    "file": "security/hosting-best-practices.md"
+   }
+  ]
+ },
+ {
+  "file": "contributing/index.md",
+  "items": [
+   {
+    "file": "contributing/prerequisites.md"
+   },
+   {
+    "file": "contributing/issues.md"
+   },
+   {
+    "file": "contributing/pull-requests.md"
+   },
+   {
+    "file": "contributing/style-guide.md"
+   },
+   {
+    "file": "contributing/localization.md"
+   },
+   {
+    "file": "contributing/blog.md"
+   },
+   {
+    "file": "contributing/pr-checks.md"
+   },
+   {
+    "file": "contributing/announcements.md"
+   },
+   {
+    "file": "contributing/development.md"
+   },
+   {
+    "file": "contributing/sig-practices.md"
+   },
+   {
+    "file": "contributing/acknowledgements.md"
+   }
+  ]
+ }
+]
