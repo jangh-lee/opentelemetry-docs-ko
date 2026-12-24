@@ -1,32 +1,25 @@
-# docs-ko-template
+# OpenTelemetry 한국어 문서
 
-공식 문서를 한국어로 옮기는 Astro Starlight 사이트의 템플릿
+[OpenTelemetry 공식 문서](https://opentelemetry.io/docs/)의 한국어 번역
 
-## 새 사이트
-
-1. `gh repo create jangh-lee/<제품>-docs-ko --template jangh-lee/docs-ko-template --public --clone`
-2. `site.config.mjs`, `package.json`의 `name`, `번역규칙.md` 용어집, `public/favicon.svg`, `LICENSE` 수정
-3. 번역문을 `src/content/docs/docs/`에 원문과 같은 경로로 추가
-4. `npm ci && npm run build && npm run check-links -- --strict`
-5. 저장소 Settings → Pages → Source를 GitHub Actions로 설정
-
-## 공통 파일 동기화
-
-| 명령 | 동작 |
+| 항목 | 내용 |
 | --- | --- |
-| `npm run sync-core` | 템플릿 main의 공통 파일로 갱신 |
-| `npm run sync-core -- --check` | 차이만 확인 |
-| `npm run sync-core -- --from <경로> --ref <브랜치>` | 다른 템플릿에서 가져오기 |
+| 원문 | [open-telemetry/opentelemetry.io](https://github.com/open-telemetry/opentelemetry.io) `content/en/docs` |
+| 기준 커밋 | `6b6ec20c5ad7a471d2398917c2d4a859738b9848` (2026-12-24) |
+| 제외 | 별도 저장소에서 관리하는 `/docs/specs/`의 명세 본문 |
+| 번역 규칙 | [번역규칙.md](번역규칙.md) |
+| 공통 파일 | [docs-ko-template](https://github.com/jangh-lee/docs-ko-template) |
 
-## 구성
+## 로컬 실행
 
-| 경로 | 구분 | 내용 |
-| --- | --- | --- |
-| `core/` | 공통 | Astro 설정, 링크 변환, 페이지 안내, 스타일, 검사, 공통 번역 규칙 |
-| `.github/workflows/deploy.yml` | 공통 | GitHub Pages 배포 |
-| `public/*.js` | 공통 | 사이드바 접기, 코드 강조 |
-| `site.config.mjs` | 사이트별 | 제목, 원문 저장소, 기준 커밋, 사이드바. 항목은 `core/types.d.ts` |
-| `번역규칙.md` | 사이트별 | 제품 용어집 |
-| `src/` | 사이트별 | 번역문 |
+```bash
+npm ci
+npm run dev
+```
 
-공통 파일은 이 저장소에서만 고친다.
+## 라이선스
+
+- 원문: © OpenTelemetry Authors, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.ko)
+- 번역문: CC BY 4.0
+- 변경 사항: 한국어로 번역하고 Starlight 형식으로 변환했다. 도식의 글자도 한국어로 바꿨다. 공식 한국어 번역이 있는 문서는 그 번역을 참고해 고쳐 썼다.
+- OpenTelemetry 프로젝트와 CNCF가 만들거나 보증한 문서가 아니다.

@@ -1,0 +1,52 @@
+<svg width="1225" height="796" viewBox="0 0 1225 796" fill="none" xmlns="http://www.w3.org/2000/svg">
+<rect width="1225" height="796" rx="27" fill="white"/>
+<rect x="826.29" y="81.7101" width="637.58" height="744.58" rx="25.6522" transform="rotate(90 826.29 81.7101)" stroke="#90A8EC" stroke-width="3.42029"/>
+<rect x="129" y="52" width="416.725" height="55" rx="10.2226" fill="white"/>
+
+<rect x="785" y="122" width="558" height="663" rx="8" transform="rotate(90 785 122)" fill="#E7ECF8"/>
+
+<g filter="url(#filter0_d_429_714)">
+<path d="M387 398C387 392.477 391.477 388 397 388H513C518.523 388 523 392.477 523 398V460C523 465.523 518.523 470 513 470H397C391.477 470 387 465.523 387 460V398Z" fill="white"/>
+
+</g>
+<g filter="url(#filter1_d_429_714)">
+<path d="M387 560C387 554.477 391.477 550 397 550H513C518.523 550 523 554.477 523 560V622C523 627.523 518.523 632 513 632H397C391.477 632 387 627.523 387 622V560Z" fill="white"/>
+
+</g>
+<g filter="url(#filter2_d_429_714)">
+<path d="M350 236C350 230.477 354.477 226 360 226H551C556.523 226 561 230.477 561 236V298C561 303.523 556.523 308 551 308H360C354.477 308 350 303.523 350 298V236Z" fill="white"/>
+
+</g>
+<path d="M453.791 375.209C454.459 375.877 455.541 375.877 456.209 375.209L467.093 364.326C467.76 363.658 467.76 362.575 467.093 361.907C466.425 361.24 465.342 361.24 464.674 361.907L455 371.581L445.326 361.907C444.658 361.24 443.575 361.24 442.907 361.907C442.24 362.575 442.24 363.658 442.907 364.326L453.791 375.209ZM453.29 308L453.29 374L456.71 374L456.71 308L453.29 308Z" fill="#7D88A1"/>
+<path d="M453.791 537.209C454.459 537.877 455.541 537.877 456.209 537.209L467.093 526.326C467.76 525.658 467.76 524.575 467.093 523.907C466.425 523.24 465.342 523.24 464.674 523.907L455 533.581L445.326 523.907C444.658 523.24 443.575 523.24 442.907 523.907C442.24 524.575 442.24 525.658 442.907 526.326L453.791 537.209ZM453.29 470L453.29 536L456.71 536L456.71 470L453.29 470Z" fill="#7D88A1"/>
+
+<defs>
+<filter id="filter0_d_429_714" x="371" y="380" width="168" height="114" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+<feOffset dy="8"/>
+<feGaussianBlur stdDeviation="8"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0.337255 0 0 0 0 0.388235 0 0 0 0 0.505882 0 0 0 0.24 0"/>
+<feBlend mode="normal" in2="BackgroundImageFix" result="effect1_dropShadow_429_714"/>
+<feBlend mode="normal" in="SourceGraphic" in2="effect1_dropShadow_429_714" result="shape"/>
+</filter>
+<filter id="filter1_d_429_714" x="371" y="542" width="168" height="114" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+<feOffset dy="8"/>
+<feGaussianBlur stdDeviation="8"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0.337255 0 0 0 0 0.388235 0 0 0 0 0.505882 0 0 0 0.24 0"/>
+<feBlend mode="normal" in2="BackgroundImageFix" result="effect1_dropShadow_429_714"/>
+<feBlend mode="normal" in="SourceGraphic" in2="effect1_dropShadow_429_714" result="shape"/>
+</filter>
+<filter id="filter2_d_429_714" x="334" y="218" width="243" height="114" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+<feOffset dy="8"/>
+<feGaussianBlur stdDeviation="8"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0.337255 0 0 0 0 0.388235 0 0 0 0 0.505882 0 0 0 0.24 0"/>
+<feBlend mode="normal" in2="BackgroundImageFix" result="effect1_dropShadow_429_714"/>
+<feBlend mode="normal" in="SourceGraphic" in2="effect1_dropShadow_429_714" result="shape"/>
+</filter>
+</defs>
+<text font-family="Pretendard, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif" font-size="32" font-weight="700" fill="#90A8EC" text-anchor="middle"><tspan x="337" y="93.52">테일 샘플링 프로세서</tspan></text><text font-family="Pretendard, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif" font-size="32" font-weight="700" fill="#90A8EC" text-anchor="start"><tspan x="157" y="182.52">트레이스</tspan></text><text font-family="Pretendard, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif" font-size="30" font-weight="400" fill="#7D88A1" text-anchor="middle"><tspan x="456" y="282.8">루트 스팬</tspan></text><text font-family="Pretendard, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif" font-size="30" font-weight="400" fill="#7D88A1" text-anchor="middle"><tspan x="456" y="444.8">스팬</tspan></text><text font-family="Pretendard, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif" font-size="30" font-weight="400" fill="#7D88A1" text-anchor="middle"><tspan x="456" y="606.8">스팬</tspan></text><text font-family="Pretendard, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif" font-size="32" font-weight="700" fill="#90A8EC" text-anchor="start"><tspan x="888" y="334.52">스팬이 모두 끝났나?</tspan><tspan x="888" y="376.12">좋아, 이제</tspan><tspan x="888" y="417.72">샘플링을</tspan><tspan x="888" y="459.32">결정할 수 있어.</tspan></text></svg>
