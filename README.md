@@ -21,5 +21,5 @@ npm run dev
 
 - 원문: © OpenTelemetry Authors, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.ko)
 - 번역문: CC BY 4.0
-- 변경 사항: 한국어로 번역하고 Starlight 형식으로 변환했다. 공식 한국어 번역이 있는 문서는 그 번역을 참고해 고쳐 썼다.
+- 변경 사항: 한국어로 번역하고 Starlight 형식으로 변환했다. 도식의 글자도 한국어로 바꿨다. 공식 한국어 번역이 있는 문서는 그 번역을 참고해 고쳐 썼다.
 - OpenTelemetry 프로젝트와 CNCF가 만들거나 보증한 문서가 아니다.

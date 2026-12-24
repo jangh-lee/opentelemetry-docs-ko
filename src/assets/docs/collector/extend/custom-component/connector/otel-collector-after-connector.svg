@@ -137,16 +137,16 @@
     </g>
   </g>
   <path d="M646.9,316.8l-13.1,13.1-13.1-13.1c-1.2-1.2-3.1-1.2-4.3,0h0c-1.2,1.2-1.2,3.1,0,4.3l15.3,15.3c1.2,1.2,3.1,1.2,4.3,0h0s15.3-15.3,15.3-15.3c1.2-1.2,1.2-3.1,0-4.3-1.2-1.2-3.1-1.2-4.3,0Z" fill="#a9c265"/>
-  <text transform="translate(154.1 171.1)" fill="#8fa5ed" font-family="Arial-BoldMT, Arial" font-size="38" font-weight="700"><tspan x="0" y="0">Traces Pipeline:</tspan></text>
-  <text transform="translate(555.1 174.7)" fill="#7d88a1" font-family="ArialMT, Arial" font-size="36"><tspan x="0" y="0">Receiver</tspan></text>
-  <text transform="translate(556.6 393.4)" fill="#7d88a1" font-family="ArialMT, Arial" font-size="36"><tspan x="0" y="0">Connector</tspan></text>
-  <text transform="translate(555.1 515)" fill="#7d88a1" font-family="ArialMT, Arial" font-size="36"><tspan x="0" y="0">Receiver</tspan></text>
-  <text transform="translate(1715.7 231.7)" fill="#7d88a1" font-family="ArialMT, Arial" font-size="36"><tspan x="0" y="0">Exporter</tspan></text>
-  <text transform="translate(1716.2 442.3)" fill="#7d88a1" font-family="ArialMT, Arial" font-size="36"><tspan x="0" y="0">Exporter</tspan></text>
-  <text transform="translate(1715.4 112)" fill="#7d88a1" font-family="ArialMT, Arial" font-size="36"><tspan x="0" y="0">Connector</tspan></text>
-  <text transform="translate(1137.8 176.4)" fill="#7d88a1" font-family="ArialMT, Arial" font-size="36"><tspan x="0" y="0">Processor</tspan></text>
-  <text transform="translate(1134.3 443.6)" fill="#7d88a1" font-family="ArialMT, Arial" font-size="36"><tspan x="0" y="0">Processor</tspan></text>
-  <text transform="translate(146.7 436.8)" fill="#8fa5ed" font-family="Arial-BoldMT, Arial" font-size="38" font-weight="700"><tspan x="0" y="0">Metrics Pipeline:</tspan></text>
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
   <metadata>
     <i:aipgfRef id="adobe_illustrator_pgf"/>
     <i:aipgf id="adobe_illustrator_pgf" i:pgfEncoding="zstd/base64" i:pgfVersion="24">
@@ -1818,4 +1818,4 @@ ahS06KhQ0K6h7RQinQCXXcGGOdo7jswB9lgn5bG2jCi8pzav/iKlLr64+1UjoEUqC2feZXLp6P1r
 ]]>
     </i:aipgf>
   </metadata>
-</svg>
+<text font-family="Pretendard, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif" font-size="34" font-weight="700" fill="#8FA5ED" text-anchor="end"><tspan x="432" y="170.24">트레이스 파이프라인:</tspan></text><text font-family="Pretendard, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif" font-size="34" font-weight="700" fill="#8FA5ED" text-anchor="end"><tspan x="432" y="436.24">메트릭 파이프라인:</tspan></text><text font-family="Pretendard, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif" font-size="33" font-weight="400" fill="#7D88A1" text-anchor="start"><tspan x="556" y="174.88">리시버</tspan></text><text font-family="Pretendard, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif" font-size="33" font-weight="400" fill="#7D88A1" text-anchor="start"><tspan x="556" y="392.88">커넥터</tspan></text><text font-family="Pretendard, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif" font-size="33" font-weight="400" fill="#7D88A1" text-anchor="start"><tspan x="556" y="513.88">리시버</tspan></text><text font-family="Pretendard, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif" font-size="33" font-weight="400" fill="#7D88A1" text-anchor="start"><tspan x="1140" y="174.88">프로세서</tspan></text><text font-family="Pretendard, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif" font-size="33" font-weight="400" fill="#7D88A1" text-anchor="start"><tspan x="1137" y="442.88">프로세서</tspan></text><text font-family="Pretendard, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif" font-size="33" font-weight="400" fill="#7D88A1" text-anchor="start"><tspan x="1718" y="231.88">익스포터</tspan></text><text font-family="Pretendard, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif" font-size="33" font-weight="400" fill="#7D88A1" text-anchor="start"><tspan x="1718" y="441.88">익스포터</tspan></text><text font-family="Pretendard, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif" font-size="33" font-weight="400" fill="#7D88A1" text-anchor="start"><tspan x="1718" y="111.88">커넥터</tspan></text></svg>

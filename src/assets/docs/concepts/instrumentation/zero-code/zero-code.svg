@@ -56,14 +56,8 @@
        d="M-1219.95-343.17a6 6 0 0 1 6-6h208.87a6 6 0 0 1 6 6v51.34a6 6 0 0 1-6 6h-208.87a6 6 0 0 1-6-6z"
        fill="none"
        id="path4" />
-    <use
-       xlink:href="#a"
-       transform="matrix(1,0,0,1,-1214.9517125974317,-344.1713969365323) translate(0.06790123456792685 18.111111111111114)"
-       id="use4" />
-    <use
-       xlink:href="#b"
-       transform="matrix(1,0,0,1,-1214.9517125974317,-344.1713969365323) translate(45.777777777777786 44.777777777777786)"
-       id="use5" />
+    
+    
     <path
        d="M-496.34-391.97h263.65"
        stroke="#dedeff"
@@ -113,10 +107,7 @@
        d="M-1182.95 1.03a6 6 0 0 1 6-6h134.87a6 6 0 0 1 6 6v24.68a6 6 0 0 1-6 6h-134.87a6 6 0 0 1-6-6z"
        fill="none"
        id="path12" />
-    <use
-       xlink:href="#f"
-       transform="matrix(1,0,0,1,-1177.9455397579256,0.035224018175231464) translate(0.07407407407407618 17.944444444444443)"
-       id="use12" />
+    
     <path
        d="M-1154.44-112.8a20 20 0 0 1 20-20h66.88a20 20 0 0 1 20 20v66.9a20 20 0 0 1-20 20h-66.88a20 20 0 0 1-20-20z"
        fill="url(#g)"
@@ -174,34 +165,22 @@
        d="M-430.87-379.85a6 6 0 0 1 6-6h76.83a6 6 0 0 1 6 6v24.68a6 6 0 0 1-6 6h-76.83a6 6 0 0 1-6-6z"
        fill="none"
        id="path22" />
-    <use
-       xlink:href="#h"
-       transform="matrix(1,0,0,1,-425.872565097327,-380.8480636031989) translate(0.08641975308641747 17.944444444444443)"
-       id="use22" />
+    
     <path
        d="M-930.7-416.52a6 6 0 0 1 6-6h90.3a6 6 0 0 1 6 6v24.67a6 6 0 0 1-6 6h-90.3a6 6 0 0 1-6-6z"
        fill="none"
        id="path23" />
-    <use
-       xlink:href="#i"
-       transform="matrix(1,0,0,1,-925.6923412344918,-417.52473026986553) translate(0.3580246913580325 17.944444444444443)"
-       id="use23" />
+    
     <path
        d="M-912.38-98.45a6 6 0 0 1 6-6h90.3a6 6 0 0 1 6 6v24.68a6 6 0 0 1-6 6h-90.3a6 6 0 0 1-6-6z"
        fill="none"
        id="path24" />
-    <use
-       xlink:href="#i"
-       transform="matrix(1,0,0,1,-907.3794142732545,-99.44585661829646) translate(0.3580246913580325 17.944444444444443)"
-       id="use24" />
+    
     <path
        d="M-907.03-725.4a6 6 0 0 1 6-6h90.3a6 6 0 0 1 6 6v24.7a6 6 0 0 1-6 6h-90.3a6 6 0 0 1-6-6z"
        fill="none"
        id="path25" />
-    <use
-       xlink:href="#i"
-       transform="matrix(1,0,0,1,-902.0331433254669,-726.386495739286) translate(0.3580246913580325 17.944444444444443)"
-       id="use25" />
+    
     <path
        d="M-225.4-495.4a20 20 0 0 1 20-20H13.16a20 20 0 0 1 20 20v206.85a20 20 0 0 1-20 20H-205.4a20 20 0 0 1-20-20z"
        stroke="#000"
@@ -213,10 +192,7 @@
        d="M-167.84-329.84a6 6 0 0 1 6-6h146.6a6 6 0 0 1 6 6v24.68a6 6 0 0 1-6 6h-146.6a6 6 0 0 1-6-6z"
        fill="none"
        id="path27" />
-    <use
-       xlink:href="#j"
-       transform="matrix(1,0,0,1,-162.84422393074868,-330.8380636031989) translate(0.20987654320988725 17.944444444444443)"
-       id="use27" />
+    
     <path
        d="M-137.26-446.9a6 6 0 0 1 6-6h85.42a6 6 0 0 1 6 6v85.42a6 6 0 0 1-6 6h-85.42a6 6 0 0 1-6-6z"
        fill="url(#k)"
@@ -225,14 +201,8 @@
        d="M-696.8-358.17a6 6 0 0 1 6-6h129.87a6 6 0 0 1 6 6v24.68a6 6 0 0 1-6 6H-690.8a6 6 0 0 1-6-6z"
        fill="none"
        id="path29" />
-    <use
-       xlink:href="#l"
-       transform="matrix(1,0,0,1,-691.7939047790885,-359.17074154967247) translate(0.07407407407407618 17.944444444444443)"
-       id="use29" />
-    <use
-       xlink:href="#m"
-       transform="matrix(1,0,0,1,-691.7939047790885,-359.17074154967247) translate(67.85185185185185 17.944444444444443)"
-       id="use30" />
+    
+    
     <path
        d="M-678-471.5a6 6 0 0 1 6-6h84.72a6 6 0 0 1 6 6v84.7a6 6 0 0 1-6 6H-672a6 6 0 0 1-6-6z"
        fill="url(#n)"
@@ -838,4 +808,4 @@
        id="use140"
        style="stroke-width:0.0617284" />
   </g>
-</svg>
+<text font-family="Pretendard, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif" font-size="24" font-weight="700" fill="#000" text-anchor="middle"><tspan x="185" y="587.64">계측</tspan><tspan x="185" y="618.84">라이브러리</tspan></text><text font-family="Pretendard, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif" font-size="24" font-weight="700" fill="#000" text-anchor="middle"><tspan x="185" y="917.64">익스포터</tspan></text><text font-family="Pretendard, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif" font-size="24" font-weight="700" fill="#9b98f0" text-anchor="middle"><tspan x="908" y="537.64">주입</tspan></text><text font-family="Pretendard, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif" font-size="24" font-weight="700" fill="#9b98f0" text-anchor="middle"><tspan x="415" y="500.64">번들</tspan></text><text font-family="Pretendard, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif" font-size="24" font-weight="700" fill="#9b98f0" text-anchor="middle"><tspan x="433" y="818.64">번들</tspan></text><text font-family="Pretendard, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif" font-size="24" font-weight="700" fill="#9b98f0" text-anchor="middle"><tspan x="439" y="191.64">번들</tspan></text><text font-family="Pretendard, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif" font-size="24" font-weight="700" fill="#000" text-anchor="middle"><tspan x="1205" y="587.64">애플리케이션</tspan></text><text font-family="Pretendard, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif" font-size="24" font-weight="700" fill="#000" text-anchor="middle"><tspan x="668" y="558.64">제로 코드</tspan></text></svg>

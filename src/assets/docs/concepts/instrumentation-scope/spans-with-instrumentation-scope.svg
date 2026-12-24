@@ -27,7 +27,7 @@
 <rect x="570" y="250" width="100" height="40" fill="#97dbfc" stroke="#50aadc" stroke-width="1.5" rx="4"/>
 <text x="620" y="270" font-family='Helvetica, "Segoe UI Emoji"' font-size="11px" fill="#0a4a70" text-anchor="middle" dominant-baseline="middle" style="white-space: pre;">DB::query</text>
 <line x1="10" y1="300" x2="950" y2="300" stroke="#ddd" stroke-width="1"/>
-<text x="10" y="310" font-family='Helvetica, "Segoe UI Emoji"' font-size="11px" fill="#888" text-anchor="start" dominant-baseline="middle" style="white-space: pre;">Instrumentation scope:</text>
+
 <rect x="170" y="303" width="13" height="13" fill="#dbe4f5" stroke="#8fa5ed" stroke-width="1.2" rx="2"/>
 <text x="188" y="310" font-family='Helvetica, "Segoe UI Emoji"' font-size="11px" fill="#444" text-anchor="start" dominant-baseline="middle" style="white-space: pre;">http-framework</text>
 <rect x="300" y="303" width="13" height="13" fill="#a9c265" stroke="#7a9040" stroke-width="1.2" rx="2"/>
@@ -37,7 +37,7 @@
 <rect x="560" y="303" width="13" height="13" fill="#8a92a8" stroke="#6a7298" stroke-width="1.2" rx="2"/>
 <text x="578" y="310" font-family='Helvetica, "Segoe UI Emoji"' font-size="11px" fill="#444" text-anchor="start" dominant-baseline="middle" style="white-space: pre;">ProductService</text>
 <rect x="690" y="303" width="13" height="13" fill="#f5a800" stroke="#c87800" stroke-width="1.2" rx="2"/>
-<text x="708" y="310" font-family='Helvetica, "Segoe UI Emoji"' font-size="11px" fill="#444" text-anchor="start" dominant-baseline="middle" style="white-space: pre;">Cache library</text>
+
 <rect x="820" y="303" width="13" height="13" fill="#97dbfc" stroke="#50aadc" stroke-width="1.2" rx="2"/>
-<text x="838" y="310" font-family='Helvetica, "Segoe UI Emoji"' font-size="11px" fill="#444" text-anchor="start" dominant-baseline="middle" style="white-space: pre;">DB library</text>
-</svg>
+
+<text font-family="Pretendard, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif" font-size="12" font-weight="400" fill="#888" text-anchor="start"><tspan x="10" y="314.32">계측 범위:</tspan></text><text font-family="Pretendard, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif" font-size="11" font-weight="400" fill="#444" text-anchor="start"><tspan x="708" y="313.96">Cache 라이브러리</tspan></text><text font-family="Pretendard, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif" font-size="11" font-weight="400" fill="#444" text-anchor="start"><tspan x="838" y="313.96">DB 라이브러리</tspan></text></svg>

@@ -947,13 +947,7 @@
      class="st36"
      d="M1040.9,451.9c-.6.6-.6,1.5,0,2.1l9.6,9.5c.6.6,1.5.6,2.1,0,.6-.6.6-1.5,0-2.1l-8.5-8.5,8.5-8.5c.6-.6.6-1.5,0-2.1-.6-.6-1.5-.6-2.1,0l-9.6,9.5ZM1162.1,454.1c.6-.6.6-1.5,0-2.1l-9.6-9.5c-.6-.6-1.5-.6-2.1,0-.6.6-.6,1.5,0,2.1l8.5,8.5-8.5,8.5c-.6.6-.6,1.5,0,2.1.6.6,1.5.6,2.1,0l9.6-9.5ZM1042,454.5h119v-3h-119v3Z"
      id="path98" />
-  <text
-     class="st7"
-     transform="translate(107 229.1)"
-     id="text98"><tspan
-       x="0"
-       y="0"
-       id="tspan98">OTel Auto. Inst.</tspan></text>
+  
   <text
      class="st7"
      transform="translate(105.5 326.3)"
@@ -968,20 +962,8 @@
        x="0"
        y="0"
        id="tspan100">OTel SDK</tspan></text>
-  <text
-     class="st30"
-     transform="translate(77.3 144.4)"
-     id="text101"><tspan
-       x="0"
-       y="0"
-       id="tspan101">Microservices</tspan></text>
-  <text
-     class="st9"
-     transform="translate(76.9 573.5)"
-     id="text102"><tspan
-       x="0"
-       y="0"
-       id="tspan102">Shared Infra</tspan></text>
+  
+  
   <text
      class="st7"
      transform="translate(110.5 648.8)"
@@ -996,79 +978,13 @@
        x="0"
        y="0"
        id="tspan104">L7 Proxy</tspan></text>
-  <text
-     class="st31"
-     transform="translate(704.3 163.8)"
-     id="text105"><tspan
-       x="0"
-       y="0"
-       id="tspan105">3rd party service</tspan></text>
-  <text
-     class="st29"
-     transform="translate(1173 154.4)"
-     id="text107"><tspan
-       x="0"
-       y="0"
-       id="tspan106">Observability</tspan><tspan
-       x="0"
-       y="36"
-       id="tspan107">Frontends &amp; APIs</tspan></text>
-  <text
-     class="st8"
-     transform="translate(1205.5 448.4)"
-     id="text109"><tspan
-       x="0"
-       y="0"
-       id="tspan108">Trace</tspan><tspan
-       x="0"
-       y="36"
-       id="tspan109">Databases</tspan></text>
-  <text
-     class="st8"
-     transform="translate(1203.8 589.7)"
-     id="text111"><tspan
-       x="0"
-       y="0"
-       id="tspan110">Column</tspan><tspan
-       x="0"
-       y="36"
-       id="tspan111">Stores</tspan></text>
-  <text
-     class="st28"
-     transform="translate(641.4 779.8)"
-     id="text112"><tspan
-       x="0"
-       y="0"
-       id="tspan112">Client Instrumentation</tspan></text>
-  <text
-     class="st8"
-     transform="translate(678.3 857.1)"
-     id="text113"><tspan
-       x="0"
-       y="0"
-       id="tspan113">Managed DBs</tspan></text>
-  <text
-     class="st8"
-     transform="translate(955.3 856.7)"
-     id="text114"><tspan
-       x="0"
-       y="0"
-       id="tspan114">APIs</tspan></text>
-  <text
-     class="st8"
-     transform="translate(772.9 452.7)"
-     id="text115"><tspan
-       x="0"
-       y="0"
-       id="tspan115">OTel Collector</tspan></text>
-  <text
-     class="st8"
-     transform="translate(1206 306.3)"
-     id="text117"><tspan
-       x="0"
-       y="0"
-       id="tspan116">Time Series</tspan><tspan
-       x="0"
-       y="36"
-       id="tspan117">Databases</tspan></text>
-</svg>
+  
+  
+  
+  
+  
+  
+  
+  
+  
+<text font-family="Pretendard, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif" font-size="29" font-weight="400" fill="#7D88A1" text-anchor="start"><tspan x="108" y="228.44">OTel 자동 계측</tspan></text><text font-family="Pretendard, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif" font-size="29" font-weight="700" fill="#42A5D8" text-anchor="start"><tspan x="77" y="144.44">마이크로서비스</tspan></text><text font-family="Pretendard, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif" font-size="29" font-weight="700" fill="#A4AFBE" text-anchor="start"><tspan x="77" y="573.44">공유 인프라</tspan></text><text font-family="Pretendard, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif" font-size="31" font-weight="700" fill="#A4AFBE" text-anchor="middle"><tspan x="825" y="164.16">서드파티 서비스</tspan></text><text font-family="Pretendard, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif" font-size="29" font-weight="700" fill="#A9C265" text-anchor="start"><tspan x="1165" y="154.44">옵저버빌리티</tspan><tspan x="1165" y="192.14">프런트엔드와 API</tspan></text><text font-family="Pretendard, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif" font-size="29" font-weight="400" fill="#7D88A1" text-anchor="start"><tspan x="1200" y="305.44">시계열</tspan><tspan x="1200" y="343.14">데이터베이스</tspan></text><text font-family="Pretendard, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif" font-size="29" font-weight="400" fill="#7D88A1" text-anchor="start"><tspan x="1200" y="448.44">트레이스</tspan><tspan x="1200" y="486.14">데이터베이스</tspan></text><text font-family="Pretendard, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif" font-size="29" font-weight="400" fill="#7D88A1" text-anchor="start"><tspan x="1200" y="589.44">컬럼형</tspan><tspan x="1200" y="627.14">저장소</tspan></text><text font-family="Pretendard, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif" font-size="31" font-weight="700" fill="#F5A800" text-anchor="start"><tspan x="638" y="778.16">클라이언트 계측</tspan></text><text font-family="Pretendard, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif" font-size="29" font-weight="400" fill="#7D88A1" text-anchor="start"><tspan x="674" y="857.44">관리형 DB</tspan></text><text font-family="Pretendard, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif" font-size="29" font-weight="400" fill="#7D88A1" text-anchor="start"><tspan x="954" y="856.44">API</tspan></text><text font-family="Pretendard, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif" font-size="31" font-weight="400" fill="#7D88A1" text-anchor="middle"><tspan x="865" y="454.16">OTel 컬렉터</tspan></text></svg>
