@@ -1,0 +1,26 @@
+<svg width="1077" height="753" viewBox="0 0 1077 753" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g clip-path="url(#clip0_433_714)">
+<rect width="1077" height="753" fill="white"/>
+<circle cx="343" cy="440" r="263.5" fill="#ABD734" fill-opacity="0.3" stroke="#ABD734"/>
+<circle cx="656" cy="268" r="86.5" fill="#F5A800" fill-opacity="0.3" stroke="#F5A800"/>
+<circle cx="685" cy="375" r="81.5" fill="#D62400" fill-opacity="0.3" stroke="#D62400"/>
+<circle cx="556.5" cy="367.5" r="77" fill="#425CC7" fill-opacity="0.3" stroke="#425CC7"/>
+<circle cx="458.5" cy="551.5" r="77" fill="#0778D4" fill-opacity="0.3" stroke="#0778D4"/>
+<path d="M555.939 550.939C555.354 551.525 555.354 552.475 555.939 553.061L565.485 562.607C566.071 563.192 567.021 563.192 567.607 562.607C568.192 562.021 568.192 561.071 567.607 560.485L559.121 552L567.607 543.515C568.192 542.929 568.192 541.979 567.607 541.393C567.021 540.808 566.071 540.808 565.485 541.393L555.939 550.939ZM557 553.5H852V550.5H557V553.5Z" fill="#7D88A1"/>
+
+
+<path d="M780 176H802C803.105 176 804 176.895 804 178V460C804 461.105 803.105 462 802 462H780" stroke="#7D88A1" stroke-width="3"/>
+<path d="M79 147L79 125C79 123.895 79.8954 123 81 123L765 123C766.105 123 767 123.895 767 125L767 147" stroke="#7D88A1" stroke-width="3"/>
+<path d="M804 318L952 318C953.105 318 954 318.895 954 320V487" stroke="#7D88A1" stroke-width="3"/>
+
+
+
+
+
+</g>
+<defs>
+<clipPath id="clip0_433_714">
+<rect width="1077" height="753" fill="white"/>
+</clipPath>
+</defs>
+<text font-family="Pretendard, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif" font-size="22" font-weight="700" fill="#7D88A1" text-anchor="middle"><tspan x="423" y="96.92">정말 이 데이터가 모두 필요할까?</tspan></text><text font-family="Pretendard, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif" font-size="21" font-weight="700" fill="#7D88A1" text-anchor="start"><tspan x="874" y="517.56">아니면 적절한</tspan><tspan x="874" y="544.86">샘플링만으로</tspan><tspan x="874" y="572.16">충분할까?</tspan></text><text font-family="Pretendard, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif" font-size="19" font-weight="400" fill="#566381" text-anchor="start"><tspan x="171" y="434.84">문제없이 끝난</tspan><tspan x="171" y="459.54">트레이스</tspan></text><text font-family="Pretendard, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif" font-size="17" font-weight="400" fill="#566381" text-anchor="middle"><tspan x="556" y="351.12">특정 속성이</tspan><tspan x="556" y="373.22">있는</tspan><tspan x="556" y="395.32">트레이스</tspan></text><text font-family="Pretendard, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif" font-size="17" font-weight="400" fill="#566381" text-anchor="middle"><tspan x="459" y="535.12">정상 트레이스를</tspan><tspan x="459" y="557.22">통계적으로</tspan><tspan x="459" y="579.32">대표하는 표본</tspan></text><text font-family="Pretendard, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif" font-size="18" font-weight="400" fill="#566381" text-anchor="middle"><tspan x="656" y="239.48">지연 시간이</tspan><tspan x="656" y="262.88">긴 트레이스</tspan></text><text font-family="Pretendard, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif" font-size="18" font-weight="400" fill="#566381" text-anchor="middle"><tspan x="692" y="379.48">오류가 있는</tspan><tspan x="692" y="402.88">트레이스</tspan></text></svg>

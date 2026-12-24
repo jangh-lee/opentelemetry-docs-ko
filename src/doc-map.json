@@ -1,0 +1,2939 @@
+{
+ "docs": [
+  {
+   "file": "index.md",
+   "id": "index",
+   "origin": "/docs",
+   "site": "/docs/",
+   "source": "_index.md"
+  },
+  {
+   "file": "collector/index.md",
+   "id": "collector/index",
+   "origin": "/docs/collector",
+   "site": "/docs/collector/",
+   "source": "collector/_index.md"
+  },
+  {
+   "file": "collector/architecture.md",
+   "id": "collector/architecture",
+   "origin": "/docs/collector/architecture",
+   "site": "/docs/collector/architecture/",
+   "source": "collector/architecture.md"
+  },
+  {
+   "file": "collector/benchmarks.md",
+   "id": "collector/benchmarks",
+   "origin": "/docs/collector/benchmarks",
+   "site": "/docs/collector/benchmarks/",
+   "source": "collector/benchmarks.md"
+  },
+  {
+   "file": "collector/components/index.md",
+   "id": "collector/components/index",
+   "origin": "/docs/collector/components",
+   "site": "/docs/collector/components/",
+   "source": "collector/components/_index.md"
+  },
+  {
+   "file": "collector/components/connector.md",
+   "id": "collector/components/connector",
+   "origin": "/docs/collector/components/connector",
+   "site": "/docs/collector/components/connector/",
+   "source": "collector/components/connector.md"
+  },
+  {
+   "file": "collector/components/exporter.md",
+   "id": "collector/components/exporter",
+   "origin": "/docs/collector/components/exporter",
+   "site": "/docs/collector/components/exporter/",
+   "source": "collector/components/exporter.md"
+  },
+  {
+   "file": "collector/components/extension.md",
+   "id": "collector/components/extension",
+   "origin": "/docs/collector/components/extension",
+   "site": "/docs/collector/components/extension/",
+   "source": "collector/components/extension.md"
+  },
+  {
+   "file": "collector/components/processor.md",
+   "id": "collector/components/processor",
+   "origin": "/docs/collector/components/processor",
+   "site": "/docs/collector/components/processor/",
+   "source": "collector/components/processor.md"
+  },
+  {
+   "file": "collector/components/receiver.md",
+   "id": "collector/components/receiver",
+   "origin": "/docs/collector/components/receiver",
+   "site": "/docs/collector/components/receiver/",
+   "source": "collector/components/receiver.md"
+  },
+  {
+   "file": "collector/configuration.md",
+   "id": "collector/configuration",
+   "origin": "/docs/collector/configuration",
+   "site": "/docs/collector/configuration/",
+   "source": "collector/configuration.md"
+  },
+  {
+   "file": "collector/deploy/index.md",
+   "id": "collector/deploy/index",
+   "origin": "/docs/collector/deploy",
+   "site": "/docs/collector/deploy/",
+   "source": "collector/deploy/_index.md"
+  },
+  {
+   "file": "collector/deploy/agent.md",
+   "id": "collector/deploy/agent",
+   "origin": "/docs/collector/deploy/agent",
+   "site": "/docs/collector/deploy/agent/",
+   "source": "collector/deploy/agent.md"
+  },
+  {
+   "file": "collector/deploy/gateway.md",
+   "id": "collector/deploy/gateway",
+   "origin": "/docs/collector/deploy/gateway",
+   "site": "/docs/collector/deploy/gateway/",
+   "source": "collector/deploy/gateway.md"
+  },
+  {
+   "file": "collector/deploy/other/index.md",
+   "id": "collector/deploy/other/index",
+   "origin": "/docs/collector/deploy/other",
+   "site": "/docs/collector/deploy/other/",
+   "source": "collector/deploy/other/_index.md"
+  },
+  {
+   "file": "collector/deploy/other/agent-to-gateway/index.md",
+   "id": "collector/deploy/other/agent-to-gateway/index",
+   "origin": "/docs/collector/deploy/other/agent-to-gateway",
+   "site": "/docs/collector/deploy/other/agent-to-gateway/",
+   "source": "collector/deploy/other/agent-to-gateway/_index.md"
+  },
+  {
+   "file": "collector/deploy/other/no-collector.md",
+   "id": "collector/deploy/other/no-collector",
+   "origin": "/docs/collector/deploy/other/no-collector",
+   "site": "/docs/collector/deploy/other/no-collector/",
+   "source": "collector/deploy/other/no-collector.md"
+  },
+  {
+   "file": "collector/distributions.md",
+   "id": "collector/distributions",
+   "origin": "/docs/collector/distributions",
+   "site": "/docs/collector/distributions/",
+   "source": "collector/distributions.md"
+  },
+  {
+   "file": "collector/extend/index.md",
+   "id": "collector/extend/index",
+   "origin": "/docs/collector/extend",
+   "site": "/docs/collector/extend/",
+   "source": "collector/extend/_index.md"
+  },
+  {
+   "file": "collector/extend/build-from-source.md",
+   "id": "collector/extend/build-from-source",
+   "origin": "/docs/collector/extend/build-from-source",
+   "site": "/docs/collector/extend/build-from-source/",
+   "source": "collector/extend/build-from-source.md"
+  },
+  {
+   "file": "collector/extend/custom-component/index.md",
+   "id": "collector/extend/custom-component/index",
+   "origin": "/docs/collector/extend/custom-component",
+   "site": "/docs/collector/extend/custom-component/",
+   "source": "collector/extend/custom-component/_index.md"
+  },
+  {
+   "file": "collector/extend/custom-component/connector/index.md",
+   "id": "collector/extend/custom-component/connector/index",
+   "origin": "/docs/collector/extend/custom-component/connector",
+   "site": "/docs/collector/extend/custom-component/connector/",
+   "source": "collector/extend/custom-component/connector/index.md"
+  },
+  {
+   "file": "collector/extend/custom-component/extension/index.md",
+   "id": "collector/extend/custom-component/extension/index",
+   "origin": "/docs/collector/extend/custom-component/extension",
+   "site": "/docs/collector/extend/custom-component/extension/",
+   "source": "collector/extend/custom-component/extension/_index.md"
+  },
+  {
+   "file": "collector/extend/custom-component/extension/authenticator.md",
+   "id": "collector/extend/custom-component/extension/authenticator",
+   "origin": "/docs/collector/extend/custom-component/extension/authenticator",
+   "site": "/docs/collector/extend/custom-component/extension/authenticator/",
+   "source": "collector/extend/custom-component/extension/authenticator.md"
+  },
+  {
+   "file": "collector/extend/custom-component/receiver.md",
+   "id": "collector/extend/custom-component/receiver",
+   "origin": "/docs/collector/extend/custom-component/receiver",
+   "site": "/docs/collector/extend/custom-component/receiver/",
+   "source": "collector/extend/custom-component/receiver.md"
+  },
+  {
+   "file": "collector/extend/ocb.md",
+   "id": "collector/extend/ocb",
+   "origin": "/docs/collector/extend/ocb",
+   "site": "/docs/collector/extend/ocb/",
+   "source": "collector/extend/ocb.md"
+  },
+  {
+   "file": "collector/install/index.md",
+   "id": "collector/install/index",
+   "origin": "/docs/collector/install",
+   "site": "/docs/collector/install/",
+   "source": "collector/install/_index.md"
+  },
+  {
+   "file": "collector/install/binary/index.md",
+   "id": "collector/install/binary/index",
+   "origin": "/docs/collector/install/binary",
+   "site": "/docs/collector/install/binary/",
+   "source": "collector/install/binary/_index.md"
+  },
+  {
+   "file": "collector/install/binary/linux.md",
+   "id": "collector/install/binary/linux",
+   "origin": "/docs/collector/install/binary/linux",
+   "site": "/docs/collector/install/binary/linux/",
+   "source": "collector/install/binary/linux.md"
+  },
+  {
+   "file": "collector/install/binary/macos.md",
+   "id": "collector/install/binary/macos",
+   "origin": "/docs/collector/install/binary/macos",
+   "site": "/docs/collector/install/binary/macos/",
+   "source": "collector/install/binary/macos.md"
+  },
+  {
+   "file": "collector/install/binary/windows.md",
+   "id": "collector/install/binary/windows",
+   "origin": "/docs/collector/install/binary/windows",
+   "site": "/docs/collector/install/binary/windows/",
+   "source": "collector/install/binary/windows.md"
+  },
+  {
+   "file": "collector/install/docker.md",
+   "id": "collector/install/docker",
+   "origin": "/docs/collector/install/docker",
+   "site": "/docs/collector/install/docker/",
+   "source": "collector/install/docker.md"
+  },
+  {
+   "file": "collector/install/kubernetes.md",
+   "id": "collector/install/kubernetes",
+   "origin": "/docs/collector/install/kubernetes",
+   "site": "/docs/collector/install/kubernetes/",
+   "source": "collector/install/kubernetes.md"
+  },
+  {
+   "file": "collector/internal-telemetry.md",
+   "id": "collector/internal-telemetry",
+   "origin": "/docs/collector/internal-telemetry",
+   "site": "/docs/collector/internal-telemetry/",
+   "source": "collector/internal-telemetry.md"
+  },
+  {
+   "file": "collector/management.md",
+   "id": "collector/management",
+   "origin": "/docs/collector/management",
+   "site": "/docs/collector/management/",
+   "source": "collector/management.md"
+  },
+  {
+   "file": "collector/performance.md",
+   "id": "collector/performance",
+   "origin": "/docs/collector/performance",
+   "site": "/docs/collector/performance/",
+   "source": "collector/performance.md"
+  },
+  {
+   "file": "collector/quick-start.md",
+   "id": "collector/quick-start",
+   "origin": "/docs/collector/quick-start",
+   "site": "/docs/collector/quick-start/",
+   "source": "collector/quick-start.md"
+  },
+  {
+   "file": "collector/resiliency.md",
+   "id": "collector/resiliency",
+   "origin": "/docs/collector/resiliency",
+   "site": "/docs/collector/resiliency/",
+   "source": "collector/resiliency.md"
+  },
+  {
+   "file": "collector/scaling.md",
+   "id": "collector/scaling",
+   "origin": "/docs/collector/scaling",
+   "site": "/docs/collector/scaling/",
+   "source": "collector/scaling.md"
+  },
+  {
+   "file": "collector/transforming-telemetry.md",
+   "id": "collector/transforming-telemetry",
+   "origin": "/docs/collector/transforming-telemetry",
+   "site": "/docs/collector/transforming-telemetry/",
+   "source": "collector/transforming-telemetry.md"
+  },
+  {
+   "file": "collector/troubleshooting.md",
+   "id": "collector/troubleshooting",
+   "origin": "/docs/collector/troubleshooting",
+   "site": "/docs/collector/troubleshooting/",
+   "source": "collector/troubleshooting.md"
+  },
+  {
+   "file": "compatibility/index.md",
+   "id": "compatibility/index",
+   "origin": "/docs/compatibility",
+   "site": "/docs/compatibility/",
+   "source": "compatibility/_index.md"
+  },
+  {
+   "file": "compatibility/migration/index.md",
+   "id": "compatibility/migration/index",
+   "origin": "/docs/compatibility/migration",
+   "site": "/docs/compatibility/migration/",
+   "source": "compatibility/migration/_index.md"
+  },
+  {
+   "file": "compatibility/migration/opentracing.md",
+   "id": "compatibility/migration/opentracing",
+   "origin": "/docs/compatibility/migration/opentracing",
+   "site": "/docs/compatibility/migration/opentracing/",
+   "source": "compatibility/migration/opentracing.md"
+  },
+  {
+   "file": "compatibility/prometheus/index.md",
+   "id": "compatibility/prometheus/index",
+   "origin": "/docs/compatibility/prometheus",
+   "site": "/docs/compatibility/prometheus/",
+   "source": "compatibility/prometheus/_index.md"
+  },
+  {
+   "file": "compatibility/prometheus/client-libraries.md",
+   "id": "compatibility/prometheus/client-libraries",
+   "origin": "/docs/compatibility/prometheus/client-libraries",
+   "site": "/docs/compatibility/prometheus/client-libraries/",
+   "source": "compatibility/prometheus/client-libraries.md"
+  },
+  {
+   "file": "compatibility/prometheus/otlp-metrics-export.md",
+   "id": "compatibility/prometheus/otlp-metrics-export",
+   "origin": "/docs/compatibility/prometheus/otlp-metrics-export",
+   "site": "/docs/compatibility/prometheus/otlp-metrics-export/",
+   "source": "compatibility/prometheus/otlp-metrics-export.md"
+  },
+  {
+   "file": "concepts/index.md",
+   "id": "concepts/index",
+   "origin": "/docs/concepts",
+   "site": "/docs/concepts/",
+   "source": "concepts/_index.md"
+  },
+  {
+   "file": "concepts/components.md",
+   "id": "concepts/components",
+   "origin": "/docs/concepts/components",
+   "site": "/docs/concepts/components/",
+   "source": "concepts/components.md"
+  },
+  {
+   "file": "concepts/context-propagation/index.md",
+   "id": "concepts/context-propagation/index",
+   "origin": "/docs/concepts/context-propagation",
+   "site": "/docs/concepts/context-propagation/",
+   "source": "concepts/context-propagation/index.md"
+  },
+  {
+   "file": "concepts/distributions.md",
+   "id": "concepts/distributions",
+   "origin": "/docs/concepts/distributions",
+   "site": "/docs/concepts/distributions/",
+   "source": "concepts/distributions.md"
+  },
+  {
+   "file": "concepts/glossary.md",
+   "id": "concepts/glossary",
+   "origin": "/docs/concepts/glossary",
+   "site": "/docs/concepts/glossary/",
+   "source": "concepts/glossary.md"
+  },
+  {
+   "file": "concepts/instrumentation/index.md",
+   "id": "concepts/instrumentation/index",
+   "origin": "/docs/concepts/instrumentation",
+   "site": "/docs/concepts/instrumentation/",
+   "source": "concepts/instrumentation/_index.md"
+  },
+  {
+   "file": "concepts/instrumentation/code-based.md",
+   "id": "concepts/instrumentation/code-based",
+   "origin": "/docs/concepts/instrumentation/code-based",
+   "site": "/docs/concepts/instrumentation/code-based/",
+   "source": "concepts/instrumentation/code-based.md"
+  },
+  {
+   "file": "concepts/instrumentation/libraries.md",
+   "id": "concepts/instrumentation/libraries",
+   "origin": "/docs/concepts/instrumentation/libraries",
+   "site": "/docs/concepts/instrumentation/libraries/",
+   "source": "concepts/instrumentation/libraries.md"
+  },
+  {
+   "file": "concepts/instrumentation/telemetry-completeness.md",
+   "id": "concepts/instrumentation/telemetry-completeness",
+   "origin": "/docs/concepts/instrumentation/telemetry-completeness",
+   "site": "/docs/concepts/instrumentation/telemetry-completeness/",
+   "source": "concepts/instrumentation/telemetry-completeness.md"
+  },
+  {
+   "file": "concepts/instrumentation/zero-code/index.md",
+   "id": "concepts/instrumentation/zero-code/index",
+   "origin": "/docs/concepts/instrumentation/zero-code",
+   "site": "/docs/concepts/instrumentation/zero-code/",
+   "source": "concepts/instrumentation/zero-code/index.md"
+  },
+  {
+   "file": "concepts/instrumentation-scope/index.md",
+   "id": "concepts/instrumentation-scope/index",
+   "origin": "/docs/concepts/instrumentation-scope",
+   "site": "/docs/concepts/instrumentation-scope/",
+   "source": "concepts/instrumentation-scope/index.md"
+  },
+  {
+   "file": "concepts/observability-primer.md",
+   "id": "concepts/observability-primer",
+   "origin": "/docs/concepts/observability-primer",
+   "site": "/docs/concepts/observability-primer/",
+   "source": "concepts/observability-primer.md"
+  },
+  {
+   "file": "concepts/resources/index.md",
+   "id": "concepts/resources/index",
+   "origin": "/docs/concepts/resources",
+   "site": "/docs/concepts/resources/",
+   "source": "concepts/resources/index.md"
+  },
+  {
+   "file": "concepts/sampling/index.md",
+   "id": "concepts/sampling/index",
+   "origin": "/docs/concepts/sampling",
+   "site": "/docs/concepts/sampling/",
+   "source": "concepts/sampling/index.md"
+  },
+  {
+   "file": "concepts/semantic-conventions.md",
+   "id": "concepts/semantic-conventions",
+   "origin": "/docs/concepts/semantic-conventions",
+   "site": "/docs/concepts/semantic-conventions/",
+   "source": "concepts/semantic-conventions.md"
+  },
+  {
+   "file": "concepts/signals/index.md",
+   "id": "concepts/signals/index",
+   "origin": "/docs/concepts/signals",
+   "site": "/docs/concepts/signals/",
+   "source": "concepts/signals/_index.md"
+  },
+  {
+   "file": "concepts/signals/baggage.md",
+   "id": "concepts/signals/baggage",
+   "origin": "/docs/concepts/signals/baggage",
+   "site": "/docs/concepts/signals/baggage/",
+   "source": "concepts/signals/baggage.md"
+  },
+  {
+   "file": "concepts/signals/logs.md",
+   "id": "concepts/signals/logs",
+   "origin": "/docs/concepts/signals/logs",
+   "site": "/docs/concepts/signals/logs/",
+   "source": "concepts/signals/logs.md"
+  },
+  {
+   "file": "concepts/signals/metrics.md",
+   "id": "concepts/signals/metrics",
+   "origin": "/docs/concepts/signals/metrics",
+   "site": "/docs/concepts/signals/metrics/",
+   "source": "concepts/signals/metrics.md"
+  },
+  {
+   "file": "concepts/signals/profiles.md",
+   "id": "concepts/signals/profiles",
+   "origin": "/docs/concepts/signals/profiles",
+   "site": "/docs/concepts/signals/profiles/",
+   "source": "concepts/signals/profiles.md"
+  },
+  {
+   "file": "concepts/signals/traces.md",
+   "id": "concepts/signals/traces",
+   "origin": "/docs/concepts/signals/traces",
+   "site": "/docs/concepts/signals/traces/",
+   "source": "concepts/signals/traces.md"
+  },
+  {
+   "file": "contributing/index.md",
+   "id": "contributing/index",
+   "origin": "/docs/contributing",
+   "site": "/docs/contributing/",
+   "source": "contributing/_index.md"
+  },
+  {
+   "file": "contributing/acknowledgements.md",
+   "id": "contributing/acknowledgements",
+   "origin": "/docs/contributing/acknowledgements",
+   "site": "/docs/contributing/acknowledgements/",
+   "source": "contributing/acknowledgements.md"
+  },
+  {
+   "file": "contributing/announcements.md",
+   "id": "contributing/announcements",
+   "origin": "/docs/contributing/announcements",
+   "site": "/docs/contributing/announcements/",
+   "source": "contributing/announcements.md"
+  },
+  {
+   "file": "contributing/blog.md",
+   "id": "contributing/blog",
+   "origin": "/docs/contributing/blog",
+   "site": "/docs/contributing/blog/",
+   "source": "contributing/blog.md"
+  },
+  {
+   "file": "contributing/development.md",
+   "id": "contributing/development",
+   "origin": "/docs/contributing/development",
+   "site": "/docs/contributing/development/",
+   "source": "contributing/development.md"
+  },
+  {
+   "file": "contributing/issues.md",
+   "id": "contributing/issues",
+   "origin": "/docs/contributing/issues",
+   "site": "/docs/contributing/issues/",
+   "source": "contributing/issues.md"
+  },
+  {
+   "file": "contributing/localization.md",
+   "id": "contributing/localization",
+   "origin": "/docs/contributing/localization",
+   "site": "/docs/contributing/localization/",
+   "source": "contributing/localization.md"
+  },
+  {
+   "file": "contributing/pr-checks.md",
+   "id": "contributing/pr-checks",
+   "origin": "/docs/contributing/pr-checks",
+   "site": "/docs/contributing/pr-checks/",
+   "source": "contributing/pr-checks.md"
+  },
+  {
+   "file": "contributing/prerequisites.md",
+   "id": "contributing/prerequisites",
+   "origin": "/docs/contributing/prerequisites",
+   "site": "/docs/contributing/prerequisites/",
+   "source": "contributing/prerequisites.md"
+  },
+  {
+   "file": "contributing/pull-requests.md",
+   "id": "contributing/pull-requests",
+   "origin": "/docs/contributing/pull-requests",
+   "site": "/docs/contributing/pull-requests/",
+   "source": "contributing/pull-requests.md"
+  },
+  {
+   "file": "contributing/sig-practices.md",
+   "id": "contributing/sig-practices",
+   "origin": "/docs/contributing/sig-practices",
+   "site": "/docs/contributing/sig-practices/",
+   "source": "contributing/sig-practices.md"
+  },
+  {
+   "file": "contributing/style-guide.md",
+   "id": "contributing/style-guide",
+   "origin": "/docs/contributing/style-guide",
+   "site": "/docs/contributing/style-guide/",
+   "source": "contributing/style-guide.md"
+  },
+  {
+   "file": "demo/index.md",
+   "id": "demo/index",
+   "origin": "/docs/demo",
+   "site": "/docs/demo/",
+   "source": "demo/_index.md"
+  },
+  {
+   "file": "demo/architecture.md",
+   "id": "demo/architecture",
+   "origin": "/docs/demo/architecture",
+   "site": "/docs/demo/architecture/",
+   "source": "demo/architecture.md"
+  },
+  {
+   "file": "demo/collector-data-flow-dashboard/index.md",
+   "id": "demo/collector-data-flow-dashboard/index",
+   "origin": "/docs/demo/collector-data-flow-dashboard",
+   "site": "/docs/demo/collector-data-flow-dashboard/",
+   "source": "demo/collector-data-flow-dashboard/index.md"
+  },
+  {
+   "file": "demo/development.md",
+   "id": "demo/development",
+   "origin": "/docs/demo/development",
+   "site": "/docs/demo/development/",
+   "source": "demo/development.md"
+  },
+  {
+   "file": "demo/docker-deployment.md",
+   "id": "demo/docker-deployment",
+   "origin": "/docs/demo/docker-deployment",
+   "site": "/docs/demo/docker-deployment/",
+   "source": "demo/docker-deployment.md"
+  },
+  {
+   "file": "demo/feature-flags/index.md",
+   "id": "demo/feature-flags/index",
+   "origin": "/docs/demo/feature-flags",
+   "site": "/docs/demo/feature-flags/",
+   "source": "demo/feature-flags/_index.md"
+  },
+  {
+   "file": "demo/feature-flags/recommendation-cache/index.md",
+   "id": "demo/feature-flags/recommendation-cache/index",
+   "origin": "/docs/demo/feature-flags/recommendation-cache",
+   "site": "/docs/demo/feature-flags/recommendation-cache/",
+   "source": "demo/feature-flags/recommendation-cache/index.md"
+  },
+  {
+   "file": "demo/forking.md",
+   "id": "demo/forking",
+   "origin": "/docs/demo/forking",
+   "site": "/docs/demo/forking/",
+   "source": "demo/forking.md"
+  },
+  {
+   "file": "demo/kubernetes-deployment.md",
+   "id": "demo/kubernetes-deployment",
+   "origin": "/docs/demo/kubernetes-deployment",
+   "site": "/docs/demo/kubernetes-deployment/",
+   "source": "demo/kubernetes-deployment.md"
+  },
+  {
+   "file": "demo/requirements/index.md",
+   "id": "demo/requirements/index",
+   "origin": "/docs/demo/requirements",
+   "site": "/docs/demo/requirements/",
+   "source": "demo/requirements/_index.md"
+  },
+  {
+   "file": "demo/requirements/application.md",
+   "id": "demo/requirements/application",
+   "origin": "/docs/demo/requirements/application",
+   "site": "/docs/demo/requirements/application/",
+   "source": "demo/requirements/application.md"
+  },
+  {
+   "file": "demo/requirements/architecture.md",
+   "id": "demo/requirements/architecture",
+   "origin": "/docs/demo/requirements/architecture",
+   "site": "/docs/demo/requirements/architecture/",
+   "source": "demo/requirements/architecture.md"
+  },
+  {
+   "file": "demo/requirements/opentelemetry.md",
+   "id": "demo/requirements/opentelemetry",
+   "origin": "/docs/demo/requirements/opentelemetry",
+   "site": "/docs/demo/requirements/opentelemetry/",
+   "source": "demo/requirements/opentelemetry.md"
+  },
+  {
+   "file": "demo/requirements/system.md",
+   "id": "demo/requirements/system",
+   "origin": "/docs/demo/requirements/system",
+   "site": "/docs/demo/requirements/system/",
+   "source": "demo/requirements/system.md"
+  },
+  {
+   "file": "demo/sample-configurations/index.md",
+   "id": "demo/sample-configurations/index",
+   "origin": "/docs/demo/sample-configurations",
+   "site": "/docs/demo/sample-configurations/",
+   "source": "demo/sample-configurations/_index.md"
+  },
+  {
+   "file": "demo/sample-configurations/tail-sampling-service-criticality.md",
+   "id": "demo/sample-configurations/tail-sampling-service-criticality",
+   "origin": "/docs/demo/sample-configurations/tail-sampling-service-criticality",
+   "site": "/docs/demo/sample-configurations/tail-sampling-service-criticality/",
+   "source": "demo/sample-configurations/tail-sampling-service-criticality.md"
+  },
+  {
+   "file": "demo/screenshots/index.md",
+   "id": "demo/screenshots/index",
+   "origin": "/docs/demo/screenshots",
+   "site": "/docs/demo/screenshots/",
+   "source": "demo/screenshots/index.md"
+  },
+  {
+   "file": "demo/self-observability-dashboard/index.md",
+   "id": "demo/self-observability-dashboard/index",
+   "origin": "/docs/demo/self-observability-dashboard",
+   "site": "/docs/demo/self-observability-dashboard/",
+   "source": "demo/self-observability-dashboard/index.md"
+  },
+  {
+   "file": "demo/services/index.md",
+   "id": "demo/services/index",
+   "origin": "/docs/demo/services",
+   "site": "/docs/demo/services/",
+   "source": "demo/services/_index.md"
+  },
+  {
+   "file": "demo/services/accounting.md",
+   "id": "demo/services/accounting",
+   "origin": "/docs/demo/services/accounting",
+   "site": "/docs/demo/services/accounting/",
+   "source": "demo/services/accounting.md"
+  },
+  {
+   "file": "demo/services/ad.md",
+   "id": "demo/services/ad",
+   "origin": "/docs/demo/services/ad",
+   "site": "/docs/demo/services/ad/",
+   "source": "demo/services/ad.md"
+  },
+  {
+   "file": "demo/services/agent.md",
+   "id": "demo/services/agent",
+   "origin": "/docs/demo/services/agent",
+   "site": "/docs/demo/services/agent/",
+   "source": "demo/services/agent.md"
+  },
+  {
+   "file": "demo/services/cart/index.md",
+   "id": "demo/services/cart/index",
+   "origin": "/docs/demo/services/cart",
+   "site": "/docs/demo/services/cart/",
+   "source": "demo/services/cart/index.md"
+  },
+  {
+   "file": "demo/services/chatbot.md",
+   "id": "demo/services/chatbot",
+   "origin": "/docs/demo/services/chatbot",
+   "site": "/docs/demo/services/chatbot/",
+   "source": "demo/services/chatbot.md"
+  },
+  {
+   "file": "demo/services/checkout.md",
+   "id": "demo/services/checkout",
+   "origin": "/docs/demo/services/checkout",
+   "site": "/docs/demo/services/checkout/",
+   "source": "demo/services/checkout.md"
+  },
+  {
+   "file": "demo/services/currency.md",
+   "id": "demo/services/currency",
+   "origin": "/docs/demo/services/currency",
+   "site": "/docs/demo/services/currency/",
+   "source": "demo/services/currency.md"
+  },
+  {
+   "file": "demo/services/email.md",
+   "id": "demo/services/email",
+   "origin": "/docs/demo/services/email",
+   "site": "/docs/demo/services/email/",
+   "source": "demo/services/email.md"
+  },
+  {
+   "file": "demo/services/flagd-ui.md",
+   "id": "demo/services/flagd-ui",
+   "origin": "/docs/demo/services/flagd-ui",
+   "site": "/docs/demo/services/flagd-ui/",
+   "source": "demo/services/flagd-ui.md"
+  },
+  {
+   "file": "demo/services/fraud-detection.md",
+   "id": "demo/services/fraud-detection",
+   "origin": "/docs/demo/services/fraud-detection",
+   "site": "/docs/demo/services/fraud-detection/",
+   "source": "demo/services/fraud-detection.md"
+  },
+  {
+   "file": "demo/services/frontend-proxy.md",
+   "id": "demo/services/frontend-proxy",
+   "origin": "/docs/demo/services/frontend-proxy",
+   "site": "/docs/demo/services/frontend-proxy/",
+   "source": "demo/services/frontend-proxy.md"
+  },
+  {
+   "file": "demo/services/frontend.md",
+   "id": "demo/services/frontend",
+   "origin": "/docs/demo/services/frontend",
+   "site": "/docs/demo/services/frontend/",
+   "source": "demo/services/frontend.md"
+  },
+  {
+   "file": "demo/services/image-provider.md",
+   "id": "demo/services/image-provider",
+   "origin": "/docs/demo/services/image-provider",
+   "site": "/docs/demo/services/image-provider/",
+   "source": "demo/services/image-provider.md"
+  },
+  {
+   "file": "demo/services/kafka.md",
+   "id": "demo/services/kafka",
+   "origin": "/docs/demo/services/kafka",
+   "site": "/docs/demo/services/kafka/",
+   "source": "demo/services/kafka.md"
+  },
+  {
+   "file": "demo/services/load-generator.md",
+   "id": "demo/services/load-generator",
+   "origin": "/docs/demo/services/load-generator",
+   "site": "/docs/demo/services/load-generator/",
+   "source": "demo/services/load-generator.md"
+  },
+  {
+   "file": "demo/services/mcp.md",
+   "id": "demo/services/mcp",
+   "origin": "/docs/demo/services/mcp",
+   "site": "/docs/demo/services/mcp/",
+   "source": "demo/services/mcp.md"
+  },
+  {
+   "file": "demo/services/payment.md",
+   "id": "demo/services/payment",
+   "origin": "/docs/demo/services/payment",
+   "site": "/docs/demo/services/payment/",
+   "source": "demo/services/payment.md"
+  },
+  {
+   "file": "demo/services/product-catalog.md",
+   "id": "demo/services/product-catalog",
+   "origin": "/docs/demo/services/product-catalog",
+   "site": "/docs/demo/services/product-catalog/",
+   "source": "demo/services/product-catalog.md"
+  },
+  {
+   "file": "demo/services/quote.md",
+   "id": "demo/services/quote",
+   "origin": "/docs/demo/services/quote",
+   "site": "/docs/demo/services/quote/",
+   "source": "demo/services/quote.md"
+  },
+  {
+   "file": "demo/services/react-native-app.md",
+   "id": "demo/services/react-native-app",
+   "origin": "/docs/demo/services/react-native-app",
+   "site": "/docs/demo/services/react-native-app/",
+   "source": "demo/services/react-native-app.md"
+  },
+  {
+   "file": "demo/services/recommendation.md",
+   "id": "demo/services/recommendation",
+   "origin": "/docs/demo/services/recommendation",
+   "site": "/docs/demo/services/recommendation/",
+   "source": "demo/services/recommendation.md"
+  },
+  {
+   "file": "demo/services/shipping.md",
+   "id": "demo/services/shipping",
+   "origin": "/docs/demo/services/shipping",
+   "site": "/docs/demo/services/shipping/",
+   "source": "demo/services/shipping.md"
+  },
+  {
+   "file": "demo/telemetry-features/index.md",
+   "id": "demo/telemetry-features/index",
+   "origin": "/docs/demo/telemetry-features",
+   "site": "/docs/demo/telemetry-features/",
+   "source": "demo/telemetry-features/_index.md"
+  },
+  {
+   "file": "demo/telemetry-features/log-coverage.md",
+   "id": "demo/telemetry-features/log-coverage",
+   "origin": "/docs/demo/telemetry-features/log-coverage",
+   "site": "/docs/demo/telemetry-features/log-coverage/",
+   "source": "demo/telemetry-features/log-coverage.md"
+  },
+  {
+   "file": "demo/telemetry-features/manual-span-attributes.md",
+   "id": "demo/telemetry-features/manual-span-attributes",
+   "origin": "/docs/demo/telemetry-features/manual-span-attributes",
+   "site": "/docs/demo/telemetry-features/manual-span-attributes/",
+   "source": "demo/telemetry-features/manual-span-attributes.md"
+  },
+  {
+   "file": "demo/telemetry-features/metric-coverage.md",
+   "id": "demo/telemetry-features/metric-coverage",
+   "origin": "/docs/demo/telemetry-features/metric-coverage",
+   "site": "/docs/demo/telemetry-features/metric-coverage/",
+   "source": "demo/telemetry-features/metric-coverage.md"
+  },
+  {
+   "file": "demo/telemetry-features/trace-coverage.md",
+   "id": "demo/telemetry-features/trace-coverage",
+   "origin": "/docs/demo/telemetry-features/trace-coverage",
+   "site": "/docs/demo/telemetry-features/trace-coverage/",
+   "source": "demo/telemetry-features/trace-coverage.md"
+  },
+  {
+   "file": "demo/tests.md",
+   "id": "demo/tests",
+   "origin": "/docs/demo/tests",
+   "site": "/docs/demo/tests/",
+   "source": "demo/tests.md"
+  },
+  {
+   "file": "getting-started/index.md",
+   "id": "getting-started/index",
+   "origin": "/docs/getting-started",
+   "site": "/docs/getting-started/",
+   "source": "getting-started/_index.md"
+  },
+  {
+   "file": "getting-started/dev.md",
+   "id": "getting-started/dev",
+   "origin": "/docs/getting-started/dev",
+   "site": "/docs/getting-started/dev/",
+   "source": "getting-started/dev.md"
+  },
+  {
+   "file": "getting-started/ops.md",
+   "id": "getting-started/ops",
+   "origin": "/docs/getting-started/ops",
+   "site": "/docs/getting-started/ops/",
+   "source": "getting-started/ops.md"
+  },
+  {
+   "file": "getting-started/reference-application-specification.md",
+   "id": "getting-started/reference-application-specification",
+   "origin": "/docs/getting-started/reference-application-specification",
+   "site": "/docs/getting-started/reference-application-specification/",
+   "source": "getting-started/reference-application-specification.md"
+  },
+  {
+   "file": "guidance/index.md",
+   "id": "guidance/index",
+   "origin": "/docs/guidance",
+   "site": "/docs/guidance/",
+   "source": "guidance/_index.md"
+  },
+  {
+   "file": "guidance/blueprints/index.md",
+   "id": "guidance/blueprints/index",
+   "origin": "/docs/guidance/blueprints",
+   "site": "/docs/guidance/blueprints/",
+   "source": "guidance/blueprints/_index.md"
+  },
+  {
+   "file": "guidance/blueprints/instrumenting-applications-and-processes-on-nonk8s-environments.md",
+   "id": "guidance/blueprints/instrumenting-applications-and-processes-on-nonk8s-environments",
+   "origin": "/docs/guidance/blueprints/instrumenting-applications-and-processes-on-nonk8s-environments",
+   "site": "/docs/guidance/blueprints/instrumenting-applications-and-processes-on-nonk8s-environments/",
+   "source": "guidance/blueprints/instrumenting-applications-and-processes-on-nonk8s-environments.md"
+  },
+  {
+   "file": "guidance/blueprints/k8s-observability-blueprint/index.md",
+   "id": "guidance/blueprints/k8s-observability-blueprint/index",
+   "origin": "/docs/guidance/blueprints/k8s-observability-blueprint",
+   "site": "/docs/guidance/blueprints/k8s-observability-blueprint/",
+   "source": "guidance/blueprints/k8s-observability-blueprint/index.md"
+  },
+  {
+   "file": "guidance/blueprints/managed-telemetry-platforms-for-k8s-workloads.md",
+   "id": "guidance/blueprints/managed-telemetry-platforms-for-k8s-workloads",
+   "origin": "/docs/guidance/blueprints/managed-telemetry-platforms-for-k8s-workloads",
+   "site": "/docs/guidance/blueprints/managed-telemetry-platforms-for-k8s-workloads/",
+   "source": "guidance/blueprints/managed-telemetry-platforms-for-k8s-workloads.md"
+  },
+  {
+   "file": "guidance/reference-implementations/index.md",
+   "id": "guidance/reference-implementations/index",
+   "origin": "/docs/guidance/reference-implementations",
+   "site": "/docs/guidance/reference-implementations/",
+   "source": "guidance/reference-implementations/_index.md"
+  },
+  {
+   "file": "guidance/reference-implementations/adobe/index.md",
+   "id": "guidance/reference-implementations/adobe/index",
+   "origin": "/docs/guidance/reference-implementations/adobe",
+   "site": "/docs/guidance/reference-implementations/adobe/",
+   "source": "guidance/reference-implementations/adobe/index.md"
+  },
+  {
+   "file": "guidance/reference-implementations/akbank/index.md",
+   "id": "guidance/reference-implementations/akbank/index",
+   "origin": "/docs/guidance/reference-implementations/akbank",
+   "site": "/docs/guidance/reference-implementations/akbank/",
+   "source": "guidance/reference-implementations/akbank/index.md"
+  },
+  {
+   "file": "guidance/reference-implementations/keycloak/index.md",
+   "id": "guidance/reference-implementations/keycloak/index",
+   "origin": "/docs/guidance/reference-implementations/keycloak",
+   "site": "/docs/guidance/reference-implementations/keycloak/",
+   "source": "guidance/reference-implementations/keycloak/index.md"
+  },
+  {
+   "file": "guidance/reference-implementations/mastodon/index.md",
+   "id": "guidance/reference-implementations/mastodon/index",
+   "origin": "/docs/guidance/reference-implementations/mastodon",
+   "site": "/docs/guidance/reference-implementations/mastodon/",
+   "source": "guidance/reference-implementations/mastodon/index.md"
+  },
+  {
+   "file": "guidance/reference-implementations/skyscanner/index.md",
+   "id": "guidance/reference-implementations/skyscanner/index",
+   "origin": "/docs/guidance/reference-implementations/skyscanner",
+   "site": "/docs/guidance/reference-implementations/skyscanner/",
+   "source": "guidance/reference-implementations/skyscanner/index.md"
+  },
+  {
+   "file": "languages/index.md",
+   "id": "languages/index",
+   "origin": "/docs/languages",
+   "site": "/docs/languages/",
+   "source": "languages/_index.md"
+  },
+  {
+   "file": "languages/cpp/index.md",
+   "id": "languages/cpp/index",
+   "origin": "/docs/languages/cpp",
+   "site": "/docs/languages/cpp/",
+   "source": "languages/cpp/_index.md"
+  },
+  {
+   "file": "languages/cpp/exporters.md",
+   "id": "languages/cpp/exporters",
+   "origin": "/docs/languages/cpp/exporters",
+   "site": "/docs/languages/cpp/exporters/",
+   "source": "languages/cpp/exporters.md"
+  },
+  {
+   "file": "languages/cpp/getting-started.md",
+   "id": "languages/cpp/getting-started",
+   "origin": "/docs/languages/cpp/getting-started",
+   "site": "/docs/languages/cpp/getting-started/",
+   "source": "languages/cpp/getting-started.md"
+  },
+  {
+   "file": "languages/cpp/instrumentation.md",
+   "id": "languages/cpp/instrumentation",
+   "origin": "/docs/languages/cpp/instrumentation",
+   "site": "/docs/languages/cpp/instrumentation/",
+   "source": "languages/cpp/instrumentation.md"
+  },
+  {
+   "file": "languages/cpp/library.md",
+   "id": "languages/cpp/library",
+   "origin": "/docs/languages/cpp/library",
+   "site": "/docs/languages/cpp/library/",
+   "source": "languages/cpp/library.md"
+  },
+  {
+   "file": "languages/dotnet/index.md",
+   "id": "languages/dotnet/index",
+   "origin": "/docs/languages/dotnet",
+   "site": "/docs/languages/dotnet/",
+   "source": "languages/dotnet/_index.md"
+  },
+  {
+   "file": "languages/dotnet/exporters.md",
+   "id": "languages/dotnet/exporters",
+   "origin": "/docs/languages/dotnet/exporters",
+   "site": "/docs/languages/dotnet/exporters/",
+   "source": "languages/dotnet/exporters.md"
+  },
+  {
+   "file": "languages/dotnet/getting-started.md",
+   "id": "languages/dotnet/getting-started",
+   "origin": "/docs/languages/dotnet/getting-started",
+   "site": "/docs/languages/dotnet/getting-started/",
+   "source": "languages/dotnet/getting-started.md"
+  },
+  {
+   "file": "languages/dotnet/instrumentation.md",
+   "id": "languages/dotnet/instrumentation",
+   "origin": "/docs/languages/dotnet/instrumentation",
+   "site": "/docs/languages/dotnet/instrumentation/",
+   "source": "languages/dotnet/instrumentation.md"
+  },
+  {
+   "file": "languages/dotnet/libraries.md",
+   "id": "languages/dotnet/libraries",
+   "origin": "/docs/languages/dotnet/libraries",
+   "site": "/docs/languages/dotnet/libraries/",
+   "source": "languages/dotnet/libraries.md"
+  },
+  {
+   "file": "languages/dotnet/logs/index.md",
+   "id": "languages/dotnet/logs/index",
+   "origin": "/docs/languages/dotnet/logs",
+   "site": "/docs/languages/dotnet/logs/",
+   "source": "languages/dotnet/logs/_index.md"
+  },
+  {
+   "file": "languages/dotnet/logs/best-practices.md",
+   "id": "languages/dotnet/logs/best-practices",
+   "origin": "/docs/languages/dotnet/logs/best-practices",
+   "site": "/docs/languages/dotnet/logs/best-practices/",
+   "source": "languages/dotnet/logs/best-practices.md"
+  },
+  {
+   "file": "languages/dotnet/logs/complex-objects.md",
+   "id": "languages/dotnet/logs/complex-objects",
+   "origin": "/docs/languages/dotnet/logs/complex-objects",
+   "site": "/docs/languages/dotnet/logs/complex-objects/",
+   "source": "languages/dotnet/logs/complex-objects.md"
+  },
+  {
+   "file": "languages/dotnet/logs/correlation.md",
+   "id": "languages/dotnet/logs/correlation",
+   "origin": "/docs/languages/dotnet/logs/correlation",
+   "site": "/docs/languages/dotnet/logs/correlation/",
+   "source": "languages/dotnet/logs/correlation.md"
+  },
+  {
+   "file": "languages/dotnet/logs/dedicated-pipeline.md",
+   "id": "languages/dotnet/logs/dedicated-pipeline",
+   "origin": "/docs/languages/dotnet/logs/dedicated-pipeline",
+   "site": "/docs/languages/dotnet/logs/dedicated-pipeline/",
+   "source": "languages/dotnet/logs/dedicated-pipeline.md"
+  },
+  {
+   "file": "languages/dotnet/logs/getting-started-aspnetcore.md",
+   "id": "languages/dotnet/logs/getting-started-aspnetcore",
+   "origin": "/docs/languages/dotnet/logs/getting-started-aspnetcore",
+   "site": "/docs/languages/dotnet/logs/getting-started-aspnetcore/",
+   "source": "languages/dotnet/logs/getting-started-aspnetcore.md"
+  },
+  {
+   "file": "languages/dotnet/logs/getting-started-console.md",
+   "id": "languages/dotnet/logs/getting-started-console",
+   "origin": "/docs/languages/dotnet/logs/getting-started-console",
+   "site": "/docs/languages/dotnet/logs/getting-started-console/",
+   "source": "languages/dotnet/logs/getting-started-console.md"
+  },
+  {
+   "file": "languages/dotnet/logs/redaction.md",
+   "id": "languages/dotnet/logs/redaction",
+   "origin": "/docs/languages/dotnet/logs/redaction",
+   "site": "/docs/languages/dotnet/logs/redaction/",
+   "source": "languages/dotnet/logs/redaction.md"
+  },
+  {
+   "file": "languages/dotnet/logs/routing.md",
+   "id": "languages/dotnet/logs/routing",
+   "origin": "/docs/languages/dotnet/logs/routing",
+   "site": "/docs/languages/dotnet/logs/routing/",
+   "source": "languages/dotnet/logs/routing.md"
+  },
+  {
+   "file": "languages/dotnet/metrics/index.md",
+   "id": "languages/dotnet/metrics/index",
+   "origin": "/docs/languages/dotnet/metrics",
+   "site": "/docs/languages/dotnet/metrics/",
+   "source": "languages/dotnet/metrics/_index.md"
+  },
+  {
+   "file": "languages/dotnet/metrics/best-practices.md",
+   "id": "languages/dotnet/metrics/best-practices",
+   "origin": "/docs/languages/dotnet/metrics/best-practices",
+   "site": "/docs/languages/dotnet/metrics/best-practices/",
+   "source": "languages/dotnet/metrics/best-practices.md"
+  },
+  {
+   "file": "languages/dotnet/metrics/exemplars.md",
+   "id": "languages/dotnet/metrics/exemplars",
+   "origin": "/docs/languages/dotnet/metrics/exemplars",
+   "site": "/docs/languages/dotnet/metrics/exemplars/",
+   "source": "languages/dotnet/metrics/exemplars.md"
+  },
+  {
+   "file": "languages/dotnet/metrics/getting-started-aspnetcore.md",
+   "id": "languages/dotnet/metrics/getting-started-aspnetcore",
+   "origin": "/docs/languages/dotnet/metrics/getting-started-aspnetcore",
+   "site": "/docs/languages/dotnet/metrics/getting-started-aspnetcore/",
+   "source": "languages/dotnet/metrics/getting-started-aspnetcore.md"
+  },
+  {
+   "file": "languages/dotnet/metrics/getting-started-console.md",
+   "id": "languages/dotnet/metrics/getting-started-console",
+   "origin": "/docs/languages/dotnet/metrics/getting-started-console",
+   "site": "/docs/languages/dotnet/metrics/getting-started-console/",
+   "source": "languages/dotnet/metrics/getting-started-console.md"
+  },
+  {
+   "file": "languages/dotnet/metrics/getting-started-prometheus-grafana.md",
+   "id": "languages/dotnet/metrics/getting-started-prometheus-grafana",
+   "origin": "/docs/languages/dotnet/metrics/getting-started-prometheus-grafana",
+   "site": "/docs/languages/dotnet/metrics/getting-started-prometheus-grafana/",
+   "source": "languages/dotnet/metrics/getting-started-prometheus-grafana.md"
+  },
+  {
+   "file": "languages/dotnet/metrics/instruments.md",
+   "id": "languages/dotnet/metrics/instruments",
+   "origin": "/docs/languages/dotnet/metrics/instruments",
+   "site": "/docs/languages/dotnet/metrics/instruments/",
+   "source": "languages/dotnet/metrics/instruments.md"
+  },
+  {
+   "file": "languages/dotnet/netframework.md",
+   "id": "languages/dotnet/netframework",
+   "origin": "/docs/languages/dotnet/netframework",
+   "site": "/docs/languages/dotnet/netframework/",
+   "source": "languages/dotnet/netframework.md"
+  },
+  {
+   "file": "languages/dotnet/resources.md",
+   "id": "languages/dotnet/resources",
+   "origin": "/docs/languages/dotnet/resources",
+   "site": "/docs/languages/dotnet/resources/",
+   "source": "languages/dotnet/resources.md"
+  },
+  {
+   "file": "languages/dotnet/sampling.md",
+   "id": "languages/dotnet/sampling",
+   "origin": "/docs/languages/dotnet/sampling",
+   "site": "/docs/languages/dotnet/sampling/",
+   "source": "languages/dotnet/sampling.md"
+  },
+  {
+   "file": "languages/dotnet/shim.md",
+   "id": "languages/dotnet/shim",
+   "origin": "/docs/languages/dotnet/shim",
+   "site": "/docs/languages/dotnet/shim/",
+   "source": "languages/dotnet/shim.md"
+  },
+  {
+   "file": "languages/dotnet/traces/index.md",
+   "id": "languages/dotnet/traces/index",
+   "origin": "/docs/languages/dotnet/traces",
+   "site": "/docs/languages/dotnet/traces/",
+   "source": "languages/dotnet/traces/_index.md"
+  },
+  {
+   "file": "languages/dotnet/traces/best-practices.md",
+   "id": "languages/dotnet/traces/best-practices",
+   "origin": "/docs/languages/dotnet/traces/best-practices",
+   "site": "/docs/languages/dotnet/traces/best-practices/",
+   "source": "languages/dotnet/traces/best-practices.md"
+  },
+  {
+   "file": "languages/dotnet/traces/getting-started-aspnetcore.md",
+   "id": "languages/dotnet/traces/getting-started-aspnetcore",
+   "origin": "/docs/languages/dotnet/traces/getting-started-aspnetcore",
+   "site": "/docs/languages/dotnet/traces/getting-started-aspnetcore/",
+   "source": "languages/dotnet/traces/getting-started-aspnetcore.md"
+  },
+  {
+   "file": "languages/dotnet/traces/getting-started-console.md",
+   "id": "languages/dotnet/traces/getting-started-console",
+   "origin": "/docs/languages/dotnet/traces/getting-started-console",
+   "site": "/docs/languages/dotnet/traces/getting-started-console/",
+   "source": "languages/dotnet/traces/getting-started-console.md"
+  },
+  {
+   "file": "languages/dotnet/traces/jaeger.md",
+   "id": "languages/dotnet/traces/jaeger",
+   "origin": "/docs/languages/dotnet/traces/jaeger",
+   "site": "/docs/languages/dotnet/traces/jaeger/",
+   "source": "languages/dotnet/traces/jaeger.md"
+  },
+  {
+   "file": "languages/dotnet/traces/links-based-sampler.md",
+   "id": "languages/dotnet/traces/links-based-sampler",
+   "origin": "/docs/languages/dotnet/traces/links-based-sampler",
+   "site": "/docs/languages/dotnet/traces/links-based-sampler/",
+   "source": "languages/dotnet/traces/links-based-sampler.md"
+  },
+  {
+   "file": "languages/dotnet/traces/links-creation.md",
+   "id": "languages/dotnet/traces/links-creation",
+   "origin": "/docs/languages/dotnet/traces/links-creation",
+   "site": "/docs/languages/dotnet/traces/links-creation/",
+   "source": "languages/dotnet/traces/links-creation.md"
+  },
+  {
+   "file": "languages/dotnet/traces/reporting-exceptions.md",
+   "id": "languages/dotnet/traces/reporting-exceptions",
+   "origin": "/docs/languages/dotnet/traces/reporting-exceptions",
+   "site": "/docs/languages/dotnet/traces/reporting-exceptions/",
+   "source": "languages/dotnet/traces/reporting-exceptions.md"
+  },
+  {
+   "file": "languages/dotnet/traces/stratified-sampling.md",
+   "id": "languages/dotnet/traces/stratified-sampling",
+   "origin": "/docs/languages/dotnet/traces/stratified-sampling",
+   "site": "/docs/languages/dotnet/traces/stratified-sampling/",
+   "source": "languages/dotnet/traces/stratified-sampling.md"
+  },
+  {
+   "file": "languages/dotnet/traces/tail-based-sampling.md",
+   "id": "languages/dotnet/traces/tail-based-sampling",
+   "origin": "/docs/languages/dotnet/traces/tail-based-sampling",
+   "site": "/docs/languages/dotnet/traces/tail-based-sampling/",
+   "source": "languages/dotnet/traces/tail-based-sampling.md"
+  },
+  {
+   "file": "languages/dotnet/troubleshooting.md",
+   "id": "languages/dotnet/troubleshooting",
+   "origin": "/docs/languages/dotnet/troubleshooting",
+   "site": "/docs/languages/dotnet/troubleshooting/",
+   "source": "languages/dotnet/troubleshooting.md"
+  },
+  {
+   "file": "languages/erlang/index.md",
+   "id": "languages/erlang/index",
+   "origin": "/docs/languages/erlang",
+   "site": "/docs/languages/erlang/",
+   "source": "languages/erlang/_index.md"
+  },
+  {
+   "file": "languages/erlang/exporters.md",
+   "id": "languages/erlang/exporters",
+   "origin": "/docs/languages/erlang/exporters",
+   "site": "/docs/languages/erlang/exporters/",
+   "source": "languages/erlang/exporters.md"
+  },
+  {
+   "file": "languages/erlang/getting-started.md",
+   "id": "languages/erlang/getting-started",
+   "origin": "/docs/languages/erlang/getting-started",
+   "site": "/docs/languages/erlang/getting-started/",
+   "source": "languages/erlang/getting-started.md"
+  },
+  {
+   "file": "languages/erlang/instrumentation.md",
+   "id": "languages/erlang/instrumentation",
+   "origin": "/docs/languages/erlang/instrumentation",
+   "site": "/docs/languages/erlang/instrumentation/",
+   "source": "languages/erlang/instrumentation.md"
+  },
+  {
+   "file": "languages/erlang/libraries.md",
+   "id": "languages/erlang/libraries",
+   "origin": "/docs/languages/erlang/libraries",
+   "site": "/docs/languages/erlang/libraries/",
+   "source": "languages/erlang/libraries.md"
+  },
+  {
+   "file": "languages/erlang/propagation.md",
+   "id": "languages/erlang/propagation",
+   "origin": "/docs/languages/erlang/propagation",
+   "site": "/docs/languages/erlang/propagation/",
+   "source": "languages/erlang/propagation.md"
+  },
+  {
+   "file": "languages/erlang/resources.md",
+   "id": "languages/erlang/resources",
+   "origin": "/docs/languages/erlang/resources",
+   "site": "/docs/languages/erlang/resources/",
+   "source": "languages/erlang/resources.md"
+  },
+  {
+   "file": "languages/erlang/sampling.md",
+   "id": "languages/erlang/sampling",
+   "origin": "/docs/languages/erlang/sampling",
+   "site": "/docs/languages/erlang/sampling/",
+   "source": "languages/erlang/sampling.md"
+  },
+  {
+   "file": "languages/erlang/testing.md",
+   "id": "languages/erlang/testing",
+   "origin": "/docs/languages/erlang/testing",
+   "site": "/docs/languages/erlang/testing/",
+   "source": "languages/erlang/testing.md"
+  },
+  {
+   "file": "languages/go/index.md",
+   "id": "languages/go/index",
+   "origin": "/docs/languages/go",
+   "site": "/docs/languages/go/",
+   "source": "languages/go/_index.md"
+  },
+  {
+   "file": "languages/go/exporters.md",
+   "id": "languages/go/exporters",
+   "origin": "/docs/languages/go/exporters",
+   "site": "/docs/languages/go/exporters/",
+   "source": "languages/go/exporters.md"
+  },
+  {
+   "file": "languages/go/getting-started.md",
+   "id": "languages/go/getting-started",
+   "origin": "/docs/languages/go/getting-started",
+   "site": "/docs/languages/go/getting-started/",
+   "source": "languages/go/getting-started.md"
+  },
+  {
+   "file": "languages/go/instrumentation.md",
+   "id": "languages/go/instrumentation",
+   "origin": "/docs/languages/go/instrumentation",
+   "site": "/docs/languages/go/instrumentation/",
+   "source": "languages/go/instrumentation.md"
+  },
+  {
+   "file": "languages/go/libraries.md",
+   "id": "languages/go/libraries",
+   "origin": "/docs/languages/go/libraries",
+   "site": "/docs/languages/go/libraries/",
+   "source": "languages/go/libraries.md"
+  },
+  {
+   "file": "languages/go/resources.md",
+   "id": "languages/go/resources",
+   "origin": "/docs/languages/go/resources",
+   "site": "/docs/languages/go/resources/",
+   "source": "languages/go/resources.md"
+  },
+  {
+   "file": "languages/go/sampling.md",
+   "id": "languages/go/sampling",
+   "origin": "/docs/languages/go/sampling",
+   "site": "/docs/languages/go/sampling/",
+   "source": "languages/go/sampling.md"
+  },
+  {
+   "file": "languages/java/index.md",
+   "id": "languages/java/index",
+   "origin": "/docs/languages/java",
+   "site": "/docs/languages/java/",
+   "source": "languages/java/_index.md"
+  },
+  {
+   "file": "languages/java/api.md",
+   "id": "languages/java/api",
+   "origin": "/docs/languages/java/api",
+   "site": "/docs/languages/java/api/",
+   "source": "languages/java/api.md"
+  },
+  {
+   "file": "languages/java/configuration.md",
+   "id": "languages/java/configuration",
+   "origin": "/docs/languages/java/configuration",
+   "site": "/docs/languages/java/configuration/",
+   "source": "languages/java/configuration.md"
+  },
+  {
+   "file": "languages/java/getting-started.md",
+   "id": "languages/java/getting-started",
+   "origin": "/docs/languages/java/getting-started",
+   "site": "/docs/languages/java/getting-started/",
+   "source": "languages/java/getting-started.md"
+  },
+  {
+   "file": "languages/java/instrumentation.md",
+   "id": "languages/java/instrumentation",
+   "origin": "/docs/languages/java/instrumentation",
+   "site": "/docs/languages/java/instrumentation/",
+   "source": "languages/java/instrumentation.md"
+  },
+  {
+   "file": "languages/java/intro.md",
+   "id": "languages/java/intro",
+   "origin": "/docs/languages/java/intro",
+   "site": "/docs/languages/java/intro/",
+   "source": "languages/java/intro.md"
+  },
+  {
+   "file": "languages/java/jmx.md",
+   "id": "languages/java/jmx",
+   "origin": "/docs/languages/java/jmx",
+   "site": "/docs/languages/java/jmx/",
+   "source": "languages/java/jmx.md"
+  },
+  {
+   "file": "languages/java/sdk.md",
+   "id": "languages/java/sdk",
+   "origin": "/docs/languages/java/sdk",
+   "site": "/docs/languages/java/sdk/",
+   "source": "languages/java/sdk.md"
+  },
+  {
+   "file": "languages/js/index.md",
+   "id": "languages/js/index",
+   "origin": "/docs/languages/js",
+   "site": "/docs/languages/js/",
+   "source": "languages/js/_index.md"
+  },
+  {
+   "file": "languages/js/benchmarks.md",
+   "id": "languages/js/benchmarks",
+   "origin": "/docs/languages/js/benchmarks",
+   "site": "/docs/languages/js/benchmarks/",
+   "source": "languages/js/benchmarks.md"
+  },
+  {
+   "file": "languages/js/context.md",
+   "id": "languages/js/context",
+   "origin": "/docs/languages/js/context",
+   "site": "/docs/languages/js/context/",
+   "source": "languages/js/context.md"
+  },
+  {
+   "file": "languages/js/exporters.md",
+   "id": "languages/js/exporters",
+   "origin": "/docs/languages/js/exporters",
+   "site": "/docs/languages/js/exporters/",
+   "source": "languages/js/exporters.md"
+  },
+  {
+   "file": "languages/js/getting-started/index.md",
+   "id": "languages/js/getting-started/index",
+   "origin": "/docs/languages/js/getting-started",
+   "site": "/docs/languages/js/getting-started/",
+   "source": "languages/js/getting-started/_index.md"
+  },
+  {
+   "file": "languages/js/getting-started/browser.md",
+   "id": "languages/js/getting-started/browser",
+   "origin": "/docs/languages/js/getting-started/browser",
+   "site": "/docs/languages/js/getting-started/browser/",
+   "source": "languages/js/getting-started/browser.md"
+  },
+  {
+   "file": "languages/js/getting-started/nodejs.md",
+   "id": "languages/js/getting-started/nodejs",
+   "origin": "/docs/languages/js/getting-started/nodejs",
+   "site": "/docs/languages/js/getting-started/nodejs/",
+   "source": "languages/js/getting-started/nodejs.md"
+  },
+  {
+   "file": "languages/js/instrumentation.md",
+   "id": "languages/js/instrumentation",
+   "origin": "/docs/languages/js/instrumentation",
+   "site": "/docs/languages/js/instrumentation/",
+   "source": "languages/js/instrumentation.md"
+  },
+  {
+   "file": "languages/js/libraries.md",
+   "id": "languages/js/libraries",
+   "origin": "/docs/languages/js/libraries",
+   "site": "/docs/languages/js/libraries/",
+   "source": "languages/js/libraries.md"
+  },
+  {
+   "file": "languages/js/propagation.md",
+   "id": "languages/js/propagation",
+   "origin": "/docs/languages/js/propagation",
+   "site": "/docs/languages/js/propagation/",
+   "source": "languages/js/propagation.md"
+  },
+  {
+   "file": "languages/js/resources.md",
+   "id": "languages/js/resources",
+   "origin": "/docs/languages/js/resources",
+   "site": "/docs/languages/js/resources/",
+   "source": "languages/js/resources.md"
+  },
+  {
+   "file": "languages/js/sampling.md",
+   "id": "languages/js/sampling",
+   "origin": "/docs/languages/js/sampling",
+   "site": "/docs/languages/js/sampling/",
+   "source": "languages/js/sampling.md"
+  },
+  {
+   "file": "languages/js/serverless.md",
+   "id": "languages/js/serverless",
+   "origin": "/docs/languages/js/serverless",
+   "site": "/docs/languages/js/serverless/",
+   "source": "languages/js/serverless.md"
+  },
+  {
+   "file": "languages/kotlin/index.md",
+   "id": "languages/kotlin/index",
+   "origin": "/docs/languages/kotlin",
+   "site": "/docs/languages/kotlin/",
+   "source": "languages/kotlin/_index.md"
+  },
+  {
+   "file": "languages/kotlin/configuration.md",
+   "id": "languages/kotlin/configuration",
+   "origin": "/docs/languages/kotlin/configuration",
+   "site": "/docs/languages/kotlin/configuration/",
+   "source": "languages/kotlin/configuration.md"
+  },
+  {
+   "file": "languages/kotlin/getting-started.md",
+   "id": "languages/kotlin/getting-started",
+   "origin": "/docs/languages/kotlin/getting-started",
+   "site": "/docs/languages/kotlin/getting-started/",
+   "source": "languages/kotlin/getting-started.md"
+  },
+  {
+   "file": "languages/kotlin/instrumentation.md",
+   "id": "languages/kotlin/instrumentation",
+   "origin": "/docs/languages/kotlin/instrumentation",
+   "site": "/docs/languages/kotlin/instrumentation/",
+   "source": "languages/kotlin/instrumentation.md"
+  },
+  {
+   "file": "languages/other/index.md",
+   "id": "languages/other/index",
+   "origin": "/docs/languages/other",
+   "site": "/docs/languages/other/",
+   "source": "languages/other/_index.md"
+  },
+  {
+   "file": "languages/php/index.md",
+   "id": "languages/php/index",
+   "origin": "/docs/languages/php",
+   "site": "/docs/languages/php/",
+   "source": "languages/php/_index.md"
+  },
+  {
+   "file": "languages/php/context.md",
+   "id": "languages/php/context",
+   "origin": "/docs/languages/php/context",
+   "site": "/docs/languages/php/context/",
+   "source": "languages/php/context.md"
+  },
+  {
+   "file": "languages/php/exporters.md",
+   "id": "languages/php/exporters",
+   "origin": "/docs/languages/php/exporters",
+   "site": "/docs/languages/php/exporters/",
+   "source": "languages/php/exporters.md"
+  },
+  {
+   "file": "languages/php/getting-started.md",
+   "id": "languages/php/getting-started",
+   "origin": "/docs/languages/php/getting-started",
+   "site": "/docs/languages/php/getting-started/",
+   "source": "languages/php/getting-started.md"
+  },
+  {
+   "file": "languages/php/instrumentation.md",
+   "id": "languages/php/instrumentation",
+   "origin": "/docs/languages/php/instrumentation",
+   "site": "/docs/languages/php/instrumentation/",
+   "source": "languages/php/instrumentation.md"
+  },
+  {
+   "file": "languages/php/libraries.md",
+   "id": "languages/php/libraries",
+   "origin": "/docs/languages/php/libraries",
+   "site": "/docs/languages/php/libraries/",
+   "source": "languages/php/libraries.md"
+  },
+  {
+   "file": "languages/php/propagation.md",
+   "id": "languages/php/propagation",
+   "origin": "/docs/languages/php/propagation",
+   "site": "/docs/languages/php/propagation/",
+   "source": "languages/php/propagation.md"
+  },
+  {
+   "file": "languages/php/resources.md",
+   "id": "languages/php/resources",
+   "origin": "/docs/languages/php/resources",
+   "site": "/docs/languages/php/resources/",
+   "source": "languages/php/resources.md"
+  },
+  {
+   "file": "languages/php/sdk.md",
+   "id": "languages/php/sdk",
+   "origin": "/docs/languages/php/sdk",
+   "site": "/docs/languages/php/sdk/",
+   "source": "languages/php/sdk.md"
+  },
+  {
+   "file": "languages/python/index.md",
+   "id": "languages/python/index",
+   "origin": "/docs/languages/python",
+   "site": "/docs/languages/python/",
+   "source": "languages/python/_index.md"
+  },
+  {
+   "file": "languages/python/benchmarks.md",
+   "id": "languages/python/benchmarks",
+   "origin": "/docs/languages/python/benchmarks",
+   "site": "/docs/languages/python/benchmarks/",
+   "source": "languages/python/benchmarks.md"
+  },
+  {
+   "file": "languages/python/cookbook.md",
+   "id": "languages/python/cookbook",
+   "origin": "/docs/languages/python/cookbook",
+   "site": "/docs/languages/python/cookbook/",
+   "source": "languages/python/cookbook.md"
+  },
+  {
+   "file": "languages/python/distro.md",
+   "id": "languages/python/distro",
+   "origin": "/docs/languages/python/distro",
+   "site": "/docs/languages/python/distro/",
+   "source": "languages/python/distro.md"
+  },
+  {
+   "file": "languages/python/exporters.md",
+   "id": "languages/python/exporters",
+   "origin": "/docs/languages/python/exporters",
+   "site": "/docs/languages/python/exporters/",
+   "source": "languages/python/exporters.md"
+  },
+  {
+   "file": "languages/python/getting-started.md",
+   "id": "languages/python/getting-started",
+   "origin": "/docs/languages/python/getting-started",
+   "site": "/docs/languages/python/getting-started/",
+   "source": "languages/python/getting-started.md"
+  },
+  {
+   "file": "languages/python/instrumentation.md",
+   "id": "languages/python/instrumentation",
+   "origin": "/docs/languages/python/instrumentation",
+   "site": "/docs/languages/python/instrumentation/",
+   "source": "languages/python/instrumentation.md"
+  },
+  {
+   "file": "languages/python/libraries.md",
+   "id": "languages/python/libraries",
+   "origin": "/docs/languages/python/libraries",
+   "site": "/docs/languages/python/libraries/",
+   "source": "languages/python/libraries.md"
+  },
+  {
+   "file": "languages/python/mypy.md",
+   "id": "languages/python/mypy",
+   "origin": "/docs/languages/python/mypy",
+   "site": "/docs/languages/python/mypy/",
+   "source": "languages/python/mypy.md"
+  },
+  {
+   "file": "languages/python/propagation.md",
+   "id": "languages/python/propagation",
+   "origin": "/docs/languages/python/propagation",
+   "site": "/docs/languages/python/propagation/",
+   "source": "languages/python/propagation.md"
+  },
+  {
+   "file": "languages/ruby/index.md",
+   "id": "languages/ruby/index",
+   "origin": "/docs/languages/ruby",
+   "site": "/docs/languages/ruby/",
+   "source": "languages/ruby/_index.md"
+  },
+  {
+   "file": "languages/ruby/exporters.md",
+   "id": "languages/ruby/exporters",
+   "origin": "/docs/languages/ruby/exporters",
+   "site": "/docs/languages/ruby/exporters/",
+   "source": "languages/ruby/exporters.md"
+  },
+  {
+   "file": "languages/ruby/getting-started.md",
+   "id": "languages/ruby/getting-started",
+   "origin": "/docs/languages/ruby/getting-started",
+   "site": "/docs/languages/ruby/getting-started/",
+   "source": "languages/ruby/getting-started.md"
+  },
+  {
+   "file": "languages/ruby/instrumentation.md",
+   "id": "languages/ruby/instrumentation",
+   "origin": "/docs/languages/ruby/instrumentation",
+   "site": "/docs/languages/ruby/instrumentation/",
+   "source": "languages/ruby/instrumentation.md"
+  },
+  {
+   "file": "languages/ruby/libraries.md",
+   "id": "languages/ruby/libraries",
+   "origin": "/docs/languages/ruby/libraries",
+   "site": "/docs/languages/ruby/libraries/",
+   "source": "languages/ruby/libraries.md"
+  },
+  {
+   "file": "languages/ruby/sampling.md",
+   "id": "languages/ruby/sampling",
+   "origin": "/docs/languages/ruby/sampling",
+   "site": "/docs/languages/ruby/sampling/",
+   "source": "languages/ruby/sampling.md"
+  },
+  {
+   "file": "languages/rust/index.md",
+   "id": "languages/rust/index",
+   "origin": "/docs/languages/rust",
+   "site": "/docs/languages/rust/",
+   "source": "languages/rust/_index.md"
+  },
+  {
+   "file": "languages/rust/exporters.md",
+   "id": "languages/rust/exporters",
+   "origin": "/docs/languages/rust/exporters",
+   "site": "/docs/languages/rust/exporters/",
+   "source": "languages/rust/exporters.md"
+  },
+  {
+   "file": "languages/rust/getting-started.md",
+   "id": "languages/rust/getting-started",
+   "origin": "/docs/languages/rust/getting-started",
+   "site": "/docs/languages/rust/getting-started/",
+   "source": "languages/rust/getting-started.md"
+  },
+  {
+   "file": "languages/rust/libraries.md",
+   "id": "languages/rust/libraries",
+   "origin": "/docs/languages/rust/libraries",
+   "site": "/docs/languages/rust/libraries/",
+   "source": "languages/rust/libraries.md"
+  },
+  {
+   "file": "languages/sdk-configuration/index.md",
+   "id": "languages/sdk-configuration/index",
+   "origin": "/docs/languages/sdk-configuration",
+   "site": "/docs/languages/sdk-configuration/",
+   "source": "languages/sdk-configuration/_index.md"
+  },
+  {
+   "file": "languages/sdk-configuration/declarative-configuration.md",
+   "id": "languages/sdk-configuration/declarative-configuration",
+   "origin": "/docs/languages/sdk-configuration/declarative-configuration",
+   "site": "/docs/languages/sdk-configuration/declarative-configuration/",
+   "source": "languages/sdk-configuration/declarative-configuration.md"
+  },
+  {
+   "file": "languages/sdk-configuration/general.md",
+   "id": "languages/sdk-configuration/general",
+   "origin": "/docs/languages/sdk-configuration/general",
+   "site": "/docs/languages/sdk-configuration/general/",
+   "source": "languages/sdk-configuration/general.md"
+  },
+  {
+   "file": "languages/sdk-configuration/otlp-exporter.md",
+   "id": "languages/sdk-configuration/otlp-exporter",
+   "origin": "/docs/languages/sdk-configuration/otlp-exporter",
+   "site": "/docs/languages/sdk-configuration/otlp-exporter/",
+   "source": "languages/sdk-configuration/otlp-exporter.md"
+  },
+  {
+   "file": "languages/swift/index.md",
+   "id": "languages/swift/index",
+   "origin": "/docs/languages/swift",
+   "site": "/docs/languages/swift/",
+   "source": "languages/swift/_index.md"
+  },
+  {
+   "file": "languages/swift/getting-started.md",
+   "id": "languages/swift/getting-started",
+   "origin": "/docs/languages/swift/getting-started",
+   "site": "/docs/languages/swift/getting-started/",
+   "source": "languages/swift/getting-started.md"
+  },
+  {
+   "file": "languages/swift/instrumentation.md",
+   "id": "languages/swift/instrumentation",
+   "origin": "/docs/languages/swift/instrumentation",
+   "site": "/docs/languages/swift/instrumentation/",
+   "source": "languages/swift/instrumentation.md"
+  },
+  {
+   "file": "languages/swift/libraries.md",
+   "id": "languages/swift/libraries",
+   "origin": "/docs/languages/swift/libraries",
+   "site": "/docs/languages/swift/libraries/",
+   "source": "languages/swift/libraries.md"
+  },
+  {
+   "file": "platforms/index.md",
+   "id": "platforms/index",
+   "origin": "/docs/platforms",
+   "site": "/docs/platforms/",
+   "source": "platforms/_index.md"
+  },
+  {
+   "file": "platforms/client-apps/index.md",
+   "id": "platforms/client-apps/index",
+   "origin": "/docs/platforms/client-apps",
+   "site": "/docs/platforms/client-apps/",
+   "source": "platforms/client-apps/_index.md"
+  },
+  {
+   "file": "platforms/client-apps/android.md",
+   "id": "platforms/client-apps/android",
+   "origin": "/docs/platforms/client-apps/android",
+   "site": "/docs/platforms/client-apps/android/",
+   "source": "platforms/client-apps/android.md"
+  },
+  {
+   "file": "platforms/client-apps/ios/index.md",
+   "id": "platforms/client-apps/ios/index",
+   "origin": "/docs/platforms/client-apps/ios",
+   "site": "/docs/platforms/client-apps/ios/",
+   "source": "platforms/client-apps/ios/_index.md"
+  },
+  {
+   "file": "platforms/client-apps/web/index.md",
+   "id": "platforms/client-apps/web/index",
+   "origin": "/docs/platforms/client-apps/web",
+   "site": "/docs/platforms/client-apps/web/",
+   "source": "platforms/client-apps/web/_index.md"
+  },
+  {
+   "file": "platforms/faas/index.md",
+   "id": "platforms/faas/index",
+   "origin": "/docs/platforms/faas",
+   "site": "/docs/platforms/faas/",
+   "source": "platforms/faas/_index.md"
+  },
+  {
+   "file": "platforms/faas/lambda-auto-instrument.md",
+   "id": "platforms/faas/lambda-auto-instrument",
+   "origin": "/docs/platforms/faas/lambda-auto-instrument",
+   "site": "/docs/platforms/faas/lambda-auto-instrument/",
+   "source": "platforms/faas/lambda-auto-instrument.md"
+  },
+  {
+   "file": "platforms/faas/lambda-collector.md",
+   "id": "platforms/faas/lambda-collector",
+   "origin": "/docs/platforms/faas/lambda-collector",
+   "site": "/docs/platforms/faas/lambda-collector/",
+   "source": "platforms/faas/lambda-collector.md"
+  },
+  {
+   "file": "platforms/faas/lambda-manual-instrument.md",
+   "id": "platforms/faas/lambda-manual-instrument",
+   "origin": "/docs/platforms/faas/lambda-manual-instrument",
+   "site": "/docs/platforms/faas/lambda-manual-instrument/",
+   "source": "platforms/faas/lambda-manual-instrument.md"
+  },
+  {
+   "file": "platforms/kubernetes/index.md",
+   "id": "platforms/kubernetes/index",
+   "origin": "/docs/platforms/kubernetes",
+   "site": "/docs/platforms/kubernetes/",
+   "source": "platforms/kubernetes/_index.md"
+  },
+  {
+   "file": "platforms/kubernetes/collector/index.md",
+   "id": "platforms/kubernetes/collector/index",
+   "origin": "/docs/platforms/kubernetes/collector",
+   "site": "/docs/platforms/kubernetes/collector/",
+   "source": "platforms/kubernetes/collector/_index.md"
+  },
+  {
+   "file": "platforms/kubernetes/collector/components.md",
+   "id": "platforms/kubernetes/collector/components",
+   "origin": "/docs/platforms/kubernetes/collector/components",
+   "site": "/docs/platforms/kubernetes/collector/components/",
+   "source": "platforms/kubernetes/collector/components.md"
+  },
+  {
+   "file": "platforms/kubernetes/getting-started.md",
+   "id": "platforms/kubernetes/getting-started",
+   "origin": "/docs/platforms/kubernetes/getting-started",
+   "site": "/docs/platforms/kubernetes/getting-started/",
+   "source": "platforms/kubernetes/getting-started.md"
+  },
+  {
+   "file": "platforms/kubernetes/helm/index.md",
+   "id": "platforms/kubernetes/helm/index",
+   "origin": "/docs/platforms/kubernetes/helm",
+   "site": "/docs/platforms/kubernetes/helm/",
+   "source": "platforms/kubernetes/helm/_index.md"
+  },
+  {
+   "file": "platforms/kubernetes/helm/collector.md",
+   "id": "platforms/kubernetes/helm/collector",
+   "origin": "/docs/platforms/kubernetes/helm/collector",
+   "site": "/docs/platforms/kubernetes/helm/collector/",
+   "source": "platforms/kubernetes/helm/collector.md"
+  },
+  {
+   "file": "platforms/kubernetes/helm/demo.md",
+   "id": "platforms/kubernetes/helm/demo",
+   "origin": "/docs/platforms/kubernetes/helm/demo",
+   "site": "/docs/platforms/kubernetes/helm/demo/",
+   "source": "platforms/kubernetes/helm/demo.md"
+  },
+  {
+   "file": "platforms/kubernetes/helm/operator.md",
+   "id": "platforms/kubernetes/helm/operator",
+   "origin": "/docs/platforms/kubernetes/helm/operator",
+   "site": "/docs/platforms/kubernetes/helm/operator/",
+   "source": "platforms/kubernetes/helm/operator.md"
+  },
+  {
+   "file": "platforms/kubernetes/operator/index.md",
+   "id": "platforms/kubernetes/operator/index",
+   "origin": "/docs/platforms/kubernetes/operator",
+   "site": "/docs/platforms/kubernetes/operator/",
+   "source": "platforms/kubernetes/operator/_index.md"
+  },
+  {
+   "file": "platforms/kubernetes/operator/automatic.md",
+   "id": "platforms/kubernetes/operator/automatic",
+   "origin": "/docs/platforms/kubernetes/operator/automatic",
+   "site": "/docs/platforms/kubernetes/operator/automatic/",
+   "source": "platforms/kubernetes/operator/automatic.md"
+  },
+  {
+   "file": "platforms/kubernetes/operator/horizontal-pod-autoscaling.md",
+   "id": "platforms/kubernetes/operator/horizontal-pod-autoscaling",
+   "origin": "/docs/platforms/kubernetes/operator/horizontal-pod-autoscaling",
+   "site": "/docs/platforms/kubernetes/operator/horizontal-pod-autoscaling/",
+   "source": "platforms/kubernetes/operator/horizontal-pod-autoscaling.md"
+  },
+  {
+   "file": "platforms/kubernetes/operator/target-allocator.md",
+   "id": "platforms/kubernetes/operator/target-allocator",
+   "origin": "/docs/platforms/kubernetes/operator/target-allocator",
+   "site": "/docs/platforms/kubernetes/operator/target-allocator/",
+   "source": "platforms/kubernetes/operator/target-allocator.md"
+  },
+  {
+   "file": "platforms/kubernetes/operator/troubleshooting/index.md",
+   "id": "platforms/kubernetes/operator/troubleshooting/index",
+   "origin": "/docs/platforms/kubernetes/operator/troubleshooting",
+   "site": "/docs/platforms/kubernetes/operator/troubleshooting/",
+   "source": "platforms/kubernetes/operator/troubleshooting/_index.md"
+  },
+  {
+   "file": "platforms/kubernetes/operator/troubleshooting/automatic.md",
+   "id": "platforms/kubernetes/operator/troubleshooting/automatic",
+   "origin": "/docs/platforms/kubernetes/operator/troubleshooting/automatic",
+   "site": "/docs/platforms/kubernetes/operator/troubleshooting/automatic/",
+   "source": "platforms/kubernetes/operator/troubleshooting/automatic.md"
+  },
+  {
+   "file": "platforms/kubernetes/operator/troubleshooting/prometheus-alerts-runbooks.md",
+   "id": "platforms/kubernetes/operator/troubleshooting/prometheus-alerts-runbooks",
+   "origin": "/docs/platforms/kubernetes/operator/troubleshooting/prometheus-alerts-runbooks",
+   "site": "/docs/platforms/kubernetes/operator/troubleshooting/prometheus-alerts-runbooks/",
+   "source": "platforms/kubernetes/operator/troubleshooting/prometheus-alerts-runbooks.md"
+  },
+  {
+   "file": "platforms/kubernetes/operator/troubleshooting/target-allocator.md",
+   "id": "platforms/kubernetes/operator/troubleshooting/target-allocator",
+   "origin": "/docs/platforms/kubernetes/operator/troubleshooting/target-allocator",
+   "site": "/docs/platforms/kubernetes/operator/troubleshooting/target-allocator/",
+   "source": "platforms/kubernetes/operator/troubleshooting/target-allocator.md"
+  },
+  {
+   "file": "platforms/linux/index.md",
+   "id": "platforms/linux/index",
+   "origin": "/docs/platforms/linux",
+   "site": "/docs/platforms/linux/",
+   "source": "platforms/linux/_index.md"
+  },
+  {
+   "file": "platforms/linux/configuration.md",
+   "id": "platforms/linux/configuration",
+   "origin": "/docs/platforms/linux/configuration",
+   "site": "/docs/platforms/linux/configuration/",
+   "source": "platforms/linux/configuration.md"
+  },
+  {
+   "file": "platforms/linux/installation.md",
+   "id": "platforms/linux/installation",
+   "origin": "/docs/platforms/linux/installation",
+   "site": "/docs/platforms/linux/installation/",
+   "source": "platforms/linux/installation.md"
+  },
+  {
+   "file": "platforms/mainframe.md",
+   "id": "platforms/mainframe",
+   "origin": "/docs/platforms/mainframe",
+   "site": "/docs/platforms/mainframe/",
+   "source": "platforms/mainframe.md"
+  },
+  {
+   "file": "security/index.md",
+   "id": "security/index",
+   "origin": "/docs/security",
+   "site": "/docs/security/",
+   "source": "security/_index.md"
+  },
+  {
+   "file": "security/config-best-practices.md",
+   "id": "security/config-best-practices",
+   "origin": "/docs/security/config-best-practices",
+   "site": "/docs/security/config-best-practices/",
+   "source": "security/config-best-practices.md"
+  },
+  {
+   "file": "security/cve.md",
+   "id": "security/cve",
+   "origin": "/docs/security/cve",
+   "site": "/docs/security/cve/",
+   "source": "security/cve.md"
+  },
+  {
+   "file": "security/handling-sensitive-data.md",
+   "id": "security/handling-sensitive-data",
+   "origin": "/docs/security/handling-sensitive-data",
+   "site": "/docs/security/handling-sensitive-data/",
+   "source": "security/handling-sensitive-data.md"
+  },
+  {
+   "file": "security/hosting-best-practices.md",
+   "id": "security/hosting-best-practices",
+   "origin": "/docs/security/hosting-best-practices",
+   "site": "/docs/security/hosting-best-practices/",
+   "source": "security/hosting-best-practices.md"
+  },
+  {
+   "file": "security/security-response.md",
+   "id": "security/security-response",
+   "origin": "/docs/security/security-response",
+   "site": "/docs/security/security-response/",
+   "source": "security/security-response.md"
+  },
+  {
+   "file": "specs/index.md",
+   "id": "specs/index",
+   "origin": "/docs/specs",
+   "site": "/docs/specs/",
+   "source": "specs/_index.md"
+  },
+  {
+   "file": "specs/otel-config/types.md",
+   "id": "specs/otel-config/types",
+   "origin": "/docs/specs/otel-config/types",
+   "site": "/docs/specs/otel-config/types/",
+   "source": "specs/otel-config/types.md"
+  },
+  {
+   "file": "specs/status.md",
+   "id": "specs/status",
+   "origin": "/docs/specs/status",
+   "site": "/docs/specs/status/",
+   "source": "specs/status.md"
+  },
+  {
+   "file": "what-is-opentelemetry.md",
+   "id": "what-is-opentelemetry",
+   "origin": "/docs/what-is-opentelemetry",
+   "site": "/docs/what-is-opentelemetry/",
+   "source": "what-is-opentelemetry.md"
+  },
+  {
+   "file": "zero-code/index.md",
+   "id": "zero-code/index",
+   "origin": "/docs/zero-code",
+   "site": "/docs/zero-code/",
+   "source": "zero-code/_index.md"
+  },
+  {
+   "file": "zero-code/dotnet/index.md",
+   "id": "zero-code/dotnet/index",
+   "origin": "/docs/zero-code/dotnet",
+   "site": "/docs/zero-code/dotnet/",
+   "source": "zero-code/dotnet/_index.md"
+  },
+  {
+   "file": "zero-code/dotnet/configuration.md",
+   "id": "zero-code/dotnet/configuration",
+   "origin": "/docs/zero-code/dotnet/configuration",
+   "site": "/docs/zero-code/dotnet/configuration/",
+   "source": "zero-code/dotnet/configuration.md"
+  },
+  {
+   "file": "zero-code/dotnet/custom.md",
+   "id": "zero-code/dotnet/custom",
+   "origin": "/docs/zero-code/dotnet/custom",
+   "site": "/docs/zero-code/dotnet/custom/",
+   "source": "zero-code/dotnet/custom.md"
+  },
+  {
+   "file": "zero-code/dotnet/getting-started.md",
+   "id": "zero-code/dotnet/getting-started",
+   "origin": "/docs/zero-code/dotnet/getting-started",
+   "site": "/docs/zero-code/dotnet/getting-started/",
+   "source": "zero-code/dotnet/getting-started.md"
+  },
+  {
+   "file": "zero-code/dotnet/instrumentations.md",
+   "id": "zero-code/dotnet/instrumentations",
+   "origin": "/docs/zero-code/dotnet/instrumentations",
+   "site": "/docs/zero-code/dotnet/instrumentations/",
+   "source": "zero-code/dotnet/instrumentations.md"
+  },
+  {
+   "file": "zero-code/dotnet/nuget-packages.md",
+   "id": "zero-code/dotnet/nuget-packages",
+   "origin": "/docs/zero-code/dotnet/nuget-packages",
+   "site": "/docs/zero-code/dotnet/nuget-packages/",
+   "source": "zero-code/dotnet/nuget-packages.md"
+  },
+  {
+   "file": "zero-code/dotnet/troubleshooting.md",
+   "id": "zero-code/dotnet/troubleshooting",
+   "origin": "/docs/zero-code/dotnet/troubleshooting",
+   "site": "/docs/zero-code/dotnet/troubleshooting/",
+   "source": "zero-code/dotnet/troubleshooting.md"
+  },
+  {
+   "file": "zero-code/go/index.md",
+   "id": "zero-code/go/index",
+   "origin": "/docs/zero-code/go",
+   "site": "/docs/zero-code/go/",
+   "source": "zero-code/go/_index.md"
+  },
+  {
+   "file": "zero-code/go/autosdk.md",
+   "id": "zero-code/go/autosdk",
+   "origin": "/docs/zero-code/go/autosdk",
+   "site": "/docs/zero-code/go/autosdk/",
+   "source": "zero-code/go/autosdk.md"
+  },
+  {
+   "file": "zero-code/go/choosing-auto-instrumentation.md",
+   "id": "zero-code/go/choosing-auto-instrumentation",
+   "origin": "/docs/zero-code/go/choosing-auto-instrumentation",
+   "site": "/docs/zero-code/go/choosing-auto-instrumentation/",
+   "source": "zero-code/go/choosing-auto-instrumentation.md"
+  },
+  {
+   "file": "zero-code/go/compile-time/index.md",
+   "id": "zero-code/go/compile-time/index",
+   "origin": "/docs/zero-code/go/compile-time",
+   "site": "/docs/zero-code/go/compile-time/",
+   "source": "zero-code/go/compile-time/_index.md"
+  },
+  {
+   "file": "zero-code/go/compile-time/configuration.md",
+   "id": "zero-code/go/compile-time/configuration",
+   "origin": "/docs/zero-code/go/compile-time/configuration",
+   "site": "/docs/zero-code/go/compile-time/configuration/",
+   "source": "zero-code/go/compile-time/configuration.md"
+  },
+  {
+   "file": "zero-code/go/compile-time/getting-started.md",
+   "id": "zero-code/go/compile-time/getting-started",
+   "origin": "/docs/zero-code/go/compile-time/getting-started",
+   "site": "/docs/zero-code/go/compile-time/getting-started/",
+   "source": "zero-code/go/compile-time/getting-started.md"
+  },
+  {
+   "file": "zero-code/go/compile-time/supported-libraries.md",
+   "id": "zero-code/go/compile-time/supported-libraries",
+   "origin": "/docs/zero-code/go/compile-time/supported-libraries",
+   "site": "/docs/zero-code/go/compile-time/supported-libraries/",
+   "source": "zero-code/go/compile-time/supported-libraries.md"
+  },
+  {
+   "file": "zero-code/go/compile-time/troubleshooting.md",
+   "id": "zero-code/go/compile-time/troubleshooting",
+   "origin": "/docs/zero-code/go/compile-time/troubleshooting",
+   "site": "/docs/zero-code/go/compile-time/troubleshooting/",
+   "source": "zero-code/go/compile-time/troubleshooting.md"
+  },
+  {
+   "file": "zero-code/java/index.md",
+   "id": "zero-code/java/index",
+   "origin": "/docs/zero-code/java",
+   "site": "/docs/zero-code/java/",
+   "source": "zero-code/java/_index.md"
+  },
+  {
+   "file": "zero-code/java/agent/index.md",
+   "id": "zero-code/java/agent/index",
+   "origin": "/docs/zero-code/java/agent",
+   "site": "/docs/zero-code/java/agent/",
+   "source": "zero-code/java/agent/_index.md"
+  },
+  {
+   "file": "zero-code/java/agent/annotations.md",
+   "id": "zero-code/java/agent/annotations",
+   "origin": "/docs/zero-code/java/agent/annotations",
+   "site": "/docs/zero-code/java/agent/annotations/",
+   "source": "zero-code/java/agent/annotations.md"
+  },
+  {
+   "file": "zero-code/java/agent/api.md",
+   "id": "zero-code/java/agent/api",
+   "origin": "/docs/zero-code/java/agent/api",
+   "site": "/docs/zero-code/java/agent/api/",
+   "source": "zero-code/java/agent/api.md"
+  },
+  {
+   "file": "zero-code/java/agent/configuration.md",
+   "id": "zero-code/java/agent/configuration",
+   "origin": "/docs/zero-code/java/agent/configuration",
+   "site": "/docs/zero-code/java/agent/configuration/",
+   "source": "zero-code/java/agent/configuration.md"
+  },
+  {
+   "file": "zero-code/java/agent/declarative-configuration.md",
+   "id": "zero-code/java/agent/declarative-configuration",
+   "origin": "/docs/zero-code/java/agent/declarative-configuration",
+   "site": "/docs/zero-code/java/agent/declarative-configuration/",
+   "source": "zero-code/java/agent/declarative-configuration.md"
+  },
+  {
+   "file": "zero-code/java/agent/disable.md",
+   "id": "zero-code/java/agent/disable",
+   "origin": "/docs/zero-code/java/agent/disable",
+   "site": "/docs/zero-code/java/agent/disable/",
+   "source": "zero-code/java/agent/disable.md"
+  },
+  {
+   "file": "zero-code/java/agent/extensions.md",
+   "id": "zero-code/java/agent/extensions",
+   "origin": "/docs/zero-code/java/agent/extensions",
+   "site": "/docs/zero-code/java/agent/extensions/",
+   "source": "zero-code/java/agent/extensions.md"
+  },
+  {
+   "file": "zero-code/java/agent/getting-started.md",
+   "id": "zero-code/java/agent/getting-started",
+   "origin": "/docs/zero-code/java/agent/getting-started",
+   "site": "/docs/zero-code/java/agent/getting-started/",
+   "source": "zero-code/java/agent/getting-started.md"
+  },
+  {
+   "file": "zero-code/java/agent/instrumentation/index.md",
+   "id": "zero-code/java/agent/instrumentation/index",
+   "origin": "/docs/zero-code/java/agent/instrumentation",
+   "site": "/docs/zero-code/java/agent/instrumentation/",
+   "source": "zero-code/java/agent/instrumentation/_index.md"
+  },
+  {
+   "file": "zero-code/java/agent/instrumentation/http.md",
+   "id": "zero-code/java/agent/instrumentation/http",
+   "origin": "/docs/zero-code/java/agent/instrumentation/http",
+   "site": "/docs/zero-code/java/agent/instrumentation/http/",
+   "source": "zero-code/java/agent/instrumentation/http.md"
+  },
+  {
+   "file": "zero-code/java/agent/performance.md",
+   "id": "zero-code/java/agent/performance",
+   "origin": "/docs/zero-code/java/agent/performance",
+   "site": "/docs/zero-code/java/agent/performance/",
+   "source": "zero-code/java/agent/performance.md"
+  },
+  {
+   "file": "zero-code/java/agent/server-config.md",
+   "id": "zero-code/java/agent/server-config",
+   "origin": "/docs/zero-code/java/agent/server-config",
+   "site": "/docs/zero-code/java/agent/server-config/",
+   "source": "zero-code/java/agent/server-config.md"
+  },
+  {
+   "file": "zero-code/java/agent/supported-libraries.md",
+   "id": "zero-code/java/agent/supported-libraries",
+   "origin": "/docs/zero-code/java/agent/supported-libraries",
+   "site": "/docs/zero-code/java/agent/supported-libraries/",
+   "source": "zero-code/java/agent/supported-libraries.md"
+  },
+  {
+   "file": "zero-code/java/quarkus.md",
+   "id": "zero-code/java/quarkus",
+   "origin": "/docs/zero-code/java/quarkus",
+   "site": "/docs/zero-code/java/quarkus/",
+   "source": "zero-code/java/quarkus.md"
+  },
+  {
+   "file": "zero-code/java/spring-boot-starter/index.md",
+   "id": "zero-code/java/spring-boot-starter/index",
+   "origin": "/docs/zero-code/java/spring-boot-starter",
+   "site": "/docs/zero-code/java/spring-boot-starter/",
+   "source": "zero-code/java/spring-boot-starter/_index.md"
+  },
+  {
+   "file": "zero-code/java/spring-boot-starter/additional-instrumentations.md",
+   "id": "zero-code/java/spring-boot-starter/additional-instrumentations",
+   "origin": "/docs/zero-code/java/spring-boot-starter/additional-instrumentations",
+   "site": "/docs/zero-code/java/spring-boot-starter/additional-instrumentations/",
+   "source": "zero-code/java/spring-boot-starter/additional-instrumentations.md"
+  },
+  {
+   "file": "zero-code/java/spring-boot-starter/annotations.md",
+   "id": "zero-code/java/spring-boot-starter/annotations",
+   "origin": "/docs/zero-code/java/spring-boot-starter/annotations",
+   "site": "/docs/zero-code/java/spring-boot-starter/annotations/",
+   "source": "zero-code/java/spring-boot-starter/annotations.md"
+  },
+  {
+   "file": "zero-code/java/spring-boot-starter/api.md",
+   "id": "zero-code/java/spring-boot-starter/api",
+   "origin": "/docs/zero-code/java/spring-boot-starter/api",
+   "site": "/docs/zero-code/java/spring-boot-starter/api/",
+   "source": "zero-code/java/spring-boot-starter/api.md"
+  },
+  {
+   "file": "zero-code/java/spring-boot-starter/declarative-configuration.md",
+   "id": "zero-code/java/spring-boot-starter/declarative-configuration",
+   "origin": "/docs/zero-code/java/spring-boot-starter/declarative-configuration",
+   "site": "/docs/zero-code/java/spring-boot-starter/declarative-configuration/",
+   "source": "zero-code/java/spring-boot-starter/declarative-configuration.md"
+  },
+  {
+   "file": "zero-code/java/spring-boot-starter/getting-started.md",
+   "id": "zero-code/java/spring-boot-starter/getting-started",
+   "origin": "/docs/zero-code/java/spring-boot-starter/getting-started",
+   "site": "/docs/zero-code/java/spring-boot-starter/getting-started/",
+   "source": "zero-code/java/spring-boot-starter/getting-started.md"
+  },
+  {
+   "file": "zero-code/java/spring-boot-starter/other-spring-autoconfig.md",
+   "id": "zero-code/java/spring-boot-starter/other-spring-autoconfig",
+   "origin": "/docs/zero-code/java/spring-boot-starter/other-spring-autoconfig",
+   "site": "/docs/zero-code/java/spring-boot-starter/other-spring-autoconfig/",
+   "source": "zero-code/java/spring-boot-starter/other-spring-autoconfig.md"
+  },
+  {
+   "file": "zero-code/java/spring-boot-starter/out-of-the-box-instrumentation.md",
+   "id": "zero-code/java/spring-boot-starter/out-of-the-box-instrumentation",
+   "origin": "/docs/zero-code/java/spring-boot-starter/out-of-the-box-instrumentation",
+   "site": "/docs/zero-code/java/spring-boot-starter/out-of-the-box-instrumentation/",
+   "source": "zero-code/java/spring-boot-starter/out-of-the-box-instrumentation.md"
+  },
+  {
+   "file": "zero-code/java/spring-boot-starter/programmatic-configuration.md",
+   "id": "zero-code/java/spring-boot-starter/programmatic-configuration",
+   "origin": "/docs/zero-code/java/spring-boot-starter/programmatic-configuration",
+   "site": "/docs/zero-code/java/spring-boot-starter/programmatic-configuration/",
+   "source": "zero-code/java/spring-boot-starter/programmatic-configuration.md"
+  },
+  {
+   "file": "zero-code/java/spring-boot-starter/sdk-configuration.md",
+   "id": "zero-code/java/spring-boot-starter/sdk-configuration",
+   "origin": "/docs/zero-code/java/spring-boot-starter/sdk-configuration",
+   "site": "/docs/zero-code/java/spring-boot-starter/sdk-configuration/",
+   "source": "zero-code/java/spring-boot-starter/sdk-configuration.md"
+  },
+  {
+   "file": "zero-code/js/index.md",
+   "id": "zero-code/js/index",
+   "origin": "/docs/zero-code/js",
+   "site": "/docs/zero-code/js/",
+   "source": "zero-code/js/_index.md"
+  },
+  {
+   "file": "zero-code/js/configuration.md",
+   "id": "zero-code/js/configuration",
+   "origin": "/docs/zero-code/js/configuration",
+   "site": "/docs/zero-code/js/configuration/",
+   "source": "zero-code/js/configuration.md"
+  },
+  {
+   "file": "zero-code/obi/index.md",
+   "id": "zero-code/obi/index",
+   "origin": "/docs/zero-code/obi",
+   "site": "/docs/zero-code/obi/",
+   "source": "zero-code/obi/_index.md"
+  },
+  {
+   "file": "zero-code/obi/cardinality/index.md",
+   "id": "zero-code/obi/cardinality/index",
+   "origin": "/docs/zero-code/obi/cardinality",
+   "site": "/docs/zero-code/obi/cardinality/",
+   "source": "zero-code/obi/cardinality/index.md"
+  },
+  {
+   "file": "zero-code/obi/cilium-compatibility.md",
+   "id": "zero-code/obi/cilium-compatibility",
+   "origin": "/docs/zero-code/obi/cilium-compatibility",
+   "site": "/docs/zero-code/obi/cilium-compatibility/",
+   "source": "zero-code/obi/cilium-compatibility.md"
+  },
+  {
+   "file": "zero-code/obi/configure/index.md",
+   "id": "zero-code/obi/configure/index",
+   "origin": "/docs/zero-code/obi/configure",
+   "site": "/docs/zero-code/obi/configure/",
+   "source": "zero-code/obi/configure/_index.md"
+  },
+  {
+   "file": "zero-code/obi/configure/collector-receiver.md",
+   "id": "zero-code/obi/configure/collector-receiver",
+   "origin": "/docs/zero-code/obi/configure/collector-receiver",
+   "site": "/docs/zero-code/obi/configure/collector-receiver/",
+   "source": "zero-code/obi/configure/collector-receiver.md"
+  },
+  {
+   "file": "zero-code/obi/configure/config-v2.md",
+   "id": "zero-code/obi/configure/config-v2",
+   "origin": "/docs/zero-code/obi/configure/config-v2",
+   "site": "/docs/zero-code/obi/configure/config-v2/",
+   "source": "zero-code/obi/configure/config-v2.md"
+  },
+  {
+   "file": "zero-code/obi/configure/example.md",
+   "id": "zero-code/obi/configure/example",
+   "origin": "/docs/zero-code/obi/configure/example",
+   "site": "/docs/zero-code/obi/configure/example/",
+   "source": "zero-code/obi/configure/example.md"
+  },
+  {
+   "file": "zero-code/obi/configure/export-data.md",
+   "id": "zero-code/obi/configure/export-data",
+   "origin": "/docs/zero-code/obi/configure/export-data",
+   "site": "/docs/zero-code/obi/configure/export-data/",
+   "source": "zero-code/obi/configure/export-data.md"
+  },
+  {
+   "file": "zero-code/obi/configure/export-modes.md",
+   "id": "zero-code/obi/configure/export-modes",
+   "origin": "/docs/zero-code/obi/configure/export-modes",
+   "site": "/docs/zero-code/obi/configure/export-modes/",
+   "source": "zero-code/obi/configure/export-modes.md"
+  },
+  {
+   "file": "zero-code/obi/configure/filter-metrics-traces.md",
+   "id": "zero-code/obi/configure/filter-metrics-traces",
+   "origin": "/docs/zero-code/obi/configure/filter-metrics-traces",
+   "site": "/docs/zero-code/obi/configure/filter-metrics-traces/",
+   "source": "zero-code/obi/configure/filter-metrics-traces.md"
+  },
+  {
+   "file": "zero-code/obi/configure/internal-metrics-reporter.md",
+   "id": "zero-code/obi/configure/internal-metrics-reporter",
+   "origin": "/docs/zero-code/obi/configure/internal-metrics-reporter",
+   "site": "/docs/zero-code/obi/configure/internal-metrics-reporter/",
+   "source": "zero-code/obi/configure/internal-metrics-reporter.md"
+  },
+  {
+   "file": "zero-code/obi/configure/metrics-histograms.md",
+   "id": "zero-code/obi/configure/metrics-histograms",
+   "origin": "/docs/zero-code/obi/configure/metrics-histograms",
+   "site": "/docs/zero-code/obi/configure/metrics-histograms/",
+   "source": "zero-code/obi/configure/metrics-histograms.md"
+  },
+  {
+   "file": "zero-code/obi/configure/metrics-traces-attributes.md",
+   "id": "zero-code/obi/configure/metrics-traces-attributes",
+   "origin": "/docs/zero-code/obi/configure/metrics-traces-attributes",
+   "site": "/docs/zero-code/obi/configure/metrics-traces-attributes/",
+   "source": "zero-code/obi/configure/metrics-traces-attributes.md"
+  },
+  {
+   "file": "zero-code/obi/configure/migrate-to-config-v2.md",
+   "id": "zero-code/obi/configure/migrate-to-config-v2",
+   "origin": "/docs/zero-code/obi/configure/migrate-to-config-v2",
+   "site": "/docs/zero-code/obi/configure/migrate-to-config-v2/",
+   "source": "zero-code/obi/configure/migrate-to-config-v2.md"
+  },
+  {
+   "file": "zero-code/obi/configure/options.md",
+   "id": "zero-code/obi/configure/options",
+   "origin": "/docs/zero-code/obi/configure/options",
+   "site": "/docs/zero-code/obi/configure/options/",
+   "source": "zero-code/obi/configure/options.md"
+  },
+  {
+   "file": "zero-code/obi/configure/routes-decorator.md",
+   "id": "zero-code/obi/configure/routes-decorator",
+   "origin": "/docs/zero-code/obi/configure/routes-decorator",
+   "site": "/docs/zero-code/obi/configure/routes-decorator/",
+   "source": "zero-code/obi/configure/routes-decorator.md"
+  },
+  {
+   "file": "zero-code/obi/configure/sample-traces.md",
+   "id": "zero-code/obi/configure/sample-traces",
+   "origin": "/docs/zero-code/obi/configure/sample-traces",
+   "site": "/docs/zero-code/obi/configure/sample-traces/",
+   "source": "zero-code/obi/configure/sample-traces.md"
+  },
+  {
+   "file": "zero-code/obi/configure/service-discovery.md",
+   "id": "zero-code/obi/configure/service-discovery",
+   "origin": "/docs/zero-code/obi/configure/service-discovery",
+   "site": "/docs/zero-code/obi/configure/service-discovery/",
+   "source": "zero-code/obi/configure/service-discovery.md"
+  },
+  {
+   "file": "zero-code/obi/configure/tune-performance.md",
+   "id": "zero-code/obi/configure/tune-performance",
+   "origin": "/docs/zero-code/obi/configure/tune-performance",
+   "site": "/docs/zero-code/obi/configure/tune-performance/",
+   "source": "zero-code/obi/configure/tune-performance.md"
+  },
+  {
+   "file": "zero-code/obi/context-propagation.md",
+   "id": "zero-code/obi/context-propagation",
+   "origin": "/docs/zero-code/obi/context-propagation",
+   "site": "/docs/zero-code/obi/context-propagation/",
+   "source": "zero-code/obi/context-propagation.md"
+  },
+  {
+   "file": "zero-code/obi/distributed-traces.md",
+   "id": "zero-code/obi/distributed-traces",
+   "origin": "/docs/zero-code/obi/distributed-traces",
+   "site": "/docs/zero-code/obi/distributed-traces/",
+   "source": "zero-code/obi/distributed-traces.md"
+  },
+  {
+   "file": "zero-code/obi/metrics.md",
+   "id": "zero-code/obi/metrics",
+   "origin": "/docs/zero-code/obi/metrics",
+   "site": "/docs/zero-code/obi/metrics/",
+   "source": "zero-code/obi/metrics.md"
+  },
+  {
+   "file": "zero-code/obi/network/index.md",
+   "id": "zero-code/obi/network/index",
+   "origin": "/docs/zero-code/obi/network",
+   "site": "/docs/zero-code/obi/network/",
+   "source": "zero-code/obi/network/_index.md"
+  },
+  {
+   "file": "zero-code/obi/network/config.md",
+   "id": "zero-code/obi/network/config",
+   "origin": "/docs/zero-code/obi/network/config",
+   "site": "/docs/zero-code/obi/network/config/",
+   "source": "zero-code/obi/network/config.md"
+  },
+  {
+   "file": "zero-code/obi/network/inter-az.md",
+   "id": "zero-code/obi/network/inter-az",
+   "origin": "/docs/zero-code/obi/network/inter-az",
+   "site": "/docs/zero-code/obi/network/inter-az/",
+   "source": "zero-code/obi/network/inter-az.md"
+  },
+  {
+   "file": "zero-code/obi/network/quickstart.md",
+   "id": "zero-code/obi/network/quickstart",
+   "origin": "/docs/zero-code/obi/network/quickstart",
+   "site": "/docs/zero-code/obi/network/quickstart/",
+   "source": "zero-code/obi/network/quickstart.md"
+  },
+  {
+   "file": "zero-code/obi/requesttime/index.md",
+   "id": "zero-code/obi/requesttime/index",
+   "origin": "/docs/zero-code/obi/requesttime",
+   "site": "/docs/zero-code/obi/requesttime/",
+   "source": "zero-code/obi/requesttime/index.md"
+  },
+  {
+   "file": "zero-code/obi/security.md",
+   "id": "zero-code/obi/security",
+   "origin": "/docs/zero-code/obi/security",
+   "site": "/docs/zero-code/obi/security/",
+   "source": "zero-code/obi/security.md"
+  },
+  {
+   "file": "zero-code/obi/setup/index.md",
+   "id": "zero-code/obi/setup/index",
+   "origin": "/docs/zero-code/obi/setup",
+   "site": "/docs/zero-code/obi/setup/",
+   "source": "zero-code/obi/setup/_index.md"
+  },
+  {
+   "file": "zero-code/obi/setup/docker.md",
+   "id": "zero-code/obi/setup/docker",
+   "origin": "/docs/zero-code/obi/setup/docker",
+   "site": "/docs/zero-code/obi/setup/docker/",
+   "source": "zero-code/obi/setup/docker.md"
+  },
+  {
+   "file": "zero-code/obi/setup/kubernetes-helm.md",
+   "id": "zero-code/obi/setup/kubernetes-helm",
+   "origin": "/docs/zero-code/obi/setup/kubernetes-helm",
+   "site": "/docs/zero-code/obi/setup/kubernetes-helm/",
+   "source": "zero-code/obi/setup/kubernetes-helm.md"
+  },
+  {
+   "file": "zero-code/obi/setup/kubernetes.md",
+   "id": "zero-code/obi/setup/kubernetes",
+   "origin": "/docs/zero-code/obi/setup/kubernetes",
+   "site": "/docs/zero-code/obi/setup/kubernetes/",
+   "source": "zero-code/obi/setup/kubernetes.md"
+  },
+  {
+   "file": "zero-code/obi/setup/standalone.md",
+   "id": "zero-code/obi/setup/standalone",
+   "origin": "/docs/zero-code/obi/setup/standalone",
+   "site": "/docs/zero-code/obi/setup/standalone/",
+   "source": "zero-code/obi/setup/standalone.md"
+  },
+  {
+   "file": "zero-code/obi/trace-log-correlation.md",
+   "id": "zero-code/obi/trace-log-correlation",
+   "origin": "/docs/zero-code/obi/trace-log-correlation",
+   "site": "/docs/zero-code/obi/trace-log-correlation/",
+   "source": "zero-code/obi/trace-log-correlation.md"
+  },
+  {
+   "file": "zero-code/obi/troubleshooting.md",
+   "id": "zero-code/obi/troubleshooting",
+   "origin": "/docs/zero-code/obi/troubleshooting",
+   "site": "/docs/zero-code/obi/troubleshooting/",
+   "source": "zero-code/obi/troubleshooting.md"
+  },
+  {
+   "file": "zero-code/php/index.md",
+   "id": "zero-code/php/index",
+   "origin": "/docs/zero-code/php",
+   "site": "/docs/zero-code/php/",
+   "source": "zero-code/php/_index.md"
+  },
+  {
+   "file": "zero-code/php/auto.md",
+   "id": "zero-code/php/auto",
+   "origin": "/docs/zero-code/php/auto",
+   "site": "/docs/zero-code/php/auto/",
+   "source": "zero-code/php/auto.md"
+  },
+  {
+   "file": "zero-code/php/distro/index.md",
+   "id": "zero-code/php/distro/index",
+   "origin": "/docs/zero-code/php/distro",
+   "site": "/docs/zero-code/php/distro/",
+   "source": "zero-code/php/distro/_index.md"
+  },
+  {
+   "file": "zero-code/php/distro/getting-started/index.md",
+   "id": "zero-code/php/distro/getting-started/index",
+   "origin": "/docs/zero-code/php/distro/getting-started",
+   "site": "/docs/zero-code/php/distro/getting-started/",
+   "source": "zero-code/php/distro/getting-started/_index.md"
+  },
+  {
+   "file": "zero-code/php/distro/getting-started/limitations.md",
+   "id": "zero-code/php/distro/getting-started/limitations",
+   "origin": "/docs/zero-code/php/distro/getting-started/limitations",
+   "site": "/docs/zero-code/php/distro/getting-started/limitations/",
+   "source": "zero-code/php/distro/getting-started/limitations.md"
+  },
+  {
+   "file": "zero-code/php/distro/getting-started/setup.md",
+   "id": "zero-code/php/distro/getting-started/setup",
+   "origin": "/docs/zero-code/php/distro/getting-started/setup",
+   "site": "/docs/zero-code/php/distro/getting-started/setup/",
+   "source": "zero-code/php/distro/getting-started/setup.md"
+  },
+  {
+   "file": "zero-code/php/distro/reference/index.md",
+   "id": "zero-code/php/distro/reference/index",
+   "origin": "/docs/zero-code/php/distro/reference",
+   "site": "/docs/zero-code/php/distro/reference/",
+   "source": "zero-code/php/distro/reference/_index.md"
+  },
+  {
+   "file": "zero-code/php/distro/reference/attribute-instrumentation.md",
+   "id": "zero-code/php/distro/reference/attribute-instrumentation",
+   "origin": "/docs/zero-code/php/distro/reference/attribute-instrumentation",
+   "site": "/docs/zero-code/php/distro/reference/attribute-instrumentation/",
+   "source": "zero-code/php/distro/reference/attribute-instrumentation.md"
+  },
+  {
+   "file": "zero-code/php/distro/reference/configuration.md",
+   "id": "zero-code/php/distro/reference/configuration",
+   "origin": "/docs/zero-code/php/distro/reference/configuration",
+   "site": "/docs/zero-code/php/distro/reference/configuration/",
+   "source": "zero-code/php/distro/reference/configuration.md"
+  },
+  {
+   "file": "zero-code/php/distro/reference/long-running-server.md",
+   "id": "zero-code/php/distro/reference/long-running-server",
+   "origin": "/docs/zero-code/php/distro/reference/long-running-server",
+   "site": "/docs/zero-code/php/distro/reference/long-running-server/",
+   "source": "zero-code/php/distro/reference/long-running-server.md"
+  },
+  {
+   "file": "zero-code/php/distro/reference/performance-overhead.md",
+   "id": "zero-code/php/distro/reference/performance-overhead",
+   "origin": "/docs/zero-code/php/distro/reference/performance-overhead",
+   "site": "/docs/zero-code/php/distro/reference/performance-overhead/",
+   "source": "zero-code/php/distro/reference/performance-overhead.md"
+  },
+  {
+   "file": "zero-code/php/distro/reference/supported-technologies.md",
+   "id": "zero-code/php/distro/reference/supported-technologies",
+   "origin": "/docs/zero-code/php/distro/reference/supported-technologies",
+   "site": "/docs/zero-code/php/distro/reference/supported-technologies/",
+   "source": "zero-code/php/distro/reference/supported-technologies.md"
+  },
+  {
+   "file": "zero-code/python/index.md",
+   "id": "zero-code/python/index",
+   "origin": "/docs/zero-code/python",
+   "site": "/docs/zero-code/python/",
+   "source": "zero-code/python/_index.md"
+  },
+  {
+   "file": "zero-code/python/configuration.md",
+   "id": "zero-code/python/configuration",
+   "origin": "/docs/zero-code/python/configuration",
+   "site": "/docs/zero-code/python/configuration/",
+   "source": "zero-code/python/configuration.md"
+  },
+  {
+   "file": "zero-code/python/example.md",
+   "id": "zero-code/python/example",
+   "origin": "/docs/zero-code/python/example",
+   "site": "/docs/zero-code/python/example/",
+   "source": "zero-code/python/example.md"
+  },
+  {
+   "file": "zero-code/python/logs-example.md",
+   "id": "zero-code/python/logs-example",
+   "origin": "/docs/zero-code/python/logs-example",
+   "site": "/docs/zero-code/python/logs-example/",
+   "source": "zero-code/python/logs-example.md"
+  },
+  {
+   "file": "zero-code/python/operator.md",
+   "id": "zero-code/python/operator",
+   "origin": "/docs/zero-code/python/operator",
+   "site": "/docs/zero-code/python/operator/",
+   "source": "zero-code/python/operator.md"
+  },
+  {
+   "file": "zero-code/python/troubleshooting.md",
+   "id": "zero-code/python/troubleshooting",
+   "origin": "/docs/zero-code/python/troubleshooting",
+   "site": "/docs/zero-code/python/troubleshooting/",
+   "source": "zero-code/python/troubleshooting.md"
+  }
+ ],
+ "redirects": {
+  "/docs/collector/about": "/docs/collector/",
+  "/docs/collector/deployment": "/docs/collector/deploy/",
+  "/docs/collector/deployment/agent": "/docs/collector/deploy/agent/",
+  "/docs/collector/deployment/gateway": "/docs/collector/deploy/gateway/",
+  "/docs/collector/deployment/no-collector": "/docs/collector/deploy/other/no-collector/",
+  "/docs/collector/building": "/docs/collector/extend/custom-component/",
+  "/docs/collector/build-connector": "/docs/collector/extend/custom-component/connector/",
+  "/docs/collector/building/connector": "/docs/collector/extend/custom-component/connector/",
+  "/docs/collector/custom-auth": "/docs/collector/extend/custom-component/extension/authenticator/",
+  "/docs/collector/building/authenticator-extension": "/docs/collector/extend/custom-component/extension/authenticator/",
+  "/docs/collector/trace-receiver": "/docs/collector/extend/custom-component/receiver/",
+  "/docs/collector/building/receiver": "/docs/collector/extend/custom-component/receiver/",
+  "/docs/collector/custom-collector": "/docs/collector/extend/ocb/",
+  "/docs/collector/installation": "/docs/collector/install/",
+  "/docs/collector/getting-started": "/docs/collector/quick-start/",
+  "/docs/migration": "/docs/compatibility/migration/",
+  "/docs/migration/opentracing": "/docs/compatibility/migration/opentracing/",
+  "/docs/concepts/overview": "/docs/concepts/",
+  "/docs/concepts/data-collection": "/docs/concepts/components/",
+  "/docs/concepts/instrumenting": "/docs/concepts/instrumentation/",
+  "/docs/concepts/instrumentation/manual": "/docs/concepts/instrumentation/code-based/",
+  "/docs/concepts/instrumenting-library": "/docs/concepts/instrumentation/libraries/",
+  "/docs/concepts/instrumentation/automatic": "/docs/concepts/instrumentation/zero-code/",
+  "/docs/concepts/data-sources": "/docs/concepts/signals/",
+  "/docs/concepts/otel-concepts": "/docs/concepts/signals/",
+  "/docs/contribution-guidelines": "/docs/contributing/",
+  "/docs/acknowledgements": "/docs/contributing/acknowledgements/",
+  "/docs/contributing/requirements": "/docs/contributing/prerequisites/",
+  "/docs/contributing/new-content": "/docs/contributing/pull-requests/",
+  "/docs/demo/current_architecture": "/docs/demo/architecture/",
+  "/docs/demo/docker_deployment": "/docs/demo/docker-deployment/",
+  "/docs/demo/feature_flags": "/docs/demo/feature-flags/",
+  "/docs/demo/scenarios": "/docs/demo/feature-flags/",
+  "/docs/demo/services/feature-flag": "/docs/demo/feature-flags/",
+  "/docs/demo/services/featureflagservice": "/docs/demo/feature-flags/",
+  "/docs/demo/scenarios/recommendation-cache": "/docs/demo/feature-flags/recommendation-cache/",
+  "/docs/demo/scenarios/recommendation_cache": "/docs/demo/feature-flags/recommendation-cache/",
+  "/docs/demo/kubernetes_deployment": "/docs/demo/kubernetes-deployment/",
+  "/docs/demo/requirements/application_requirements": "/docs/demo/requirements/application/",
+  "/docs/demo/requirements/architecture_requirements": "/docs/demo/requirements/architecture/",
+  "/docs/demo/requirements/opentelemetry_requirements": "/docs/demo/requirements/opentelemetry/",
+  "/docs/demo/requirements/system_requirements": "/docs/demo/requirements/system/",
+  "/docs/demo/demo_screenshots": "/docs/demo/screenshots/",
+  "/docs/demo/service_table": "/docs/demo/services/",
+  "/docs/demo/service-table": "/docs/demo/services/",
+  "/docs/demo/services/accountingservice": "/docs/demo/services/accounting/",
+  "/docs/demo/services/adservice": "/docs/demo/services/ad/",
+  "/docs/demo/services/cartservice": "/docs/demo/services/cart/",
+  "/docs/demo/services/checkoutservice": "/docs/demo/services/checkout/",
+  "/docs/demo/services/currencyservice": "/docs/demo/services/currency/",
+  "/docs/demo/services/emailservice": "/docs/demo/services/email/",
+  "/docs/demo/services/flagd-uiservice": "/docs/demo/services/flagd-ui/",
+  "/docs/demo/services/frauddetectionservice": "/docs/demo/services/fraud-detection/",
+  "/docs/demo/services/frontendproxy": "/docs/demo/services/frontend-proxy/",
+  "/docs/demo/services/imageprovider": "/docs/demo/services/image-provider/",
+  "/docs/demo/services/loadgenerator": "/docs/demo/services/load-generator/",
+  "/docs/demo/services/paymentservice": "/docs/demo/services/payment/",
+  "/docs/demo/services/productcatalogservice": "/docs/demo/services/product-catalog/",
+  "/docs/demo/services/quoteservice": "/docs/demo/services/quote/",
+  "/docs/demo/services/recommendationservice": "/docs/demo/services/recommendation/",
+  "/docs/demo/services/shippingservice": "/docs/demo/services/shipping/",
+  "/docs/demo/demo_features": "/docs/demo/telemetry-features/",
+  "/docs/demo/features": "/docs/demo/telemetry-features/",
+  "/docs/demo/telemetry-features/log_service_features": "/docs/demo/telemetry-features/log-coverage/",
+  "/docs/demo/telemetry-features/logging-features": "/docs/demo/telemetry-features/log-coverage/",
+  "/docs/demo/logging-features": "/docs/demo/telemetry-features/log-coverage/",
+  "/docs/demo/telemetry-features/manual_span_attributes": "/docs/demo/telemetry-features/manual-span-attributes/",
+  "/docs/demo/manual-span-attributes": "/docs/demo/telemetry-features/manual-span-attributes/",
+  "/docs/demo/telemetry-features/metric_service_features": "/docs/demo/telemetry-features/metric-coverage/",
+  "/docs/demo/telemetry-features/metric-features": "/docs/demo/telemetry-features/metric-coverage/",
+  "/docs/demo/metric-features": "/docs/demo/telemetry-features/metric-coverage/",
+  "/docs/demo/telemetry-features/trace_service_features": "/docs/demo/telemetry-features/trace-coverage/",
+  "/docs/demo/telemetry-features/trace-features": "/docs/demo/telemetry-features/trace-coverage/",
+  "/docs/demo/trace-features": "/docs/demo/telemetry-features/trace-coverage/",
+  "/docs/instrumentation": "/docs/languages/",
+  "/docs/languages/cpp/manual": "/docs/languages/cpp/instrumentation/",
+  "/docs/languages/net": "/docs/languages/dotnet/",
+  "/docs/languages/dotnet/manual": "/docs/languages/dotnet/instrumentation/",
+  "/docs/languages/erlang/manual": "/docs/languages/erlang/instrumentation/",
+  "/docs/languages/go/exporting_data": "/docs/languages/go/exporters/",
+  "/docs/languages/go/manual": "/docs/languages/go/instrumentation/",
+  "/docs/languages/go/manual_instrumentation": "/docs/languages/go/instrumentation/",
+  "/docs/languages/go/using_instrumentation_libraries": "/docs/languages/go/libraries/",
+  "/docs/languages/go/automatic_instrumentation": "/docs/languages/go/libraries/",
+  "/docs/languages/java/api-components": "/docs/languages/java/api/",
+  "/docs/languages/java/config": "/docs/languages/java/configuration/",
+  "/docs/java/getting_started": "/docs/languages/java/instrumentation/",
+  "/docs/java/manual_instrumentation": "/docs/languages/java/instrumentation/",
+  "/docs/languages/java/manual": "/docs/languages/java/instrumentation/",
+  "/docs/languages/java/manual_instrumentation": "/docs/languages/java/instrumentation/",
+  "/docs/languages/java/libraries": "/docs/languages/java/instrumentation/",
+  "/docs/languages/java/exporters": "/docs/languages/java/sdk/",
+  "/docs/languages/nodejs": "/docs/languages/js/",
+  "/docs/languages/js/api/context": "/docs/languages/js/context/",
+  "/docs/js/getting_started": "/docs/languages/js/getting-started/",
+  "/docs/js/getting_started/browser": "/docs/languages/js/getting-started/browser/",
+  "/docs/js/getting_started/nodejs": "/docs/languages/js/getting-started/nodejs/",
+  "/docs/languages/js/api/tracing": "/docs/languages/js/instrumentation/",
+  "/docs/languages/js/manual": "/docs/languages/js/instrumentation/",
+  "/docs/languages/kotlin/manual": "/docs/languages/kotlin/instrumentation/",
+  "/docs/languages/kotlin/manual_instrumentation": "/docs/languages/kotlin/instrumentation/",
+  "/docs/languages/php/getting_started": "/docs/languages/php/getting-started/",
+  "/docs/languages/php/manual": "/docs/languages/php/instrumentation/",
+  "/docs/languages/python/manual": "/docs/languages/python/instrumentation/",
+  "/docs/languages/ruby/getting_started": "/docs/languages/ruby/getting-started/",
+  "/docs/languages/ruby/manual_instrumentation": "/docs/languages/ruby/instrumentation/",
+  "/docs/languages/ruby/manual": "/docs/languages/ruby/instrumentation/",
+  "/docs/languages/ruby/events": "/docs/languages/ruby/instrumentation/",
+  "/docs/languages/ruby/context-propagation": "/docs/languages/ruby/instrumentation/",
+  "/docs/languages/ruby/configuring_automatic_instrumentation": "/docs/languages/ruby/libraries/",
+  "/docs/languages/ruby/automatic": "/docs/languages/ruby/libraries/",
+  "/docs/concepts/sdk-configuration": "/docs/languages/sdk-configuration/",
+  "/docs/languages/sdk-configuration/general-sdk-configuration": "/docs/languages/sdk-configuration/general/",
+  "/docs/languages/sdk-configuration/otlp-exporter-configuration": "/docs/languages/sdk-configuration/otlp-exporter/",
+  "/docs/languages/swift/manual": "/docs/languages/swift/instrumentation/",
+  "/docs/platforms/android": "/docs/platforms/client-apps/",
+  "/docs/platforms/client-apps/overview": "/docs/platforms/client-apps/",
+  "/docs/operator": "/docs/platforms/kubernetes/operator/",
+  "/docs/k8s-operator": "/docs/platforms/kubernetes/operator/",
+  "/docs/platforms/kubernetes-operator": "/docs/platforms/kubernetes/operator/",
+  "/docs/reference": "/docs/specs/",
+  "/docs/specification": "/docs/specs/",
+  "/docs/specs/otel/status": "/docs/specs/status/",
+  "/docs/concepts/what-is-opentelemetry": "/docs/what-is-opentelemetry/",
+  "/docs/zero-code/net": "/docs/zero-code/dotnet/",
+  "/docs/languages/net/automatic/config": "/docs/zero-code/dotnet/configuration/",
+  "/docs/java/automatic_instrumentation": "/docs/zero-code/java/agent/",
+  "/docs/languages/java/automatic_instrumentation": "/docs/zero-code/java/agent/",
+  "/docs/instrumentation/java/annotations": "/docs/zero-code/java/agent/annotations/",
+  "/docs/zero-code/java/agent/agent-config": "/docs/zero-code/java/agent/configuration/",
+  "/docs/instrumentation/java/extensions": "/docs/zero-code/java/agent/extensions/",
+  "/docs/languages/java/performance": "/docs/zero-code/java/agent/performance/",
+  "/docs/languages/java/spring-boot": "/docs/zero-code/java/spring-boot-starter/",
+  "/docs/languages/java/automatic/spring-boot": "/docs/zero-code/java/spring-boot-starter/",
+  "/docs/zero-code/java/agent/spring-boot": "/docs/zero-code/java/spring-boot-starter/",
+  "/docs/zero-code/java/spring-boot": "/docs/zero-code/java/spring-boot-starter/",
+  "/docs/languages/js/automatic": "/docs/zero-code/js/",
+  "/docs/languages/js/automatic/configuration": "/docs/zero-code/js/configuration/",
+  "/docs/languages/js/automatic/module-config": "/docs/zero-code/js/configuration/",
+  "/docs/languages/php/automatic": "/docs/zero-code/php/auto/",
+  "/docs/zero-code/php-distro": "/docs/zero-code/php/distro/",
+  "/docs/languages/python/automatic": "/docs/zero-code/python/",
+  "/docs/languages/python/automatic/configuration": "/docs/zero-code/python/configuration/",
+  "/docs/languages/python/automatic/agent-config": "/docs/zero-code/python/configuration/",
+  "/docs/languages/python/automatic/example": "/docs/zero-code/python/example/",
+  "/docs/languages/python/automatic/logs-example": "/docs/zero-code/python/logs-example/",
+  "/docs/languages/python/automatic/operator": "/docs/zero-code/python/operator/"
+ }
+}
